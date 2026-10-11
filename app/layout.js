@@ -134,6 +134,17 @@ export default async function RootLayout({ children }) {
           <AnalyticsTracker />
         </Suspense>
         <CookieConsent />
+        <script
+          type="text/javascript"
+          dangerouslySetInnerHTML={{
+            __html: "var infolinks_pid = 3448569; var infolinks_wsid = 0;",
+          }}
+        />
+        <script
+          type="text/javascript"
+          src="https://resources.infolinks.com/js/infolinks_main.js"
+          async
+        />
       </body>
     </html>
   );
