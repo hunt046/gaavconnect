@@ -9615,3 +9615,330 @@ button {
     padding: 12px 10px !important;
   }
 }
+
+/* ==========================================================================
+   SAHYADRI MIST ENTRY INTRO ANIMATION (CONCEPT 1)
+   ========================================================================== */
+
+.entry-mist-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: radial-gradient(circle at 50% 35%, #133524 0%, #081a11 55%, #030d07 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: #ffffff;
+  will-change: transform, opacity, filter;
+  transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+              filter 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.entry-mist-enter {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0px);
+}
+
+.entry-mist-exit {
+  opacity: 0;
+  transform: scale(1.08);
+  filter: blur(14px);
+  pointer-events: none;
+}
+
+/* Floating Ambient Mist Glow Orbs */
+.mist-glow-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  pointer-events: none;
+  opacity: 0.28;
+}
+
+.mist-glow-1 {
+  width: 500px;
+  height: 500px;
+  top: -120px;
+  left: 20%;
+  background: radial-gradient(circle, #2d734e 0%, transparent 70%);
+  animation: mistFloat1 7s ease-in-out infinite alternate;
+}
+
+.mist-glow-2 {
+  width: 540px;
+  height: 540px;
+  bottom: -140px;
+  right: 15%;
+  background: radial-gradient(circle, #3d9465 0%, transparent 70%);
+  animation: mistFloat2 9s ease-in-out infinite alternate;
+}
+
+@keyframes mistFloat1 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(40px, 30px) scale(1.12); }
+}
+
+@keyframes mistFloat2 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-30px, -20px) scale(1.1); }
+}
+
+/* Mountain Silhouette Curve */
+.sahyadri-mountain-silhouette {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 190px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Discreet Skip Button */
+.entry-skip-btn {
+  position: absolute;
+  top: 24px;
+  right: 28px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 18px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #e2ede6;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+.entry-skip-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+  transform: translateX(2px);
+}
+
+.skip-arrow {
+  transition: transform 0.2s ease;
+}
+
+.entry-skip-btn:hover .skip-arrow {
+  transform: translateX(3px);
+}
+
+/* Center Content */
+.entry-center-content {
+  position: relative;
+  z-index: 5;
+  max-width: 540px;
+  padding: 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Pulse Radar & Brand Badge */
+.entry-pulse-container {
+  position: relative;
+  width: 110px;
+  height: 110px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 24px;
+}
+
+.entry-brand-badge {
+  width: 74px;
+  height: 74px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #1b4933 0%, #0c261a 100%);
+  border: 1.5px solid rgba(134, 239, 172, 0.35);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 28px rgba(74, 222, 128, 0.25);
+  position: relative;
+  z-index: 2;
+  transition: transform 0.3s ease;
+}
+
+.entry-brand-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.pulse-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1.5px solid rgba(134, 239, 172, 0.35);
+  animation: pulseExpand 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+  pointer-events: none;
+}
+
+.pulse-ring-1 {
+  width: 86px;
+  height: 86px;
+  animation-delay: 0s;
+}
+
+.pulse-ring-2 {
+  width: 126px;
+  height: 126px;
+  animation-delay: 0.4s;
+}
+
+.pulse-ring-3 {
+  width: 166px;
+  height: 166px;
+  animation-delay: 0.8s;
+}
+
+@keyframes pulseExpand {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+/* Animated Phase Pill */
+.entry-phase-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 14px;
+  border-radius: 9999px;
+  background: rgba(74, 222, 128, 0.12);
+  border: 1px solid rgba(74, 222, 128, 0.28);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #86efac;
+  margin-bottom: 12px;
+  animation: textFadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.entry-tag-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 6px #4ade80;
+}
+
+/* Morphing Typography */
+.entry-headline {
+  font-size: clamp(26px, 4.8vw, 40px);
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  margin: 0 0 10px;
+  animation: textFadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.entry-subtext {
+  font-size: clamp(13px, 2.2vw, 15px);
+  color: #cbd5e1;
+  line-height: 1.5;
+  max-width: 440px;
+  margin: 0 0 26px;
+  animation: textFadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes textFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Progress Indicator */
+.entry-progress-wrap {
+  width: 140px;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.entry-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #4ade80, #86efac);
+  border-radius: 9999px;
+  transition: width 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 640px) {
+  .entry-skip-btn {
+    top: 18px;
+    right: 18px;
+    padding: 6px 14px;
+    font-size: 11px;
+  }
+  .entry-center-content {
+    padding: 16px;
+  }
+  .entry-pulse-container {
+    width: 90px;
+    height: 90px;
+    margin-bottom: 20px;
+  }
+  .entry-brand-badge {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+  }
+  .entry-brand-logo {
+    width: 38px;
+    height: 38px;
+  }
+  .sahyadri-mountain-silhouette {
+    height: 130px;
+  }
+  .entry-headline {
+    font-size: 25px;
+  }
+  .entry-subtext {
+    font-size: 12.5px;
+    margin-bottom: 20px;
+  }
+}
+
+/* Reduced Motion Support for Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .entry-mist-overlay {
+    transition: opacity 0.2s ease !important;
+  }
+  .entry-mist-exit {
+    transform: none !important;
+    filter: none !important;
+  }
+  .mist-glow-orb,
+  .pulse-ring {
+    animation: none !important;
+  }
+}
+

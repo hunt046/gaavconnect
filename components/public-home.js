@@ -4,6 +4,7 @@ import Link from "next/link";
 import OpenStreetMapPlaceAutocomplete from "@/components/openstreetmap-place-autocomplete";
 import PublicNavbar from "@/components/public-navbar";
 import PublicFooter from "@/components/public-footer";
+import EntryIntroSplash from "@/components/entry-intro-splash";
 import { useCallback, useMemo, useState } from "react";
 
 const TYPES = [
@@ -436,6 +437,9 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
 
   return (
     <main className="site-shell">
+      {/* Sahyadri Mist Entry Animation */}
+      <EntryIntroSplash />
+
       {/* Top Announcement Bar */}
       <div className="announcement-bar">
         <span className="announcement-dot" />
