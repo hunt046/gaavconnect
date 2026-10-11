@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { connectDB } from "@/lib/db";
 import ContentItem from "@/models/ContentItem";
+import Location from "@/models/Location";
 import PublicNavbar from "@/components/public-navbar";
 import PublicFooter from "@/components/public-footer";
 import StructuredData from "@/components/structured-data";
 import { getStaticPageMetadata, getStaticPageStructuredData } from "@/lib/seo/static-pages";
-import { FOUNDATIONAL_PLACES } from "@/lib/seo/foundational-landmarks";
 
 export const dynamic = "force-dynamic";
 
@@ -25,22 +25,8 @@ async function getPublishedPlaces() {
 }
 
 export default async function PlacesPage() {
-  const dynamicPlaces = await getPublishedPlaces();
+  const places = await getPublishedPlaces();
   const structuredData = getStaticPageStructuredData("/places");
-
-  // Merge dynamic DB places with foundational landmark places
-  const existingSlugs = new Set(dynamicPlaces.map((p) => p.slug));
-  const fallbackFormatted = FOUNDATIONAL_PLACES.filter((p) => !existingSlugs.has(p.slug)).map((p) => ({
-    _id: p.slug,
-    slug: p.slug,
-    title: p.title,
-    summary: p.summary,
-    location: { name: p.locationName, slug: p.locationSlug },
-    isFoundational: true,
-    highlights: p.highlights,
-  }));
-
-  const allPlaces = [...dynamicPlaces, ...fallbackFormatted];
 
   return (
     <>
@@ -73,73 +59,74 @@ export default async function PlacesPage() {
           </section>
 
           {/* Places Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {allPlaces.map((place) => (
-              <article
-                key={place._id.toString()}
-                className="bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-emerald-300 transition flex flex-col overflow-hidden group"
-              >
-                {/* Media Image or Fallback Header */}
-                <div className="h-48 bg-slate-800 relative overflow-hidden">
-                  {place.coverImage?.url ? (
-                    <img
-                      src={place.coverImage.url}
-                      alt={place.coverImage.alt || place.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                    />
-                  ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-slate-800 via-emerald-950 to-slate-900 flex flex-col items-center justify-center p-4 text-center">
-                      <span className="text-4xl mb-2">🏞️</span>
-                      <span className="text-xs font-medium text-emerald-200 uppercase tracking-widest">
-                        Sahyadri Landmark
-                      </span>
-                    </div>
-                  )}
-                  {place.location?.name && (
-                    <span className="absolute top-3 left-3 bg-white/95 backdrop-blur-sm text-slate-800 px-3 py-1 rounded-full text-xs font-bold shadow-sm">
-                      ⌖ {place.location.name}
-                    </span>
-                  )}
-                </div>
-
-                {/* Content */}
-                <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between">
-                  <div>
-                    <h2 className="text-xl font-bold text-slate-900 group-hover:text-emerald-700 transition">
-                      <Link href={`/places/${place.slug}`}>{place.title}</Link>
-                    </h2>
-                    <p className="mt-2 text-sm text-slate-600 line-clamp-3 leading-relaxed">
-                      {place.summary || "Scenic attraction and notable regional point of interest in Nashik District."}
-                    </p>
-                    {place.highlights && (
-                      <div className="mt-3 flex flex-wrap gap-1.5">
-                        {place.highlights.slice(0, 2).map((h) => (
-                          <span
-                            key={h}
-                            className="inline-block text-[11px] font-medium bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-md border border-emerald-100"
-                          >
-                            ✓ {h}
-                          </span>
-                        ))}
+          {places.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+              {places.map((place) => (
+                <article
+                  key={place._id.toString()}
+                  className="bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-emerald-300 transition flex flex-col overflow-hidden group"
+                >
+                  <div className="h-48 bg-slate-800 relative overflow-hidden">
+                    {place.coverImage?.url ? (
+                      <img
+                        src={place.coverImage.url}
+                        alt={place.coverImage.alt || place.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-gradient-to-br from-slate-800 to-emerald-950 flex items-center justify-center text-4xl">
+                        🏞️
                       </div>
+                    )}
+                    {place.location?.name && (
+                      <span className="absolute top-3 left-3 bg-white/95 backdrop-blur-sm text-slate-800 px-3 py-1 rounded-full text-xs font-bold shadow-sm">
+                        ⌖ {place.location.name}
+                      </span>
                     )}
                   </div>
 
-                  <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                      Scenic Point
-                    </span>
-                    <Link
-                      href={`/places/${place.slug}`}
-                      className="inline-flex items-center gap-1 text-sm font-bold text-emerald-700 hover:text-emerald-800 transition"
-                    >
-                      Explore place ↗
-                    </Link>
+                  <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between">
+                    <div>
+                      <h2 className="text-xl font-bold text-slate-900 group-hover:text-emerald-700 transition">
+                        <Link href={`/places/${place.slug}`}>{place.title}</Link>
+                      </h2>
+                      <p className="mt-2 text-sm text-slate-600 line-clamp-3 leading-relaxed">
+                        {place.summary || "Scenic attraction and notable regional point of interest in Nashik District."}
+                      </p>
+                    </div>
+
+                    <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+                      <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                        Scenic Point
+                      </span>
+                      <Link
+                        href={`/places/${place.slug}`}
+                        className="inline-flex items-center gap-1 text-sm font-bold text-emerald-700 hover:text-emerald-800 transition"
+                      >
+                        Explore place ↗
+                      </Link>
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
-          </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-20 px-4 bg-white rounded-3xl border border-slate-200 shadow-sm max-w-xl mx-auto">
+              <span className="text-4xl mb-4 block">🏞️</span>
+              <h3 className="text-lg font-bold text-slate-900">No places added yet</h3>
+              <p className="mt-2 text-sm text-slate-500 leading-relaxed">
+                New scenic viewpoints and landmarks added through the admin panel will appear here.
+              </p>
+              <div className="mt-6">
+                <Link
+                  href="/businesses"
+                  className="inline-flex items-center justify-center rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 transition"
+                >
+                  Browse local businesses
+                </Link>
+              </div>
+            </div>
+          )}
         </main>
 
         <PublicFooter />
