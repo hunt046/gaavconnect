@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import PublicDetail from "@/components/public-detail";
 import StructuredData from "@/components/structured-data";
 import { buildEntityMetadata, getEntityStructuredData } from "@/lib/seo/public-metadata";
@@ -106,6 +107,10 @@ export default async function PublicEntityPage({ params }) {
     }
   } catch (err) {
     console.error("[CATEGORY SSR FETCH]", err.message);
+  }
+
+  if (!initialData) {
+    notFound();
   }
 
   return (

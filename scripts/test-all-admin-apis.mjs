@@ -338,6 +338,17 @@ const publicLocs = await fetch(`${BASE_URL}/api/locations`).then(r => r.json());
 const publicLocCount = publicLocs.items?.length || publicLocs.locations?.length || (Array.isArray(publicLocs) ? publicLocs.length : 0);
 recordSuccess("Public Locations API", `Available active locations: ${publicLocCount}`);
 
+// Clean up all temporary records created during testing
+try {
+  await db.collection("businesses").deleteMany({ slug: { $regex: /^temp-test-biz-/ } });
+  await db.collection("categories").deleteMany({ slug: { $regex: /^temp-cat-/ } });
+  await db.collection("locations").deleteMany({ slug: { $regex: /^temp-/ } });
+  await db.collection("contentitems").deleteMany({ slug: { $regex: /^guide-nashik-food-trail-/ } });
+  await mongoose.disconnect();
+} catch (cleanErr) {
+  // Ignore
+}
+
 console.log("\n==================================================");
 console.log(`TOTAL DETECTED GAPS: ${gaps.length}`);
 if (gaps.length > 0) {

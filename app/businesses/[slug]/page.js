@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import PublicDetail from "@/components/public-detail";
 import StructuredData from "@/components/structured-data";
 import { buildEntityMetadata, getEntityStructuredData } from "@/lib/seo/public-metadata";
@@ -37,6 +38,10 @@ export default async function PublicEntityPage({ params }) {
     }
   } catch (error) {
     console.error("[PUBLIC BUSINESS SSR] Could not load initial item for slug:", slug, error.message);
+  }
+
+  if (!initialItem) {
+    notFound();
   }
 
   const structuredData = await getEntityStructuredData({ type: "business", slug });

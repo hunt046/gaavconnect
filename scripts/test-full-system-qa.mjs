@@ -236,6 +236,18 @@ async function runQaSuite() {
     record("Page", `${p.name} (${p.path}) renders successfully`, pageRes.ok, `status: ${pageRes.status}`);
   }
 
+  // Cleanup test submission & test analytics
+  try {
+    const mongoose = (await import("mongoose")).default;
+    await mongoose.connect(process.env.MONGODB_URI);
+    const db = mongoose.connection.db;
+    await db.collection("businesssubmissions").deleteMany({ email: { $regex: /qa\.engineer\.\d+@gaavconnect\.in/ } });
+    await db.collection("analytics_events").deleteMany({ sessionId: "sess_qa_verification_123" });
+    await mongoose.disconnect();
+  } catch (cleanErr) {
+    // Ignore cleanup errors
+  }
+
   // --- SUMMARY ---
   console.log("\n=================================================");
   const passed = results.filter((r) => r.passed).length;

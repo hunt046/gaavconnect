@@ -298,6 +298,7 @@ async function runSuite() {
   if (createdBizId) await db.collection("businesses").deleteOne({ _id: new mongoose.Types.ObjectId(createdBizId) });
   if (createdCatId) await db.collection("categories").deleteOne({ _id: new mongoose.Types.ObjectId(createdCatId) });
   if (createdLocId) await db.collection("locations").deleteOne({ _id: new mongoose.Types.ObjectId(createdLocId) });
+  await db.collection("contentitems").deleteMany({ slug: { $regex: /^test-/ } });
   console.log("Cleaned up test entries from database.");
 
   // SUMMARY

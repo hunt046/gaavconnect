@@ -267,6 +267,15 @@ report("Public Pages", "/events/ghoti-weekly-farmer-bazaar renders HTTP 200", ev
 const addBizRes = await fetch(`${BASE_URL}/add-business`, { cache: "no-store" });
 report("Public Pages", `/add-business renders HTTP 200`, addBizRes.status === 200);
 
+// Cleanup test records
+try {
+  await db.collection("businesses").deleteMany({ slug: { $regex: /^(temp-|test-)/ } });
+  await db.collection("businesssubmissions").deleteMany({ businessName: { $regex: /Minimal Shop/ } });
+  await mongoose.disconnect();
+} catch (cleanErr) {
+  // Ignore
+}
+
 // Summary
 const totalTests = testResults.length;
 const passedTests = testResults.filter(t => t.passed).length;

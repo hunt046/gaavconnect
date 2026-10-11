@@ -370,11 +370,25 @@ async function run() {
 
   // 9. Cleanup
   console.log("\n--- Cleanup Test Records ---");
-  if (createdBiz?._id) {
-    await request(`/api/admin/businesses/${createdBiz._id}`, { method: "DELETE" });
-  }
-  if (convertedBiz?._id) {
-    await request(`/api/admin/businesses/${convertedBiz._id}`, { method: "DELETE" });
+  try {
+    const mongoose = (await import("mongoose")).default;
+    await mongoose.connect(process.env.MONGODB_URI);
+    const db = mongoose.connection.db;
+    if (createdBiz?._id) {
+      await db.collection("businesses").deleteOne({ _id: new mongoose.Types.ObjectId(createdBiz._id) });
+    }
+    if (convertedBiz?._id) {
+      await db.collection("businesses").deleteOne({ _id: new mongoose.Types.ObjectId(convertedBiz._id) });
+    }
+    if (submissionId) {
+      await db.collection("businesssubmissions").deleteOne({ _id: new mongoose.Types.ObjectId(submissionId) });
+    }
+    await db.collection("businesses").deleteMany({ slug: { $regex: /^(test-kalinga-royal|temp-test-biz|sai-auto-works-24x7-breakdown)/ } });
+    await db.collection("categories").deleteMany({ slug: { $regex: /^temp-cat-/ } });
+    await db.collection("locations").deleteMany({ slug: { $regex: /^temp-/ } });
+    await mongoose.disconnect();
+  } catch (cleanErr) {
+    console.error("Cleanup warning:", cleanErr.message);
   }
   console.log("Cleanup complete.");
 

@@ -1,5 +1,8 @@
 import mongoose from "mongoose";
 import { SignJWT } from "jose";
+import dotenv from "dotenv";
+
+dotenv.config({ path: ".env.local" });
 
 const BASE_URL = process.env.BASE_URL || "http://127.0.0.1:3000";
 const JWT_SECRET = process.env.JWT_SECRET;
