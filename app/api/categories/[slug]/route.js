@@ -4,6 +4,7 @@ import Category from "@/models/Category";
 import Business from "@/models/Business";
 import Location from "@/models/Location";
 import { apiError, apiSuccess } from "@/lib/api/response";
+import { getCache, setCache, createQueryHash, CACHE_TTL } from "@/lib/cache/redis";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -105,6 +106,18 @@ export async function GET(request, { params }) {
             !Number.isSafeInteger(childrenSkip)
         ) {
             return apiError("Page is too large.", 400);
+        }
+
+        const cacheKey = `cat:slug:${slug}:${createQueryHash({
+            page,
+            limit,
+            childrenPage,
+            childrenLimit,
+        })}`;
+
+        const cached = await getCache(cacheKey);
+        if (cached) {
+            return apiSuccess(cached, 200, { "X-Cache": "HIT" });
         }
 
         await connectDB();
@@ -219,7 +232,7 @@ export async function GET(request, { params }) {
                 return b;
             });
 
-        return apiSuccess({
+        const responseData = {
             item,
             parent,
             children,
@@ -236,7 +249,11 @@ export async function GET(request, { params }) {
                 total: totalBusinesses,
                 totalPages: Math.ceil(totalBusinesses / limit),
             },
-        });
+        };
+
+        setCache(cacheKey, responseData, CACHE_TTL.LONG).catch(() => {});
+
+        return apiSuccess(responseData, 200, { "X-Cache": "MISS" });
     } catch (error) {
         console.error(
             "[PUBLIC CATEGORY DETAIL] Request failed:",

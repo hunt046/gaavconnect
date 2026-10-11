@@ -7,6 +7,7 @@ import Category from "@/models/Category";
 import Business from "@/models/Business";
 import { requireAdmin } from "@/lib/api/require-admin";
 import { apiError, apiSuccess } from "@/lib/api/response";
+import { invalidateCategoryCache } from "@/lib/cache/redis";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -231,6 +232,8 @@ export async function PATCH(request, { params }) {
             }
         }
 
+        const previousSlug = category.slug;
+
         // Never allow clients to set audit fields or arbitrary MongoDB fields.
         for (const [key, value] of Object.entries(updates)) {
             category.set(key, value);
@@ -239,6 +242,12 @@ export async function PATCH(request, { params }) {
         category.updatedBy = auth.user.id;
 
         await category.save();
+
+        // Invalidate category, business, and stats caches for zero data inconsistency
+        await invalidateCategoryCache(category.slug);
+        if (previousSlug && previousSlug !== category.slug) {
+            await invalidateCategoryCache(previousSlug);
+        }
 
         return apiSuccess({
             message: "Category updated successfully.",
@@ -312,6 +321,9 @@ export async function DELETE(_request, { params }) {
         category.updatedBy = auth.user.id;
 
         await category.save();
+
+        // Invalidate category, business, and stats caches for zero data inconsistency
+        await invalidateCategoryCache(category.slug);
 
         const message = linkedBusinessCount > 0
             ? `Category deactivated (${linkedBusinessCount} linked business${linkedBusinessCount === 1 ? "" : "es"} unlisted from public view until reactivated).`

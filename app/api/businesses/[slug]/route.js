@@ -3,6 +3,7 @@ import Business from "@/models/Business";
 import Category from "@/models/Category";
 import Location from "@/models/Location";
 import { apiError, apiSuccess } from "@/lib/api/response";
+import { getCache, setCache, CACHE_TTL } from "@/lib/cache/redis";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,6 +26,12 @@ export async function GET(_request, { params }) {
             !slugSchema.test(slug)
         ) {
             return apiError("Invalid business slug.", 400);
+        }
+
+        const cacheKey = `biz:slug:${slug}`;
+        const cached = await getCache(cacheKey);
+        if (cached) {
+            return apiSuccess(cached, 200, { "X-Cache": "HIT" });
         }
 
         await connectDB();
@@ -51,9 +58,12 @@ export async function GET(_request, { params }) {
             return apiError("Business not found.", 404);
         }
 
-        return apiSuccess({ item, business: item });
+        const responseData = { item, business: item };
+        setCache(cacheKey, responseData, CACHE_TTL.MEDIUM).catch(() => {});
+
+        return apiSuccess(responseData, 200, { "X-Cache": "MISS" });
     } catch (error) {
-        console.error("[PUBLIC BUSINESS] Detail failed for slug:", slug, error);
+        console.error("[PUBLIC BUSINESS] Detail failed for slug:", error.message);
         return apiError("Unable to retrieve business.", 500);
     }
 }

@@ -6,6 +6,7 @@ import Category from "@/models/Category";
 import Location from "@/models/Location";
 import { getPrimaryLocationTerm } from "@/lib/business/location-search";
 import { apiError, apiSuccess } from "@/lib/api/response";
+import { getCache, setCache, createQueryHash, CACHE_TTL } from "@/lib/cache/redis";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -104,6 +105,21 @@ export async function GET(request) {
             "other",
         ].includes(businessType)) {
             return apiError("Invalid businessType filter.", 400);
+        }
+
+        const cacheKey = `biz:list:${createQueryHash({
+            page,
+            limit,
+            q,
+            businessType,
+            category: categoryValue,
+            location: locationValue,
+            locationText,
+        })}`;
+
+        const cached = await getCache(cacheKey);
+        if (cached) {
+            return apiSuccess(cached, 200, { "X-Cache": "HIT" });
         }
 
         await connectDB();
@@ -215,7 +231,7 @@ export async function GET(request) {
                 return item;
             });
 
-        return apiSuccess({
+        const responseData = {
             items: visibleItems,
             pagination: {
                 page,
@@ -223,7 +239,11 @@ export async function GET(request) {
                 total,
                 totalPages: Math.ceil(total / limit),
             },
-        });
+        };
+
+        setCache(cacheKey, responseData, CACHE_TTL.STANDARD).catch(() => {});
+
+        return apiSuccess(responseData, 200, { "X-Cache": "MISS" });
     } catch (error) {
         console.error("[PUBLIC BUSINESSES] List failed:", error.message);
         return apiError("Unable to retrieve businesses.", 500);

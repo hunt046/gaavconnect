@@ -8,6 +8,7 @@ import { optionalUrlSchema } from "@/lib/business/validation";
 import Business from "@/models/Business";
 import { requireAdmin } from "@/lib/api/require-admin";
 import { apiError, apiSuccess } from "@/lib/api/response";
+import { invalidateLocationCache } from "@/lib/cache/redis";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -438,6 +439,8 @@ export async function PATCH(request, { params }) {
             }
         }
 
+        const previousSlug = location.slug;
+
         /*
          * Merge nested fields individually so omitted sibling fields survive.
          * Only fields explicitly accepted by the Zod schema can be changed.
@@ -459,6 +462,12 @@ export async function PATCH(request, { params }) {
         location.updatedBy = auth.user.id;
 
         await location.save();
+
+        // Invalidate location, business, and stats caches for zero data inconsistency
+        await invalidateLocationCache(location.slug);
+        if (previousSlug && previousSlug !== location.slug) {
+            await invalidateLocationCache(previousSlug);
+        }
 
         return apiSuccess({
             message: "Location updated successfully.",
@@ -530,6 +539,9 @@ export async function DELETE(_request, { params }) {
         location.updatedBy = auth.user.id;
 
         await location.save();
+
+        // Invalidate location, business, and stats caches for zero data inconsistency
+        await invalidateLocationCache(location.slug);
 
         const message = linkedBusinessCount > 0
             ? `Location deactivated (${linkedBusinessCount} linked business${linkedBusinessCount === 1 ? "" : "es"} unlisted from public view until reactivated).`

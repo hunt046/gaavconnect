@@ -1,6 +1,7 @@
 import { apiError, apiSuccess } from "@/lib/api/response";
 import { connectDB } from "@/lib/db";
 import { enforceGeocoderRateLimit } from "@/lib/auth/rate-limit";
+import { getCache, setCache, CACHE_TTL } from "@/lib/cache/redis";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -53,6 +54,12 @@ export async function GET(request) {
   if (query.length < 3) return apiSuccess({ suggestions: [] });
   if (query.length > MAX_QUERY_LENGTH) return apiError("Location search must be 120 characters or fewer.", 400);
 
+  const cacheKey = `geo:ac:${query.toLowerCase()}`;
+  const cached = await getCache(cacheKey);
+  if (cached) {
+    return apiSuccess(cached, 200, { "X-Cache": "HIT" });
+  }
+
   try {
     await connectDB();
     const rateLimit = await enforceGeocoderRateLimit(request);
@@ -79,7 +86,9 @@ export async function GET(request) {
 
     const body = await response.json();
     const suggestions = (Array.isArray(body.features) ? body.features : []).map(normalizeFeature).filter(Boolean).slice(0, RESULT_LIMIT);
-    return apiSuccess({ suggestions, attribution: "© OpenStreetMap contributors" });
+    const responseData = { suggestions, attribution: "© OpenStreetMap contributors" };
+    setCache(cacheKey, responseData, CACHE_TTL.GEO).catch(() => {});
+    return apiSuccess(responseData, 200, { "X-Cache": "MISS" });
   } catch (error) {
     console.error("[OPENSTREETMAP PHOTON] Request failed:", error.name || "unknown error");
     return apiError("Location suggestions are temporarily unavailable. Please try again.", 502);

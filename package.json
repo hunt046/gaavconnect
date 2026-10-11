@@ -11,8 +11,10 @@
     "test": "node --test"
   },
   "dependencies": {
+    "@upstash/redis": "^1.39.0",
     "bcryptjs": "^3.0.3",
     "dotenv": "^18.0.6",
+    "ioredis": "^6.0.0",
     "jose": "^6.2.12",
     "lucide-react": "^1.55.0",
     "mongoose": "^9.11.1",

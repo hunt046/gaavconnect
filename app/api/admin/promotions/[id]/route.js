@@ -5,6 +5,7 @@ import Business from "@/models/Business";
 import { syncPromotionToBusiness } from "@/lib/promotions/sync";
 import { requireAdmin } from "@/lib/api/require-admin";
 import { apiError, apiSuccess } from "@/lib/api/response";
+import { invalidatePromotionCache, invalidateBusinessCache } from "@/lib/cache/redis";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -92,6 +93,12 @@ export async function PATCH(request, context) {
 
         await promo.save();
 
+        // Invalidate promotion and business caches for zero data inconsistency
+        await Promise.all([
+            invalidatePromotionCache(),
+            invalidateBusinessCache(),
+        ]);
+
         const updated = await PromotionRequest.findById(id)
             .populate("business", "name slug status isSponsored coverImage tagline")
             .populate("targetCategory", "name slug")
@@ -135,6 +142,12 @@ export async function DELETE(request, context) {
         }
 
         await PromotionRequest.findByIdAndDelete(id);
+
+        // Invalidate promotion and business caches for zero data inconsistency
+        await Promise.all([
+            invalidatePromotionCache(),
+            invalidateBusinessCache(),
+        ]);
 
         return apiSuccess({ message: "Promotion request deleted." });
     } catch (error) {

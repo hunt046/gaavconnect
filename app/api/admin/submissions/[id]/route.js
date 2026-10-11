@@ -9,6 +9,7 @@ import Location from "@/models/Location";
 import { requireAdmin } from "@/lib/api/require-admin";
 import { apiError, apiSuccess } from "@/lib/api/response";
 import { validatePublishedBusiness } from "@/lib/business/validation";
+import { invalidateBusinessCache } from "@/lib/cache/redis";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -91,6 +92,9 @@ export async function PATCH(request, { params }) {
             item.reviewedAt = item.reviewedAt || new Date();
         }
         await item.save();
+
+        // Invalidate business cache for zero data inconsistency
+        await invalidateBusinessCache();
 
         return apiSuccess({ message: "Submission updated successfully.", item: item.toObject() });
     } catch (error) {
@@ -208,6 +212,9 @@ export async function POST(request, { params }) {
         submission.reviewedBy = auth.user.id;
         submission.reviewedAt = submission.reviewedAt || new Date();
         await submission.save();
+
+        // Invalidate business cache for zero data inconsistency
+        await invalidateBusinessCache(business.slug);
 
         return apiSuccess({
             message: publishStatus === "published"

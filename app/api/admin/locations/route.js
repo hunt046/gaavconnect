@@ -7,6 +7,7 @@ import Location from "@/models/Location";
 import { optionalUrlSchema } from "@/lib/business/validation";
 import { requireAdmin } from "@/lib/api/require-admin";
 import { apiError, apiSuccess } from "@/lib/api/response";
+import { invalidateLocationCache } from "@/lib/cache/redis";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -351,6 +352,9 @@ export async function POST(request) {
             createdBy: auth.user.id,
             updatedBy: auth.user.id,
         });
+
+        // Invalidate location, business, and stats caches for zero data inconsistency
+        await invalidateLocationCache(location.slug);
 
         return apiSuccess(
             {

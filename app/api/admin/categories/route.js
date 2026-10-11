@@ -7,6 +7,7 @@ import { connectDB } from "@/lib/db";
 import Category from "@/models/Category";
 import { requireAdmin } from "@/lib/api/require-admin";
 import { apiError, apiSuccess } from "@/lib/api/response";
+import { invalidateCategoryCache } from "@/lib/cache/redis";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -212,6 +213,9 @@ export async function POST(request) {
             createdBy: auth.user.id,
             updatedBy: auth.user.id,
         });
+
+        // Invalidate category, business, and stats caches for zero data inconsistency
+        await invalidateCategoryCache(category.slug);
 
         return apiSuccess(
             {

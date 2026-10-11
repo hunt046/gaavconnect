@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import { connectDB } from "@/lib/db";
 import Location from "@/models/Location";
 import { apiError, apiSuccess } from "@/lib/api/response";
+import { getCache, setCache, createQueryHash, CACHE_TTL } from "@/lib/cache/redis";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -206,6 +207,19 @@ export async function GET(request) {
             );
         }
 
+        const cacheKey = `loc:list:${createQueryHash({
+            parent: parentValue,
+            type,
+            search,
+            page,
+            limit,
+        })}`;
+
+        const cached = await getCache(cacheKey);
+        if (cached) {
+            return apiSuccess(cached, 200, { "X-Cache": "HIT" });
+        }
+
         await connectDB();
 
         const parentResult = await resolveActiveParent(parentValue);
@@ -262,7 +276,7 @@ export async function GET(request) {
             Location.countDocuments(filter),
         ]);
 
-        return apiSuccess({
+        const responseData = {
             items,
             pagination: {
                 page,
@@ -270,7 +284,11 @@ export async function GET(request) {
                 total,
                 totalPages: Math.ceil(total / limit),
             },
-        });
+        };
+
+        setCache(cacheKey, responseData, CACHE_TTL.LONG).catch(() => {});
+
+        return apiSuccess(responseData, 200, { "X-Cache": "MISS" });
     } catch (error) {
         console.error(
             "[PUBLIC LOCATIONS] List failed:",

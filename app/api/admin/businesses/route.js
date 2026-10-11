@@ -8,6 +8,7 @@ import Category from "@/models/Category";
 import Location from "@/models/Location";
 import { requireAdmin } from "@/lib/api/require-admin";
 import { apiError, apiSuccess } from "@/lib/api/response";
+import { invalidateBusinessCache } from "@/lib/cache/redis";
 import {
     optionalUrlSchema,
     requiredUrlSchema,
@@ -512,6 +513,9 @@ export async function POST(request) {
             publishedAt:
                 data.status === "published" ? new Date() : null,
         });
+
+        // Invalidate business cache for zero data inconsistency
+        await invalidateBusinessCache(data.slug);
 
         const item = await Business.findById(business._id)
             .select("-internalNotes")

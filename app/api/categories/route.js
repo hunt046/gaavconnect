@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import { connectDB } from "@/lib/db";
 import Category from "@/models/Category";
 import { apiError, apiSuccess } from "@/lib/api/response";
+import { getCache, setCache, createQueryHash, CACHE_TTL } from "@/lib/cache/redis";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -155,6 +156,18 @@ export async function GET(request) {
             );
         }
 
+        const cacheKey = `cat:list:${createQueryHash({
+            parent: parentValue,
+            search,
+            page,
+            limit,
+        })}`;
+
+        const cached = await getCache(cacheKey);
+        if (cached) {
+            return apiSuccess(cached, 200, { "X-Cache": "HIT" });
+        }
+
         await connectDB();
 
         const parentResult = await resolveActiveParent(parentValue);
@@ -216,7 +229,7 @@ export async function GET(request) {
             (item) => item.parent === null || Boolean(item.parent)
         );
 
-        return apiSuccess({
+        const responseData = {
             items: visibleItems,
             pagination: {
                 page,
@@ -224,7 +237,11 @@ export async function GET(request) {
                 total,
                 totalPages: Math.ceil(total / limit),
             },
-        });
+        };
+
+        setCache(cacheKey, responseData, CACHE_TTL.LONG).catch(() => {});
+
+        return apiSuccess(responseData, 200, { "X-Cache": "MISS" });
     } catch (error) {
         console.error(
             "[PUBLIC CATEGORIES] List failed:",

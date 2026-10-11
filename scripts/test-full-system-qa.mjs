@@ -108,10 +108,13 @@ async function runQaSuite() {
   // Submit new business
   const testSub = await request("/api/business-submissions", {
     method: "POST",
+    headers: {
+      "x-forwarded-for": `192.168.1.${Math.floor(Math.random() * 200) + 10}`,
+    },
     body: {
       businessName: "Ghoti Express Motorcycle Works QA",
       contactName: "QA Engineer Om",
-      email: "qa.engineer@gaavconnect.in",
+      email: `qa.engineer.${Date.now()}@gaavconnect.in`,
       phone: "+919876543210",
       whatsapp: "9876543210",
       businessType: "service",

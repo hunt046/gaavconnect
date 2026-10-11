@@ -6,6 +6,7 @@ import Business from "@/models/Business";
 import Category from "@/models/Category";
 import Location from "@/models/Location";
 import { apiError, apiSuccess } from "@/lib/api/response";
+import { getCache, setCache, createQueryHash, CACHE_TTL } from "@/lib/cache/redis";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -44,6 +45,12 @@ export async function GET(request) {
         const limit = Math.min(Math.max(Number(searchParams.get("limit") || 4), 1), 20);
         const category = searchParams.get("category") || "";
         const location = searchParams.get("location") || "";
+
+        const cacheKey = `promo:list:${createQueryHash({ limit, category, location })}`;
+        const cached = await getCache(cacheKey);
+        if (cached) {
+            return apiSuccess(cached, 200, { "X-Cache": "HIT" });
+        }
 
         await connectDB();
 
@@ -101,10 +108,14 @@ export async function GET(request) {
             .lean()
             .exec();
 
-        return apiSuccess({
+        const responseData = {
             sponsoredBusinesses,
             activeRequests,
-        });
+        };
+
+        setCache(cacheKey, responseData, CACHE_TTL.SHORT).catch(() => {});
+
+        return apiSuccess(responseData, 200, { "X-Cache": "MISS" });
     } catch (error) {
         console.error("[PROMOTIONS] Failed to fetch active promotions:", error.message);
         return apiError("Could not retrieve active promotions.", 500);

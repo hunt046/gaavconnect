@@ -8,6 +8,7 @@ import Category from "@/models/Category";
 import Location from "@/models/Location";
 import { requireAdmin } from "@/lib/api/require-admin";
 import { apiError, apiSuccess } from "@/lib/api/response";
+import { invalidateBusinessCache } from "@/lib/cache/redis";
 import {
     optionalUrlSchema,
     requiredUrlSchema,
@@ -472,6 +473,7 @@ export async function PATCH(request, { params }) {
         }
 
         const wasPublished = business.status === "published";
+        const previousSlug = business.slug;
 
         // Merge nested objects one field at a time to preserve omitted values.
         const nestedFields = [
@@ -511,6 +513,12 @@ export async function PATCH(request, { params }) {
         business.updatedBy = auth.user.id;
 
         await business.save();
+
+        // Invalidate business cache (listings + single slug) for zero data inconsistency
+        await invalidateBusinessCache(business.slug);
+        if (previousSlug && previousSlug !== business.slug) {
+            await invalidateBusinessCache(previousSlug);
+        }
 
         const item = await serializeBusinessQuery(
             Business.findById(business._id)
@@ -579,6 +587,9 @@ export async function DELETE(_request, { params }) {
         business.updatedBy = auth.user.id;
 
         await business.save();
+
+        // Invalidate business cache for zero data inconsistency
+        await invalidateBusinessCache(business.slug);
 
         const item = await serializeBusinessQuery(
             Business.findById(business._id)
