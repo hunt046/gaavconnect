@@ -1,3 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
- <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#83ad45"/><stop offset="1" stop-color="#174b35"/></linearGradient><clipPath id="c"><circle cx="32" cy="29" r="20"/></clipPath></defs>
- <path d="M32 61C25 51 8 38 8 27a24 24 0 1 1 48 0C56 38 39 51 32 61Z" fill="url(#g)"/><circle cx="32" cy="28" r="21" fill="#fff4d8"/><g clip-path="url(#c)"><rect x="10" y="7" width="44" height="44" fill="#ffedc8"/><circle cx="42" cy="17" r="7" fill="#f39a35"/><path d="M8 31 22 18l9 8 9-7 16 15v20H8Z" fill="#9fbd62"/><path d="M8 38 23 28l10 8 8-5 15 10v12H8Z" fill="#4e8147"/><path d="M8 48q12-12 23-5t25-6v18H8Z" fill="#c6df7e"/><path d="M13 55q10-15 23-12t14-5" fill="none" stroke="#fff7df" stroke-width="4"/><path d="M18 35h8v7h-8Zm-2-1 6-5 6 5Z M37 36h9v7h-9Zm-2-1 6-5 7 5Z" fill="#fff8e9" stroke="#a86137" stroke-width="1.3"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="pinGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7fa943"/>
+      <stop offset="100%" stop-color="#174b35"/>
+    </linearGradient>
+    <linearGradient id="fieldGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#d8ed91"/>
+      <stop offset="100%" stop-color="#76a84c"/>
+    </linearGradient>
+    <clipPath id="landClip">
+      <circle cx="113" cy="103" r="75"/>
+    </clipPath>
+  </defs>
+  <g transform="translate(15 9)">
+    <path d="M113 232C92 203 24 142 24 94a89 89 0 1 1 178 0c0 48-68 109-89 138Z" fill="url(#pinGrad)"/>
+    <circle cx="113" cy="96" r="78" fill="#fffdf4"/>
+    <g clip-path="url(#landClip)">
+      <rect x="30" y="20" width="166" height="160" fill="#fff0cc"/>
+      <circle cx="146" cy="59" r="22" fill="#f39a35"/>
+      <path d="M23 107 73 62l32 31 27-19 70 45v73H23Z" fill="#a6c86a"/>
+      <path d="M22 124 67 91l35 24 34-20 67 41v54H22Z" fill="#54884b"/>
+      <path d="M20 146Q70 116 104 143T205 130v63H20Z" fill="url(#fieldGrad)"/>
+      <path d="M43 181Q79 148 113 153t79-22" fill="none" stroke="#f8edc8" stroke-width="11" stroke-linecap="round"/>
+      <path d="M43 181Q79 148 113 153t79-22" fill="none" stroke="#fffaf0" stroke-width="5" stroke-linecap="round"/>
+      <g fill="#fff8e8" stroke="#9a603a" stroke-width="2">
+        <path d="M44 131h23v17H44Z"/><path d="m40 132 15-12 16 12Z" fill="#b9663b"/>
+        <path d="M82 143h19v14H82Z"/><path d="m79 144 12-10 13 10Z" fill="#b9663b"/>
+        <path d="M145 129h27v19h-27Z"/><path d="m141 130 17-13 18 13Z" fill="#b9663b"/>
+      </g>
+      <g stroke="#174b35" stroke-width="3" stroke-linecap="round">
+        <path d="M57 124v-16m0 6-9-7m9 4 8-8"/>
+        <path d="M129 129v-20m0 7-8-8m8 4 8-9"/>
+      </g>
+      <g fill="#174b35">
+        <circle cx="48" cy="106" r="7"/>
+        <circle cx="62" cy="103" r="8"/>
+        <circle cx="135" cy="108" r="8"/>
+        <circle cx="123" cy="112" r="6"/>
+      </g>
+      <path d="M154 80q8-12 17-2q-10 0-17 2Zm12 8q7-9 14-1q-8 0-14 1Z" fill="#174b35"/>
+    </g>
+    <path d="M55 198q21 5 35 27q-30-8-39-25q-2-5 4-2Zm88-4q-21 7-27 31q27-12 31-29q1-5-4-2Z" fill="#a8ca57"/>
+  </g>
+</svg>
