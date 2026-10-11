@@ -55,6 +55,17 @@ function imageValue(value) {
     return value ? { ...blankImage, ...value } : { ...blankImage };
 }
 
+function sanitizeImage(image) {
+    if (!image || typeof image !== "object") return null;
+    const url = typeof image.url === "string" ? image.url.trim() : "";
+    if (!url) return null;
+    return {
+        url,
+        publicId: typeof image.publicId === "string" ? image.publicId.trim() : "",
+        alt: typeof image.alt === "string" ? image.alt.trim() : "",
+    };
+}
+
 const DAYS = [
     ["monday", "Monday"],
     ["tuesday", "Tuesday"],
@@ -218,7 +229,7 @@ function toPayload(form) {
         },
         paymentMethods: linesToArray(form.paymentMethodsText),
         languages: linesToArray(form.languagesText),
-        images: form.images,
+        images: (form.images || []).map(sanitizeImage).filter(Boolean),
         services: form.servicesText
             .split("\n")
             .map((value) => value.trim())
@@ -237,8 +248,8 @@ function toPayload(form) {
             canonicalUrl: form.seo.canonicalUrl.trim(),
             noIndex: Boolean(form.seo.noIndex),
         },
-        logo: form.logo.url ? form.logo : null,
-        coverImage: form.coverImage.url ? form.coverImage : null,
+        logo: sanitizeImage(form.logo),
+        coverImage: sanitizeImage(form.coverImage),
         coordinates: {
             latitude:
                 form.coordinates.latitude === ""
@@ -529,8 +540,13 @@ export default function BusinessForm({ business, onClose, onSaved }) {
                     );
                 }
 
+                const firstDetail = Array.isArray(data.details) && data.details[0];
+                const detailMsg = firstDetail
+                    ? (firstDetail.field ? `${firstDetail.field.replace(/\./g, " → ")}: ${firstDetail.message}` : firstDetail.message)
+                    : null;
+
                 throw new Error(
-                    data.details?.[0]?.message ||
+                    detailMsg ||
                     data.message ||
                     "Could not save business."
                 );

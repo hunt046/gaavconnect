@@ -12,8 +12,9 @@ const imageSchema = new Schema(
         },
         publicId: {
             type: String,
-            required: true,
+            trim: true,
             maxlength: 300,
+            default: "",
         },
         alt: {
             type: String,

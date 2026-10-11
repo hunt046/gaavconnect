@@ -68,8 +68,8 @@ const optionalText = (max) =>
 
 const imageSchema = z.object({
     url: requiredUrlSchema,
-    publicId: z.string().trim().min(1).max(300),
-    alt: z.string().trim().max(200).optional(),
+    publicId: z.string().trim().max(300).optional().default(""),
+    alt: z.string().trim().max(200).optional().default(""),
 }).strict();
 
 const businessPatchSchema = z.object({
