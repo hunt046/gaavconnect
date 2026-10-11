@@ -50,6 +50,12 @@ export default async function sitemap() {
       { url: `${base}/guides/useful-business-listing`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
       { url: `${base}/guides/before-you-visit`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
       { url: `${base}/guides/business-discovery-basics`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
+      { url: `${base}/places/bhavali-dam`, lastModified: now, changeFrequency: "weekly", priority: 0.75 },
+      { url: `${base}/places/kalsubai-peak`, lastModified: now, changeFrequency: "weekly", priority: 0.75 },
+      { url: `${base}/places/tringalwadi-fort`, lastModified: now, changeFrequency: "weekly", priority: 0.75 },
+      { url: `${base}/places/ghatandevi-temple`, lastModified: now, changeFrequency: "weekly", priority: 0.75 },
+      { url: `${base}/places/vaitarna-dam`, lastModified: now, changeFrequency: "weekly", priority: 0.75 },
+      { url: `${base}/places/gondeshwar-temple`, lastModified: now, changeFrequency: "weekly", priority: 0.75 },
     ];
 
     const dynamicEntries = [];

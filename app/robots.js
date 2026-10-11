@@ -33,6 +33,14 @@ export default async function robots() {
         allow: "/",
         disallow: ["/admin/", "/api/"],
       },
+      {
+        userAgent: "Mediapartners-Google",
+        allow: "/",
+      },
+      {
+        userAgent: "Googlebot-Image",
+        allow: "/",
+      },
     ],
     sitemap: `${base}/sitemap.xml`,
     host: base,

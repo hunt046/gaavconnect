@@ -4,7 +4,8 @@ import ContentItem from "@/models/ContentItem";
 import Location from "@/models/Location";
 import PublicNavbar from "@/components/public-navbar";
 import PublicFooter from "@/components/public-footer";
-import { getStaticPageMetadata } from "@/lib/seo/static-pages";
+import StructuredData from "@/components/structured-data";
+import { getStaticPageMetadata, getStaticPageStructuredData } from "@/lib/seo/static-pages";
 
 export const dynamic = "force-dynamic";
 
@@ -53,9 +54,12 @@ async function getPublishedGuides() {
 
 export default async function GuidesPage() {
   const dynamicGuides = await getPublishedGuides();
+  const structuredData = getStaticPageStructuredData("/guides");
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-between">
+    <>
+      <StructuredData data={structuredData} />
+      <div className="min-h-screen bg-slate-50 flex flex-col justify-between">
       <PublicNavbar />
 
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full">
@@ -196,5 +200,6 @@ export default async function GuidesPage() {
 
       <PublicFooter />
     </div>
+    </>
   );
 }

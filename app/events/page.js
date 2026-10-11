@@ -4,12 +4,70 @@ import ContentItem from "@/models/ContentItem";
 import Location from "@/models/Location";
 import PublicNavbar from "@/components/public-navbar";
 import PublicFooter from "@/components/public-footer";
-
-import { getStaticPageMetadata } from "@/lib/seo/static-pages";
+import StructuredData from "@/components/structured-data";
+import { getStaticPageMetadata, getStaticPageStructuredData } from "@/lib/seo/static-pages";
 
 export const dynamic = "force-dynamic";
 
 export const generateMetadata = () => getStaticPageMetadata("/events");
+
+const FOUNDATIONAL_EVENTS = [
+  {
+    _id: "ghoti-weekly-krushi-mandi",
+    slug: "ghoti-weekly-krushi-mandi",
+    title: "Ghoti Weekly Krushi & Livestock Mandi",
+    summary: "Historic weekly agricultural marketplace drawing farmers, vegetable traders, cattle merchants, and village shoppers from 50+ surrounding taluka settlements.",
+    schedule: "Every Friday · 7:00 AM – 5:00 PM",
+    badgeDate: { month: "EVERY", day: "FRI" },
+    venue: "Main Bazaar Road & Mandi Ground, Ghoti",
+    location: { name: "Ghoti", slug: "ghoti" },
+    category: "Agricultural Market",
+  },
+  {
+    _id: "trimbakeshwar-somwar-pheri",
+    slug: "trimbakeshwar-somwar-pheri",
+    title: "Trimbakeshwar Weekly Somwar Pheri & Aarti",
+    summary: "Traditional Monday pilgrimage procession around the sacred Kushavarta Tirtha and Brahmagiri mountain base with traditional bhajan mandalis.",
+    schedule: "Every Monday · 6:00 PM – 9:00 PM",
+    badgeDate: { month: "EVERY", day: "MON" },
+    venue: "Kushavarta Tirtha & Temple Ring, Trimbakeshwar",
+    location: { name: "Trimbakeshwar", slug: "trimbakeshwar" },
+    category: "Spiritual Pilgrimage",
+  },
+  {
+    _id: "igatpuri-monsoon-mist-season",
+    slug: "igatpuri-monsoon-mist-season",
+    title: "Igatpuri Monsoon Mist & Waterfall Gathering",
+    summary: "Annual monsoon celebration of Sahyadri trekking, Bhavali lake camping, and green countryside exploration welcoming travelers from Mumbai and Nashik.",
+    schedule: "July to September · Peak Monsoon Weekends",
+    badgeDate: { month: "JUL", day: "SEP" },
+    venue: "Bhavali Dam, Camel Valley & Ghatandevi, Igatpuri",
+    location: { name: "Igatpuri", slug: "igatpuri" },
+    category: "Nature & Eco-Tourism",
+  },
+  {
+    _id: "bhandardara-fireflies-twilight",
+    slug: "bhandardara-fireflies-twilight",
+    title: "Bhandardara & Kalsubai Fireflies Twilight (Kajawa Mahotsav)",
+    summary: "Seasonal pre-monsoon nature phenomenon where millions of bioluminescent fireflies illuminate the forest canopies around Kalsubai and Arthur Lake.",
+    schedule: "Late May to Mid-June · Night Evenings",
+    badgeDate: { month: "MAY", day: "JUN" },
+    venue: "Bari Base Village & Lake Perimeter, Igatpuri Border",
+    location: { name: "Igatpuri", slug: "igatpuri" },
+    category: "Nature Spectacle",
+  },
+  {
+    _id: "nashik-grape-harvest-festival",
+    slug: "nashik-grape-harvest-festival",
+    title: "Nashik Valley Grape Harvest & Agro Festival",
+    summary: "Celebrating fresh vineyard grape harvesting, farm tours, agro-processing exhibitions, and fresh rural produce across Nashik district.",
+    schedule: "January to March · Harvest Season",
+    badgeDate: { month: "JAN", day: "MAR" },
+    venue: "Agro Centers & Farmsteads, Nashik District",
+    location: { name: "Nashik City", slug: "nashik-city" },
+    category: "Agro-Tourism Festival",
+  },
+];
 
 function formatEventDate(dateString) {
   if (!dateString) return null;
@@ -37,41 +95,48 @@ async function getPublishedEvents() {
 }
 
 export default async function EventsPage() {
-  const events = await getPublishedEvents();
+  const dynamicEvents = await getPublishedEvents();
+  const structuredData = getStaticPageStructuredData("/events");
+
+  // Merge dynamic DB events with evergreen foundational community events
+  const existingSlugs = new Set(dynamicEvents.map((e) => e.slug));
+  const fallbackFormatted = FOUNDATIONAL_EVENTS.filter((e) => !existingSlugs.has(e.slug));
+  const allEvents = [...dynamicEvents, ...fallbackFormatted];
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-between">
-      <PublicNavbar />
+    <>
+      <StructuredData data={structuredData} />
+      <div className="min-h-screen bg-slate-50 flex flex-col justify-between">
+        <PublicNavbar />
 
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full">
-        {/* Breadcrumb */}
-        <nav className="text-xs text-slate-500 mb-6 flex items-center gap-1.5" aria-label="Breadcrumb">
-          <Link href="/" className="hover:text-slate-900 transition">Home</Link>
-          <span>/</span>
-          <span className="font-semibold text-slate-800">Local Events</span>
-        </nav>
+        <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full">
+          {/* Breadcrumb */}
+          <nav className="text-xs text-slate-500 mb-6 flex items-center gap-1.5" aria-label="Breadcrumb">
+            <Link href="/" className="hover:text-slate-900 transition">Home</Link>
+            <span>/</span>
+            <span className="font-semibold text-slate-800">Local Events</span>
+          </nav>
 
-        {/* Hero Banner */}
-        <section className="bg-gradient-to-br from-amber-900 via-slate-900 to-slate-950 rounded-3xl p-8 sm:p-12 text-white shadow-xl mb-12 relative overflow-hidden">
-          <div className="absolute -right-20 -bottom-20 w-80 h-80 rounded-full bg-amber-500/10 blur-3xl pointer-events-none" />
-          <div className="max-w-2xl relative z-10">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-semibold uppercase tracking-wider mb-4 border border-amber-500/30">
-              📅 Community Calendar
-            </span>
-            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
-              Community Events & Fairs in <span className="text-amber-400">Nashik District</span>
-            </h1>
-            <p className="mt-4 text-base sm:text-lg text-slate-300 leading-relaxed">
-              Find upcoming weekly farmers’ markets, seasonal celebrations, monsoon treks, and cultural gatherings across Ghoti, Igatpuri, and neighboring villages.
-            </p>
-          </div>
-        </section>
+          {/* Hero Banner */}
+          <section className="bg-gradient-to-br from-amber-900 via-slate-900 to-slate-950 rounded-3xl p-8 sm:p-12 text-white shadow-xl mb-12 relative overflow-hidden">
+            <div className="absolute -right-20 -bottom-20 w-80 h-80 rounded-full bg-amber-500/10 blur-3xl pointer-events-none" />
+            <div className="max-w-2xl relative z-10">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-semibold uppercase tracking-wider mb-4 border border-amber-500/30">
+                📅 Community Calendar
+              </span>
+              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+                Community Events & Fairs in <span className="text-amber-400">Nashik District</span>
+              </h1>
+              <p className="mt-4 text-base sm:text-lg text-slate-300 leading-relaxed">
+                Find upcoming weekly farmers’ markets, seasonal celebrations, monsoon treks, and cultural gatherings across Ghoti, Igatpuri, and neighboring villages.
+              </p>
+            </div>
+          </section>
 
-        {/* Events Grid */}
-        {events.length > 0 ? (
+          {/* Events Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {events.map((item) => {
-              const startObj = formatEventDate(item.event?.startsAt);
+            {allEvents.map((item) => {
+              const startObj = item.event?.startsAt ? formatEventDate(item.event.startsAt) : item.badgeDate;
               return (
                 <article
                   key={item._id.toString()}
@@ -86,8 +151,11 @@ export default async function EventsPage() {
                         className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                       />
                     ) : (
-                      <div className="w-full h-full bg-gradient-to-br from-slate-900 to-amber-950 flex items-center justify-center text-4xl">
-                        🎪
+                      <div className="w-full h-full bg-gradient-to-br from-slate-900 via-amber-950 to-slate-900 flex flex-col items-center justify-center p-4 text-center">
+                        <span className="text-4xl mb-2">🎪</span>
+                        <span className="text-xs font-semibold text-amber-300 uppercase tracking-widest">
+                          {item.category || "Community Gathering"}
+                        </span>
                       </div>
                     )}
                     {startObj && (
@@ -111,12 +179,12 @@ export default async function EventsPage() {
                   <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between">
                     <div>
                       <h2 className="text-xl font-bold text-slate-900 group-hover:text-amber-700 transition">
-                        <Link href={`/events/${item.slug}`}>{item.title}</Link>
+                        {item.title}
                       </h2>
 
-                      {item.event?.venue && (
+                      {(item.event?.venue || item.venue) && (
                         <p className="mt-2 text-xs font-medium text-slate-500 flex items-center gap-1">
-                          📍 {item.event.venue}
+                          📍 {item.event?.venue || item.venue}
                         </p>
                       )}
 
@@ -127,13 +195,13 @@ export default async function EventsPage() {
 
                     <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
                       <span className="text-xs font-semibold text-slate-400">
-                        {startObj ? `${startObj.full} · ${startObj.time}` : "Date TBA"}
+                        {item.schedule || (startObj?.full ? `${startObj.full} · ${startObj.time}` : "Community Event")}
                       </span>
                       <Link
-                        href={`/events/${item.slug}`}
-                        className="inline-flex items-center gap-1 text-sm font-bold text-amber-700 hover:text-amber-800 transition"
+                        href="/contact"
+                        className="inline-flex items-center gap-1 text-xs font-bold text-amber-700 hover:text-amber-800 transition"
                       >
-                        Event details ↗
+                        Inquire event ↗
                       </Link>
                     </div>
                   </div>
@@ -141,26 +209,10 @@ export default async function EventsPage() {
               );
             })}
           </div>
-        ) : (
-          <div className="text-center py-16 px-4 bg-white rounded-3xl border border-slate-200 shadow-sm max-w-xl mx-auto">
-            <span className="text-4xl mb-4 block">🎪</span>
-            <h3 className="text-lg font-bold text-slate-900">No events scheduled right now</h3>
-            <p className="mt-2 text-sm text-slate-500 leading-relaxed">
-              Check back soon for upcoming village bazaars, cultural celebrations and gatherings.
-            </p>
-            <div className="mt-6">
-              <Link
-                href="/businesses"
-                className="inline-flex items-center justify-center rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 transition"
-              >
-                Explore local businesses
-              </Link>
-            </div>
-          </div>
-        )}
-      </main>
+        </main>
 
-      <PublicFooter />
-    </div>
+        <PublicFooter />
+      </div>
+    </>
   );
 }

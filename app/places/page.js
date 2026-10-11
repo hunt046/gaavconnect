@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { connectDB } from "@/lib/db";
 import ContentItem from "@/models/ContentItem";
-import Location from "@/models/Location";
 import PublicNavbar from "@/components/public-navbar";
 import PublicFooter from "@/components/public-footer";
-
-import { getStaticPageMetadata } from "@/lib/seo/static-pages";
+import StructuredData from "@/components/structured-data";
+import { getStaticPageMetadata, getStaticPageStructuredData } from "@/lib/seo/static-pages";
+import { FOUNDATIONAL_PLACES } from "@/lib/seo/foundational-landmarks";
 
 export const dynamic = "force-dynamic";
 
@@ -25,40 +25,56 @@ async function getPublishedPlaces() {
 }
 
 export default async function PlacesPage() {
-  const places = await getPublishedPlaces();
+  const dynamicPlaces = await getPublishedPlaces();
+  const structuredData = getStaticPageStructuredData("/places");
+
+  // Merge dynamic DB places with foundational landmark places
+  const existingSlugs = new Set(dynamicPlaces.map((p) => p.slug));
+  const fallbackFormatted = FOUNDATIONAL_PLACES.filter((p) => !existingSlugs.has(p.slug)).map((p) => ({
+    _id: p.slug,
+    slug: p.slug,
+    title: p.title,
+    summary: p.summary,
+    location: { name: p.locationName, slug: p.locationSlug },
+    isFoundational: true,
+    highlights: p.highlights,
+  }));
+
+  const allPlaces = [...dynamicPlaces, ...fallbackFormatted];
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-between">
-      <PublicNavbar />
+    <>
+      <StructuredData data={structuredData} />
+      <div className="min-h-screen bg-slate-50 flex flex-col justify-between">
+        <PublicNavbar />
 
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full">
-        {/* Breadcrumb */}
-        <nav className="text-xs text-slate-500 mb-6 flex items-center gap-1.5" aria-label="Breadcrumb">
-          <Link href="/" className="hover:text-slate-900 transition">Home</Link>
-          <span>/</span>
-          <span className="font-semibold text-slate-800">Places & Attractions</span>
-        </nav>
+        <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full">
+          {/* Breadcrumb */}
+          <nav className="text-xs text-slate-500 mb-6 flex items-center gap-1.5" aria-label="Breadcrumb">
+            <Link href="/" className="hover:text-slate-900 transition">Home</Link>
+            <span>/</span>
+            <span className="font-semibold text-slate-800">Places & Attractions</span>
+          </nav>
 
-        {/* Hero Banner */}
-        <section className="bg-gradient-to-br from-emerald-900 via-slate-900 to-slate-950 rounded-3xl p-8 sm:p-12 text-white shadow-xl mb-12 relative overflow-hidden">
-          <div className="absolute -right-20 -bottom-20 w-80 h-80 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
-          <div className="max-w-2xl relative z-10">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold uppercase tracking-wider mb-4 border border-emerald-500/30">
-              ⌖ Landmark & Heritage Registry
-            </span>
-            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
-              Places worth visiting in <span className="text-emerald-400">Nashik District</span>
-            </h1>
-            <p className="mt-4 text-base sm:text-lg text-slate-300 leading-relaxed">
-              Explore mountain lookouts, historical forts, scenic waterfalls, dams and sacred sites across Ghoti, Igatpuri and the Western Ghats.
-            </p>
-          </div>
-        </section>
+          {/* Hero Banner */}
+          <section className="bg-gradient-to-br from-emerald-900 via-slate-900 to-slate-950 rounded-3xl p-8 sm:p-12 text-white shadow-xl mb-12 relative overflow-hidden">
+            <div className="absolute -right-20 -bottom-20 w-80 h-80 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
+            <div className="max-w-2xl relative z-10">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold uppercase tracking-wider mb-4 border border-emerald-500/30">
+                ⌖ Landmark & Heritage Registry
+              </span>
+              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+                Places worth visiting in <span className="text-emerald-400">Nashik District</span>
+              </h1>
+              <p className="mt-4 text-base sm:text-lg text-slate-300 leading-relaxed">
+                Explore mountain lookouts, historical forts, scenic waterfalls, dams, and sacred sites across Ghoti, Igatpuri, Sinnar, and the Western Ghats.
+              </p>
+            </div>
+          </section>
 
-        {/* Places Grid */}
-        {places.length > 0 ? (
+          {/* Places Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {places.map((place) => (
+            {allPlaces.map((place) => (
               <article
                 key={place._id.toString()}
                 className="bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-emerald-300 transition flex flex-col overflow-hidden group"
@@ -72,8 +88,11 @@ export default async function PlacesPage() {
                       className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                     />
                   ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-slate-800 to-emerald-950 flex items-center justify-center text-4xl">
-                      🏞️
+                    <div className="w-full h-full bg-gradient-to-br from-slate-800 via-emerald-950 to-slate-900 flex flex-col items-center justify-center p-4 text-center">
+                      <span className="text-4xl mb-2">🏞️</span>
+                      <span className="text-xs font-medium text-emerald-200 uppercase tracking-widest">
+                        Sahyadri Landmark
+                      </span>
                     </div>
                   )}
                   {place.location?.name && (
@@ -92,6 +111,18 @@ export default async function PlacesPage() {
                     <p className="mt-2 text-sm text-slate-600 line-clamp-3 leading-relaxed">
                       {place.summary || "Scenic attraction and notable regional point of interest in Nashik District."}
                     </p>
+                    {place.highlights && (
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {place.highlights.slice(0, 2).map((h) => (
+                          <span
+                            key={h}
+                            className="inline-block text-[11px] font-medium bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-md border border-emerald-100"
+                          >
+                            ✓ {h}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
                   <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
@@ -109,26 +140,10 @@ export default async function PlacesPage() {
               </article>
             ))}
           </div>
-        ) : (
-          <div className="text-center py-16 px-4 bg-white rounded-3xl border border-slate-200 shadow-sm max-w-xl mx-auto">
-            <span className="text-4xl mb-4 block">🏞️</span>
-            <h3 className="text-lg font-bold text-slate-900">Curating regional landmarks</h3>
-            <p className="mt-2 text-sm text-slate-500 leading-relaxed">
-              New nature trails, forts, and scenic viewpoints are added regularly through the admin panel.
-            </p>
-            <div className="mt-6">
-              <Link
-                href="/businesses"
-                className="inline-flex items-center justify-center rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 transition"
-              >
-                Browse local businesses
-              </Link>
-            </div>
-          </div>
-        )}
-      </main>
+        </main>
 
-      <PublicFooter />
-    </div>
+        <PublicFooter />
+      </div>
+    </>
   );
 }
