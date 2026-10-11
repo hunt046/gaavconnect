@@ -66,9 +66,8 @@ export default function OpeningHoursPicker({
   onNotesChange,
   showNotes = true,
 }) {
-  const [activePreset, setActivePreset] = useState("");
+  const [, setActivePreset] = useState("");
 
-  // Helper to ensure each day has an array or empty array
   function getDayPeriods(dayKey) {
     const list = value?.[dayKey];
     return Array.isArray(list) ? list : [];
@@ -77,7 +76,6 @@ export default function OpeningHoursPicker({
   function handleDayToggle(dayKey, shouldOpen) {
     const current = { ...(value || {}) };
     if (shouldOpen) {
-      // Default to 09:00 - 21:00 or copy previous day
       const prevDay = WEEK_DAYS.find(([k]) => k !== dayKey && current[k]?.length > 0);
       const template = prevDay && current[prevDay[0]]?.[0]
         ? { ...current[prevDay[0]][0] }
@@ -134,44 +132,44 @@ export default function OpeningHoursPicker({
   }
 
   return (
-    <div className="w-full space-y-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5">
-      {/* Quick Action Presets Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-3">
-        <span className="text-xs font-semibold text-slate-700">Quick Schedules:</span>
-        <div className="flex flex-wrap gap-1.5">
+    <div className="ohp-root">
+      {/* 1. Quick Presets Bar */}
+      <div className="ohp-presets-row">
+        <span className="ohp-presets-label">⚡ Quick Schedules:</span>
+        <div className="ohp-presets-group">
           <button
             type="button"
             onClick={() => applyPreset("standard_mon_sat")}
-            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-emerald-500 hover:bg-emerald-50/50 hover:text-emerald-800 transition"
+            className="ohp-preset-btn"
           >
-            ⚡ Mon–Sat (9 AM–9 PM)
+            Mon–Sat (9 AM–9 PM)
           </button>
           <button
             type="button"
             onClick={() => applyPreset("all_days")}
-            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-emerald-500 hover:bg-emerald-50/50 hover:text-emerald-800 transition"
+            className="ohp-preset-btn"
           >
-            ⚡ Copy Monday to All Days
+            Copy Mon to All Days
           </button>
           <button
             type="button"
             onClick={() => applyPreset("open_247")}
-            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-blue-500 hover:bg-blue-50/50 hover:text-blue-800 transition"
+            className="ohp-preset-btn"
           >
-            🏪 Open 24/7
+            Open 24/7
           </button>
           <button
             type="button"
             onClick={() => applyPreset("clear_all")}
-            className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-rose-600 hover:bg-rose-50 transition"
+            className="ohp-preset-btn reset"
           >
             Reset
           </button>
         </div>
       </div>
 
-      {/* Days Rows */}
-      <div className="space-y-2">
+      {/* 2. Days List: Strict Horizontal Rows */}
+      <div className="ohp-days-list">
         {WEEK_DAYS.map(([dayKey, dayLabel]) => {
           const periods = getDayPeriods(dayKey);
           const isOpen = periods.length > 0;
@@ -182,56 +180,55 @@ export default function OpeningHoursPicker({
           return (
             <div
               key={dayKey}
-              className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl border p-2.5 transition ${
-                isOpen
-                  ? "border-emerald-200/90 bg-white shadow-xs"
-                  : "border-slate-200/70 bg-slate-100/60 opacity-80"
-              }`}
+              className={`ohp-row ${isOpen ? "is-open" : "is-closed"}`}
             >
-              {/* Day Name & Toggle */}
-              <div className="flex items-center gap-3 min-w-[130px]">
-                <label className="flex items-center gap-2 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={isOpen}
-                    onChange={(e) => handleDayToggle(dayKey, e.target.checked)}
-                    className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
-                  />
-                  <span className={`text-sm font-semibold ${isOpen ? "text-slate-900" : "text-slate-500 line-through"}`}>
-                    {dayLabel}
-                  </span>
-                </label>
-              </div>
+              {/* Day Checkbox & Name (Horizontal) */}
+              <label
+                htmlFor={`ohp-chk-${dayKey}`}
+                className="ohp-day-col"
+              >
+                <input
+                  id={`ohp-chk-${dayKey}`}
+                  type="checkbox"
+                  checked={isOpen}
+                  onChange={(e) => handleDayToggle(dayKey, e.target.checked)}
+                  className="ohp-checkbox"
+                />
+                <span className={`ohp-day-name ${isOpen ? "" : "closed"}`}>
+                  {dayLabel}
+                </span>
+              </label>
 
-              {/* Time Pickers or Closed state */}
+              {/* Time Controls (Horizontal) */}
               {isOpen ? (
-                <div className="flex flex-wrap items-center gap-2">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[11px] font-medium text-slate-500 uppercase tracking-wider">From</span>
+                <div className="ohp-times-col">
+                  <div className="ohp-time-pair">
+                    <span className="ohp-time-sublabel">Open</span>
                     <input
                       type="time"
                       value={openTime}
                       disabled={is24h}
                       onChange={(e) => handleTimeChange(dayKey, "open", e.target.value)}
-                      className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800 shadow-2xs outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/10 disabled:opacity-50"
+                      className="ohp-time-input"
                     />
                   </div>
 
-                  <span className="text-xs font-medium text-slate-400">to</span>
+                  <span className="ohp-to-sep">to</span>
 
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[11px] font-medium text-slate-500 uppercase tracking-wider">To</span>
+                  <div className="ohp-time-pair">
+                    <span className="ohp-time-sublabel">Close</span>
                     <input
                       type="time"
                       value={closeTime}
                       disabled={is24h}
                       onChange={(e) => handleTimeChange(dayKey, "close", e.target.value)}
-                      className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800 shadow-2xs outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/10 disabled:opacity-50"
+                      className="ohp-time-input"
                     />
                   </div>
 
                   <button
                     type="button"
+                    title={is24h ? "Revert to standard hours" : "Set open 24 hours"}
                     onClick={() => {
                       if (is24h) {
                         handleTimeChange(dayKey, "open", DEFAULT_OPEN);
@@ -241,26 +238,20 @@ export default function OpeningHoursPicker({
                         handleTimeChange(dayKey, "close", "23:59");
                       }
                     }}
-                    className={`rounded-md px-2 py-1 text-[11px] font-medium transition ${
-                      is24h
-                        ? "bg-blue-600 text-white"
-                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                    }`}
+                    className={`ohp-btn-24h ${is24h ? "active" : ""}`}
                   >
-                    {is24h ? "24 Hours ✓" : "24h"}
+                    {is24h ? "24h ✓" : "24h"}
                   </button>
                 </div>
               ) : (
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1 rounded-md bg-slate-200/70 px-2.5 py-0.5 text-xs font-medium text-slate-600">
-                    Closed
-                  </span>
+                <div className="ohp-times-col closed-state">
+                  <span className="ohp-closed-badge">Closed</span>
                   <button
                     type="button"
                     onClick={() => handleDayToggle(dayKey, true)}
-                    className="text-xs font-medium text-emerald-700 hover:underline"
+                    className="ohp-open-day-btn"
                   >
-                    + Open this day
+                    + Open
                   </button>
                 </div>
               )}
@@ -269,27 +260,25 @@ export default function OpeningHoursPicker({
         })}
       </div>
 
-      {/* Real-Time Formatted Summary */}
-      <div className="rounded-xl border border-emerald-100 bg-emerald-50/60 p-3 text-xs text-emerald-900 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="text-emerald-700 font-bold">🕒 Hours Summary:</span>
-          <span className="font-medium">{formatWeeklySummary(value)}</span>
-        </div>
+      {/* 3. Live Formatted Summary Bar */}
+      <div className="ohp-summary-box">
+        <span style={{ fontWeight: 700, fontSize: "11px" }}>🕒 Schedule:</span>
+        <span style={{ fontWeight: 500, fontSize: "11px" }}>{formatWeeklySummary(value)}</span>
       </div>
 
-      {/* Optional Schedule Notes */}
+      {/* 4. Notes */}
       {showNotes && (
-        <div className="pt-1">
-          <label className="block text-xs font-semibold text-slate-700 mb-1">
+        <div className="ohp-notes-box">
+          <label className="ohp-notes-label">
             Opening Hours Notes (Optional)
           </label>
           <input
             type="text"
             value={notes}
             onChange={(e) => onNotesChange?.(e.target.value)}
-            placeholder="e.g. Lunch break 2:00 PM – 4:00 PM, Open on Public Holidays, etc."
+            placeholder="e.g. Lunch break 2 PM – 4 PM, Open on festival days, etc."
             maxLength={500}
-            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10 placeholder:text-slate-400"
+            className="ohp-notes-input"
           />
         </div>
       )}
