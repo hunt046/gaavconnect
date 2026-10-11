@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
+import { formatTime12 } from "@/components/opening-hours-picker";
 
 const WEEK_DAYS = [
   ["monday", "Monday"],
@@ -12,6 +13,14 @@ const WEEK_DAYS = [
   ["saturday", "Saturday"],
   ["sunday", "Sunday"],
 ];
+
+function formatPeriod(p) {
+  if (!p || !p.open || !p.close) return "";
+  if (p.open === "00:00" && (p.close === "23:59" || p.close === "24:00")) {
+    return "Open 24 Hours";
+  }
+  return `${formatTime12(p.open)} – ${formatTime12(p.close)}`;
+}
 
 function getTodayDayKey() {
   const map = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
@@ -91,6 +100,11 @@ export default function BusinessDetailView({ item, title, description }) {
         )}`;
 
   const todayKey = getTodayDayKey();
+  const todayPeriods = item.openingHours?.weekly?.[todayKey] || [];
+  const todayHoursSummary =
+    todayPeriods.length > 0
+      ? todayPeriods.map(formatPeriod).join(", ")
+      : (hasWeeklyHours(item.openingHours?.weekly) ? "Closed Today" : null);
 
   return (
     <div className="biz-detail-container">
@@ -196,6 +210,16 @@ export default function BusinessDetailView({ item, title, description }) {
                   <polyline points="12 6 12 12 16 14" />
                 </svg>
                 <span>Est. {item.establishedYear}</span>
+              </span>
+            )}
+
+            {todayHoursSummary && (
+              <span className="biz-meta-chip" title="Today's operating hours">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+                <span>Today: {todayHoursSummary}</span>
               </span>
             )}
 
@@ -544,7 +568,7 @@ export default function BusinessDetailView({ item, title, description }) {
                     const isToday = todayKey === dayKey;
                     const hoursText =
                       periods.length > 0
-                        ? periods.map((p) => `${p.open} - ${p.close}`).join(", ")
+                        ? periods.map(formatPeriod).join(", ")
                         : "Closed";
                     return (
                       <div

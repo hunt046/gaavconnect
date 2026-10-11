@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import PublicNavbar from "@/components/public-navbar";
 import PublicFooter from "@/components/public-footer";
+import OpeningHoursPicker, { formatWeeklySummary } from "@/components/opening-hours-picker";
 
 const BUSINESS_TYPES = [
   ["business", "General Local Business"],
@@ -39,6 +40,20 @@ const COMMON_AMENITIES = [
   "Restrooms / Washroom",
 ];
 
+const COMMON_PAYMENTS = [
+  "UPI / Digital Payments (GPay/PhonePe)",
+  "Cash",
+  "Credit / Debit Cards",
+  "Net Banking",
+];
+
+const COMMON_LANGUAGES = [
+  "Marathi",
+  "Hindi",
+  "English",
+  "Gujarati",
+];
+
 const initial = {
   businessName: "",
   tagline: "",
@@ -51,17 +66,32 @@ const initial = {
   addressLine: "",
   contactName: "",
   phone: "",
+  alternatePhone: "",
   whatsapp: "",
   sameAsPhone: true,
   email: "",
   website: "",
   instagram: "",
+  facebook: "",
+  establishedYear: "",
   priceRange: "not_applicable",
   openingHours: "",
+  openingHoursWeekly: {
+    monday: [{ open: "09:00", close: "21:00" }],
+    tuesday: [{ open: "09:00", close: "21:00" }],
+    wednesday: [{ open: "09:00", close: "21:00" }],
+    thursday: [{ open: "09:00", close: "21:00" }],
+    friday: [{ open: "09:00", close: "21:00" }],
+    saturday: [{ open: "09:00", close: "21:00" }],
+    sunday: [],
+  },
+  openingHoursNotes: "",
   coverImageUrl: "",
   description: "",
   services: "",
   amenities: [],
+  paymentMethods: ["UPI / Digital Payments (GPay/PhonePe)", "Cash"],
+  languages: ["Marathi", "Hindi"],
   message: "",
 };
 
@@ -145,6 +175,26 @@ export default function BusinessSubmissionForm() {
     });
   }
 
+  function togglePayment(pm) {
+    setForm((prev) => {
+      const current = prev.paymentMethods || [];
+      const next = current.includes(pm)
+        ? current.filter((p) => p !== pm)
+        : [...current, pm];
+      return { ...prev, paymentMethods: next };
+    });
+  }
+
+  function toggleLanguage(lang) {
+    setForm((prev) => {
+      const current = prev.languages || [];
+      const next = current.includes(lang)
+        ? current.filter((l) => l !== lang)
+        : [...current, lang];
+      return { ...prev, languages: next };
+    });
+  }
+
   async function handlePhotoUpload(e) {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -218,6 +268,7 @@ export default function BusinessSubmissionForm() {
       contactName: form.contactName.trim(),
       email: form.email.trim().toLowerCase(),
       phone: form.phone.trim(),
+      alternatePhone: (form.alternatePhone || "").trim(),
       whatsapp: (form.sameAsPhone ? form.phone : form.whatsapp || "").trim(),
       businessType: form.businessType,
       tagline: form.tagline.trim(),
@@ -235,8 +286,14 @@ export default function BusinessSubmissionForm() {
       amenities: form.amenities,
       website: form.website.trim(),
       instagram: form.instagram.trim(),
+      facebook: (form.facebook || "").trim(),
+      establishedYear: form.establishedYear ? Number(form.establishedYear) : null,
       priceRange: form.priceRange,
-      openingHours: form.openingHours.trim(),
+      openingHours: formatWeeklySummary(form.openingHoursWeekly),
+      openingHoursWeekly: form.openingHoursWeekly,
+      openingHoursNotes: (form.openingHoursNotes || "").trim(),
+      paymentMethods: form.paymentMethods || [],
+      languages: form.languages || [],
       coverImageUrl: form.coverImageUrl.trim(),
       description: finalDescription,
       message: form.message.trim() || finalDescription,
@@ -482,6 +539,18 @@ export default function BusinessSubmissionForm() {
               </span>
             </label>
 
+            <label>
+              Alternate Phone (Optional)
+              <input
+                type="tel"
+                name="alternatePhone"
+                value={form.alternatePhone}
+                onChange={update}
+                maxLength="30"
+                placeholder="+91 98220 54321"
+              />
+            </label>
+
             {/* 3. Online Profiles & Timings */}
             <label>
               Instagram Profile / Handle
@@ -491,6 +560,18 @@ export default function BusinessSubmissionForm() {
                 onChange={update}
                 maxLength="2048"
                 placeholder="e.g. @hotelkalinga or instagram.com/hotelkalinga"
+              />
+            </label>
+
+            <label>
+              Facebook Page Link (Optional)
+              <input
+                type="url"
+                name="facebook"
+                value={form.facebook}
+                onChange={update}
+                maxLength="2048"
+                placeholder="https://facebook.com/yourpage"
               />
             </label>
 
@@ -507,6 +588,19 @@ export default function BusinessSubmissionForm() {
             </label>
 
             <label>
+              Established Year (Optional)
+              <input
+                type="number"
+                name="establishedYear"
+                value={form.establishedYear}
+                onChange={update}
+                min="1800"
+                max={new Date().getFullYear()}
+                placeholder="e.g. 2018"
+              />
+            </label>
+
+            <label>
               Price Range
               <select name="priceRange" value={form.priceRange} onChange={update}>
                 {PRICE_RANGES.map(([val, label]) => (
@@ -517,16 +611,18 @@ export default function BusinessSubmissionForm() {
               </select>
             </label>
 
-            <label>
-              Operating Hours & Days Open
-              <input
-                name="openingHours"
-                value={form.openingHours}
-                onChange={update}
-                maxLength="500"
-                placeholder="e.g. Mon-Sun: 8:00 AM - 11:00 PM, or Closed on Tuesdays"
+            {/* Operating Hours Interactive Day-by-Day Clock Picker */}
+            <div className="form-full" style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+              <span style={{ color: "#254228", fontSize: "11px", fontWeight: 700 }}>
+                Weekly Operating Hours & Schedule (Choose Open/Close Times with Clock)
+              </span>
+              <OpeningHoursPicker
+                value={form.openingHoursWeekly}
+                notes={form.openingHoursNotes}
+                onChange={(weekly) => setForm((p) => ({ ...p, openingHoursWeekly: weekly }))}
+                onNotesChange={(notes) => setForm((p) => ({ ...p, openingHoursNotes: notes }))}
               />
-            </label>
+            </div>
 
             {/* 4. Business Photo / Cover Image */}
             <div className="form-full" style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
@@ -611,6 +707,72 @@ export default function BusinessSubmissionForm() {
                     >
                       {isChecked ? "✓ " : "+ "}
                       {amenity}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 6. Payment Methods */}
+            <div className="form-full" style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+              <span style={{ color: "#516250", fontSize: "10px", fontWeight: 700 }}>
+                Accepted Payment Methods
+              </span>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+                {COMMON_PAYMENTS.map((pm) => {
+                  const isChecked = (form.paymentMethods || []).includes(pm);
+                  return (
+                    <button
+                      key={pm}
+                      type="button"
+                      onClick={() => togglePayment(pm)}
+                      style={{
+                        padding: "6px 12px",
+                        borderRadius: "20px",
+                        border: isChecked ? "1px solid #33593b" : "1px solid #dcdfd8",
+                        background: isChecked ? "#e8efe6" : "#fdfdfa",
+                        color: isChecked ? "#244229" : "#637162",
+                        fontSize: "11px",
+                        fontWeight: isChecked ? 600 : 400,
+                        cursor: "pointer",
+                        transition: "all 0.15s ease",
+                      }}
+                    >
+                      {isChecked ? "✓ " : "+ "}
+                      {pm}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 7. Languages Spoken */}
+            <div className="form-full" style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+              <span style={{ color: "#516250", fontSize: "10px", fontWeight: 700 }}>
+                Languages Spoken by Staff / Host
+              </span>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+                {COMMON_LANGUAGES.map((lang) => {
+                  const isChecked = (form.languages || []).includes(lang);
+                  return (
+                    <button
+                      key={lang}
+                      type="button"
+                      onClick={() => toggleLanguage(lang)}
+                      style={{
+                        padding: "6px 12px",
+                        borderRadius: "20px",
+                        border: isChecked ? "1px solid #33593b" : "1px solid #dcdfd8",
+                        background: isChecked ? "#e8efe6" : "#fdfdfa",
+                        color: isChecked ? "#244229" : "#637162",
+                        fontSize: "11px",
+                        fontWeight: isChecked ? 600 : 400,
+                        cursor: "pointer",
+                        transition: "all 0.15s ease",
+                      }}
+                    >
+                      {isChecked ? "✓ " : "+ "}
+                      {lang}
                     </button>
                   );
                 })}

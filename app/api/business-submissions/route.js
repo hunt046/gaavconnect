@@ -46,13 +46,24 @@ const schema = z.object({
     }).strict().optional().default({}),
     services: z.array(z.string().trim().max(120)).max(50).optional().default([]),
     amenities: z.array(z.string().trim().max(80)).max(50).optional().default([]),
+    alternatePhone: z.string().trim().max(30).optional().default(""),
     website: z.string().trim().max(2048).optional().default("")
         .refine(isHttpUrl, "Website must be a valid HTTP or HTTPS URL."),
     instagram: z.string().trim().max(2048).optional().default(""),
+    facebook: z.string().trim().max(2048).optional().default(""),
     coverImageUrl: z.string().trim().max(2048).optional().default("")
         .refine(isHttpUrl, "Cover image must be a valid HTTP or HTTPS URL."),
     description: z.string().trim().max(10000).optional().default(""),
+    establishedYear: z.number().int().min(1800).max(new Date().getFullYear()).nullable().optional().default(null),
     openingHours: z.string().trim().max(500).optional().default(""),
+    openingHoursWeekly: z.record(z.string(), z.array(z.object({
+        open: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+        close: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+    }))).optional().default({}),
+    openingHoursNotes: z.string().trim().max(500).optional().default(""),
+    paymentMethods: z.array(z.string().trim().max(50)).max(30).optional().default([]),
+    languages: z.array(z.string().trim().max(50)).max(30).optional().default([]),
+    serviceAreas: z.array(z.string().trim().max(120)).max(50).optional().default([]),
     priceRange: z.enum([
         "budget", "moderate", "premium", "luxury", "not_applicable"
     ]).optional().default("not_applicable"),

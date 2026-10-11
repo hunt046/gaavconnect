@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { apiError, apiSuccess } from "@/lib/api/response";
 import { createSignedImageUpload, getCloudinaryConfig } from "@/lib/cloudinary/upload-signature";
-import { enforceSubmissionRateLimit } from "@/lib/auth/rate-limit";
+import { enforceUploadSignatureRateLimit } from "@/lib/auth/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -34,10 +34,10 @@ export async function POST(request) {
     }
 
     try {
-        const rateLimit = await enforceSubmissionRateLimit(request, "upload-signature");
+        const rateLimit = await enforceUploadSignatureRateLimit(request);
         if (rateLimit.limited) {
             return NextResponse.json(
-                { success: false, message: "Too many upload attempts. Please try again later." },
+                { success: false, message: "Too many upload attempts from your network. Please wait a few moments and try again." },
                 { status: 429, headers: { "Retry-After": String(rateLimit.retryAfterSeconds) } }
             );
         }

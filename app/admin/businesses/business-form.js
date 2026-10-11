@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import OpenStreetMapPlaceAutocomplete from "@/components/openstreetmap-place-autocomplete";
+import OpeningHoursPicker from "@/components/opening-hours-picker";
 
 const TYPES = [
     ["business", "General business"],
@@ -167,6 +168,7 @@ function buildInitialForm(business) {
             tiktok: "",
             ...(business?.socialLinks || {}),
         },
+        openingHoursWeekly: business?.openingHours?.weekly || {},
         openingHoursText: weeklyHoursToText(business?.openingHours?.weekly),
         openingHoursNotes: business?.openingHours?.notes || "",
         paymentMethodsText: (business?.paymentMethods || []).join("\n"),
@@ -225,7 +227,9 @@ function toPayload(form) {
         openingHours: {
             timezone: "Asia/Kolkata",
             notes: form.openingHoursNotes.trim(),
-            weekly: parseWeeklyHours(form.openingHoursText),
+            weekly: (form.openingHoursWeekly && Object.keys(form.openingHoursWeekly).length > 0)
+                ? form.openingHoursWeekly
+                : parseWeeklyHours(form.openingHoursText),
         },
         paymentMethods: linesToArray(form.paymentMethodsText),
         languages: linesToArray(form.languagesText),
@@ -786,16 +790,14 @@ export default function BusinessForm({ business, onClose, onSaved }) {
                             ))}
                         </Section>
 
-                        <Section title="Opening hours" description="Use 24-hour HH:mm times. Example: 09:00-13:00, 17:00-21:00. Leave a day empty when closed.">
-                            {DAYS.map(([day, label]) => (
-                                <Field key={day} label={label} hint="Multiple periods can be separated by commas.">
-                                    <input maxLength={300} className={inputClass} value={form.openingHoursText[day] || ""} onChange={(event) => setNested("openingHoursText", day, event.target.value)} placeholder="09:00-18:00" />
-                                </Field>
-                            ))}
+                        <Section title="Opening hours" description="Set daily opening and closing times using the clock picker or quick schedules. Leave unchecked when closed on that day.">
                             <div className="sm:col-span-2">
-                                <Field label="Opening-hours notes">
-                                    <textarea rows={2} maxLength={500} className={`${inputClass} py-3`} value={form.openingHoursNotes} onChange={(event) => setValue("openingHoursNotes", event.target.value)} placeholder="Holiday hours, appointment-only details, etc." />
-                                </Field>
+                                <OpeningHoursPicker
+                                    value={form.openingHoursWeekly}
+                                    notes={form.openingHoursNotes}
+                                    onChange={(weekly) => setValue("openingHoursWeekly", weekly)}
+                                    onNotesChange={(notes) => setValue("openingHoursNotes", notes)}
+                                />
                             </div>
                         </Section>
 

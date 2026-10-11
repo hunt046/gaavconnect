@@ -159,7 +159,7 @@ export async function POST(request, { params }) {
             location: location._id,
             contact: {
                 phone: submission.phone,
-                alternatePhone: "",
+                alternatePhone: submission.alternatePhone || "",
                 whatsapp: submission.whatsapp || "",
                 email: submission.email,
                 website: submission.website || "",
@@ -167,6 +167,7 @@ export async function POST(request, { params }) {
             },
             socialLinks: {
                 instagram: submission.instagram || "",
+                facebook: submission.facebook || "",
             },
             address: {
                 line1: submission.address?.line1 || "",
@@ -176,15 +177,19 @@ export async function POST(request, { params }) {
                 formatted: formattedAddress,
                 country: "India",
             },
+            establishedYear: submission.establishedYear || null,
             openingHours: {
                 timezone: "Asia/Kolkata",
-                weekly: {},
-                notes: submission.openingHours || "",
+                weekly: submission.openingHoursWeekly && typeof submission.openingHoursWeekly === "object"
+                    ? submission.openingHoursWeekly
+                    : {},
+                notes: submission.openingHoursNotes || submission.openingHours || "",
             },
             services: Array.isArray(submission.services) ? submission.services : [],
             amenities: Array.isArray(submission.amenities) ? submission.amenities : [],
-            paymentMethods: [],
-            languages: [],
+            paymentMethods: Array.isArray(submission.paymentMethods) ? submission.paymentMethods : [],
+            languages: Array.isArray(submission.languages) ? submission.languages : [],
+            serviceAreas: Array.isArray(submission.serviceAreas) ? submission.serviceAreas : [],
             priceRange: submission.priceRange || "not_applicable",
             coverImage: submission.coverImageUrl
                 ? { url: submission.coverImageUrl, publicId: "sub-" + submission._id, alt: submission.businessName }

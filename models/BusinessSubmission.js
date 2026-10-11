@@ -33,11 +33,28 @@ const schema = new Schema({
         type: [{ type: String, trim: true, maxlength: 80 }],
         default: [],
     },
+    alternatePhone: { type: String, trim: true, maxlength: 30, default: "" },
     website: { type: String, trim: true, maxlength: 2048, default: "" },
     instagram: { type: String, trim: true, maxlength: 2048, default: "" },
+    facebook: { type: String, trim: true, maxlength: 2048, default: "" },
     coverImageUrl: { type: String, trim: true, maxlength: 2048, default: "" },
     description: { type: String, trim: true, maxlength: 10000, default: "" },
+    establishedYear: { type: Number, default: null },
     openingHours: { type: String, trim: true, maxlength: 500, default: "" },
+    openingHoursWeekly: { type: Schema.Types.Mixed, default: () => ({}) },
+    openingHoursNotes: { type: String, trim: true, maxlength: 500, default: "" },
+    paymentMethods: {
+        type: [{ type: String, trim: true, maxlength: 50 }],
+        default: [],
+    },
+    languages: {
+        type: [{ type: String, trim: true, maxlength: 50 }],
+        default: [],
+    },
+    serviceAreas: {
+        type: [{ type: String, trim: true, maxlength: 120 }],
+        default: [],
+    },
     priceRange: {
         type: String,
         enum: ["budget", "moderate", "premium", "luxury", "not_applicable"],
