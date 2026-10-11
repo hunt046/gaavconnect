@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import PublicNavbar from "@/components/public-navbar";
 import PublicFooter from "@/components/public-footer";
+import BusinessDetailView from "@/components/business-detail-view";
 
 const FALLBACK_GRADIENTS = [
   "linear-gradient(135deg, #edf5eb 0%, #dceadc 100%)",
@@ -515,8 +516,11 @@ export default function PublicDetail({ kind, slug, initialItem = null, initialDa
           </Link>
         </section>
       ) : item ? (
-        <>
-          {/* SaaS Styled Breadcrumb */}
+        isBusiness ? (
+          <BusinessDetailView item={item} title={title} description={description} />
+        ) : (
+          <>
+            {/* SaaS Styled Breadcrumb */}
           <nav className="detail-breadcrumb saas-breadcrumb" aria-label="Breadcrumb">
             <Link href="/" className="crumb-link">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -841,333 +845,7 @@ export default function PublicDetail({ kind, slug, initialItem = null, initialDa
             </div>
           </section>
 
-          {isBusiness ? (
-            <>
-              {item.isSponsored && item.sponsoredTagline && (
-                <div className="sponsored-detail-offer-box">
-                  <div className="sponsored-offer-header">
-                    <span className="sponsored-offer-tag">✨ SPECIAL SPONSORED OFFER</span>
-                    <span className="sponsored-verified-pill">Verified Promotion</span>
-                  </div>
-                  <p className="sponsored-offer-text">{item.sponsoredTagline}</p>
-                </div>
-              )}
-
-              <section className="detail-content-grid">
-                <article className="detail-panel">
-                  <span className="eyebrow">A LITTLE MORE ABOUT THEM</span>
-                  <h2>Good to know</h2>
-                  <p style={{ whiteSpace: "pre-wrap" }}>{description}</p>
-
-                  {/* Services & Specialties */}
-                  {item.services?.length > 0 && (
-                    <div style={{ marginTop: "24px" }}>
-                      <h3>Services & Specialties</h3>
-                      <div className="detail-tags">
-                        {item.services.map((s, i) => (
-                          <span key={i}>
-                            {typeof s === "string" ? s : s.name || s.title || "Service"}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Amenities & Facilities */}
-                  {item.amenities?.length > 0 && (
-                    <div style={{ marginTop: "24px" }}>
-                      <h3>Amenities & Facilities</h3>
-                      <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "10px" }}>
-                        {item.amenities.map((a, i) => (
-                          <span
-                            key={i}
-                            style={{
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: "6px",
-                              padding: "6px 12px",
-                              borderRadius: "20px",
-                              background: "#edf5eb",
-                              border: "1px solid #d4e5d1",
-                              color: "#284b2e",
-                              fontSize: "12px",
-                              fontWeight: 600,
-                            }}
-                          >
-                            <span style={{ color: "#22c55e" }}>✓</span>
-                            <span>{a}</span>
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Accepted Payment Methods & Languages */}
-                  {(item.paymentMethods?.length > 0 || item.languages?.length > 0) && (
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "16px", marginTop: "24px" }}>
-                      {item.paymentMethods?.length > 0 && (
-                        <div>
-                          <h4 style={{ fontSize: "12px", fontWeight: 700, color: "#374151", marginBottom: "8px" }}>Payment Modes</h4>
-                          <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-                            {item.paymentMethods.map((pm, i) => (
-                              <span key={i} style={{ padding: "4px 10px", background: "#f3f4f6", borderRadius: "6px", fontSize: "11px", color: "#374151" }}>
-                                💳 {pm}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                      {item.languages?.length > 0 && (
-                        <div>
-                          <h4 style={{ fontSize: "12px", fontWeight: 700, color: "#374151", marginBottom: "8px" }}>Languages Spoken</h4>
-                          <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-                            {item.languages.map((l, i) => (
-                              <span key={i} style={{ padding: "4px 10px", background: "#f3f4f6", borderRadius: "6px", fontSize: "11px", color: "#374151" }}>
-                                🗣️ {l}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Service Areas */}
-                  {item.serviceAreas?.length > 0 && (
-                    <div style={{ marginTop: "24px" }}>
-                      <h3>Service Coverage Areas</h3>
-                      <p style={{ color: "#4b5563", fontSize: "13px", marginTop: "4px" }}>
-                        Serving customers across {item.serviceAreas.join(", ")}.
-                      </p>
-                    </div>
-                  )}
-
-                  {/* Physical Address */}
-                  {item.address && (
-                    <div style={{ marginTop: "24px" }}>
-                      <h3>Physical Location</h3>
-                      <p>
-                        {[
-                          item.address?.line1,
-                          item.address?.line2,
-                          item.address?.area,
-                          item.address?.city,
-                          item.address?.state,
-                          item.address?.postalCode,
-                        ]
-                          .filter(Boolean)
-                          .join(", ")}
-                      </p>
-                    </div>
-                  )}
-
-                  {/* Operating Hours Timetable */}
-                  {(hasWeeklyHours(item.openingHours?.weekly) || item.openingHours?.notes) && (
-                    <div style={{ marginTop: "28px", borderTop: "1px solid #e5e7eb", paddingTop: "20px" }}>
-                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "12px" }}>
-                        <h3 style={{ margin: 0 }}>Operating Hours</h3>
-                        <span style={{ fontSize: "11px", color: "#6b7280" }}>{item.openingHours?.timezone || "Asia/Kolkata"}</span>
-                      </div>
-
-                      {hasWeeklyHours(item.openingHours?.weekly) && (
-                        <div style={{ borderRadius: "10px", border: "1px solid #e5e7eb", overflow: "hidden", background: "#fafafa" }}>
-                          {WEEK_DAYS.map(([dayKey, dayLabel]) => {
-                            const periods = item.openingHours?.weekly?.[dayKey] || [];
-                            const isToday = getTodayDayKey() === dayKey;
-                            const hoursText = periods.length > 0
-                              ? periods.map((p) => `${p.open} - ${p.close}`).join(", ")
-                              : "Closed";
-                            return (
-                              <div
-                                key={dayKey}
-                                style={{
-                                  display: "flex",
-                                  alignItems: "center",
-                                  justifyContent: "space-between",
-                                  padding: "9px 14px",
-                                  borderBottom: "1px solid #f3f4f6",
-                                  background: isToday ? "#edf7ed" : "transparent",
-                                  fontWeight: isToday ? 600 : 400,
-                                }}
-                              >
-                                <span style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", color: isToday ? "#1b4322" : "#374151" }}>
-                                  {isToday && <span style={{ width: "7px", height: "7px", borderRadius: "50%", background: "#22c55e" }} />}
-                                  {dayLabel} {isToday && "(Today)"}
-                                </span>
-                                <span style={{ fontSize: "12px", color: hoursText === "Closed" ? "#9ca3af" : isToday ? "#1b4322" : "#111827" }}>
-                                  {hoursText}
-                                </span>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
-
-                      {item.openingHours?.notes && (
-                        <p style={{ marginTop: "10px", fontSize: "12px", color: "#6b7280", fontStyle: "italic" }}>
-                          ℹ️ {item.openingHours.notes}
-                        </p>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Social Profiles */}
-                  {hasSocialLinks(item.socialLinks) && (
-                    <div style={{ marginTop: "28px", borderTop: "1px solid #e5e7eb", paddingTop: "20px" }}>
-                      <h3 style={{ marginBottom: "12px" }}>Follow & Connect</h3>
-                      <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
-                        {item.socialLinks?.instagram && (
-                          <a
-                            href={item.socialLinks.instagram.startsWith("http") ? item.socialLinks.instagram : `https://instagram.com/${item.socialLinks.instagram.replace(/^@/, "")}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            style={{ display: "inline-flex", alignItems: "center", gap: "6px", padding: "8px 14px", borderRadius: "8px", background: "#fdf2f8", border: "1px solid #fbcfe8", color: "#be185d", fontSize: "12px", fontWeight: 600, textDecoration: "none" }}
-                          >
-                            <span>📸 Instagram</span>
-                          </a>
-                        )}
-                        {item.socialLinks?.facebook && (
-                          <a
-                            href={item.socialLinks.facebook}
-                            target="_blank"
-                            rel="noreferrer"
-                            style={{ display: "inline-flex", alignItems: "center", gap: "6px", padding: "8px 14px", borderRadius: "8px", background: "#eff6ff", border: "1px solid #bfdbfe", color: "#1d4ed8", fontSize: "12px", fontWeight: 600, textDecoration: "none" }}
-                          >
-                            <span>📘 Facebook</span>
-                          </a>
-                        )}
-                        {item.socialLinks?.youtube && (
-                          <a
-                            href={item.socialLinks.youtube}
-                            target="_blank"
-                            rel="noreferrer"
-                            style={{ display: "inline-flex", alignItems: "center", gap: "6px", padding: "8px 14px", borderRadius: "8px", background: "#fef2f2", border: "1px solid #fecaca", color: "#b91c1c", fontSize: "12px", fontWeight: 600, textDecoration: "none" }}
-                          >
-                            <span>▶️ YouTube</span>
-                          </a>
-                        )}
-                        {item.socialLinks?.x && (
-                          <a
-                            href={item.socialLinks.x}
-                            target="_blank"
-                            rel="noreferrer"
-                            style={{ display: "inline-flex", alignItems: "center", gap: "6px", padding: "8px 14px", borderRadius: "8px", background: "#f3f4f6", border: "1px solid #e5e7eb", color: "#111827", fontSize: "12px", fontWeight: 600, textDecoration: "none" }}
-                          >
-                            <span>𝕏 Twitter</span>
-                          </a>
-                        )}
-                        {item.socialLinks?.linkedin && (
-                          <a
-                            href={item.socialLinks.linkedin}
-                            target="_blank"
-                            rel="noreferrer"
-                            style={{ display: "inline-flex", alignItems: "center", gap: "6px", padding: "8px 14px", borderRadius: "8px", background: "#f0fdfa", border: "1px solid #ccfbf1", color: "#0f766e", fontSize: "12px", fontWeight: 600, textDecoration: "none" }}
-                          >
-                            <span>💼 LinkedIn</span>
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </article>
-
-                <aside className="detail-panel detail-contact">
-                  <span className="eyebrow">MAKE A CONNECTION</span>
-                  <h2>Ready to reach out?</h2>
-                  <p>Contact the business directly to confirm services, availability and details.</p>
-                  {item.contact?.phone && (
-                    <a href={`tel:${item.contact.phone.replace(/[^+\d]/g, "")}`} style={{ fontWeight: 600 }}>
-                      ☎ Call: {item.contact.phone}
-                    </a>
-                  )}
-                  {item.contact?.alternatePhone && (
-                    <a href={`tel:${item.contact.alternatePhone.replace(/[^+\d]/g, "")}`}>
-                      📞 Alt: {item.contact.alternatePhone}
-                    </a>
-                  )}
-                  {item.contact?.whatsapp && (
-                    <a
-                      href={`https://wa.me/${item.contact.whatsapp.replace(/\D/g, "")}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      style={{ color: "#15803d", fontWeight: 600 }}
-                    >
-                      💬 WhatsApp: {item.contact.whatsapp}
-                    </a>
-                  )}
-                  {item.contact?.email && <a href={`mailto:${item.contact.email}`}>✉ {item.contact.email}</a>}
-                  {item.contact?.website && (
-                    <a href={item.contact.website} target="_blank" rel="noreferrer">
-                      🌐 Visit Website ↗
-                    </a>
-                  )}
-                  {item.address?.city && (
-                    <p style={{ marginTop: "12px", fontSize: "13px" }}>
-                      ⌖ {[item.address.line1, item.address.area, item.address.city, item.address.postalCode].filter(Boolean).join(", ")}
-                    </p>
-                  )}
-                  {(Number.isFinite(item.coordinates?.latitude) &&
-                    Number.isFinite(item.coordinates?.longitude)) ||
-                  item.address?.formatted ? (
-                    <a
-                      className="detail-primary"
-                      style={{ marginTop: "12px", textAlign: "center" }}
-                      target="_blank"
-                      rel="noreferrer"
-                      href={
-                        Number.isFinite(item.coordinates?.latitude) &&
-                        Number.isFinite(item.coordinates?.longitude)
-                          ? `https://www.google.com/maps/dir/?api=1&destination=${item.coordinates.latitude},${item.coordinates.longitude}`
-                          : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                              item.address.formatted
-                            )}`
-                      }
-                    >
-                      📍 Get directions on Google Maps ↗
-                    </a>
-                  ) : null}
-                  <Link className="detail-secondary" href="/businesses">
-                    Explore more businesses →
-                  </Link>
-                </aside>
-              </section>
-
-              {galleryImages.length > 0 && (
-                <section className="business-gallery">
-                  <div className="business-gallery-heading">
-                    <div>
-                      <span className="eyebrow">A CLOSER LOOK</span>
-                      <h2>Inside {title}</h2>
-                      <p>Photos shared for this business listing.</p>
-                    </div>
-                    <span>
-                      {galleryImages.length} {galleryImages.length === 1 ? "photo" : "photos"}
-                    </span>
-                  </div>
-                  <div className="business-gallery-grid">
-                    {galleryImages.map((entry, index) => (
-                      <button
-                        className="business-gallery-item"
-                        type="button"
-                        key={entry.publicId || entry.url}
-                        onClick={() => setActiveGalleryImage(entry)}
-                        aria-label={`View photo ${index + 1} of ${title}`}
-                      >
-                        <img
-                          src={entry.url}
-                          alt={entry.alt || `${title} photo ${index + 1}`}
-                          loading="lazy"
-                        />
-                        <span aria-hidden="true">↗</span>
-                      </button>
-                    ))}
-                  </div>
-                </section>
-              )}
-            </>
-          ) : (
-            <>
-              {/* Subcategories Section */}
+          {/* Subcategories Section */}
               {children.length > 0 && (
                 <section className="saas-subcategories-section">
                   <div className="section-heading">
@@ -1277,9 +955,8 @@ export default function PublicDetail({ kind, slug, initialItem = null, initialDa
                 )}
               </section>
             </>
-          )}
-        </>
-      ) : null}
+          )
+        ) : null}
 
       {activeGalleryImage && (
         <div

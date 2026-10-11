@@ -1,6 +1,11 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useSyncExternalStore } from "react";
+
+const emptySubscribe = () => () => {};
+function useIsClient() {
+    return useSyncExternalStore(emptySubscribe, () => true, () => false);
+}
 
 const PHASES = [
     {
@@ -21,7 +26,7 @@ const PHASES = [
 ];
 
 export default function EntryIntroSplash() {
-    const [mounted, setMounted] = useState(false);
+    const isClient = useIsClient();
     const [visible, setVisible] = useState(false);
     const [phaseIndex, setPhaseIndex] = useState(0);
     const [isExiting, setIsExiting] = useState(false);
@@ -39,8 +44,6 @@ export default function EntryIntroSplash() {
     }, []);
 
     useEffect(() => {
-        setMounted(true);
-
         try {
             const hasSeen = sessionStorage.getItem("gc_entry_intro_seen");
             if (hasSeen === "true") {
@@ -51,7 +54,9 @@ export default function EntryIntroSplash() {
         }
 
         // Show the intro
-        setVisible(true);
+        const showTimer = setTimeout(() => {
+            setVisible(true);
+        }, 0);
 
         // Sequence timing
         const t1 = setTimeout(() => setPhaseIndex(1), 750);
@@ -59,13 +64,14 @@ export default function EntryIntroSplash() {
         const t3 = setTimeout(() => finishIntro(), 2350);
 
         return () => {
+            clearTimeout(showTimer);
             clearTimeout(t1);
             clearTimeout(t2);
             clearTimeout(t3);
         };
     }, [finishIntro]);
 
-    if (!mounted || !visible) return null;
+    if (!isClient || !visible) return null;
 
     const currentPhase = PHASES[phaseIndex] || PHASES[0];
 
