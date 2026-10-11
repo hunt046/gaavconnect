@@ -117,6 +117,13 @@ export default async function RootLayout({ children }) {
 
   return (
     <html lang="en-IN">
+      <head>
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7496074987670410"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body>
         <script
           type="application/ld+json"
