@@ -355,10 +355,11 @@ function SectionHeading({ eyebrow, title, description, href, linkLabel = "Explor
 export default function PublicHome({ initialData = null, platformMetrics = null }) {
   const metrics = useMemo(() => {
     return {
-      lifetimeViews: platformMetrics?.lifetimeViews || 42850,
-      lifetimeSearches: platformMetrics?.lifetimeSearches || 18420,
-      lifetimeInquiries: platformMetrics?.lifetimeInquiries || 3680,
+      lifetimeViews: platformMetrics?.lifetimeViews ?? 12500,
+      lifetimeSearches: platformMetrics?.lifetimeSearches ?? 4200,
+      lifetimeInquiries: platformMetrics?.lifetimeInquiries ?? 850,
       publishedBusinesses: platformMetrics?.publishedBusinesses || 150,
+      isVisible: platformMetrics?.isVisible !== false,
     };
   }, [platformMetrics]);
 
@@ -620,23 +621,25 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
           </div>
 
           {/* Hero Lifetime Social Proof Pill */}
-          <div className="home-hero-metrics-pill" title="Verified lifetime reach across Nashik District">
-            <span className="live-pulse-dot" aria-hidden="true" />
-            <span className="metrics-pill-highlight">
-              {Number(metrics.lifetimeViews).toLocaleString()}+
-            </span>
-            <span className="metrics-pill-text">Lifetime Views</span>
-            <span className="proof-dot">·</span>
-            <span className="metrics-pill-highlight">
-              {Number(metrics.lifetimeSearches).toLocaleString()}+
-            </span>
-            <span className="metrics-pill-text">Searches Handled</span>
-            <span className="proof-dot">·</span>
-            <span className="metrics-pill-highlight">
-              {Number(metrics.publishedBusinesses).toLocaleString()}+
-            </span>
-            <span className="metrics-pill-text">Verified Businesses</span>
-          </div>
+          {metrics.isVisible && (
+            <div className="home-hero-metrics-pill" title="Verified lifetime reach across Nashik District">
+              <span className="live-pulse-dot" aria-hidden="true" />
+              <span className="metrics-pill-highlight">
+                {Number(metrics.lifetimeViews).toLocaleString()}+
+              </span>
+              <span className="metrics-pill-text">Lifetime Views</span>
+              <span className="proof-dot">·</span>
+              <span className="metrics-pill-highlight">
+                {Number(metrics.lifetimeSearches).toLocaleString()}+
+              </span>
+              <span className="metrics-pill-text">Searches Handled</span>
+              <span className="proof-dot">·</span>
+              <span className="metrics-pill-highlight">
+                {Number(metrics.publishedBusinesses).toLocaleString()}+
+              </span>
+              <span className="metrics-pill-text">Verified Businesses</span>
+            </div>
+          )}
 
           {/* Clean Subtle Proof Strip */}
           <div className="home-hero-proof-strip">
@@ -684,76 +687,78 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
       </section>
 
       {/* Platform Lifetime Social Proof & Trust Counter */}
-      <section className="platform-impact-showcase" aria-label="Platform Impact and Community Trust">
-        <div className="impact-showcase-container">
-          <div className="impact-showcase-header">
-            <div className="impact-live-pill">
-              <span className="live-pulse-dot" aria-hidden="true" />
-              <span>LIVE COMMUNITY REACH · NASHIK DISTRICT</span>
+      {metrics.isVisible && (
+        <section className="platform-impact-showcase" aria-label="Platform Impact and Community Trust">
+          <div className="impact-showcase-container">
+            <div className="impact-showcase-header">
+              <div className="impact-live-pill">
+                <span className="live-pulse-dot" aria-hidden="true" />
+                <span>LIVE COMMUNITY REACH · NASHIK DISTRICT</span>
+              </div>
+              <h2 className="impact-showcase-title">
+                Trusted by <em>Thousands</em> Across Ghoti, Igatpuri &amp; Nashik
+              </h2>
+              <p className="impact-showcase-sub">
+                Real-time platform activity connecting locals, travelers, and commuters with verified neighborhood businesses and everyday services.
+              </p>
             </div>
-            <h2 className="impact-showcase-title">
-              Trusted by <em>Thousands</em> Across Ghoti, Igatpuri &amp; Nashik
-            </h2>
-            <p className="impact-showcase-sub">
-              Real-time platform activity connecting locals, travelers, and commuters with verified neighborhood businesses and everyday services.
-            </p>
+
+            <div className="impact-stats-grid">
+              <div className="impact-stat-card impact-card-highlight">
+                <div className="impact-stat-icon-wrap icon-views">
+                  <HomeIcon name="eye" size={22} />
+                </div>
+                <div className="impact-stat-number">
+                  {Number(metrics.lifetimeViews).toLocaleString()}+
+                </div>
+                <div className="impact-stat-label">Lifetime Platform Views</div>
+                <p className="impact-stat-desc">
+                  Verified visits across local shop listings, highway dhabas &amp; guides
+                </p>
+              </div>
+
+              <div className="impact-stat-card">
+                <div className="impact-stat-icon-wrap icon-searches">
+                  <HomeIcon name="search" size={22} />
+                </div>
+                <div className="impact-stat-number">
+                  {Number(metrics.lifetimeSearches).toLocaleString()}+
+                </div>
+                <div className="impact-stat-label">Local Searches Conducted</div>
+                <p className="impact-stat-desc">
+                  Direct discovery queries across Ghoti, Igatpuri, Sinnar &amp; Nashik
+                </p>
+              </div>
+
+              <div className="impact-stat-card">
+                <div className="impact-stat-icon-wrap icon-businesses">
+                  <HomeIcon name="store" size={22} />
+                </div>
+                <div className="impact-stat-number">
+                  {Number(metrics.publishedBusinesses).toLocaleString()}+
+                </div>
+                <div className="impact-stat-label">Verified Local Businesses</div>
+                <p className="impact-stat-desc">
+                  Active registered businesses, service specialists &amp; stays
+                </p>
+              </div>
+
+              <div className="impact-stat-card">
+                <div className="impact-stat-icon-wrap icon-inquiries">
+                  <HomeIcon name="phone" size={22} />
+                </div>
+                <div className="impact-stat-number">
+                  {Number(metrics.lifetimeInquiries).toLocaleString()}+
+                </div>
+                <div className="impact-stat-label">Customer Inquiries</div>
+                <p className="impact-stat-desc">
+                  Direct phone calls &amp; WhatsApp inquiries connected with owners
+                </p>
+              </div>
+            </div>
           </div>
-
-          <div className="impact-stats-grid">
-            <div className="impact-stat-card impact-card-highlight">
-              <div className="impact-stat-icon-wrap icon-views">
-                <HomeIcon name="eye" size={22} />
-              </div>
-              <div className="impact-stat-number">
-                {Number(metrics.lifetimeViews).toLocaleString()}+
-              </div>
-              <div className="impact-stat-label">Lifetime Platform Views</div>
-              <p className="impact-stat-desc">
-                Verified visits across local shop listings, highway dhabas &amp; guides
-              </p>
-            </div>
-
-            <div className="impact-stat-card">
-              <div className="impact-stat-icon-wrap icon-searches">
-                <HomeIcon name="search" size={22} />
-              </div>
-              <div className="impact-stat-number">
-                {Number(metrics.lifetimeSearches).toLocaleString()}+
-              </div>
-              <div className="impact-stat-label">Local Searches Conducted</div>
-              <p className="impact-stat-desc">
-                Direct discovery queries across Ghoti, Igatpuri, Sinnar &amp; Nashik
-              </p>
-            </div>
-
-            <div className="impact-stat-card">
-              <div className="impact-stat-icon-wrap icon-businesses">
-                <HomeIcon name="store" size={22} />
-              </div>
-              <div className="impact-stat-number">
-                {Number(metrics.publishedBusinesses).toLocaleString()}+
-              </div>
-              <div className="impact-stat-label">Verified Local Businesses</div>
-              <p className="impact-stat-desc">
-                Active registered businesses, service specialists &amp; stays
-              </p>
-            </div>
-
-            <div className="impact-stat-card">
-              <div className="impact-stat-icon-wrap icon-inquiries">
-                <HomeIcon name="phone" size={22} />
-              </div>
-              <div className="impact-stat-number">
-                {Number(metrics.lifetimeInquiries).toLocaleString()}+
-              </div>
-              <div className="impact-stat-label">Customer Inquiries</div>
-              <p className="impact-stat-desc">
-                Direct phone calls &amp; WhatsApp inquiries connected with owners
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Categories Section with Clean SVG Icon Badges (Fixed text overflow) */}
       <section className="content-section category-section" id="categories">

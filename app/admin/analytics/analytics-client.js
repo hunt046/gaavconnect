@@ -295,6 +295,19 @@ export default function AnalyticsClient({ user }) {
     const [techInsights, setTechInsights] = useState(null);
     const [gscStatus, setGscStatus] = useState(null);
 
+    // Platform Lifetime Social Proof Metrics
+    const [platformMetrics, setPlatformMetrics] = useState(null);
+    const [savingMetrics, setSavingMetrics] = useState(false);
+    const [metricsSuccessMsg, setMetricsSuccessMsg] = useState("");
+    const [metricsErrorMsg, setMetricsErrorMsg] = useState("");
+    const [metricsForm, setMetricsForm] = useState({
+        mode: "baseline_plus_real",
+        baselineViews: 12500,
+        baselineSearches: 4200,
+        baselineInquiries: 850,
+        isVisible: true,
+    });
+
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [lastRefreshed, setLastRefreshed] = useState("");
@@ -349,6 +362,74 @@ export default function AnalyticsClient({ user }) {
         }
     }, [range, startDate, endDate, pageTypeFilter]);
 
+    const fetchPlatformMetrics = useCallback(async () => {
+        try {
+            const res = await fetch("/api/admin/metrics/platform");
+            const data = await res.json();
+            if (res.ok && data.success && data.data) {
+                setPlatformMetrics(data.data);
+                setMetricsForm({
+                    mode: data.data.mode || "baseline_plus_real",
+                    baselineViews: data.data.baselineViews ?? 12500,
+                    baselineSearches: data.data.baselineSearches ?? 4200,
+                    baselineInquiries: data.data.baselineInquiries ?? 850,
+                    isVisible: data.data.isVisible !== false,
+                });
+            }
+        } catch (e) {
+            console.error("Failed to fetch platform metrics:", e);
+        }
+    }, []);
+
+    const handleSaveMetrics = async (e) => {
+        if (e) e.preventDefault();
+        setSavingMetrics(true);
+        setMetricsSuccessMsg("");
+        setMetricsErrorMsg("");
+        try {
+            const res = await fetch("/api/admin/metrics/platform", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(metricsForm),
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                throw new Error(data.message || "Failed to update metrics");
+            }
+            setPlatformMetrics(data.data);
+            setMetricsSuccessMsg(data.message || "Metrics updated successfully! Public cache purged.");
+            setTimeout(() => setMetricsSuccessMsg(""), 6000);
+        } catch (err) {
+            setMetricsErrorMsg(err.message || "Failed to save metrics");
+        } finally {
+            setSavingMetrics(false);
+        }
+    };
+
+    const handleSyncMetrics = async () => {
+        setSavingMetrics(true);
+        setMetricsSuccessMsg("");
+        setMetricsErrorMsg("");
+        try {
+            const res = await fetch("/api/admin/metrics/platform", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "sync" }),
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                throw new Error(data.message || "Failed to sync metrics");
+            }
+            setPlatformMetrics(data.data);
+            setMetricsSuccessMsg("Real views, searches & inquiries synchronized directly from database event logs!");
+            setTimeout(() => setMetricsSuccessMsg(""), 6000);
+        } catch (err) {
+            setMetricsErrorMsg(err.message || "Failed to sync metrics");
+        } finally {
+            setSavingMetrics(false);
+        }
+    };
+
     // Initial load and on filter changes
     useEffect(() => {
         let cancelled = false;
@@ -356,13 +437,14 @@ export default function AnalyticsClient({ user }) {
         queueMicrotask(() => {
             if (!cancelled) {
                 fetchData();
+                fetchPlatformMetrics();
             }
         });
 
         return () => {
             cancelled = true;
         };
-    }, [fetchData]);
+    }, [fetchData, fetchPlatformMetrics]);
 
     // Live real-time polling every 25 seconds
     useEffect(() => {
@@ -623,6 +705,23 @@ export default function AnalyticsClient({ user }) {
                     }`}
                 >
                     Google Search Console
+                </button>
+                <button
+                    type="button"
+                    onClick={() => {
+                        setActiveTab("social_proof");
+                        fetchPlatformMetrics();
+                    }}
+                    className={`flex items-center gap-2 border-b-2 px-5 py-3 text-xs font-bold transition ${
+                        activeTab === "social_proof"
+                            ? "border-blue-600 text-blue-700"
+                            : "border-transparent text-slate-500 hover:text-slate-800"
+                    }`}
+                >
+                    <span>Social Proof &amp; Lifetime Views</span>
+                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+                        Public Counter
+                    </span>
                 </button>
             </div>
 
@@ -1089,6 +1188,337 @@ export default function AnalyticsClient({ user }) {
                             </ol>
                         </div>
                     </div>
+                </div>
+            )}
+
+            {/* TAB 5: SOCIAL PROOF & LIFETIME VIEWS CONTROL */}
+            {activeTab === "social_proof" && (
+                <div className="max-w-5xl space-y-6">
+                    {/* Status Feedback Banners */}
+                    {metricsSuccessMsg && (
+                        <div className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-semibold text-emerald-800 shadow-sm">
+                            <span className="text-base">✓</span>
+                            <span>{metricsSuccessMsg}</span>
+                        </div>
+                    )}
+                    {metricsErrorMsg && (
+                        <div className="flex items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs font-semibold text-rose-800 shadow-sm">
+                            <span className="text-base">⚠</span>
+                            <span>{metricsErrorMsg}</span>
+                        </div>
+                    )}
+
+                    {/* Section Header Card */}
+                    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div>
+                                <div className="flex items-center gap-2">
+                                    <h2 className="text-base font-extrabold text-slate-900">
+                                        Platform Lifetime Views &amp; Social Proof Control
+                                    </h2>
+                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
+                                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                        Live Production Counter
+                                    </span>
+                                </div>
+                                <p className="mt-1 text-xs text-slate-500">
+                                    Manage public trust metrics shown on the homepage. Combine authentic real traffic tracking with an optional baseline offset.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={handleSyncMetrics}
+                                disabled={savingMetrics}
+                                className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-100 disabled:opacity-60"
+                                title="Recalculate real views, searches, and inquiries directly from analytics event collection"
+                            >
+                                <span>↻ Recalculate from Event Logs</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <form onSubmit={handleSaveMetrics} className="space-y-6">
+                        {/* Display Mode Selection */}
+                        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                                1. Display Strategy &amp; Calculation Mode
+                            </h3>
+                            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                                <label
+                                    className={`relative flex cursor-pointer flex-col rounded-xl border p-4 transition ${
+                                        metricsForm.mode === "baseline_plus_real"
+                                            ? "border-blue-600 bg-blue-50/40 ring-1 ring-blue-600"
+                                            : "border-slate-200 hover:border-slate-300"
+                                    }`}
+                                >
+                                    <div className="flex items-center gap-2">
+                                        <input
+                                            type="radio"
+                                            name="metricsMode"
+                                            value="baseline_plus_real"
+                                            checked={metricsForm.mode === "baseline_plus_real"}
+                                            onChange={() =>
+                                                setMetricsForm((prev) => ({ ...prev, mode: "baseline_plus_real" }))
+                                            }
+                                            className="h-4 w-4 text-blue-600"
+                                        />
+                                        <span className="text-xs font-bold text-slate-900">
+                                            Baseline Offset + Real Views (Recommended)
+                                        </span>
+                                    </div>
+                                    <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
+                                        Displays <strong>Configured Baseline + Real Organic Views</strong>. Perfect for initial launch social proof so local merchants and visitors immediately trust the platform, while every single real visitor organically grows the counter.
+                                    </p>
+                                </label>
+
+                                <label
+                                    className={`relative flex cursor-pointer flex-col rounded-xl border p-4 transition ${
+                                        metricsForm.mode === "pure_real"
+                                            ? "border-blue-600 bg-blue-50/40 ring-1 ring-blue-600"
+                                            : "border-slate-200 hover:border-slate-300"
+                                    }`}
+                                >
+                                    <div className="flex items-center gap-2">
+                                        <input
+                                            type="radio"
+                                            name="metricsMode"
+                                            value="pure_real"
+                                            checked={metricsForm.mode === "pure_real"}
+                                            onChange={() =>
+                                                setMetricsForm((prev) => ({ ...prev, mode: "pure_real" }))
+                                            }
+                                            className="h-4 w-4 text-blue-600"
+                                        />
+                                        <span className="text-xs font-bold text-slate-900">
+                                            100% Pure Real Data Only
+                                        </span>
+                                    </div>
+                                    <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
+                                        Displays <strong>strictly real recorded views</strong> from user activity. Baseline offsets are ignored completely. The numbers will grow strictly from organic visits.
+                                    </p>
+                                </label>
+                            </div>
+
+                            {/* Public Visibility Toggle */}
+                            <div className="mt-6 flex items-center justify-between rounded-xl bg-slate-50 p-4">
+                                <div>
+                                    <span className="text-xs font-bold text-slate-800">
+                                        Show on Public Homepage
+                                    </span>
+                                    <p className="text-[11px] text-slate-500">
+                                        When enabled, the social proof pill beneath search and the platform impact showcase section appear on the public homepage.
+                                    </p>
+                                </div>
+                                <label className="relative inline-flex cursor-pointer items-center">
+                                    <input
+                                        type="checkbox"
+                                        checked={metricsForm.isVisible}
+                                        onChange={(e) =>
+                                            setMetricsForm((prev) => ({ ...prev, isVisible: e.target.checked }))
+                                        }
+                                        className="h-5 w-5 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                                    />
+                                </label>
+                            </div>
+                        </div>
+
+                        {/* Baseline & Real Breakdown Cards */}
+                        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                                2. Metric Values &amp; Real Counts Breakdown
+                            </h3>
+                            <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                                {/* CARD 1: LIFETIME PLATFORM VIEWS */}
+                                <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-xs font-bold text-slate-700">👁️ Lifetime Views</span>
+                                        <span className="rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                                            Real: {formatNumber(platformMetrics?.realViews || 0)}
+                                        </span>
+                                    </div>
+                                    <div className="mt-3">
+                                        <label className="text-[11px] font-medium text-slate-500">
+                                            Baseline Offset:
+                                        </label>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            step="1"
+                                            disabled={metricsForm.mode === "pure_real"}
+                                            value={metricsForm.baselineViews}
+                                            onChange={(e) =>
+                                                setMetricsForm((prev) => ({
+                                                    ...prev,
+                                                    baselineViews: Math.max(0, parseInt(e.target.value, 10) || 0),
+                                                }))
+                                            }
+                                            className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none disabled:bg-slate-100 disabled:text-slate-400"
+                                        />
+                                    </div>
+                                    <div className="mt-3 border-t border-slate-200 pt-2 flex items-center justify-between">
+                                        <span className="text-[11px] font-medium text-slate-500">Public Display:</span>
+                                        <span className="text-sm font-extrabold text-slate-900">
+                                            {formatNumber(
+                                                metricsForm.mode === "pure_real"
+                                                    ? (platformMetrics?.realViews || 0)
+                                                    : (metricsForm.baselineViews + (platformMetrics?.realViews || 0))
+                                            )}+
+                                        </span>
+                                    </div>
+                                </div>
+
+                                {/* CARD 2: LOCAL SEARCHES */}
+                                <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-xs font-bold text-slate-700">🔍 Local Searches</span>
+                                        <span className="rounded bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-800">
+                                            Real: {formatNumber(platformMetrics?.realSearches || 0)}
+                                        </span>
+                                    </div>
+                                    <div className="mt-3">
+                                        <label className="text-[11px] font-medium text-slate-500">
+                                            Baseline Offset:
+                                        </label>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            step="1"
+                                            disabled={metricsForm.mode === "pure_real"}
+                                            value={metricsForm.baselineSearches}
+                                            onChange={(e) =>
+                                                setMetricsForm((prev) => ({
+                                                    ...prev,
+                                                    baselineSearches: Math.max(0, parseInt(e.target.value, 10) || 0),
+                                                }))
+                                            }
+                                            className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none disabled:bg-slate-100 disabled:text-slate-400"
+                                        />
+                                    </div>
+                                    <div className="mt-3 border-t border-slate-200 pt-2 flex items-center justify-between">
+                                        <span className="text-[11px] font-medium text-slate-500">Public Display:</span>
+                                        <span className="text-sm font-extrabold text-slate-900">
+                                            {formatNumber(
+                                                metricsForm.mode === "pure_real"
+                                                    ? (platformMetrics?.realSearches || 0)
+                                                    : (metricsForm.baselineSearches + (platformMetrics?.realSearches || 0))
+                                            )}+
+                                        </span>
+                                    </div>
+                                </div>
+
+                                {/* CARD 3: CUSTOMER INQUIRIES */}
+                                <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-xs font-bold text-slate-700">📞 Customer Inquiries</span>
+                                        <span className="rounded bg-purple-100 px-2 py-0.5 text-[10px] font-bold text-purple-800">
+                                            Real: {formatNumber(platformMetrics?.realInquiries || 0)}
+                                        </span>
+                                    </div>
+                                    <div className="mt-3">
+                                        <label className="text-[11px] font-medium text-slate-500">
+                                            Baseline Offset:
+                                        </label>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            step="1"
+                                            disabled={metricsForm.mode === "pure_real"}
+                                            value={metricsForm.baselineInquiries}
+                                            onChange={(e) =>
+                                                setMetricsForm((prev) => ({
+                                                    ...prev,
+                                                    baselineInquiries: Math.max(0, parseInt(e.target.value, 10) || 0),
+                                                }))
+                                            }
+                                            className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none disabled:bg-slate-100 disabled:text-slate-400"
+                                        />
+                                    </div>
+                                    <div className="mt-3 border-t border-slate-200 pt-2 flex items-center justify-between">
+                                        <span className="text-[11px] font-medium text-slate-500">Public Display:</span>
+                                        <span className="text-sm font-extrabold text-slate-900">
+                                            {formatNumber(
+                                                metricsForm.mode === "pure_real"
+                                                    ? (platformMetrics?.realInquiries || 0)
+                                                    : (metricsForm.baselineInquiries + (platformMetrics?.realInquiries || 0))
+                                            )}+
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Verified Businesses Information Note */}
+                            <div className="mt-4 flex items-center justify-between rounded-xl bg-amber-50/60 border border-amber-200/60 p-3 text-xs text-amber-900">
+                                <div className="flex items-center gap-2">
+                                    <span>🏪 Verified Local Businesses:</span>
+                                    <span className="font-bold">{formatNumber(platformMetrics?.publishedBusinesses || 0)} Active Listings</span>
+                                </div>
+                                <span className="text-[11px] text-amber-700">
+                                    (Automatically counted directly from published business records in MongoDB)
+                                </span>
+                            </div>
+                        </div>
+
+                        {/* Live Homepage Preview Card */}
+                        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                                3. Live Public Appearance Preview
+                            </h3>
+                            <p className="mt-1 text-xs text-slate-500">
+                                Exactly what visitors see beneath the hero search on the homepage:
+                            </p>
+                            <div className="mt-4 flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-[#fbfaf7] p-6 text-center">
+                                {metricsForm.isVisible ? (
+                                    <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-[#d5e2cf] bg-white px-4 py-2 text-xs text-[#2b4535] shadow-sm">
+                                        <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                                        <strong className="text-slate-900">
+                                            {formatNumber(
+                                                metricsForm.mode === "pure_real"
+                                                    ? (platformMetrics?.realViews || 0)
+                                                    : (metricsForm.baselineViews + (platformMetrics?.realViews || 0))
+                                            )}+
+                                        </strong>
+                                        <span>Lifetime Views</span>
+                                        <span className="opacity-40">·</span>
+                                        <strong className="text-slate-900">
+                                            {formatNumber(
+                                                metricsForm.mode === "pure_real"
+                                                    ? (platformMetrics?.realSearches || 0)
+                                                    : (metricsForm.baselineSearches + (platformMetrics?.realSearches || 0))
+                                            )}+
+                                        </strong>
+                                        <span>Searches Handled</span>
+                                        <span className="opacity-40">·</span>
+                                        <strong className="text-slate-900">
+                                            {formatNumber(platformMetrics?.publishedBusinesses || 0)}+
+                                        </strong>
+                                        <span>Verified Businesses</span>
+                                    </div>
+                                ) : (
+                                    <div className="rounded-lg bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-500">
+                                        Counter is currently HIDDEN from public view
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Submit Actions */}
+                        <div className="flex items-center justify-end gap-3 pt-2">
+                            <button
+                                type="submit"
+                                disabled={savingMetrics}
+                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60"
+                            >
+                                {savingMetrics ? (
+                                    <>
+                                        <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                                        <span>Saving &amp; Purging Cache…</span>
+                                    </>
+                                ) : (
+                                    <span>Save Configuration &amp; Update Live Homepage</span>
+                                )}
+                            </button>
+                        </div>
+                    </form>
                 </div>
             )}
         </main>
