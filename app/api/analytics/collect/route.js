@@ -11,6 +11,7 @@ import {
     isInternalOrAdminRoute,
 } from "@/lib/analytics/sanitize";
 import { parseUserAgent } from "@/lib/analytics/user-agent";
+import { incrementPlatformMetric } from "@/lib/metrics/platform-metrics";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -209,6 +210,34 @@ export async function POST(request) {
             entityId: data.entityId || null,
             metadata: safeMetadata,
         });
+
+        // Atomically increment platform lifetime metrics for social proof and trust
+        if (
+            [
+                "page_view",
+                "session_start",
+                "business_view",
+                "category_view",
+                "location_view",
+                "guide_view",
+                "place_view",
+                "event_view",
+            ].includes(data.eventType)
+        ) {
+            incrementPlatformMetric("view", 1).catch(() => {});
+        } else if (data.eventType === "search") {
+            incrementPlatformMetric("search", 1).catch(() => {});
+        } else if (
+            [
+                "phone_click",
+                "whatsapp_click",
+                "website_click",
+                "directions_click",
+                "cta_click",
+            ].includes(data.eventType)
+        ) {
+            incrementPlatformMetric("inquiry", 1).catch(() => {});
+        }
 
         return new NextResponse(null, {
             status: 204,

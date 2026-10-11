@@ -5,6 +5,7 @@ import { getGlobalSeoSettings } from "@/lib/seo/public-metadata";
 import Business from "@/models/Business";
 import Category from "@/models/Category";
 import Location from "@/models/Location";
+import { getPlatformMetrics } from "@/lib/metrics/platform-metrics";
 
 export const dynamic = "force-dynamic";
 
@@ -108,6 +109,14 @@ export default async function Home() {
     console.error("[PUBLIC HOME] Initial listings unavailable:", error.message);
   }
 
+  let platformMetrics = null;
+  try {
+    const rawMetrics = await getPlatformMetrics();
+    platformMetrics = JSON.parse(JSON.stringify(rawMetrics));
+  } catch (metricsError) {
+    console.error("[PUBLIC HOME] Platform metrics unavailable:", metricsError.message);
+  }
+
   const settings = await getGlobalSeoSettings();
   const siteUrl = settings.siteUrl || "https://gaavconnect.in";
 
@@ -176,5 +185,5 @@ export default async function Home() {
     ],
   };
 
-  return <><StructuredData data={structuredData} /><PublicHome initialData={initialData} /></>;
+  return <><StructuredData data={structuredData} /><PublicHome initialData={initialData} platformMetrics={platformMetrics} /></>;
 }

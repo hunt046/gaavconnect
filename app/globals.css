@@ -765,6 +765,252 @@ button { cursor: pointer; }
   opacity: 0.4;
 }
 
+/* Hero Lifetime Social Proof Pill */
+.home-hero-metrics-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  background: #ffffff;
+  border: 1px solid #d5e2cf;
+  padding: 8px 18px;
+  border-radius: 9999px;
+  font-size: 13px;
+  color: #2b4535;
+  box-shadow: 0 4px 14px rgba(39, 82, 61, 0.06);
+  margin-bottom: 12px;
+}
+
+.live-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #16a34a;
+  box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.7);
+  animation: pulseGreen 2s infinite;
+  flex-shrink: 0;
+}
+
+@keyframes pulseGreen {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.7);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 6px rgba(22, 163, 74, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(22, 163, 74, 0);
+  }
+}
+
+.metrics-pill-highlight {
+  font-weight: 800;
+  color: #173827;
+  letter-spacing: -0.01em;
+}
+
+.metrics-pill-text {
+  font-weight: 500;
+  color: #556b5c;
+}
+
+/* Platform Lifetime Social Proof & Trust Counter Showcase */
+.platform-impact-showcase {
+  max-width: 1184px;
+  margin: 56px auto 0;
+  padding: 0 24px;
+}
+
+.impact-showcase-container {
+  background: linear-gradient(180deg, #f7faf4 0%, #ffffff 100%);
+  border: 1px solid #dbe6d5;
+  border-radius: 24px;
+  padding: 44px 36px;
+  box-shadow: 0 8px 30px rgba(33, 67, 50, 0.04);
+  position: relative;
+  overflow: hidden;
+}
+
+.impact-showcase-container::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #2e5941 0%, #488b64 50%, #2e5941 100%);
+}
+
+.impact-showcase-header {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto 36px;
+}
+
+.impact-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  background: #eaf3e6;
+  border: 1px solid #c9dec2;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #27523d;
+  margin-bottom: 14px;
+}
+
+.impact-showcase-title {
+  margin: 0 0 12px;
+  font-size: clamp(24px, 3.2vw, 36px);
+  font-weight: 800;
+  color: #173224;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.impact-showcase-title em {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  color: #3b7454;
+}
+
+.impact-showcase-sub {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #556b5d;
+}
+
+.impact-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.impact-stat-card {
+  background: #ffffff;
+  border: 1px solid #e1ebdc;
+  border-radius: 18px;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  position: relative;
+}
+
+.impact-stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(35, 72, 53, 0.08);
+  border-color: #b7d1b1;
+}
+
+.impact-card-highlight {
+  background: linear-gradient(180deg, #ffffff 0%, #f4f8f1 100%);
+  border-color: #bcd4b5;
+  box-shadow: 0 4px 16px rgba(35, 72, 53, 0.05);
+}
+
+.impact-stat-icon-wrap {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 16px;
+  flex-shrink: 0;
+}
+
+.impact-stat-icon-wrap.icon-views {
+  background: #e7f5ec;
+  color: #1b633a;
+  border: 1px solid #c2e5cf;
+}
+
+.impact-stat-icon-wrap.icon-searches {
+  background: #eaf1fb;
+  color: #1d4ed8;
+  border: 1px solid #cadbf7;
+}
+
+.impact-stat-icon-wrap.icon-businesses {
+  background: #fdf5e6;
+  color: #b45309;
+  border: 1px solid #fae2b8;
+}
+
+.impact-stat-icon-wrap.icon-inquiries {
+  background: #f3eafb;
+  color: #7e22ce;
+  border: 1px solid #e3c9fa;
+}
+
+.impact-stat-number {
+  font-size: clamp(28px, 2.5vw, 36px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: #132b1f;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.impact-stat-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: #274b37;
+  margin-bottom: 6px;
+}
+
+.impact-stat-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #6d8073;
+}
+
+@media (max-width: 992px) {
+  .impact-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  .impact-showcase-container {
+    padding: 32px 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .platform-impact-showcase {
+    margin: 36px auto 0;
+    padding: 0 16px;
+  }
+  .impact-showcase-container {
+    padding: 24px 16px;
+    border-radius: 18px;
+  }
+  .impact-stats-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .impact-stat-card {
+    padding: 18px 16px;
+  }
+  .impact-stat-number {
+    font-size: 28px;
+  }
+  .home-hero-metrics-pill {
+    font-size: 11px;
+    padding: 6px 12px;
+    gap: 6px 8px;
+  }
+}
+
 @media (max-width: 900px) {
   .home-hero-clean {
     padding: 44px 20px 32px;
