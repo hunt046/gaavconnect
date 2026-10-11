@@ -86,11 +86,11 @@ export default async function EventDetailPage({ params }) {
         {/* Event Header Card */}
         <article className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden mb-10">
           {eventItem.coverImage?.url ? (
-            <div className="h-72 sm:h-96 w-full bg-slate-900 relative">
+            <div className="relative w-full overflow-hidden aspect-[16/10] sm:aspect-[21/9] max-h-[460px] bg-slate-950">
               <img
                 src={eventItem.coverImage.url}
                 alt={eventItem.coverImage.alt || eventItem.title}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover block"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
               {eventItem.location?.name && (
