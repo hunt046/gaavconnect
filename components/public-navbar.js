@@ -256,7 +256,7 @@ export default function PublicNavbar({ activePath = "" }) {
               onClick={() => setMenuOpen(false)}
               className={`mobile-nav-item ${activePath === "/about" ? "active" : ""}`}
             >
-              <span className="item-icon">✳</span>
+              <span className="item-icon">✦</span>
               <span className="item-text">
                 <strong>About GaavConnect</strong>
                 <small>Rural-first discovery mission</small>

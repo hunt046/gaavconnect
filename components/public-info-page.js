@@ -15,7 +15,7 @@ export default function PublicInfoPage({ eyebrow = "GAAVCONNECT", title, highlig
             <img src={heroImage.url} alt={heroImage.alt || title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
           </div>
         ) : (
-          <div className="info-hero-art" aria-hidden="true"><div className="info-art-sun" /><div className="info-art-hill info-art-hill-a" /><div className="info-art-hill info-art-hill-b" /><div className="info-art-road" /><span className="info-art-stamp">MADE FOR<br />LOCAL LIFE</span><span className="info-art-leaf">✳</span></div>
+          <div className="info-hero-art" aria-hidden="true"><div className="info-art-sun" /><div className="info-art-hill info-art-hill-a" /><div className="info-art-hill info-art-hill-b" /><div className="info-art-road" /><span className="info-art-stamp">MADE FOR<br />LOCAL LIFE</span><span className="info-art-leaf">✦</span></div>
         )}
       </section>
       <div className="info-content">

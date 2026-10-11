@@ -316,7 +316,7 @@ export default function PublicFooter({ className = "" }) {
             <div className="saas-footer-spotlight-card">
               <div className="saas-spotlight-header">
                 <span className="saas-spotlight-badge">LOCAL SPOTLIGHT</span>
-                <span className="saas-spotlight-spark">✳</span>
+                <span className="saas-spotlight-spark">✦</span>
               </div>
               <h5 className="saas-spotlight-title">Grow Your Reach in Nashik</h5>
               <p className="saas-spotlight-copy">

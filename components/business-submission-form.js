@@ -278,7 +278,7 @@ export default function BusinessSubmissionForm() {
           </p>
 
           <div className="submission-benefit">
-            <span>✳</span>
+            <span>✦</span>
             <div>
               <strong>High Intent Local Discovery</strong>
               <p>Showcase your authentic specialties, authentic village food, stays, repairs, and contact numbers.</p>

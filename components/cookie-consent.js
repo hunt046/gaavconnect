@@ -56,7 +56,7 @@ export default function CookieConsent() {
   return (
     <div className="cookie-layer" role="region" aria-label="Cookie preferences">
       <div className="cookie-card">
-        <div className="cookie-icon" aria-hidden="true">✳</div>
+        <div className="cookie-icon" aria-hidden="true">✦</div>
         <div className="cookie-copy">
           <span className="info-eyebrow">YOUR PRIVACY, YOUR CHOICE</span>
           <h2>{customizing ? "Choose your preferences" : "A little note about cookies"}</h2>

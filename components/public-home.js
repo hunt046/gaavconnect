@@ -426,7 +426,7 @@ export default function PublicHome({ initialData = null }) {
         <span className="announcement-separator">·</span>
         <span>Starting in Nashik district</span>
         <span className="announcement-right">
-          Made for the places we call home <span aria-hidden="true">✳</span>
+          Made for the places we call home <span aria-hidden="true">✦</span>
         </span>
       </div>
 
@@ -868,7 +868,14 @@ export default function PublicHome({ initialData = null }) {
 
       {/* Local Story Feature Banner */}
       <section className="local-story" id="about">
-        <div className="story-decoration">✳</div>
+        <div className="story-decoration" aria-hidden="true">
+          <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round">
+            <line x1="50" y1="8" x2="50" y2="92" />
+            <line x1="8" y1="50" x2="92" y2="50" />
+            <line x1="20" y1="20" x2="80" y2="80" />
+            <line x1="20" y1="80" x2="80" y2="20" />
+          </svg>
+        </div>
         <div className="story-copy">
           <span className="eyebrow">A LITTLE MORE LOCAL</span>
           <h2>

@@ -1131,11 +1131,19 @@ button { cursor: pointer; }
 
 .story-decoration {
   position: absolute;
-  top: -40px;
+  top: -20px;
   right: -20px;
-  color: rgba(38, 79, 60, 0.05);
-  font-size: 260px;
+  width: 200px;
+  height: 200px;
+  color: rgba(38, 79, 60, 0.06);
   pointer-events: none;
+  z-index: 1;
+}
+
+.story-decoration svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .story-copy {
@@ -2557,7 +2565,12 @@ button { cursor: pointer; }
   .detail-copy h1 {
     font-size: clamp(26px, 7.5vw, 36px);
   }
-  .detail-visual,
+  .detail-visual {
+    min-height: auto;
+    max-height: none;
+    height: auto;
+    overflow: visible;
+  }
   .detail-visual > img,
   .detail-art {
     min-height: 220px;
@@ -3192,6 +3205,7 @@ button { cursor: pointer; }
   width: 100% !important;
   height: auto !important;
   min-height: auto !important;
+  max-height: none !important;
   aspect-ratio: auto !important;
   overflow: visible !important;
   background: transparent !important;
@@ -3207,6 +3221,8 @@ button { cursor: pointer; }
   box-shadow: 0 10px 32px rgba(22, 45, 30, 0.05), 0 1px 3px rgba(22, 45, 30, 0.02) !important;
   border: 1px solid #dce4d6 !important;
   overflow: visible !important;
+  height: auto !important;
+  max-height: none !important;
 }
 
 .cat-card-top {
@@ -9010,6 +9026,58 @@ button {
   .detail-panel {
     padding: 22px 16px !important;
     border-radius: 16px !important;
+  }
+
+  /* Story Decoration Emoji/Watermark hidden on Mobile */
+  .story-decoration {
+    display: none !important;
+  }
+
+  /* Detail Page Hero & Category Showcase Card Stacking Integrity */
+  .detail-hero,
+  .saas-category-hero {
+    display: flex !important;
+    flex-direction: column !important;
+    height: auto !important;
+    min-height: auto !important;
+    gap: 24px !important;
+    padding: 24px 16px 32px !important;
+  }
+  .detail-visual,
+  .saas-detail-visual {
+    width: 100% !important;
+    height: auto !important;
+    min-height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    aspect-ratio: auto !important;
+  }
+  .detail-visual > img,
+  .detail-art {
+    width: 100% !important;
+    min-height: 200px !important;
+    max-height: 320px !important;
+    aspect-ratio: 16 / 10 !important;
+    object-fit: cover !important;
+    border-radius: 16px !important;
+  }
+  .saas-category-hero-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    position: relative !important;
+    margin-bottom: 0 !important;
+    overflow: visible !important;
+  }
+  .saas-subcategories-section,
+  .detail-listing-section,
+  .saas-places-section {
+    position: relative !important;
+    clear: both !important;
+    width: 100% !important;
+    margin-top: 28px !important;
+    padding-top: 16px !important;
   }
 
   /* Business Gallery */
