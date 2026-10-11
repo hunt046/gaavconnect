@@ -12,8 +12,12 @@ export default function ForBusinessesPage() {
       sections={[
         {
           title: "Download the Official Business Explainer Deck (PDF)",
-          body: "Get the complete 4-page partner guide to share with business partners, shopkeepers, and local associations. Learn how GaavConnect transforms local discovery without middleman commissions.",
-          link: { href: "/gaavconnect-partner-deck.pdf", label: "📥 Download Partner Pitch Deck (PDF)" },
+          body: "Get the complete 4-page partner guide to share with business partners, shopkeepers, and local associations in both Marathi (मराठी) and English.",
+          points: [
+            "📥 मराठी माहितीपत्रक (Marathi PDF Deck): /gaavconnect-marathi-deck.pdf",
+            "📥 English Partner Deck (PDF): /gaavconnect-partner-deck.pdf",
+          ],
+          link: { href: "/gaavconnect-marathi-deck.pdf", label: "📥 मराठी माहितीपत्रक डाउनलोड करा (Download Marathi PDF)" },
         },
         {
           title: "Before GaavConnect: The Struggle of Local Family Businesses",
