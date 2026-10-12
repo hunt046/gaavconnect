@@ -119,6 +119,8 @@ export default function PromoteBusinessModal({ business, isOpen, onClose, onSucc
                 priority: Number(priority) || 10,
                 preferredCta,
                 adminNotes: adminNotes.trim(),
+                targetCategory: business.category?._id ? String(business.category._id) : (business.category ? String(business.category) : undefined),
+                targetLocation: business.location?._id ? String(business.location._id) : (business.location ? String(business.location) : undefined),
             };
 
             const response = await fetch("/api/admin/promotions", {

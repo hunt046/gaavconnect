@@ -24,19 +24,31 @@ const PLAN_LABELS = {
     custom: { label: "Custom Plan", days: 14, badge: "bg-purple-50 text-purple-700 border-purple-200" },
 };
 
+const HEX_OBJECT_ID_REGEX = /^[a-f\d]{24}$/i;
+
 /**
- * Safely extracts a display string from primitives, or populated objects like {_id, name, slug}
+ * Safely extracts a display string from primitives, or populated objects like {_id, name, slug}.
+ * Filters out raw 24-character hexadecimal MongoDB ObjectIds so they are never exposed in the UI.
  */
 function getLabel(val, fallback = "") {
     if (!val) return fallback;
-    if (typeof val === "string") return val;
-    if (typeof val === "number") return String(val);
     if (typeof val === "object") {
-        if (typeof val.name === "string" && val.name) return val.name;
-        if (typeof val.title === "string" && val.title) return val.title;
-        if (typeof val.slug === "string" && val.slug) return val.slug;
-        if (val._id) return String(val._id);
+        if (typeof val.name === "string" && val.name.trim()) return val.name.trim();
+        if (typeof val.title === "string" && val.title.trim()) return val.title.trim();
+        if (typeof val.slug === "string" && val.slug.trim()) return val.slug.trim();
+        if (val._id && typeof val._id === "string" && !HEX_OBJECT_ID_REGEX.test(val._id)) {
+            return val._id;
+        }
+        return fallback;
     }
+    if (typeof val === "string") {
+        const trimmed = val.trim();
+        if (HEX_OBJECT_ID_REGEX.test(trimmed)) {
+            return fallback;
+        }
+        return trimmed;
+    }
+    if (typeof val === "number") return String(val);
     return fallback;
 }
 
@@ -77,43 +89,55 @@ function StatusBadge({ status }) {
     };
     return (
         <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset ${styles[status] || styles.pending}`}
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset ${styles[status] || styles.pending}`}
         >
             {status === "active" && (
-                <span className="relative flex h-2 w-2">
+                <span className="relative flex h-2 w-2 shrink-0">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
                 </span>
             )}
-            {labels[status] || status}
+            <span>{labels[status] || status}</span>
         </span>
     );
 }
 
 function StatCard({ label, value, tone = "slate", icon = "📊" }) {
-    const tones = {
-        amber: "bg-amber-50/80 border-amber-200 text-amber-900",
-        emerald: "bg-emerald-50/80 border-emerald-200 text-emerald-900",
-        blue: "bg-blue-50/80 border-blue-200 text-blue-900",
-        slate: "bg-slate-50 border-slate-200 text-slate-900",
+    const toneStyles = {
+        amber: {
+            card: "border-amber-200/80 bg-gradient-to-br from-amber-50/70 via-amber-50/20 to-white text-amber-950 hover:border-amber-300",
+            iconBg: "bg-amber-100 text-amber-800",
+            label: "text-amber-800/90",
+        },
+        emerald: {
+            card: "border-emerald-200/80 bg-gradient-to-br from-emerald-50/70 via-emerald-50/20 to-white text-emerald-950 hover:border-emerald-300",
+            iconBg: "bg-emerald-100 text-emerald-800",
+            label: "text-emerald-800/90",
+        },
+        blue: {
+            card: "border-blue-200/80 bg-gradient-to-br from-blue-50/70 via-blue-50/20 to-white text-blue-950 hover:border-blue-300",
+            iconBg: "bg-blue-100 text-blue-800",
+            label: "text-blue-800/90",
+        },
+        slate: {
+            card: "border-slate-200 bg-white text-slate-900 hover:border-slate-300",
+            iconBg: "bg-slate-100 text-slate-700",
+            label: "text-slate-500",
+        },
     };
-    const badgeTones = {
-        amber: "bg-amber-100 text-amber-800",
-        emerald: "bg-emerald-100 text-emerald-800",
-        blue: "bg-blue-100 text-blue-800",
-        slate: "bg-slate-200 text-slate-700",
-    };
+    const t = toneStyles[tone] || toneStyles.slate;
 
     return (
-        <div className={`rounded-2xl border p-4.5 shadow-sm transition hover:shadow-md ${tones[tone]}`}>
-            <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-600">{label}</span>
-                <span className={`inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[10px] font-extrabold ${badgeTones[tone]}`}>
-                    <span>{icon}</span>
-                    <span>METRIC</span>
+        <div className={`rounded-2xl border p-4 shadow-sm transition-all duration-200 hover:shadow-md ${t.card}`}>
+            <div className="flex items-start justify-between gap-2">
+                <span className={`text-[11px] font-bold uppercase tracking-wider ${t.label}`}>
+                    {label}
+                </span>
+                <span className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-xl text-sm shadow-2xs ${t.iconBg}`}>
+                    {icon}
                 </span>
             </div>
-            <p className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950">{value}</p>
+            <p className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight">{value}</p>
         </div>
     );
 }
@@ -425,7 +449,7 @@ export default function PromotionsAdminClient() {
                     </div>
 
                     {/* Status Filter Pills */}
-                    <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+                    <div className="flex items-center gap-2 overflow-x-auto border-t border-slate-100 pt-3 pb-0.5 scrollbar-none">
                         {STATUS_FILTERS.map((f) => {
                             const count = summary[f.countKey] ?? 0;
                             const isActive = statusFilter === f.id;
@@ -437,7 +461,7 @@ export default function PromotionsAdminClient() {
                                         setStatusFilter(f.id);
                                         setPage(1);
                                     }}
-                                    className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
+                                    className={`inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
                                         isActive
                                             ? "bg-slate-900 text-white shadow-sm"
                                             : "bg-slate-100 text-slate-600 hover:bg-slate-200"
@@ -482,210 +506,275 @@ export default function PromotionsAdminClient() {
                     </div>
                 ) : (
                     <div className="space-y-4">
-                        {/* Desktop View Table */}
-                        <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:block">
-                            <table className="w-full text-left text-xs">
-                                <thead className="border-b border-slate-100 bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                    <tr>
-                                        <th className="px-6 py-4">Business &amp; Target</th>
-                                        <th className="px-6 py-4">Package &amp; Offer</th>
-                                        <th className="px-6 py-4">Contact Details</th>
-                                        <th className="px-6 py-4">Status</th>
-                                        <th className="px-6 py-4">Schedule</th>
-                                        <th className="px-6 py-4 text-right">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-100 text-slate-700">
-                                    {items.map((item) => {
-                                        const plan = PLAN_LABELS[item.plan] || PLAN_LABELS.starter_7;
-                                        const targetArea = getLabel(item.targetLocation, item.targetLocationName || "");
-                                        const targetCat = getLabel(item.targetCategory, item.targetCategoryName || "");
+                        {/* Desktop & Tablet Table View */}
+                        <div className="hidden md:block rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-left text-xs min-w-[980px]">
+                                    <thead className="border-b border-slate-100 bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                        <tr>
+                                            <th className="px-4.5 py-3.5 min-w-[220px]">Business &amp; Target</th>
+                                            <th className="px-4.5 py-3.5 min-w-[200px]">Package &amp; Offer</th>
+                                            <th className="px-4.5 py-3.5 min-w-[190px]">Contact Details</th>
+                                            <th className="px-4.5 py-3.5 min-w-[120px]">Status</th>
+                                            <th className="px-4.5 py-3.5 min-w-[140px]">Schedule</th>
+                                            <th className="px-4.5 py-3.5 min-w-[150px] text-right">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-slate-100 text-slate-700">
+                                        {items.map((item) => {
+                                            const plan = PLAN_LABELS[item.plan] || PLAN_LABELS.starter_7;
+                                            const targetArea =
+                                                getLabel(item.targetLocation, item.targetLocationName || "") ||
+                                                item.targetLocationName ||
+                                                getLabel(item.business?.location, item.business?.location?.name || "") ||
+                                                "";
+                                            const targetCat =
+                                                getLabel(item.targetCategory, item.targetCategoryName || "") ||
+                                                item.targetCategoryName ||
+                                                getLabel(item.business?.category, item.business?.category?.name || "") ||
+                                                "";
 
-                                        return (
-                                            <tr key={item._id} className="transition hover:bg-slate-50/60">
-                                                {/* Column 1: Business & Target */}
-                                                <td className="px-6 py-4.5">
-                                                    <div className="font-bold text-slate-900 text-sm">
-                                                        {item.businessName}
-                                                    </div>
+                                            return (
+                                                <tr key={item._id} className="transition hover:bg-slate-50/60">
+                                                    {/* Column 1: Business & Target */}
+                                                    <td className="px-4.5 py-3.5">
+                                                        <div className="font-bold text-slate-900 text-sm">
+                                                            {item.businessName}
+                                                        </div>
 
-                                                    {/* Target Location & Category Chips */}
-                                                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                                                        {targetArea && (
-                                                            <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700">
-                                                                <span>📍</span>
-                                                                <span>{targetArea}</span>
+                                                        {/* Target Location & Category Chips */}
+                                                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                                                            {targetArea && (
+                                                                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700">
+                                                                    <span>📍</span>
+                                                                    <span>{targetArea}</span>
+                                                                </span>
+                                                            )}
+                                                            {targetCat && (
+                                                                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700">
+                                                                    <span>🏷️</span>
+                                                                    <span>{targetCat}</span>
+                                                                </span>
+                                                            )}
+                                                        </div>
+
+                                                        {/* Linked Business Listing Indicator */}
+                                                        <div className="mt-2">
+                                                            {item.business ? (
+                                                                <Link
+                                                                    href={`/businesses/${item.business.slug || item.business._id}`}
+                                                                    target="_blank"
+                                                                    className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 hover:underline"
+                                                                >
+                                                                    <span>✓ Linked Listing</span>
+                                                                    <span>↗</span>
+                                                                </Link>
+                                                            ) : (
+                                                                <span className="inline-block whitespace-nowrap text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200/60">
+                                                                    ⚠️ Needs listing link
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                    </td>
+
+                                                    {/* Column 2: Package & Offer */}
+                                                    <td className="px-4.5 py-3.5">
+                                                        <div className="flex flex-wrap items-center gap-1.5">
+                                                            <span className={`inline-block whitespace-nowrap rounded-md border px-2 py-0.5 text-[11px] font-semibold ${plan.badge}`}>
+                                                                {plan.label}
                                                             </span>
-                                                        )}
-                                                        {targetCat && (
-                                                            <span className="inline-flex items-center gap-1 rounded-md bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700">
-                                                                <span>🏷️</span>
-                                                                <span>{targetCat}</span>
-                                                            </span>
-                                                        )}
-                                                    </div>
+                                                            {item.budget && (
+                                                                <span className="whitespace-nowrap text-[11px] font-semibold text-slate-600">
+                                                                    {formatBudget(item.budget)}
+                                                                </span>
+                                                            )}
+                                                        </div>
 
-                                                    {/* Linked Business Listing Indicator */}
-                                                    <div className="mt-2">
-                                                        {item.business ? (
-                                                            <Link
-                                                                href={`/businesses/${item.business.slug || item.business._id}`}
-                                                                target="_blank"
-                                                                className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:underline"
+                                                        {item.promotionalHeadline && (
+                                                            <div
+                                                                title={item.promotionalHeadline}
+                                                                className="mt-1.5 max-w-[240px] rounded-lg bg-amber-50/80 p-2 text-[11px] font-medium text-amber-900 border border-amber-200/60 leading-snug line-clamp-2"
                                                             >
-                                                                <span>✓ Linked Listing</span>
-                                                                <span>↗</span>
-                                                            </Link>
-                                                        ) : (
-                                                            <span className="inline-block text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200/60">
-                                                                ⚠️ Needs listing link
-                                                            </span>
+                                                                “{item.promotionalHeadline}”
+                                                            </div>
                                                         )}
-                                                    </div>
-                                                </td>
+                                                    </td>
 
-                                                {/* Column 2: Package & Offer */}
-                                                <td className="px-6 py-4.5">
-                                                    <div className="flex items-center gap-2">
-                                                        <span className={`inline-block rounded-md border px-2 py-0.5 text-[11px] font-semibold ${plan.badge}`}>
-                                                            {plan.label}
-                                                        </span>
-                                                        {item.budget && (
-                                                            <span className="text-[11px] font-semibold text-slate-600">
-                                                                {formatBudget(item.budget)}
-                                                            </span>
-                                                        )}
-                                                    </div>
-
-                                                    {item.promotionalHeadline && (
-                                                        <p className="mt-2 line-clamp-2 max-w-xs rounded-lg bg-amber-50/80 p-2 text-[11px] font-medium text-amber-900 border border-amber-200/60">
-                                                            “{item.promotionalHeadline}”
-                                                        </p>
-                                                    )}
-                                                </td>
-
-                                                {/* Column 3: Contact */}
-                                                <td className="px-6 py-4.5">
-                                                    <p className="font-semibold text-slate-900">{item.contactName || "—"}</p>
-                                                    <div className="mt-1.5 flex items-center gap-2.5">
-                                                        <a href={`tel:${item.phone}`} className="text-slate-600 hover:text-blue-600 font-medium">
-                                                            📞 {item.phone}
-                                                        </a>
-                                                        {item.whatsapp && (
-                                                            <a
-                                                                href={`https://wa.me/${item.whatsapp.replace(/[^0-9]/g, "")}`}
-                                                                target="_blank"
-                                                                rel="noopener noreferrer"
-                                                                className="text-emerald-700 font-bold hover:underline"
-                                                            >
-                                                                💬 WA
+                                                    {/* Column 3: Contact */}
+                                                    <td className="px-4.5 py-3.5">
+                                                        <p className="font-semibold text-slate-900">{item.contactName || "—"}</p>
+                                                        <div className="mt-1 flex flex-wrap items-center gap-2">
+                                                            <a href={`tel:${item.phone}`} className="whitespace-nowrap text-slate-600 hover:text-blue-600 font-medium">
+                                                                📞 {item.phone}
                                                             </a>
+                                                            {item.whatsapp && (
+                                                                <a
+                                                                    href={`https://wa.me/${item.whatsapp.replace(/[^0-9]/g, "")}`}
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    className="whitespace-nowrap rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] text-emerald-700 font-bold hover:bg-emerald-100"
+                                                                >
+                                                                    💬 WA
+                                                                </a>
+                                                            )}
+                                                        </div>
+                                                        <p className="mt-0.5 text-[11px] text-slate-400 truncate max-w-[180px]">{item.email}</p>
+                                                    </td>
+
+                                                    {/* Column 4: Status */}
+                                                    <td className="px-4.5 py-3.5">
+                                                        <StatusBadge status={item.status} />
+                                                    </td>
+
+                                                    {/* Column 5: Schedule */}
+                                                    <td className="px-4.5 py-3.5">
+                                                        {item.status === "active" && item.startDate ? (
+                                                            <div>
+                                                                <p className="font-semibold text-emerald-700 whitespace-nowrap">
+                                                                    Active until: {formatDate(item.endDate)}
+                                                                </p>
+                                                                <p className="text-[10px] text-slate-400 whitespace-nowrap">
+                                                                    Started: {formatDate(item.startDate)}
+                                                                </p>
+                                                            </div>
+                                                        ) : item.status === "paused" ? (
+                                                            <div>
+                                                                <p className="font-semibold text-orange-700 whitespace-nowrap">Currently Paused</p>
+                                                                <p className="text-[10px] text-slate-400 whitespace-nowrap">Ready to resume</p>
+                                                            </div>
+                                                        ) : (
+                                                            <p className="text-slate-400 whitespace-nowrap">Requested: {formatDate(item.createdAt)}</p>
                                                         )}
-                                                    </div>
-                                                    <p className="mt-1 text-[11px] text-slate-400">{item.email}</p>
-                                                </td>
+                                                    </td>
 
-                                                {/* Column 4: Status */}
-                                                <td className="px-6 py-4.5">
-                                                    <StatusBadge status={item.status} />
-                                                </td>
-
-                                                {/* Column 5: Schedule */}
-                                                <td className="px-6 py-4.5">
-                                                    {item.status === "active" && item.startDate ? (
-                                                        <div>
-                                                            <p className="font-semibold text-emerald-700">
-                                                                Active until: {formatDate(item.endDate)}
-                                                            </p>
-                                                            <p className="text-[10px] text-slate-400">
-                                                                Started: {formatDate(item.startDate)}
-                                                            </p>
+                                                    {/* Column 6: Actions */}
+                                                    <td className="px-4.5 py-3.5 text-right whitespace-nowrap">
+                                                        <div className="flex items-center justify-end gap-1.5 whitespace-nowrap shrink-0">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => openReviewModal(item)}
+                                                                className="inline-flex items-center justify-center whitespace-nowrap shrink-0 rounded-xl bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700 hover:bg-blue-100 transition shadow-2xs"
+                                                            >
+                                                                Review &amp; Setup
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => handleDelete(item._id)}
+                                                                className="inline-flex h-8 w-8 items-center justify-center shrink-0 rounded-xl text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition"
+                                                                title="Delete request"
+                                                            >
+                                                                🗑
+                                                            </button>
                                                         </div>
-                                                    ) : item.status === "paused" ? (
-                                                        <div>
-                                                            <p className="font-semibold text-orange-700">Currently Paused</p>
-                                                            <p className="text-[10px] text-slate-400">Ready to resume</p>
-                                                        </div>
-                                                    ) : (
-                                                        <p className="text-slate-400">Requested: {formatDate(item.createdAt)}</p>
-                                                    )}
-                                                </td>
-
-                                                {/* Column 6: Actions */}
-                                                <td className="px-6 py-4.5 text-right">
-                                                    <div className="flex items-center justify-end gap-2">
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => openReviewModal(item)}
-                                                            className="rounded-xl bg-blue-50 px-3.5 py-2 text-xs font-bold text-blue-700 hover:bg-blue-100 transition shadow-sm"
-                                                        >
-                                                            Review &amp; Setup
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => handleDelete(item._id)}
-                                                            className="rounded-xl p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition"
-                                                            title="Delete request"
-                                                        >
-                                                            🗑
-                                                        </button>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        );
-                                    })}
-                                </tbody>
-                            </table>
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
 
-                        {/* Mobile & Tablet Card View */}
-                        <div className="grid grid-cols-1 gap-3.5 lg:hidden">
+                        {/* Mobile & Small Screen Card View */}
+                        <div className="grid grid-cols-1 gap-3.5 md:hidden">
                             {items.map((item) => {
                                 const plan = PLAN_LABELS[item.plan] || PLAN_LABELS.starter_7;
-                                const targetArea = getLabel(item.targetLocation, item.targetLocationName || "");
+                                const targetArea =
+                                    getLabel(item.targetLocation, item.targetLocationName || "") ||
+                                    item.targetLocationName ||
+                                    getLabel(item.business?.location, item.business?.location?.name || "") ||
+                                    "";
+                                const targetCat =
+                                    getLabel(item.targetCategory, item.targetCategoryName || "") ||
+                                    item.targetCategoryName ||
+                                    getLabel(item.business?.category, item.business?.category?.name || "") ||
+                                    "";
 
                                 return (
                                     <div
                                         key={item._id}
-                                        className="rounded-2xl border border-slate-200 bg-white p-4.5 shadow-sm"
+                                        className="rounded-2xl border border-slate-200 bg-white p-4.5 shadow-sm space-y-3"
                                     >
-                                        <div className="flex items-start justify-between gap-2">
-                                            <div>
-                                                <h4 className="font-bold text-slate-900 text-sm">{item.businessName}</h4>
+                                        <div className="flex items-start justify-between gap-3">
+                                            <div className="min-w-0 flex-1">
+                                                <h4 className="font-bold text-slate-900 text-sm truncate">{item.businessName}</h4>
                                                 <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                                                    <span className={`rounded-md border px-2 py-0.5 text-[10px] font-semibold ${plan.badge}`}>
+                                                    <span className={`whitespace-nowrap rounded-md border px-2 py-0.5 text-[10px] font-semibold ${plan.badge}`}>
                                                         {plan.label}
                                                     </span>
                                                     <StatusBadge status={item.status} />
                                                     {targetArea && (
-                                                        <span className="text-[10px] text-slate-500 font-semibold bg-slate-100 px-1.5 py-0.5 rounded">
+                                                        <span className="whitespace-nowrap text-[10px] text-slate-700 font-semibold bg-slate-100 px-1.5 py-0.5 rounded">
                                                             📍 {targetArea}
+                                                        </span>
+                                                    )}
+                                                    {targetCat && (
+                                                        <span className="whitespace-nowrap text-[10px] text-blue-700 font-semibold bg-blue-50 px-1.5 py-0.5 rounded">
+                                                            🏷️ {targetCat}
                                                         </span>
                                                     )}
                                                 </div>
                                             </div>
-                                            <button
-                                                type="button"
-                                                onClick={() => openReviewModal(item)}
-                                                className="rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-blue-700"
-                                            >
-                                                Review
-                                            </button>
+
+                                            <div className="flex items-center gap-1 shrink-0">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => openReviewModal(item)}
+                                                    className="whitespace-nowrap shrink-0 rounded-xl bg-blue-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-blue-700 transition"
+                                                >
+                                                    Review &amp; Setup
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleDelete(item._id)}
+                                                    className="rounded-xl p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition"
+                                                    title="Delete"
+                                                >
+                                                    🗑
+                                                </button>
+                                            </div>
                                         </div>
 
                                         {item.promotionalHeadline && (
-                                            <div className="mt-3 rounded-xl bg-amber-50/80 p-2.5 text-xs font-medium text-amber-900 border border-amber-200/60">
+                                            <div className="rounded-xl bg-amber-50/80 p-2.5 text-xs font-medium text-amber-900 border border-amber-200/60 leading-relaxed">
                                                 “{item.promotionalHeadline}”
                                             </div>
                                         )}
 
-                                        <div className="mt-3.5 flex flex-wrap items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500">
-                                            <div>
-                                                <span className="font-semibold text-slate-700">{item.contactName}</span> · {item.phone}
+                                        {item.status === "active" && item.startDate && (
+                                            <div className="flex items-center justify-between text-xs bg-emerald-50/60 rounded-xl px-3 py-1.5 border border-emerald-100 text-emerald-800">
+                                                <span className="font-medium">Active until:</span>
+                                                <span className="font-bold">{formatDate(item.endDate)}</span>
                                             </div>
-                                            <div className="text-[11px] text-slate-400">
-                                                {formatDate(item.createdAt)}
+                                        )}
+
+                                        <div className="flex flex-wrap items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500 gap-2">
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <span className="font-semibold text-slate-700">{item.contactName || item.businessName}</span>
+                                                <span>·</span>
+                                                <a href={`tel:${item.phone}`} className="text-slate-600 hover:text-blue-600">
+                                                    📞 {item.phone}
+                                                </a>
+                                                {item.whatsapp && (
+                                                    <a
+                                                        href={`https://wa.me/${item.whatsapp.replace(/[^0-9]/g, "")}`}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="text-emerald-700 font-bold hover:underline"
+                                                    >
+                                                        💬 WA
+                                                    </a>
+                                                )}
                                             </div>
+                                            {item.business && (
+                                                <Link
+                                                    href={`/businesses/${item.business.slug || item.business._id}`}
+                                                    target="_blank"
+                                                    className="text-[11px] font-semibold text-emerald-700 hover:underline"
+                                                >
+                                                    ✓ Listing ↗
+                                                </Link>
+                                            )}
                                         </div>
                                     </div>
                                 );
@@ -774,10 +863,10 @@ export default function PromotionsAdminClient() {
                                     </p>
                                     <p className="text-slate-500">Budget: {selectedItem.budget ? formatBudget(selectedItem.budget) : "Not specified"}</p>
                                     <p className="text-slate-500">
-                                        Target Area: <strong>{getLabel(selectedItem.targetLocation, selectedItem.targetLocationName || "All areas")}</strong>
+                                        Target Area: <strong>{getLabel(selectedItem.targetLocation, selectedItem.targetLocationName || "") || selectedItem.targetLocationName || getLabel(selectedItem.business?.location, selectedItem.business?.location?.name || "") || "All areas"}</strong>
                                     </p>
                                     <p className="text-slate-500">
-                                        Category: <strong>{getLabel(selectedItem.targetCategory, selectedItem.targetCategoryName || "General")}</strong>
+                                        Category: <strong>{getLabel(selectedItem.targetCategory, selectedItem.targetCategoryName || "") || selectedItem.targetCategoryName || getLabel(selectedItem.business?.category, selectedItem.business?.category?.name || "") || "General"}</strong>
                                     </p>
                                 </div>
                                 {selectedItem.message && (
@@ -902,7 +991,7 @@ export default function PromotionsAdminClient() {
                                             {editTagline || selectedItem.promotionalHeadline || "Special Promotion Available!"}
                                         </div>
                                         <div className="mt-2.5 flex items-center justify-between text-[11px] text-slate-500">
-                                            <span>Target: {getLabel(selectedItem.targetLocation, selectedItem.targetLocationName || "Nashik Region")}</span>
+                                            <span>Target: {getLabel(selectedItem.targetLocation, selectedItem.targetLocationName || "") || selectedItem.targetLocationName || getLabel(selectedItem.business?.location, selectedItem.business?.location?.name || "") || "Nashik Region"}</span>
                                             <span className="font-semibold text-blue-600">Call / WhatsApp Direct</span>
                                         </div>
                                     </div>

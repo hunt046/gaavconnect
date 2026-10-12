@@ -85,9 +85,14 @@ export async function GET(request) {
         const [items, total, counts] = await Promise.all([
             PromotionRequest.find(filter)
                 .select("-__v")
-                .populate("business", "name slug status isSponsored coverImage tagline")
-                .populate("targetCategory", "name slug")
-                .populate("targetLocation", "name slug type")
+                .populate({
+                    path: "business",
+                    select: "name slug status isSponsored coverImage tagline category location",
+                    populate: [
+                        { path: "category", select: "name slug" },
+                        { path: "location", select: "name slug type" },
+                    ],
+                })
                 .populate("reviewedBy", "name email")
                 .sort({ createdAt: -1, _id: -1 })
                 .skip(skip)
@@ -119,7 +124,9 @@ export async function GET(request) {
                         ...(item.email ? [{ "contact.email": item.email }] : []),
                     ],
                 })
-                    .select("name slug status isSponsored coverImage tagline")
+                    .select("name slug status isSponsored coverImage tagline category location")
+                    .populate("category", "name slug")
+                    .populate("location", "name slug type")
                     .lean();
 
                 if (matched) {
@@ -128,6 +135,52 @@ export async function GET(request) {
                         .exec()
                         .catch(() => {});
                 }
+            }
+        }
+
+        // Resolve any targetCategory and targetLocation hex IDs into human-readable names
+        const hexIdRegex = /^[a-f\d]{24}$/i;
+        const catIdsToFetch = new Set();
+        const locIdsToFetch = new Set();
+
+        for (const item of items) {
+            const rawCat = typeof item.targetCategory === "object" ? item.targetCategory?._id : item.targetCategory;
+            const rawLoc = typeof item.targetLocation === "object" ? item.targetLocation?._id : item.targetLocation;
+
+            if (rawCat && hexIdRegex.test(String(rawCat)) && (!item.targetCategoryName || hexIdRegex.test(item.targetCategoryName))) {
+                catIdsToFetch.add(String(rawCat));
+            }
+            if (rawLoc && hexIdRegex.test(String(rawLoc)) && (!item.targetLocationName || hexIdRegex.test(item.targetLocationName))) {
+                locIdsToFetch.add(String(rawLoc));
+            }
+        }
+
+        const [extraCats, extraLocs] = await Promise.all([
+            catIdsToFetch.size > 0 ? Category.find({ _id: { $in: Array.from(catIdsToFetch) } }).select("name slug").lean() : [],
+            locIdsToFetch.size > 0 ? Location.find({ _id: { $in: Array.from(locIdsToFetch) } }).select("name slug type").lean() : [],
+        ]);
+
+        const catMap = new Map(extraCats.map((c) => [String(c._id), c]));
+        const locMap = new Map(extraLocs.map((l) => [String(l._id), l]));
+
+        for (const item of items) {
+            const rawCat = typeof item.targetCategory === "object" ? item.targetCategory?._id : item.targetCategory;
+            const rawLoc = typeof item.targetLocation === "object" ? item.targetLocation?._id : item.targetLocation;
+
+            const resolvedCat = catMap.get(String(rawCat)) || item.business?.category;
+            const resolvedLoc = locMap.get(String(rawLoc)) || item.business?.location;
+
+            if (resolvedCat) {
+                if (!item.targetCategoryName || hexIdRegex.test(item.targetCategoryName)) {
+                    item.targetCategoryName = resolvedCat.name;
+                }
+                item.targetCategory = { _id: resolvedCat._id, name: resolvedCat.name, slug: resolvedCat.slug };
+            }
+            if (resolvedLoc) {
+                if (!item.targetLocationName || hexIdRegex.test(item.targetLocationName)) {
+                    item.targetLocationName = resolvedLoc.name;
+                }
+                item.targetLocation = { _id: resolvedLoc._id, name: resolvedLoc.name, slug: resolvedLoc.slug };
             }
         }
 
@@ -185,9 +238,18 @@ export async function POST(request) {
         const headline = (data.promotionalHeadline || businessDoc?.sponsoredTagline || businessDoc?.tagline || "").trim();
 
         const catId = data.targetCategory || businessDoc?.category?._id || businessDoc?.category || null;
-        const catName = businessDoc?.category?.name || "";
+        let catName = businessDoc?.category?.name || "";
         const locId = data.targetLocation || businessDoc?.location?._id || businessDoc?.location || null;
-        const locName = businessDoc?.location?.name || "";
+        let locName = businessDoc?.location?.name || "";
+
+        if (!catName && catId && hexIdRegex.test(String(catId))) {
+            const cat = await Category.findById(catId).select("name").lean();
+            if (cat) catName = cat.name;
+        }
+        if (!locName && locId && hexIdRegex.test(String(locId))) {
+            const loc = await Location.findById(locId).select("name").lean();
+            if (loc) locName = loc.name;
+        }
 
         const now = new Date();
         const plan = data.plan || "growth_14";

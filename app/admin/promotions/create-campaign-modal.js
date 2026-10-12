@@ -162,6 +162,8 @@ export default function CreateCampaignModal({ isOpen, onClose, onSuccess }) {
                 priority: Number(priority) || 10,
                 preferredCta,
                 adminNotes: adminNotes.trim(),
+                targetCategory: selectedBusiness?.category?._id ? String(selectedBusiness.category._id) : (selectedBusiness?.category ? String(selectedBusiness.category) : undefined),
+                targetLocation: selectedBusiness?.location?._id ? String(selectedBusiness.location._id) : (selectedBusiness?.location ? String(selectedBusiness.location) : undefined),
             };
 
             const response = await fetch("/api/admin/promotions", {

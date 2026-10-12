@@ -100,9 +100,14 @@ export async function PATCH(request, context) {
         ]);
 
         const updated = await PromotionRequest.findById(id)
-            .populate("business", "name slug status isSponsored coverImage tagline")
-            .populate("targetCategory", "name slug")
-            .populate("targetLocation", "name slug type")
+            .populate({
+                path: "business",
+                select: "name slug status isSponsored coverImage tagline category location",
+                populate: [
+                    { path: "category", select: "name slug" },
+                    { path: "location", select: "name slug type" },
+                ],
+            })
             .populate("reviewedBy", "name email")
             .lean();
 
