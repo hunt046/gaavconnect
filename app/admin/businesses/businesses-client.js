@@ -521,62 +521,61 @@ export default function BusinessesClient() {
 
                         {/* Desktop & Tablet Table (>= md screens) */}
                         <div className="hidden md:block overflow-x-auto">
-                            <table className="w-full min-w-[1080px] text-left">
+                            <table className="w-full text-left">
                                 <thead className="bg-slate-50/80">
                                     <tr className="border-b border-slate-100">
-                                        <th scope="col" className="whitespace-nowrap px-5 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Business</th>
-                                        <th scope="col" className="whitespace-nowrap px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Category</th>
-                                        <th scope="col" className="whitespace-nowrap px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Location</th>
-                                        <th scope="col" className="whitespace-nowrap px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Status</th>
-                                        <th scope="col" className="whitespace-nowrap px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Verification</th>
-                                        <th scope="col" className="whitespace-nowrap px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Featured</th>
-                                        <th scope="col" className="whitespace-nowrap px-4 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-slate-400">Added</th>
-                                        <th scope="col" className="whitespace-nowrap px-5 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-slate-400 min-w-[250px]">Actions</th>
+                                        <th scope="col" className="whitespace-nowrap px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Business</th>
+                                        <th scope="col" className="whitespace-nowrap px-3 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Category</th>
+                                        <th scope="col" className="whitespace-nowrap px-3 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Location</th>
+                                        <th scope="col" className="whitespace-nowrap px-2.5 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Status</th>
+                                        <th scope="col" className="whitespace-nowrap px-2.5 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Verification</th>
+                                        <th scope="col" className="whitespace-nowrap px-2.5 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Featured</th>
+                                        <th scope="col" className="hidden xl:table-cell whitespace-nowrap px-3 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-slate-400">Added</th>
+                                        <th scope="col" className="whitespace-nowrap px-4 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-slate-400 min-w-[200px]">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
                                     {businesses.map((business) => (
                                         <tr key={business._id} className="transition hover:bg-slate-50/70">
-                                            <td className="px-5 py-4 min-w-[220px]">
-                                                <div className="flex min-w-0 items-center gap-3">
+                                            <td className="px-4 py-3.5 min-w-[180px]">
+                                                <div className="flex min-w-0 items-center gap-2.5">
                                                     {business.logo?.url ? (
-                                                        <img src={business.logo.url} alt={business.logo.alt || ""} className="h-10 w-10 shrink-0 rounded-xl border border-slate-100 object-cover" />
+                                                        <img src={business.logo.url} alt={business.logo.alt || ""} className="h-9 w-9 shrink-0 rounded-xl border border-slate-100 object-cover" />
                                                     ) : (
-                                                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-xs font-bold text-blue-700 ring-1 ring-blue-100">{initials(business.name)}</div>
+                                                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-xs font-bold text-blue-700 ring-1 ring-blue-100">{initials(business.name)}</div>
                                                     )}
                                                     <div className="min-w-0">
-                                                        <p className="max-w-56 truncate text-xs font-semibold text-slate-800">{business.name || "Unnamed business"}</p>
-                                                        <p className="mt-1 max-w-56 truncate text-[11px] text-slate-400">/{business.slug || "no-slug"}</p>
+                                                        <p className="max-w-48 truncate text-xs font-semibold text-slate-800">{business.name || "Unnamed business"}</p>
+                                                        <p className="mt-0.5 max-w-48 truncate text-[10px] text-slate-400">/{business.slug || "no-slug"}</p>
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td className="whitespace-nowrap px-4 py-4 text-xs text-slate-600">{business.category?.name || "Uncategorized"}</td>
-                                            <td className="whitespace-nowrap px-4 py-4 text-xs text-slate-600">{business.location?.name || "Unknown"}</td>
-                                            <td className="whitespace-nowrap px-4 py-4"><StatusBadge status={business.status} /></td>
-                                            <td className="whitespace-nowrap px-4 py-4"><StatusBadge status={business.verificationStatus} /></td>
-                                            <td className="whitespace-nowrap px-4 py-4">
+                                            <td className="whitespace-nowrap px-3 py-3.5 text-xs text-slate-600">{business.category?.name || "Uncategorized"}</td>
+                                            <td className="whitespace-nowrap px-3 py-3.5 text-xs text-slate-600">{business.location?.name || "Unknown"}</td>
+                                            <td className="whitespace-nowrap px-2.5 py-3.5"><StatusBadge status={business.status} /></td>
+                                            <td className="whitespace-nowrap px-2.5 py-3.5"><StatusBadge status={business.verificationStatus} /></td>
+                                            <td className="whitespace-nowrap px-2.5 py-3.5">
                                                 <div className="flex flex-col gap-1">
                                                     {business.isFeatured ? (
-                                                        <span className="inline-flex w-fit rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-semibold text-amber-700 ring-1 ring-amber-200">Featured</span>
+                                                        <span className="inline-flex w-fit rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 ring-1 ring-amber-200">Featured</span>
                                                     ) : (
                                                         <span className="text-xs text-slate-400">—</span>
                                                     )}
                                                     {business.isSponsored && (
                                                         <span className="inline-flex w-fit items-center gap-1 rounded-full bg-purple-50 px-2 py-0.5 text-[10px] font-bold text-purple-700 ring-1 ring-purple-300">
-                                                            <span>✦</span>
-                                                            <span>{business.sponsoredBadge || "Sponsored"}</span>
+                                                            ✦ Sponsored
                                                         </span>
                                                     )}
                                                 </div>
                                             </td>
-                                            <td className="whitespace-nowrap px-4 py-4 text-right text-xs text-slate-500">{formatDate(business.createdAt)}</td>
-                                            <td className="whitespace-nowrap px-5 py-4 text-right min-w-[250px]">
-                                                <div className="inline-flex items-center justify-end gap-2 whitespace-nowrap">
+                                            <td className="hidden xl:table-cell whitespace-nowrap px-3 py-3.5 text-right text-xs text-slate-500">{formatDate(business.createdAt)}</td>
+                                            <td className="whitespace-nowrap px-4 py-3.5 text-right min-w-[200px]">
+                                                <div className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
                                                     <button
                                                         type="button"
                                                         onClick={() => openPromoteModal(business)}
                                                         disabled={Boolean(busyId)}
-                                                        className={`inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-semibold transition shadow-sm disabled:opacity-50 ${
+                                                        className={`inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition shadow-xs disabled:opacity-50 ${
                                                             business.isSponsored
                                                                 ? "border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 ring-1 ring-amber-200"
                                                                 : "border-purple-200 bg-purple-50 text-purple-700 hover:bg-purple-100"
@@ -590,7 +589,7 @@ export default function BusinessesClient() {
                                                         type="button"
                                                         onClick={() => openEditForm(business)}
                                                         disabled={Boolean(busyId)}
-                                                        className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50"
+                                                        className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50 disabled:opacity-50"
                                                         aria-label={`Edit ${business.name}`}
                                                     >
                                                         {busyId === business._id ? "Loading…" : "Edit"}
@@ -600,7 +599,7 @@ export default function BusinessesClient() {
                                                             type="button"
                                                             onClick={() => archiveBusiness(business)}
                                                             disabled={Boolean(busyId)}
-                                                            className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 shadow-sm hover:bg-rose-50 disabled:opacity-50"
+                                                            className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-rose-700 shadow-xs hover:bg-rose-50 disabled:opacity-50"
                                                             aria-label={`Archive ${business.name}`}
                                                         >
                                                             Archive
