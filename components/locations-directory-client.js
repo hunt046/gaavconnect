@@ -187,12 +187,24 @@ export default function LocationsDirectoryClient({ initialLocations = [] }) {
       const pincode =
         item.address?.postalCodes?.[0] || meta?.pincode || "";
 
-      const taluka = item.address?.district
-        ? item.address.district.toLowerCase().includes("taluka") ||
-          item.address.district.toLowerCase().includes("district")
+      // 1. Direct Taluka from Admin Panel / MongoDB database takes absolute priority
+      // 2. Curated metadata taluka (fallback for legacy locations)
+      // 3. If no taluka is provided, clean District formatting (NEVER append "Taluka" to District!)
+      const explicitTaluka =
+        item.address?.taluka?.trim() ||
+        item.taluka?.trim() ||
+        meta?.taluka?.trim() ||
+        "";
+
+      const taluka = explicitTaluka
+        ? explicitTaluka.toLowerCase().includes("taluka")
+          ? explicitTaluka
+          : `${explicitTaluka} Taluka`
+        : item.address?.district?.trim()
+        ? item.address.district.toLowerCase().includes("district")
           ? item.address.district
-          : `${item.address.district} Taluka`
-        : meta?.taluka || "Nashik District";
+          : `${item.address.district} District`
+        : "Nashik District";
 
       const categoryType = meta?.categoryType || defaultCategory;
       const typeBadge = meta?.typeBadge || defaultTypeBadge;

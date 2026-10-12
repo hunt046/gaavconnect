@@ -55,6 +55,12 @@ const locationSchema = new Schema(
                 maxlength: 120,
                 default: "",
             },
+            taluka: {
+                type: String,
+                trim: true,
+                maxlength: 120,
+                default: "",
+            },
             state: {
                 type: String,
                 trim: true,

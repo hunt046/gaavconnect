@@ -40,8 +40,9 @@ function blankForm() {
         type: "city",
         parent: "",
         address: {
-            district: "",
-            state: "",
+            district: "Nashik",
+            taluka: "",
+            state: "Maharashtra",
             country: "India",
             postalCodesText: "",
         },
@@ -221,6 +222,7 @@ export default function LocationsClient() {
             parent: item.parent?._id || item.parent || "",
             address: {
                 district: item.address?.district || "",
+                taluka: item.address?.taluka || "",
                 state: item.address?.state || "",
                 country: item.address?.country || "India",
                 postalCodesText: (item.address?.postalCodes || []).join(", "),
@@ -269,6 +271,7 @@ export default function LocationsClient() {
             parent: form.parent || null,
             address: {
                 district: form.address.district.trim(),
+                taluka: form.address.taluka.trim(),
                 state: form.address.state.trim(),
                 country: form.address.country.trim() || "India",
                 postalCodes,
@@ -518,8 +521,11 @@ export default function LocationsClient() {
                             ))}
                         </select>
                     </Field>
-                    <Field label="District">
-                        <input maxLength={120} value={form.address.district} onChange={(event) => setForm((current) => ({ ...current, address: { ...current.address, district: event.target.value } }))} className={inputClass} />
+                    <Field label="District" hint="e.g. Nashik">
+                        <input maxLength={120} value={form.address.district} onChange={(event) => setForm((current) => ({ ...current, address: { ...current.address, district: event.target.value } }))} className={inputClass} placeholder="Nashik" />
+                    </Field>
+                    <Field label="Taluka (Tehsil)" hint="e.g. Igatpuri, Trimbakeshwar, Nashik, Sinnar, Niphad">
+                        <input maxLength={120} value={form.address.taluka} onChange={(event) => setForm((current) => ({ ...current, address: { ...current.address, taluka: event.target.value } }))} className={inputClass} placeholder="Igatpuri" />
                     </Field>
                     <Field label="State">
                         <input maxLength={120} value={form.address.state} onChange={(event) => setForm((current) => ({ ...current, address: { ...current.address, state: event.target.value } }))} className={inputClass} />
@@ -761,7 +767,7 @@ export default function LocationsClient() {
                                                     <div>
                                                         <p className="font-semibold text-slate-900">{item.name}</p>
                                                         <p className="mt-1 text-xs text-slate-500">/{item.slug}</p>
-                                                        <p className="mt-1 text-xs text-slate-500">{[item.address?.district, item.address?.state, item.address?.country].filter(Boolean).join(", ")}</p>
+                                                        <p className="mt-1 text-xs text-slate-500">{[item.address?.taluka ? `${item.address.taluka} Taluka` : null, item.address?.district ? `${item.address.district} Dist.` : null, item.address?.state].filter(Boolean).join(" · ")}</p>
                                                     </div>
                                                 </div>
                                             </td>

@@ -187,6 +187,7 @@ const businessSchema = new Schema(
             area: { type: String, trim: true, maxlength: 120, default: "" },
             city: { type: String, trim: true, maxlength: 120, default: "" },
             district: { type: String, trim: true, maxlength: 120, default: "" },
+            taluka: { type: String, trim: true, maxlength: 120, default: "" },
             state: { type: String, trim: true, maxlength: 120, default: "" },
             country: { type: String, trim: true, maxlength: 80, default: "India" },
             postalCode: { type: String, trim: true, maxlength: 12, default: "" },

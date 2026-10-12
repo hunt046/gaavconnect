@@ -56,6 +56,7 @@ const patchLocationSchema = z
         address: z
             .object({
                 district: z.string().trim().max(120),
+                taluka: z.string().trim().max(120),
                 state: z.string().trim().max(120),
                 country: z.string().trim().max(80),
                 postalCodes: z

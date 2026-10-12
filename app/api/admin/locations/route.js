@@ -50,6 +50,7 @@ const locationInputSchema = z
         address: z
             .object({
                 district: z.string().trim().max(120).optional().default(""),
+                taluka: z.string().trim().max(120).optional().default(""),
                 state: z.string().trim().max(120).optional().default(""),
                 country: z.string().trim().max(80).optional().default("India"),
                 postalCodes: z
