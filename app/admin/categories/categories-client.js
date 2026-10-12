@@ -55,9 +55,10 @@ async function readResponse(response) {
 export default function CategoriesClient() {
     const [items, setItems] = useState([]);
     const [parentOptions, setParentOptions] = useState([]);
+    const [pageSize, setPageSize] = useState(10);
     const [pagination, setPagination] = useState({
         page: 1,
-        limit: PAGE_SIZE,
+        limit: 10,
         total: 0,
         totalPages: 0,
     });
@@ -73,7 +74,11 @@ export default function CategoriesClient() {
     const [error, setError] = useState("");
     const [notice, setNotice] = useState("");
 
-    const totalPages = Math.max(1, pagination.totalPages || Math.ceil(pagination.total / PAGE_SIZE));
+    const total = pagination.total || 0;
+    const totalPages = Math.max(1, pagination.totalPages || Math.ceil(total / pageSize));
+    const startItem = total === 0 ? 0 : (page - 1) * pageSize + 1;
+    const endItem = Math.min(page * pageSize, total);
+
     const parentNames = useMemo(
         () => new Map(parentOptions.map((item) => [String(item._id), item.name])),
         [parentOptions]
@@ -85,7 +90,7 @@ export default function CategoriesClient() {
 
         const params = new URLSearchParams({
             page: String(page),
-            limit: String(PAGE_SIZE),
+            limit: String(pageSize),
         });
         if (search) params.set("q", search);
         if (statusFilter) params.set("status", statusFilter);
@@ -109,7 +114,7 @@ export default function CategoriesClient() {
             setItems(listData.items || []);
             setPagination({
                 page: listData.pagination?.page || page,
-                limit: listData.pagination?.limit || PAGE_SIZE,
+                limit: listData.pagination?.limit || pageSize,
                 total: listData.pagination?.total || 0,
                 totalPages: listData.pagination?.totalPages || 0,
             });
@@ -122,7 +127,7 @@ export default function CategoriesClient() {
         } finally {
             setLoading(false);
         }
-    }, [page, search, statusFilter]);
+    }, [page, pageSize, search, statusFilter]);
 
     useEffect(() => {
         let cancelled = false;
@@ -340,7 +345,30 @@ export default function CategoriesClient() {
                     </div>
                     <div className="flex flex-col gap-2 sm:flex-row">
                         <form onSubmit={submitSearch} className="flex gap-2">
-                            <input aria-label="Search categories" maxLength={100} value={searchInput} onChange={(event) => setSearchInput(event.target.value)} placeholder="Search name or slug" className={inputClass + " sm:min-w-56"} />
+                            <div className="relative flex-1 sm:min-w-56">
+                                <input
+                                    aria-label="Search categories"
+                                    maxLength={100}
+                                    value={searchInput}
+                                    onChange={(event) => setSearchInput(event.target.value)}
+                                    placeholder="Search name or slug"
+                                    className={inputClass + " w-full pr-8"}
+                                />
+                                {searchInput && (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setSearchInput("");
+                                            setSearch("");
+                                            setPage(1);
+                                        }}
+                                        className="absolute right-2.5 top-2.5 text-xs text-slate-400 hover:text-slate-600"
+                                        title="Clear search"
+                                    >
+                                        ✕
+                                    </button>
+                                )}
+                            </div>
                             <button disabled={loading} className={buttonClass}>Search</button>
                         </form>
                         <select aria-label="Filter category status" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1); }} className={inputClass + " sm:w-40"}>
@@ -402,15 +430,95 @@ export default function CategoriesClient() {
                     </div>
                 )}
 
-                {totalPages > 1 && (
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 p-4">
-                        <p className="text-xs text-slate-500">Page {page} of {totalPages}</p>
-                        <div className="flex gap-2">
-                            <button type="button" disabled={loading || page <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))} className={buttonClass}>Previous</button>
-                            <button type="button" disabled={loading || page >= totalPages} onClick={() => setPage((current) => Math.min(totalPages, current + 1))} className={buttonClass}>Next</button>
+                {/* Pagination footer */}
+                <footer className="flex flex-col gap-3.5 border-t border-slate-100 bg-slate-50/50 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
+                        <span>
+                            {loading ? (
+                                "Loading categories…"
+                            ) : total === 0 ? (
+                                "0 categories"
+                            ) : (
+                                <>
+                                    Showing <strong className="font-semibold text-slate-800">{startItem}–{endItem}</strong> of{" "}
+                                    <strong className="font-semibold text-slate-800">{total}</strong> categories
+                                </>
+                            )}
+                        </span>
+                        <div className="flex items-center gap-1.5 border-l border-slate-200 pl-3">
+                            <span className="text-slate-500">Per page:</span>
+                            <select
+                                aria-label="Categories per page"
+                                value={pageSize}
+                                onChange={(e) => {
+                                    setPageSize(Number(e.target.value));
+                                    setPage(1);
+                                }}
+                                className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 outline-none transition focus:border-blue-500"
+                            >
+                                <option value={10}>10</option>
+                                <option value={20}>20</option>
+                                <option value={50}>50</option>
+                            </select>
                         </div>
                     </div>
-                )}
+
+                    <div className="flex items-center gap-1.5 self-end sm:self-auto">
+                        <button
+                            type="button"
+                            disabled={loading || page <= 1}
+                            onClick={() => setPage((current) => Math.max(1, current - 1))}
+                            className="inline-flex h-8.5 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                            Previous
+                        </button>
+
+                        <div className="hidden sm:flex items-center gap-1">
+                            {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => {
+                                if (
+                                    totalPages > 7 &&
+                                    p !== 1 &&
+                                    p !== totalPages &&
+                                    Math.abs(p - page) > 1
+                                ) {
+                                    if (p === 2 && page > 3) return <span key={p} className="px-1 text-xs text-slate-400">…</span>;
+                                    if (p === totalPages - 1 && page < totalPages - 2) return <span key={p} className="px-1 text-xs text-slate-400">…</span>;
+                                    return null;
+                                }
+
+                                const isActive = p === page;
+                                return (
+                                    <button
+                                        key={p}
+                                        type="button"
+                                        onClick={() => setPage(p)}
+                                        disabled={loading}
+                                        className={`inline-flex h-8.5 w-8.5 items-center justify-center rounded-xl text-xs font-semibold transition ${
+                                            isActive
+                                                ? "bg-blue-600 text-white shadow-xs"
+                                                : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                                        }`}
+                                    >
+                                        {p}
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        <span className="sm:hidden px-2 text-xs font-medium text-slate-600">
+                            Page {page} of {totalPages}
+                        </span>
+
+                        <button
+                            type="button"
+                            disabled={loading || page >= totalPages}
+                            onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
+                            className="inline-flex h-8.5 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                            Next
+                        </button>
+                    </div>
+                </footer>
             </section>
         </main>
     );
