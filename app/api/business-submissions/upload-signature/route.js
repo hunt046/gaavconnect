@@ -42,9 +42,14 @@ export async function POST(request) {
             );
         }
 
+        const urlObj = new URL(request.url);
+        const queryPurpose = urlObj.searchParams.get("purpose");
+        const allowedPurposes = ["submission-cover", "submission-logo"];
+        const purpose = allowedPurposes.includes(queryPurpose) ? queryPurpose : "submission-cover";
+
         const config = getCloudinaryConfig();
         const upload = createSignedImageUpload({
-            purpose: "submission-cover",
+            purpose,
             config,
         });
 

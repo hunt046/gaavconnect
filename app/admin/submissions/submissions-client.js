@@ -275,15 +275,15 @@ export default function SubmissionsClient({ user }) {
                 : { url: "", publicId: "", alt: "" },
             contact: {
                 phone: item.phone || "",
-                alternatePhone: "",
+                alternatePhone: item.alternatePhone || "",
                 whatsapp: item.whatsapp || item.phone || "",
                 email: item.email || "",
                 website: item.website || "",
-                preferredMethod: "any",
+                preferredMethod: item.preferredMethod || "any",
             },
             socialLinks: {
                 instagram: item.instagram || "",
-                facebook: "",
+                facebook: item.facebook || "",
                 youtube: "",
                 linkedin: "",
                 x: "",
@@ -291,17 +291,23 @@ export default function SubmissionsClient({ user }) {
             },
             address: {
                 line1: item.address?.line1 || "",
+                line2: item.address?.line2 || "",
                 area: item.address?.area || "",
                 city: item.locationName || item.address?.city || matchedLocation?.name || "",
-                district: matchedLocation?.address?.district || "Nashik",
-                state: "Maharashtra",
-                country: "India",
-                postalCode: item.address?.postalCode || "",
+                taluka: item.address?.taluka || matchedLocation?.address?.taluka || "",
+                district: item.address?.district || matchedLocation?.address?.district || "Nashik",
+                state: item.address?.state || "Maharashtra",
+                country: item.address?.country || "India",
+                postalCode: item.address?.postalCode || matchedLocation?.address?.postalCode || "",
                 formatted: item.address?.formatted || item.locationName || "",
             },
-            openingHoursNotes: item.openingHours || "",
-            services: Array.isArray(item.services) ? item.services : [],
+            logo: item.logoUrl
+                ? { url: item.logoUrl, publicId: "sub-logo-" + item._id, alt: `${item.businessName} Logo` }
+                : { url: "", publicId: "", alt: "" },
+            openingHoursNotes: item.openingHoursNotes || item.openingHours || "",
+            servicesText: Array.isArray(item.services) ? item.services.join("\n") : "",
             amenitiesText: Array.isArray(item.amenities) ? item.amenities.join("\n") : "",
+            serviceAreasText: Array.isArray(item.serviceAreas) ? item.serviceAreas.join(", ") : "",
         };
 
         setActiveSubmissionId(item._id);
@@ -665,6 +671,23 @@ export default function SubmissionsClient({ user }) {
                                                         </a>
                                                     ) : "—"}
                                                 </Field>
+                                                <Field label="Preferred Contact">
+                                                    <span className="capitalize font-medium text-slate-700">
+                                                        {item.preferredMethod === "phone" ? "📞 Phone calls preferred" : item.preferredMethod === "whatsapp" ? "💬 WhatsApp preferred" : item.preferredMethod === "email" ? "✉️ Email preferred" : "Any method"}
+                                                    </span>
+                                                </Field>
+                                                <Field label="Physical Address">
+                                                    <div className="text-xs space-y-0.5 text-slate-800">
+                                                        {item.address?.line1 && <p><span className="font-semibold text-slate-500">Street/Shop:</span> {item.address.line1}</p>}
+                                                        {item.address?.line2 && <p><span className="font-semibold text-slate-500">Landmark:</span> {item.address.line2}</p>}
+                                                        {item.address?.area && <p><span className="font-semibold text-slate-500">Area:</span> {item.address.area}</p>}
+                                                        {item.address?.taluka && <p><span className="font-semibold text-slate-500">Taluka:</span> {item.address.taluka} Taluka</p>}
+                                                        {item.address?.postalCode && <p><span className="font-semibold text-slate-500">PIN:</span> {item.address.postalCode}</p>}
+                                                        {!item.address?.line1 && !item.address?.area && (
+                                                            <p className="text-slate-400">{item.address?.formatted || item.locationName || "—"}</p>
+                                                        )}
+                                                    </div>
+                                                </Field>
                                                 <Field label="Business location">{item.locationName}</Field>
                                                 <Field label="Requested category">{item.categoryName}</Field>
                                                 <Field label="Tagline">{item.tagline || "—"}</Field>
@@ -697,6 +720,31 @@ export default function SubmissionsClient({ user }) {
                                                                 <a href={item.coverImageUrl} target="_blank" rel="noreferrer" className="text-xs text-blue-600 hover:underline">
                                                                     View original full size ↗
                                                                 </a>
+                                                            </div>
+                                                        </Field>
+                                                    </div>
+                                                )}
+                                                {item.logoUrl && (
+                                                    <div className="sm:col-span-2 xl:col-span-3">
+                                                        <Field label="Submitted Brand Logo">
+                                                            <div className="mt-1 flex items-center gap-3">
+                                                                <img src={item.logoUrl} alt="Submitted logo" className="h-14 w-14 rounded-xl object-cover border border-slate-200" />
+                                                                <a href={item.logoUrl} target="_blank" rel="noreferrer" className="text-xs text-blue-600 hover:underline">
+                                                                    View logo full size ↗
+                                                                </a>
+                                                            </div>
+                                                        </Field>
+                                                    </div>
+                                                )}
+                                                {item.serviceAreas?.length > 0 && (
+                                                    <div className="sm:col-span-2 xl:col-span-3">
+                                                        <Field label="Service Areas Covered">
+                                                            <div className="flex flex-wrap gap-1.5 mt-1">
+                                                                {item.serviceAreas.map((sa, idx) => (
+                                                                    <span key={idx} className="rounded bg-sky-50 px-2 py-0.5 text-xs text-sky-800 border border-sky-200 font-medium">
+                                                                        📍 {sa}
+                                                                    </span>
+                                                                ))}
                                                             </div>
                                                         </Field>
                                                     </div>

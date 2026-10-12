@@ -146,7 +146,15 @@ export async function POST(request, { params }) {
         }
 
         const formattedAddress = submission.address?.formatted ||
-            [submission.address?.line1, submission.address?.area, submission.locationName || location.name].filter(Boolean).join(", ") ||
+            [
+                submission.address?.line1,
+                submission.address?.line2,
+                submission.address?.area,
+                submission.address?.taluka ? `${submission.address.taluka} Taluka` : null,
+                submission.address?.city || submission.locationName || location.name,
+                submission.address?.district || location.address?.district,
+                submission.address?.postalCode ? `PIN ${submission.address.postalCode}` : null,
+            ].filter(Boolean).join(", ") ||
             submission.locationName || location.name || "";
 
         const businessData = {
@@ -163,7 +171,7 @@ export async function POST(request, { params }) {
                 whatsapp: submission.whatsapp || "",
                 email: submission.email,
                 website: submission.website || "",
-                preferredMethod: "any",
+                preferredMethod: submission.preferredMethod || "any",
             },
             socialLinks: {
                 instagram: submission.instagram || "",
@@ -171,11 +179,15 @@ export async function POST(request, { params }) {
             },
             address: {
                 line1: submission.address?.line1 || "",
+                line2: submission.address?.line2 || "",
                 area: submission.address?.area || "",
                 city: submission.address?.city || submission.locationName || location.name || "",
-                postalCode: submission.address?.postalCode || "",
+                taluka: submission.address?.taluka || location.address?.taluka || location.taluka || "",
+                district: submission.address?.district || location.address?.district || location.district || "Nashik",
+                state: submission.address?.state || location.address?.state || location.state || "Maharashtra",
+                postalCode: submission.address?.postalCode || location.address?.postalCode || location.postalCode || "",
                 formatted: formattedAddress,
-                country: "India",
+                country: submission.address?.country || "India",
             },
             establishedYear: submission.establishedYear || null,
             openingHours: {
@@ -191,6 +203,9 @@ export async function POST(request, { params }) {
             languages: Array.isArray(submission.languages) ? submission.languages : [],
             serviceAreas: Array.isArray(submission.serviceAreas) ? submission.serviceAreas : [],
             priceRange: submission.priceRange || "not_applicable",
+            logo: submission.logoUrl
+                ? { url: submission.logoUrl, publicId: "sub-logo-" + submission._id, alt: `${submission.businessName} Logo` }
+                : null,
             coverImage: submission.coverImageUrl
                 ? { url: submission.coverImageUrl, publicId: "sub-" + submission._id, alt: submission.businessName }
                 : null,

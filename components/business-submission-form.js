@@ -62,13 +62,19 @@ const initial = {
   categoryName: "",
   location: "",
   locationName: "",
+  line1: "",
+  line2: "",
   area: "",
-  addressLine: "",
+  taluka: "",
+  district: "Nashik",
+  state: "Maharashtra",
+  postalCode: "",
   contactName: "",
   phone: "",
   alternatePhone: "",
   whatsapp: "",
   sameAsPhone: true,
+  preferredMethod: "any",
   email: "",
   website: "",
   instagram: "",
@@ -87,8 +93,10 @@ const initial = {
   },
   openingHoursNotes: "",
   coverImageUrl: "",
+  logoUrl: "",
   description: "",
   services: "",
+  serviceAreas: "",
   amenities: [],
   paymentMethods: ["UPI / Digital Payments (GPay/PhonePe)", "Cash"],
   languages: ["Marathi", "Hindi"],
@@ -104,6 +112,8 @@ export default function BusinessSubmissionForm() {
   const [error, setError] = useState("");
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [photoError, setPhotoError] = useState("");
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [logoError, setLogoError] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -160,6 +170,17 @@ export default function BusinessSubmissionForm() {
       if (name === "location") {
         const found = locations.find((l) => l._id === value);
         next.locationName = found ? found.name : "";
+        if (found) {
+          if (!prev.taluka && (found.address?.taluka || found.taluka)) {
+            next.taluka = found.address?.taluka || found.taluka || "";
+          }
+          if (!prev.district && (found.address?.district || found.district)) {
+            next.district = found.address?.district || found.district || "Nashik";
+          }
+          if (!prev.postalCode && (found.address?.postalCode || found.postalCode)) {
+            next.postalCode = found.address?.postalCode || found.postalCode || "";
+          }
+        }
       }
       return next;
     });
@@ -213,7 +234,7 @@ export default function BusinessSubmissionForm() {
     setPhotoError("");
 
     try {
-      const sigRes = await fetch("/api/business-submissions/upload-signature", {
+      const sigRes = await fetch("/api/business-submissions/upload-signature?purpose=submission-cover", {
         method: "POST",
       });
       const sigData = await sigRes.json();
@@ -249,6 +270,60 @@ export default function BusinessSubmissionForm() {
     }
   }
 
+  async function handleLogoUpload(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const allowed = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+    if (!allowed.includes(file.type)) {
+      setLogoError("Choose a JPG, PNG, or WebP image.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setLogoError("Logo file must be 5 MB or smaller.");
+      return;
+    }
+
+    setUploadingLogo(true);
+    setLogoError("");
+
+    try {
+      const sigRes = await fetch("/api/business-submissions/upload-signature?purpose=submission-logo", {
+        method: "POST",
+      });
+      const sigData = await sigRes.json();
+      if (!sigRes.ok || !sigData.success) {
+        throw new Error(sigData.message || "Could not prepare logo upload.");
+      }
+
+      const config = sigData.upload;
+      const body = new FormData();
+      body.append("file", file);
+      body.append("api_key", config.apiKey);
+      body.append("timestamp", String(config.timestamp));
+      body.append("signature", config.signature);
+      body.append("folder", config.folder);
+      body.append("public_id", config.publicId);
+      body.append("upload_preset", config.uploadPreset);
+
+      const upRes = await fetch(config.uploadUrl, {
+        method: "POST",
+        body,
+      });
+      const upData = await upRes.json();
+      if (!upRes.ok || !upData.secure_url) {
+        throw new Error(upData.error?.message || "Cloudinary logo upload failed.");
+      }
+
+      setForm((prev) => ({ ...prev, logoUrl: upData.secure_url }));
+    } catch (err) {
+      setLogoError(err.message || "Upload failed. You can also paste an image URL directly.");
+    } finally {
+      setUploadingLogo(false);
+      e.target.value = "";
+    }
+  }
+
   async function submit(e) {
     e.preventDefault();
     setStatus("sending");
@@ -264,6 +339,16 @@ export default function BusinessSubmissionForm() {
 
     const finalDescription = (form.description || form.message || "").trim();
 
+    const formattedAddress = [
+      form.line1.trim(),
+      form.line2.trim(),
+      form.area.trim(),
+      form.taluka.trim() ? `${form.taluka.trim()} Taluka` : null,
+      form.locationName,
+      form.district.trim(),
+      form.postalCode.trim() ? `PIN ${form.postalCode.trim()}` : null,
+    ].filter(Boolean).join(", ");
+
     const payload = {
       businessName: form.businessName.trim(),
       contactName: form.contactName.trim(),
@@ -271,6 +356,7 @@ export default function BusinessSubmissionForm() {
       phone: form.phone.trim(),
       alternatePhone: (form.alternatePhone || "").trim(),
       whatsapp: (form.sameAsPhone ? form.phone : form.whatsapp || "").trim(),
+      preferredMethod: form.preferredMethod || "any",
       businessType: form.businessType,
       tagline: form.tagline.trim(),
       category: form.category || null,
@@ -278,16 +364,31 @@ export default function BusinessSubmissionForm() {
       location: form.location || null,
       locationName: form.locationName || form.area || "",
       address: {
-        line1: form.addressLine.trim(),
+        line1: form.line1.trim(),
+        line2: form.line2.trim(),
         area: form.area.trim(),
         city: form.locationName || form.area.trim(),
-        formatted: [form.addressLine.trim(), form.area.trim(), form.locationName].filter(Boolean).join(", "),
+        taluka: form.taluka.trim(),
+        district: form.district.trim() || "Nashik",
+        state: form.state.trim() || "Maharashtra",
+        country: "India",
+        postalCode: form.postalCode.trim(),
+        formatted: formattedAddress,
       },
       services: servicesList,
+      serviceAreas: form.serviceAreas
+        ? form.serviceAreas
+            .split(/[,;\n]+/)
+            .map((s) => s.trim().slice(0, 120))
+            .filter(Boolean)
+            .slice(0, 50)
+        : [],
       amenities: form.amenities,
       website: form.website.trim(),
       instagram: form.instagram.trim(),
       facebook: (form.facebook || "").trim(),
+      logoUrl: form.logoUrl.trim(),
+      coverImageUrl: form.coverImageUrl.trim(),
       establishedYear: form.establishedYear ? Number(form.establishedYear) : null,
       priceRange: form.priceRange,
       openingHours: formatWeeklySummary(form.openingHoursWeekly),
@@ -295,7 +396,6 @@ export default function BusinessSubmissionForm() {
       openingHoursNotes: (form.openingHoursNotes || "").trim(),
       paymentMethods: form.paymentMethods || [],
       languages: form.languages || [],
-      coverImageUrl: form.coverImageUrl.trim(),
       description: finalDescription,
       message: form.message.trim() || finalDescription,
     };
@@ -456,7 +556,7 @@ export default function BusinessSubmissionForm() {
 
                 <label>
                   Town / Region *
-                  <select name="location" value={form.location} onChange={update}>
+                  <select name="location" value={form.location} onChange={update} required>
                     <option value="">Select Nearest Town...</option>
                     {locations.map((l) => (
                       <option key={l._id} value={l._id}>
@@ -467,24 +567,68 @@ export default function BusinessSubmissionForm() {
                 </label>
 
                 <label>
-                  Locality / Landmark
+                  Taluka / Tehsil
+                  <input
+                    name="taluka"
+                    value={form.taluka}
+                    onChange={update}
+                    maxLength="120"
+                    placeholder="e.g. Igatpuri, Trimbakeshwar, Nashik, Sinnar"
+                  />
+                </label>
+
+                <label>
+                  Area / Locality
                   <input
                     name="area"
                     value={form.area}
                     onChange={update}
                     maxLength="120"
-                    placeholder="e.g. Ghoti Bypass Road, Samruddhi Toll, Old Agra Road"
+                    placeholder="e.g. Old Agra Road, Ghoti Center, Highway Bypass"
+                  />
+                </label>
+
+                <label>
+                  PIN Code (Postal Code)
+                  <input
+                    name="postalCode"
+                    value={form.postalCode}
+                    onChange={update}
+                    maxLength="12"
+                    placeholder="e.g. 422402"
                   />
                 </label>
 
                 <label className="form-full">
-                  Full Physical Address / Landmark
+                  Shop / Building / Street Address
                   <input
-                    name="addressLine"
-                    value={form.addressLine}
+                    name="line1"
+                    value={form.line1}
                     onChange={update}
                     maxLength="200"
-                    placeholder="e.g. Shop No. 3, Near Old Bus Stand, Opp. Petrol Pump"
+                    placeholder="e.g. Shop No. 3, Ground Floor, Sai Plaza, Market Yard"
+                  />
+                </label>
+
+                <label className="form-full">
+                  Landmark (Optional)
+                  <input
+                    name="line2"
+                    value={form.line2}
+                    onChange={update}
+                    maxLength="200"
+                    placeholder="e.g. Right opposite Mayabazar, Near Ghoti Taxi Stand"
+                  />
+                </label>
+
+                <label className="form-full">
+                  Service / Delivery Areas Covered (Optional)
+                  <input
+                    name="serviceAreas"
+                    value={form.serviceAreas}
+                    onChange={update}
+                    maxLength="300"
+                    placeholder="e.g. Ghoti, Bhavali, Kavnai, Igatpuri, Vaitarna (comma-separated)"
                   />
                 </label>
               </div>
@@ -575,6 +719,16 @@ export default function BusinessSubmissionForm() {
                     maxLength="30"
                     placeholder="+91 98220 54321"
                   />
+                </label>
+
+                <label>
+                  Preferred Contact Method
+                  <select name="preferredMethod" value={form.preferredMethod} onChange={update}>
+                    <option value="any">Any Method (Calls & WhatsApp)</option>
+                    <option value="phone">📞 Phone Calls Preferred</option>
+                    <option value="whatsapp">💬 WhatsApp Preferred</option>
+                    <option value="email">✉️ Email Preferred</option>
+                  </select>
                 </label>
 
                 <label>
@@ -707,6 +861,60 @@ export default function BusinessSubmissionForm() {
                       <button
                         type="button"
                         onClick={() => setForm((p) => ({ ...p, coverImageUrl: "" }))}
+                        style={{ background: "none", border: "none", color: "#e11d48", fontSize: "11px", cursor: "pointer", textDecoration: "underline" }}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Logo Upload */}
+                <div className="submission-field-block">
+                  <span className="submission-field-label">
+                    Business Logo / Brand Icon (Optional)
+                  </span>
+                  <div className="submission-photo-upload-row">
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      disabled={uploadingLogo}
+                      onChange={handleLogoUpload}
+                      className="submission-file-input"
+                    />
+                    <span className="submission-or-divider">or paste logo link:</span>
+                    <input
+                      type="url"
+                      name="logoUrl"
+                      value={form.logoUrl}
+                      onChange={update}
+                      placeholder="https://... logo URL"
+                      className="submission-url-input"
+                    />
+                  </div>
+                  {uploadingLogo && (
+                    <span style={{ fontSize: "11px", color: "#2563eb", fontWeight: 500 }}>
+                      Uploading your logo to directory storage…
+                    </span>
+                  )}
+                  {logoError && (
+                    <span style={{ fontSize: "11px", color: "#e11d48", fontWeight: 500 }}>
+                      {logoError}
+                    </span>
+                  )}
+                  {form.logoUrl && (
+                    <div style={{ display: "flex", alignItems: "center", gap: "10px", marginTop: "4px" }}>
+                      <img
+                        src={form.logoUrl}
+                        alt="Uploaded logo preview"
+                        style={{ height: "48px", width: "48px", objectFit: "cover", borderRadius: "8px", border: "1px solid #e2e7dd" }}
+                      />
+                      <span style={{ fontSize: "11px", color: "#294432", fontWeight: 500 }}>
+                        ✓ Logo attached successfully
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setForm((p) => ({ ...p, logoUrl: "" }))}
                         style={{ background: "none", border: "none", color: "#e11d48", fontSize: "11px", cursor: "pointer", textDecoration: "underline" }}
                       >
                         Remove

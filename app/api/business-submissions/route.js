@@ -27,6 +27,7 @@ const schema = z.object({
     email: z.string().trim().toLowerCase().email().max(254),
     phone: z.string().trim().min(7).max(30).regex(/^[+()\d .-]+$/),
     whatsapp: z.string().trim().max(30).optional().default(""),
+    preferredMethod: z.enum(["any", "phone", "whatsapp", "email"]).optional().default("any"),
     businessType: z.enum([
         "business", "restaurant", "hotel", "service", "professional_service",
         "healthcare", "retail", "tourism", "attraction", "guide",
@@ -39,9 +40,13 @@ const schema = z.object({
     locationName: z.string().trim().max(120).optional().default(""),
     address: z.object({
         line1: z.string().trim().max(200).optional().default(""),
+        line2: z.string().trim().max(200).optional().default(""),
         area: z.string().trim().max(120).optional().default(""),
         city: z.string().trim().max(120).optional().default(""),
         taluka: z.string().trim().max(120).optional().default(""),
+        district: z.string().trim().max(120).optional().default(""),
+        state: z.string().trim().max(120).optional().default("Maharashtra"),
+        country: z.string().trim().max(80).optional().default("India"),
         postalCode: z.string().trim().max(12).optional().default(""),
         formatted: z.string().trim().max(500).optional().default(""),
     }).strict().optional().default({}),
@@ -52,6 +57,8 @@ const schema = z.object({
         .refine(isHttpUrl, "Website must be a valid HTTP or HTTPS URL."),
     instagram: z.string().trim().max(2048).optional().default(""),
     facebook: z.string().trim().max(2048).optional().default(""),
+    logoUrl: z.string().trim().max(2048).optional().default("")
+        .refine(isHttpUrl, "Logo must be a valid HTTP or HTTPS URL."),
     coverImageUrl: z.string().trim().max(2048).optional().default("")
         .refine(isHttpUrl, "Cover image must be a valid HTTP or HTTPS URL."),
     description: z.string().trim().max(10000).optional().default(""),

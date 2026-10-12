@@ -8,6 +8,11 @@ const schema = new Schema({
     email: { type: String, required: true, trim: true, lowercase: true, maxlength: 254 },
     phone: { type: String, required: true, trim: true, maxlength: 30 },
     whatsapp: { type: String, trim: true, maxlength: 30, default: "" },
+    preferredMethod: {
+        type: String,
+        enum: ["any", "phone", "whatsapp", "email"],
+        default: "any",
+    },
     businessType: {
         type: String,
         enum: ["business", "restaurant", "hotel", "service", "professional_service", "healthcare", "retail", "tourism", "attraction", "guide", "event_venue", "other"],
@@ -20,8 +25,13 @@ const schema = new Schema({
     locationName: { type: String, trim: true, maxlength: 120, default: "" },
     address: {
         line1: { type: String, trim: true, maxlength: 200, default: "" },
+        line2: { type: String, trim: true, maxlength: 200, default: "" },
         area: { type: String, trim: true, maxlength: 120, default: "" },
         city: { type: String, trim: true, maxlength: 120, default: "" },
+        taluka: { type: String, trim: true, maxlength: 120, default: "" },
+        district: { type: String, trim: true, maxlength: 120, default: "" },
+        state: { type: String, trim: true, maxlength: 120, default: "Maharashtra" },
+        country: { type: String, trim: true, maxlength: 80, default: "India" },
         postalCode: { type: String, trim: true, maxlength: 12, default: "" },
         formatted: { type: String, trim: true, maxlength: 500, default: "" },
     },
@@ -37,6 +47,7 @@ const schema = new Schema({
     website: { type: String, trim: true, maxlength: 2048, default: "" },
     instagram: { type: String, trim: true, maxlength: 2048, default: "" },
     facebook: { type: String, trim: true, maxlength: 2048, default: "" },
+    logoUrl: { type: String, trim: true, maxlength: 2048, default: "" },
     coverImageUrl: { type: String, trim: true, maxlength: 2048, default: "" },
     description: { type: String, trim: true, maxlength: 10000, default: "" },
     establishedYear: { type: Number, default: null },
