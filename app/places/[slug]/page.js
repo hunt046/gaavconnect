@@ -7,6 +7,7 @@ import PublicNavbar from "@/components/public-navbar";
 import PublicFooter from "@/components/public-footer";
 import StructuredData from "@/components/structured-data";
 import PlaceShareButton from "@/components/place-share-button";
+import RichMarkdownRenderer from "@/components/rich-markdown-renderer";
 import { buildEntityMetadata, getEntityStructuredData } from "@/lib/seo/public-metadata";
 
 export const dynamic = "force-dynamic";
@@ -158,13 +159,21 @@ export default async function PlaceDetailPage({ params }) {
 
                 {/* Detailed Article & Visitor Guide */}
                 {place.body && (
-                  <div className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm">
-                    <h2 className="text-lg sm:text-xl font-bold text-slate-900 mb-5 pb-3 border-b border-slate-100 flex items-center gap-2">
-                      <span className="text-emerald-700">✦</span> Visitor Guide & Information
-                    </h2>
-                    <div className="text-slate-700 leading-relaxed whitespace-pre-line text-sm sm:text-base space-y-3 font-normal">
-                      {place.body}
+                  <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 p-6 sm:p-9 shadow-sm">
+                    <div className="flex items-center gap-2 mb-6 pb-4 border-b border-slate-100">
+                      <span className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-sm shrink-0">
+                        ✦
+                      </span>
+                      <div>
+                        <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+                          Visitor Guide & In-Depth Information
+                        </h2>
+                        <p className="text-xs text-slate-500">
+                          Curated travel, trekking, timings, and local route details.
+                        </p>
+                      </div>
                     </div>
+                    <RichMarkdownRenderer content={place.body} />
                   </div>
                 )}
 
