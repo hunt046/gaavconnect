@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import BusinessForm from "./business-form";
+import PromoteBusinessModal from "./promote-modal";
 import StatusBadge from "../components/status-badge";
 import PageHeader from "../components/page-header";
 
@@ -95,6 +96,8 @@ export default function BusinessesClient() {
     const [notice, setNotice] = useState("");
     const [editingBusiness, setEditingBusiness] = useState(null);
     const [formOpen, setFormOpen] = useState(false);
+    const [promotingBusiness, setPromotingBusiness] = useState(null);
+    const [promoteModalOpen, setPromoteModalOpen] = useState(false);
     const [busyId, setBusyId] = useState("");
 
     useEffect(() => {
@@ -280,6 +283,16 @@ export default function BusinessesClient() {
         }
     }
 
+    function openPromoteModal(business) {
+        setPromotingBusiness(business);
+        setPromoteModalOpen(true);
+    }
+
+    async function handlePromoteSuccess(message) {
+        setNotice(message);
+        await loadBusinesses();
+    }
+
     async function handleSaved(message) {
         setFormOpen(false);
         setEditingBusiness(null);
@@ -451,10 +464,38 @@ export default function BusinessesClient() {
                                         <td className="px-4 py-4 text-xs text-slate-600">{business.location?.name || "Unknown"}</td>
                                         <td className="px-4 py-4"><StatusBadge status={business.status} /></td>
                                         <td className="px-4 py-4"><StatusBadge status={business.verificationStatus} /></td>
-                                        <td className="px-4 py-4">{business.isFeatured ? <span className="inline-flex rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-semibold text-amber-700 ring-1 ring-amber-200">Featured</span> : <span className="text-xs text-slate-400">—</span>}</td>
+                                        <td className="px-4 py-4">
+                                            <div className="flex flex-col gap-1">
+                                                {business.isFeatured ? (
+                                                    <span className="inline-flex w-fit rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-semibold text-amber-700 ring-1 ring-amber-200">Featured</span>
+                                                ) : (
+                                                    <span className="text-xs text-slate-400">—</span>
+                                                )}
+                                                {business.isSponsored && (
+                                                    <span className="inline-flex w-fit items-center gap-1 rounded-full bg-purple-50 px-2 py-0.5 text-[10px] font-bold text-purple-700 ring-1 ring-purple-300">
+                                                        <span>✦</span>
+                                                        <span>{business.sponsoredBadge || "Sponsored"}</span>
+                                                    </span>
+                                                )}
+                                            </div>
+                                        </td>
                                         <td className="whitespace-nowrap px-4 py-4 text-right text-xs text-slate-500">{formatDate(business.createdAt)}</td>
                                         <td className="px-5 py-4">
                                             <div className="flex justify-end gap-2">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => openPromoteModal(business)}
+                                                    disabled={Boolean(busyId)}
+                                                    className={`rounded-lg border px-3 py-2 text-xs font-semibold transition disabled:opacity-50 ${
+                                                        business.isSponsored
+                                                            ? "border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 ring-1 ring-amber-200"
+                                                            : "border-purple-200 bg-purple-50 text-purple-700 hover:bg-purple-100"
+                                                    }`}
+                                                    aria-label={`Promote ${business.name}`}
+                                                    title="Take directly to Promotions & Ads board"
+                                                >
+                                                    {business.isSponsored ? "✦ Sponsored" : "✦ Promote"}
+                                                </button>
                                                 <button type="button" onClick={() => openEditForm(business)} disabled={Boolean(busyId)} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50" aria-label={`Edit ${business.name}`}>{busyId === business._id ? "Loading…" : "Edit"}</button>
                                                 {business.status !== "archived" && <button type="button" onClick={() => archiveBusiness(business)} disabled={Boolean(busyId)} className="rounded-lg border border-rose-200 bg-white px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50" aria-label={`Archive ${business.name}`}>Archive</button>}
                                             </div>
@@ -482,6 +523,18 @@ export default function BusinessesClient() {
                     business={editingBusiness}
                     onClose={() => { setFormOpen(false); setEditingBusiness(null); }}
                     onSaved={handleSaved}
+                />
+            )}
+
+            {promoteModalOpen && (
+                <PromoteBusinessModal
+                    business={promotingBusiness}
+                    isOpen={promoteModalOpen}
+                    onClose={() => {
+                        setPromoteModalOpen(false);
+                        setPromotingBusiness(null);
+                    }}
+                    onSuccess={handlePromoteSuccess}
                 />
             )}
         </div>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import PageHeader from "../components/page-header";
+import CreateCampaignModal from "./create-campaign-modal";
 
 const PAGE_SIZE = 20;
 
@@ -130,6 +131,7 @@ export default function PromotionsAdminClient() {
 
     // Modal state for Reviewing & Setting up Ads
     const [selectedItem, setSelectedItem] = useState(null);
+    const [createModalOpen, setCreateModalOpen] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [businessesList, setBusinessesList] = useState([]);
 
@@ -327,15 +329,24 @@ export default function PromotionsAdminClient() {
                     title="Promotions & Sponsored Ads"
                     description="Review promotion requests from local businesses and manage high-visibility sponsored ad placements across GaavConnect."
                     action={
-                        <a
-                            href="/promote"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-800 shadow-sm transition hover:bg-emerald-100"
-                        >
-                            <span>✦ Public Ad Request Form</span>
-                            <span>↗</span>
-                        </a>
+                        <div className="flex flex-wrap items-center gap-2.5">
+                            <button
+                                type="button"
+                                onClick={() => setCreateModalOpen(true)}
+                                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700"
+                            >
+                                <span>+ New Promotion Campaign</span>
+                            </button>
+                            <a
+                                href="/promote"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-800 shadow-sm transition hover:bg-emerald-100"
+                            >
+                                <span>✦ Public Ad Request Form</span>
+                                <span>↗</span>
+                            </a>
+                        </div>
                     }
                 />
 
@@ -992,6 +1003,17 @@ export default function PromotionsAdminClient() {
                             </div>
                         </div>
                     </div>
+                )}
+
+                {createModalOpen && (
+                    <CreateCampaignModal
+                        isOpen={createModalOpen}
+                        onClose={() => setCreateModalOpen(false)}
+                        onSuccess={(msg) => {
+                            setNotice(msg);
+                            fetchPromotions();
+                        }}
+                    />
                 )}
             </div>
         </main>
