@@ -123,7 +123,7 @@ export async function GET(request, { params }) {
             return apiError("Page is too large.", 400);
         }
 
-        const cacheKey = `loc:slug:${slug}:${createQueryHash({
+        const cacheKey = `loc:v2:slug:${slug}:${createQueryHash({
             page,
             limit,
             childrenPage,
@@ -294,7 +294,7 @@ export async function GET(request, { params }) {
             },
         };
 
-        setCache(cacheKey, responseData, CACHE_TTL.LONG).catch(() => {});
+        setCache(cacheKey, responseData, CACHE_TTL.SHORT).catch(() => {});
 
         return apiSuccess(responseData, 200, { "X-Cache": "MISS" });
     } catch (error) {

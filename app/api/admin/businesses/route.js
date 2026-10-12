@@ -7,8 +7,11 @@ import Business from "@/models/Business";
 import Category from "@/models/Category";
 import Location from "@/models/Location";
 import { requireAdmin } from "@/lib/api/require-admin";
-import { apiError, apiSuccess } from "@/lib/api/response";
-import { invalidateBusinessCache } from "@/lib/cache/redis";
+import {
+    invalidateBusinessCache,
+    invalidateLocationCache,
+    invalidateCategoryCache,
+} from "@/lib/cache/redis";
 import {
     optionalUrlSchema,
     requiredUrlSchema,
@@ -515,8 +518,12 @@ export async function POST(request) {
                 data.status === "published" ? new Date() : null,
         });
 
-        // Invalidate business cache for zero data inconsistency
-        await invalidateBusinessCache(data.slug);
+        // Invalidate business, location and category caches for zero data inconsistency
+        await Promise.all([
+            invalidateBusinessCache(data.slug),
+            invalidateLocationCache(),
+            invalidateCategoryCache(),
+        ]);
 
         const item = await Business.findById(business._id)
             .select("-internalNotes")

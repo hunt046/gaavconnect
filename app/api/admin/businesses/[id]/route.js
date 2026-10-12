@@ -7,8 +7,11 @@ import Business from "@/models/Business";
 import Category from "@/models/Category";
 import Location from "@/models/Location";
 import { requireAdmin } from "@/lib/api/require-admin";
-import { apiError, apiSuccess } from "@/lib/api/response";
-import { invalidateBusinessCache } from "@/lib/cache/redis";
+import {
+    invalidateBusinessCache,
+    invalidateLocationCache,
+    invalidateCategoryCache,
+} from "@/lib/cache/redis";
 import {
     optionalUrlSchema,
     requiredUrlSchema,
@@ -515,11 +518,15 @@ export async function PATCH(request, { params }) {
 
         await business.save();
 
-        // Invalidate business cache (listings + single slug) for zero data inconsistency
-        await invalidateBusinessCache(business.slug);
-        if (previousSlug && previousSlug !== business.slug) {
-            await invalidateBusinessCache(previousSlug);
-        }
+        // Invalidate business, location and category caches for zero data inconsistency
+        await Promise.all([
+            invalidateBusinessCache(business.slug),
+            previousSlug && previousSlug !== business.slug
+                ? invalidateBusinessCache(previousSlug)
+                : Promise.resolve(),
+            invalidateLocationCache(),
+            invalidateCategoryCache(),
+        ]);
 
         const item = await serializeBusinessQuery(
             Business.findById(business._id)
@@ -589,8 +596,12 @@ export async function DELETE(_request, { params }) {
 
         await business.save();
 
-        // Invalidate business cache for zero data inconsistency
-        await invalidateBusinessCache(business.slug);
+        // Invalidate business, location and category caches for zero data inconsistency
+        await Promise.all([
+            invalidateBusinessCache(business.slug),
+            invalidateLocationCache(),
+            invalidateCategoryCache(),
+        ]);
 
         const item = await serializeBusinessQuery(
             Business.findById(business._id)
