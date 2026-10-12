@@ -145,7 +145,7 @@ export default function BusinessDirectory() {
   // Load available categories for filter dropdown
   useEffect(() => {
     let active = true;
-    fetch("/api/categories?limit=100")
+    fetch("/api/categories?limit=100", { cache: "no-store" })
       .then((r) => r.json())
       .then((cats) => {
         if (active && cats.success) setCategories(cats.items || []);
