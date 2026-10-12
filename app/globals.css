@@ -12032,20 +12032,41 @@ button {
    ========================================================================== */
 @media (max-width: 640px) {
   .category-section {
-    padding-top: 20px !important;
-    padding-bottom: 8px !important;
+    padding-top: 18px !important;
+    padding-bottom: 6px !important;
   }
   .category-section .section-heading {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
     margin-bottom: 12px !important;
+    gap: 12px !important;
+  }
+  .category-section .section-heading .eyebrow {
+    display: none !important;
+  }
+  .category-section .section-heading h2 {
+    font-size: 17px !important;
+    margin: 0 !important;
+    line-height: 1.25 !important;
+    white-space: nowrap !important;
   }
   .category-section .section-heading p {
-    display: none; /* Hide subtitle on mobile for extreme compactness */
+    display: none !important;
+  }
+  .category-section .section-heading .text-link {
+    font-size: 12px !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+    color: #1a5632 !important;
+    font-weight: 700 !important;
   }
   .category-grid {
     display: flex !important;
     overflow-x: auto !important;
     gap: 10px !important;
-    padding: 4px 16px 12px 16px !important;
+    padding: 4px 16px 14px 16px !important;
     margin-left: -16px !important;
     margin-right: -16px !important;
     scrollbar-width: none !important;
@@ -12057,10 +12078,46 @@ button {
   }
   .saas-category-tile {
     flex: 0 0 auto !important;
-    width: 165px !important;
-    padding: 12px 14px !important;
-    border-radius: 14px !important;
+    width: auto !important;
+    min-width: max-content !important;
+    height: 48px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 6px 16px 6px 8px !important;
+    background: #ffffff !important;
+    border: 1px solid #dce4d5 !important;
+    border-radius: 9999px !important;
+    box-shadow: 0 2px 8px rgba(22, 45, 30, 0.04) !important;
     scroll-snap-align: start !important;
+  }
+  .saas-category-icon-wrap {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 50% !important;
+    background: #f1f6ec !important;
+    border: 1px solid #dbe6d3 !important;
+    color: #274f3c !important;
+    display: grid !important;
+    place-items: center !important;
+    flex-shrink: 0 !important;
+  }
+  .saas-category-icon-wrap svg {
+    width: 17px !important;
+    height: 17px !important;
+  }
+  .saas-category-tile-copy {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+  }
+  .saas-category-tile-copy strong {
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important;
+    color: #1a3325 !important;
+    letter-spacing: -0.01em !important;
+    line-height: 1 !important;
   }
   .saas-category-tile .saas-category-tile-copy small {
     display: none !important;
@@ -12069,7 +12126,7 @@ button {
     display: none !important;
   }
   .listings-section {
-    padding-top: 24px !important;
+    padding-top: 20px !important;
   }
   .listings-section .section-heading {
     margin-bottom: 16px !important;
