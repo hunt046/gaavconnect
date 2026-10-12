@@ -257,8 +257,9 @@ export default function BusinessSubmissionForm() {
     const servicesList = form.services
       ? form.services
           .split(/[,;\n]+/)
-          .map((s) => s.trim())
+          .map((s) => s.trim().slice(0, 120))
           .filter(Boolean)
+          .slice(0, 50)
       : [];
 
     const finalDescription = (form.description || form.message || "").trim();
@@ -307,7 +308,10 @@ export default function BusinessSubmissionForm() {
       });
       const result = await response.json();
       if (!response.ok || !result.success) {
-        throw new Error(result.message || "We couldn't submit your listing. Please verify your details.");
+        const errorDetail = Array.isArray(result.details) && result.details.length > 0
+          ? result.details.map((d) => d.message || `${d.path?.join(".")}: invalid`).join("; ")
+          : "";
+        throw new Error(errorDetail || result.message || "We couldn't submit your listing. Please verify your details.");
       }
       setStatus("success");
       setForm(initial);

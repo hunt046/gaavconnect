@@ -41,10 +41,11 @@ const schema = z.object({
         line1: z.string().trim().max(200).optional().default(""),
         area: z.string().trim().max(120).optional().default(""),
         city: z.string().trim().max(120).optional().default(""),
+        taluka: z.string().trim().max(120).optional().default(""),
         postalCode: z.string().trim().max(12).optional().default(""),
         formatted: z.string().trim().max(500).optional().default(""),
     }).strict().optional().default({}),
-    services: z.array(z.string().trim().max(120)).max(50).optional().default([]),
+    services: z.array(z.string().trim().max(300)).max(50).optional().default([]),
     amenities: z.array(z.string().trim().max(80)).max(50).optional().default([]),
     alternatePhone: z.string().trim().max(30).optional().default(""),
     website: z.string().trim().max(2048).optional().default("")

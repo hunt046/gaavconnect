@@ -5260,7 +5260,106 @@ input[type="checkbox"].submission-checkbox,
   margin: 0;
 }
 
-/* Quick Direct Actions on Sponsored Cards (Social Ad style) */
+/* Verified Directory Header Bar on Cards */
+.verified-directory-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: -4px 0 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed #e2e8f0;
+}
+
+.verified-listing-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #1e5a32;
+  letter-spacing: 0.02em;
+}
+
+.verified-dot {
+  color: #10b981;
+  font-size: 9px;
+  line-height: 1;
+}
+
+.est-year-pill {
+  font-size: 11px;
+  font-weight: 600;
+  color: #475569;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 1.5px 7px;
+  border-radius: 4px;
+}
+
+.type-badge-pill.hours-pill {
+  color: #047857 !important;
+  background: #ecfdf5 !important;
+  border-color: #a7f3d0 !important;
+  font-weight: 600 !important;
+}
+
+/* Standard Business Highlight Strip */
+.standard-business-highlight-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 10px;
+  padding: 6px 10px;
+  background: #f8faf8;
+  border-left: 2.5px solid #2e7d4a;
+  border-radius: 4px;
+}
+
+.standard-business-highlight-strip .highlight-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #244833;
+}
+
+.standard-business-highlight-strip .highlight-icon {
+  font-size: 12px;
+}
+
+/* Card Services Preview Chips */
+.card-services-preview-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0 0 10px;
+}
+
+.card-service-chip {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 500;
+  color: #1e3a29;
+  background: #f0f7ee;
+  border: 1px solid #d8e8d2;
+  padding: 2px 7px;
+  border-radius: 4px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.card-service-chip.more-chip {
+  color: #64748b;
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+/* Quick Direct Actions on Cards (Social Ad style) */
 .sponsored-quick-actions {
   display: flex;
   align-items: center;

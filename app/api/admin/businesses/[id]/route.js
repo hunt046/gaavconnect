@@ -134,6 +134,7 @@ const businessPatchSchema = z.object({
         line2: optionalText(200),
         area: optionalText(120),
         city: optionalText(120),
+        taluka: optionalText(120),
         district: optionalText(120),
         state: optionalText(120),
         country: optionalText(80),

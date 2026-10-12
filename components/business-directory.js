@@ -4,7 +4,31 @@ import Link from "next/link";
 import OpenStreetMapPlaceAutocomplete from "@/components/openstreetmap-place-autocomplete";
 import PublicNavbar from "@/components/public-navbar";
 import PublicFooter from "@/components/public-footer";
+import { formatTime12 } from "@/components/opening-hours-picker";
 import { useEffect, useMemo, useState } from "react";
+
+function getTodayHours(openingHours) {
+  if (!openingHours) return null;
+  const weekly = openingHours.weekly;
+  if (weekly && typeof weekly === "object") {
+    const days = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+    const today = days[new Date().getDay()];
+    const periods = weekly[today];
+    if (Array.isArray(periods) && periods.length > 0) {
+      const p = periods[0];
+      if (p.open && p.close) {
+        if (p.open === "00:00" && (p.close === "23:59" || p.close === "24:00")) {
+          return "Open 24 Hours";
+        }
+        return `${formatTime12(p.open)} – ${formatTime12(p.close)}`;
+      }
+    }
+  }
+  if (openingHours.notes && openingHours.notes.length <= 35) {
+    return openingHours.notes;
+  }
+  return null;
+}
 
 const TYPES = [
   ["", "All types", "compass"],
@@ -501,6 +525,7 @@ export default function BusinessDirectory() {
                   .join(", ");
                 const initial = (item.name || "G").charAt(0).toUpperCase();
                 const fallbackGradient = GRADIENTS[index % GRADIENTS.length];
+                const todayHours = getTodayHours(item.openingHours);
 
                 return (
                   <article className={`saas-business-card ${item.isSponsored ? "is-sponsored-card" : ""}`} key={item._id}>
@@ -567,12 +592,27 @@ export default function BusinessDirectory() {
 
                     {/* Card Content Body */}
                     <div className="saas-card-body">
-                      {item.isSponsored && (
+                      {item.isSponsored ? (
                         <div className="sponsored-card-header-bar">
                           <span className="sponsored-platform-label">
                             <span className="sponsored-sparkle">✦</span> {item.sponsoredBadge || "Sponsored"}
                           </span>
                           <span className="sponsored-promoted-pill">Promoted Ad</span>
+                        </div>
+                      ) : (
+                        <div className="verified-directory-header-bar">
+                          <span className="verified-listing-pill">
+                            <span className="verified-dot">●</span> Directory Verified
+                          </span>
+                          {item.establishedYear ? (
+                            <span className="est-year-pill">
+                              Est. {item.establishedYear} ({new Date().getFullYear() - item.establishedYear}+ Yrs)
+                            </span>
+                          ) : item.location?.name ? (
+                            <span className="est-year-pill">
+                              {item.location.name} Local
+                            </span>
+                          ) : null}
                         </div>
                       )}
 
@@ -583,6 +623,11 @@ export default function BusinessDirectory() {
                         {item.priceRange && item.priceRange !== "not_applicable" && (
                           <span className="type-badge-pill" style={{ color: "#047857", background: "#ecfdf5", borderColor: "#a7f3d0" }}>
                             {item.priceRange === "budget" ? "₹ Budget" : item.priceRange === "moderate" ? "₹₹ Moderate" : item.priceRange === "premium" ? "₹₹₹ Premium" : "₹₹₹₹ Luxury"}
+                          </span>
+                        )}
+                        {todayHours && (
+                          <span className="type-badge-pill hours-pill" title="Today's operating hours">
+                            ⏰ {todayHours}
                           </span>
                         )}
                         {item.contact?.phone && (
@@ -597,11 +642,28 @@ export default function BusinessDirectory() {
                         <Link href={`/businesses/${item.slug}`}>{item.name}</Link>
                       </h3>
 
-                      {item.isSponsored && item.sponsoredTagline && (
+                      {item.isSponsored && item.sponsoredTagline ? (
                         <div className="sponsored-ad-offer-banner">
                           <span className="offer-badge-icon">🏷️ OFFER</span>
                           <p className="offer-badge-text">{item.sponsoredTagline}</p>
                         </div>
+                      ) : (
+                        (item.establishedYear || (item.paymentMethods && item.paymentMethods.length > 0)) && (
+                          <div className="standard-business-highlight-strip">
+                            {item.establishedYear && (
+                              <span className="highlight-item">
+                                <span className="highlight-icon">🏛️</span>
+                                <span>{new Date().getFullYear() - item.establishedYear}+ Yrs Legacy</span>
+                              </span>
+                            )}
+                            {item.paymentMethods && item.paymentMethods.length > 0 && (
+                              <span className="highlight-item">
+                                <span className="highlight-icon">💳</span>
+                                <span>{item.paymentMethods.slice(0, 2).join(" · ")}</span>
+                              </span>
+                            )}
+                          </div>
+                        )
                       )}
 
                       <p className="saas-card-description">
@@ -610,8 +672,24 @@ export default function BusinessDirectory() {
                           "Discover services, verified timings, customer reviews, and directions."}
                       </p>
 
-                      {/* Sponsored direct quick actions */}
-                      {item.isSponsored && (item.contact?.phone || item.contact?.whatsapp) && (
+                      {/* Services preview tags */}
+                      {Array.isArray(item.services) && item.services.length > 0 && (
+                        <div className="card-services-preview-row">
+                          {item.services.slice(0, 3).map((svc, i) => (
+                            <span className="card-service-chip" key={i}>
+                              {svc}
+                            </span>
+                          ))}
+                          {item.services.length > 3 && (
+                            <span className="card-service-chip more-chip">
+                              +{item.services.length - 3} more
+                            </span>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Direct quick actions (Call, WhatsApp, Explore) */}
+                      {(item.contact?.phone || item.contact?.whatsapp) && (
                         <div className="sponsored-quick-actions">
                           {item.contact?.phone && (
                             <a

@@ -68,15 +68,18 @@ export default function CreateCampaignModal({ isOpen, onClose, onSuccess }) {
 
     // Live business search with debounce
     useEffect(() => {
-        if (!searchQuery.trim() || searchQuery.trim().length < 2) {
-            setSearchResults([]);
-            return;
+        const query = searchQuery.trim();
+        if (!query || query.length < 2) {
+            const resetTimer = setTimeout(() => {
+                setSearchResults([]);
+            }, 0);
+            return () => clearTimeout(resetTimer);
         }
 
         const timer = setTimeout(async () => {
             setSearching(true);
             try {
-                const res = await fetch(`/api/admin/businesses?q=${encodeURIComponent(searchQuery.trim())}&limit=8`, {
+                const res = await fetch(`/api/admin/businesses?q=${encodeURIComponent(query)}&limit=8`, {
                     cache: "no-store",
                 });
                 const data = await res.json().catch(() => null);
