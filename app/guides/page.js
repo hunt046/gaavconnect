@@ -116,8 +116,14 @@ export default async function GuidesPage() {
                         loading="lazy"
                       />
                     ) : (
-                      <div className="w-full h-full bg-gradient-to-br from-slate-900 to-teal-950 flex items-center justify-center text-4xl">
-                        📖
+                      <div className="w-full h-full bg-gradient-to-br from-slate-950 via-teal-950 to-slate-900 flex flex-col items-center justify-center p-4 relative overflow-hidden group-hover:scale-105 transition duration-500">
+                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(20,184,166,0.15),transparent_60%)] pointer-events-none" />
+                        <span className="w-12 h-12 rounded-xl bg-white/10 backdrop-blur-md border border-white/10 flex items-center justify-center text-2xl shadow-inner mb-2">
+                          📖
+                        </span>
+                        <span className="text-[11px] font-bold text-teal-300 uppercase tracking-widest text-center">
+                          Curated Field Guide
+                        </span>
                       </div>
                     )}
                     {guide.location?.name && (
