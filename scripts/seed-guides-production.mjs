@@ -60,7 +60,7 @@ As you near Nashik city limits, expansive family dhabas offer extensive vegetari
     slug: "one-day-igatpuri-ghoti-monsoon-itinerary",
     summary: "A comprehensive 1-day monsoon road trip plan from Mumbai or Nashik. Experience misty Kasara Ghats, cascading waterfalls at Bhavali Dam, ancient Tringalwadi Fort, and authentic countryside cuisine.",
     seo: {
-      title: "1-Day Igatpuri & Ghoti Monsoon Itinerary | Waterfalls & Road Trip Guide",
+      title: "1-Day Igatpuri & Ghoti Monsoon Itinerary | Waterfalls & Trip Guide",
       description: "Step-by-step 1-day road trip itinerary for Igatpuri and Ghoti during the monsoon. Discover Bhavali Dam, misty valley viewpoints, rural dhabas, and safe travel routes."
     },
     body: `## Why Igatpuri & Ghoti are Monsoon Paradises
@@ -257,7 +257,7 @@ Adventurous backpackers pitching their own tents must always take permission fro
     summary: "An essential survival and motorist guide for commuters on NH-160 and the Samruddhi Expressway. Covers 24/7 mechanic garages, tyre puncture repair, EV charging stations, and hospital contacts across the Kasara-Ghoti stretch.",
     seo: {
       title: "Mumbai-Nashik Highway Emergency Guide | Garages & EV Charging",
-      description: "Motorist guide for NH-160 and Samruddhi Expressway. Find verified mechanics, tyre puncture repair, EV fast chargers, towing services, and fuel stops around Ghoti and Igatpuri."
+      description: "Motorist guide for NH-160 & Samruddhi Expressway. Verified garages, puncture repair, EV fast chargers, towing services, and fuel stops around Ghoti & Igatpuri."
     },
     body: `## Crucial Highway Knowledge for Every Commuter
 

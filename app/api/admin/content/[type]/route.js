@@ -68,8 +68,8 @@ const contentSchema = z
         }).strict().optional(),
         event: eventSchema.optional(),
         seo: z.object({
-            title: z.string().trim().max(70).optional(),
-            description: z.string().trim().max(170).optional(),
+            title: z.string().trim().max(120).optional(),
+            description: z.string().trim().max(300).optional(),
             noIndex: z.boolean().optional(),
             canonicalUrl: httpUrl().optional(),
         }).strict().optional(),

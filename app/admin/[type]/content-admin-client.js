@@ -130,7 +130,18 @@ export default function ContentAdminPage({ type }) {
         const data = await response.json().catch(() => ({}));
 
         if (!response.ok || !data.success) {
-            throw new Error(data.message || "Request failed.");
+            let msg = data.message || "Request failed.";
+            if (Array.isArray(data.details) && data.details.length > 0) {
+                const issues = data.details
+                    .map((d) => {
+                        const pathStr = Array.isArray(d.path) ? d.path.join(".") : "";
+                        return pathStr ? `${pathStr}: ${d.message}` : d.message;
+                    })
+                    .filter(Boolean)
+                    .join(", ");
+                if (issues) msg += ` (${issues})`;
+            }
+            throw new Error(msg);
         }
 
         return data;
@@ -261,8 +272,9 @@ export default function ContentAdminPage({ type }) {
                 });
             }
 
+            const wasEditing = editingId;
             resetContentEditor();
-            setNotice(editingId ? "Content changes saved." : "Content saved.");
+            setNotice(wasEditing ? "Content changes saved successfully." : "Content saved successfully.");
             await load();
         } catch (saveError) {
             setError(saveError.message || "Could not save content.");
@@ -305,13 +317,15 @@ export default function ContentAdminPage({ type }) {
     }
 
     function editContent(item) {
+        if (!item || !item._id) return;
         setEditingId(item._id);
         setTitle(item.title || "");
         setSlug(item.slug || "");
         setSummary(item.summary || "");
         setBody(item.body || "");
         setStatus(item.status || "draft");
-        setLocationId(item.location?._id || item.location || "");
+        const locId = item.location?._id || (typeof item.location === "string" ? item.location : item.location?.toString?.()) || "";
+        setLocationId(locId);
         setCoverImageUrl(item.coverImage?.url || "");
         setCoverImagePublicId(item.coverImage?.publicId || "");
         setCoverImageAlt(item.coverImage?.alt || "");
@@ -325,7 +339,19 @@ export default function ContentAdminPage({ type }) {
             canonicalUrl: item.seo?.canonicalUrl || "",
             noIndex: Boolean(item.seo?.noIndex),
         });
-        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        requestAnimationFrame(() => {
+            const formElement = document.getElementById("content-editor-form");
+            if (formElement) {
+                formElement.scrollIntoView({ behavior: "smooth", block: "start" });
+            } else {
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+            const titleInput = document.getElementById("content-title-input");
+            if (titleInput) {
+                titleInput.focus();
+            }
+        });
     }
 
     async function remove(id) {
@@ -748,18 +774,37 @@ export default function ContentAdminPage({ type }) {
             )}
 
             {isContent && (
-                <form onSubmit={createContent} className="mb-8 grid gap-4 rounded-2xl border bg-white p-5 md:grid-cols-2">
-                    <div className="md:col-span-2 flex flex-wrap items-center justify-between gap-2">
-                        <h2 className="text-lg font-semibold">{editingId ? "Edit content" : "Create content"}</h2>
-                        {editingId && (
-                            <button type="button" onClick={resetContentEditor} className={buttonClass}>
-                                Cancel edit
-                            </button>
-                        )}
-                    </div>
+                <form id="content-editor-form" onSubmit={createContent} className="mb-8 grid gap-4 rounded-2xl border bg-white p-5 md:grid-cols-2 shadow-sm transition-all duration-200">
+                    {editingId ? (
+                        <div className="md:col-span-2 rounded-xl bg-blue-50/90 border-2 border-blue-400 p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+                            <div className="flex items-center gap-3 min-w-0">
+                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white font-bold text-base shadow-sm">
+                                    ✏️
+                                </span>
+                                <div className="min-w-0">
+                                    <p className="text-[11px] font-bold uppercase tracking-wider text-blue-700">Currently Editing {labels[type] || "Content"}</p>
+                                    <h3 className="text-base font-bold text-slate-900 truncate">{title || "Untitled"}</h3>
+                                    <p className="text-xs text-slate-500 font-mono">Record ID: {editingId}</p>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    onClick={resetContentEditor}
+                                    className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50 transition"
+                                >
+                                    Cancel edit
+                                </button>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="md:col-span-2 flex flex-wrap items-center justify-between gap-2">
+                            <h2 className="text-lg font-semibold text-slate-900">Create new {labels[type] ? labels[type].toLowerCase().replace(/s$/, "") : "content"}</h2>
+                        </div>
+                    )}
 
                     <Field label="Title">
-                        <input required minLength={2} maxLength={180} value={title} onChange={(event) => setTitle(event.target.value)} className={inputClass} />
+                        <input id="content-title-input" required minLength={2} maxLength={180} value={title} onChange={(event) => setTitle(event.target.value)} className={inputClass} placeholder={`Enter ${type.replace(/s$/, "")} title...`} />
                     </Field>
                     <Field label="URL slug">
                         <input required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" maxLength={200} value={slug} onChange={(event) => setSlug(event.target.value)} className={inputClass} placeholder="example-local-place" />
@@ -924,15 +969,15 @@ export default function ContentAdminPage({ type }) {
                         </>
                     )}
 
-                    <Field label="Body">
-                        <textarea required={status === "published"} value={body} onChange={(event) => setBody(event.target.value)} maxLength={50000} rows={6} className={inputClass} />
+                    <Field label="Body (Markdown supported)">
+                        <textarea required={status === "published"} value={body} onChange={(event) => setBody(event.target.value)} maxLength={50000} rows={10} className={inputClass + " font-mono text-xs"} placeholder="Write article content in Markdown (## Headings, - lists, **bold**, tables, etc.)..." />
                     </Field>
                     <div className="grid gap-3">
-                        <Field label="SEO title (optional)">
-                            <input maxLength={70} value={contentSeo.title} onChange={(event) => setContentSeo((current) => ({ ...current, title: event.target.value }))} className={inputClass} />
+                        <Field label={<span className="flex items-center justify-between"><span>SEO title (optional)</span><span className="text-[11px] text-slate-400 font-mono">{contentSeo.title.length}/120</span></span>}>
+                            <input maxLength={120} value={contentSeo.title} onChange={(event) => setContentSeo((current) => ({ ...current, title: event.target.value }))} className={inputClass} placeholder="Page title for search engines (50-70 chars ideal)" />
                         </Field>
-                        <Field label="SEO description (optional)">
-                            <textarea maxLength={170} rows={2} value={contentSeo.description} onChange={(event) => setContentSeo((current) => ({ ...current, description: event.target.value }))} className={inputClass} />
+                        <Field label={<span className="flex items-center justify-between"><span>SEO description (optional)</span><span className="text-[11px] text-slate-400 font-mono">{contentSeo.description.length}/300</span></span>}>
+                            <textarea maxLength={300} rows={2} value={contentSeo.description} onChange={(event) => setContentSeo((current) => ({ ...current, description: event.target.value }))} className={inputClass} placeholder="Snippet summary shown in Google search results (120-160 chars ideal)" />
                         </Field>
                     </div>
                     <Field label="Canonical URL (optional)">
@@ -945,9 +990,16 @@ export default function ContentAdminPage({ type }) {
                     <p className="md:col-span-2 text-xs text-slate-500">
                         Published content requires a summary and body. Published events also require a start date and venue.
                     </p>
-                    <button disabled={busy} className="w-fit rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">
-                        {busy ? "Saving…" : editingId ? "Save changes" : status === "published" ? "Publish content" : "Save content"}
-                    </button>
+                    <div className="md:col-span-2 flex flex-wrap items-center gap-3">
+                        <button type="submit" disabled={busy} className={`rounded-xl px-6 py-3 text-sm font-bold text-white transition shadow-sm disabled:opacity-50 ${editingId ? "bg-emerald-600 hover:bg-emerald-700" : "bg-blue-600 hover:bg-blue-700"}`}>
+                            {busy ? "Saving…" : editingId ? "💾 Save changes" : status === "published" ? "Publish content" : "Save content"}
+                        </button>
+                        {editingId && (
+                            <button type="button" onClick={resetContentEditor} className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">
+                                Cancel edit
+                            </button>
+                        )}
+                    </div>
                 </form>
             )}
 
@@ -1157,8 +1209,10 @@ export default function ContentAdminPage({ type }) {
                     </p>
                 ) : (
                     <div className="divide-y">
-                        {items.map((item) => (
-                            <article key={item._id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+                        {items.map((item) => {
+                            const isBeingEdited = item._id === editingId;
+                            return (
+                            <article key={item._id} className={`flex flex-wrap items-center justify-between gap-3 p-4 transition-all ${isBeingEdited ? "bg-blue-50/50 border-l-4 border-l-blue-600 ring-1 ring-blue-200" : ""}`}>
                                 <div className="min-w-0 flex-1 flex items-start gap-3">
                                     {(item.coverImage?.url || item.url) && (
                                         <img
@@ -1168,9 +1222,20 @@ export default function ContentAdminPage({ type }) {
                                         />
                                     )}
                                     <div className="min-w-0 flex-1">
-                                        <p className="break-words font-semibold text-slate-800">
-                                            {item.title || item.businessName || item.publicId || item.siteName || item.entityType || "Untitled record"}
-                                        </p>
+                                        {isContent ? (
+                                            <button
+                                                type="button"
+                                                onClick={() => editContent(item)}
+                                                className="text-left font-semibold text-slate-900 hover:text-blue-600 transition break-words"
+                                                title="Click to edit this content"
+                                            >
+                                                {item.title || item.businessName || item.publicId || item.siteName || item.entityType || "Untitled record"}
+                                            </button>
+                                        ) : (
+                                            <p className="break-words font-semibold text-slate-800">
+                                                {item.title || item.businessName || item.publicId || item.siteName || item.entityType || "Untitled record"}
+                                            </p>
+                                        )}
                                         <p className="mt-1 break-all text-xs text-slate-500">
                                             {item.slug || item.email || item.folder || item.status || item.siteUrl || ""}
                                         </p>
@@ -1319,37 +1384,48 @@ export default function ContentAdminPage({ type }) {
                                 </div>
                             </div>
 
-                                <div className="flex flex-wrap gap-2">
-                                    {item.status && <span className="rounded-full bg-slate-100 px-3 py-1 text-xs">{item.status}</span>}
-                                    {isContent && <button disabled={busy} onClick={() => editContent(item)} className={buttonClass}>Edit</button>}
-                                    {isContent && item.status !== "published" && (
-                                        <button disabled={busy} onClick={() => update(item._id, { status: "published" })} className={buttonClass}>Publish</button>
-                                    )}
-                                    {isContent && item.status === "published" && (
-                                        <button disabled={busy} onClick={() => update(item._id, { status: "draft" })} className={buttonClass}>Unpublish</button>
-                                    )}
-                                    {type === "submissions" && ["reviewing", "approved", "rejected"].filter((nextStatus) => nextStatus !== item.status).map((nextStatus) => (
-                                        <button key={nextStatus} disabled={busy} onClick={() => reviewSubmission(item, nextStatus)} className={buttonClass}>{nextStatus}</button>
-                                    ))}
-                                    {type === "seo-templates" && (
-                                        <button disabled={busy} onClick={() => {
-                                            setEditingTemplate(item._id);
-                                            setTemplate({
-                                                entityType: item.entityType,
-                                                titleTemplate: item.titleTemplate || "",
-                                                descriptionTemplate: item.descriptionTemplate || "",
-                                                canonicalTemplate: item.canonicalTemplate || "",
-                                                noIndexByDefault: Boolean(item.noIndexByDefault),
-                                            });
-                                            window.scrollTo({ top: 0, behavior: "smooth" });
-                                        }} className={buttonClass}>Edit</button>
-                                    )}
-                                    {["places", "guides", "events", "media", "seo-templates"].includes(type) && (
-                                        <button disabled={busy} onClick={() => remove(item._id)} className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 disabled:opacity-50">Delete</button>
-                                    )}
-                                </div>
-                            </article>
-                        ))}
+                            <div className="flex flex-wrap items-center gap-2">
+                                {isBeingEdited && <span className="rounded-full bg-blue-100 text-blue-800 px-3 py-1 text-xs font-bold">Currently Editing ✏️</span>}
+                                {item.status && <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">{item.status}</span>}
+                                {isContent && (
+                                    <button
+                                        type="button"
+                                        disabled={busy}
+                                        onClick={() => editContent(item)}
+                                        className={isBeingEdited ? "rounded-lg bg-blue-600 text-white px-3 py-2 text-xs font-bold shadow-xs hover:bg-blue-700" : buttonClass}
+                                    >
+                                        {isBeingEdited ? "Editing…" : "Edit"}
+                                    </button>
+                                )}
+                                {isContent && item.status !== "published" && (
+                                    <button type="button" disabled={busy} onClick={() => update(item._id, { status: "published" })} className={buttonClass}>Publish</button>
+                                )}
+                                {isContent && item.status === "published" && (
+                                    <button type="button" disabled={busy} onClick={() => update(item._id, { status: "draft" })} className={buttonClass}>Unpublish</button>
+                                )}
+                                {type === "submissions" && ["reviewing", "approved", "rejected"].filter((nextStatus) => nextStatus !== item.status).map((nextStatus) => (
+                                    <button key={nextStatus} type="button" disabled={busy} onClick={() => reviewSubmission(item, nextStatus)} className={buttonClass}>{nextStatus}</button>
+                                ))}
+                                {type === "seo-templates" && (
+                                    <button type="button" disabled={busy} onClick={() => {
+                                        setEditingTemplate(item._id);
+                                        setTemplate({
+                                            entityType: item.entityType,
+                                            titleTemplate: item.titleTemplate || "",
+                                            descriptionTemplate: item.descriptionTemplate || "",
+                                            canonicalTemplate: item.canonicalTemplate || "",
+                                            noIndexByDefault: Boolean(item.noIndexByDefault),
+                                        });
+                                        window.scrollTo({ top: 0, behavior: "smooth" });
+                                    }} className={buttonClass}>Edit</button>
+                                )}
+                                {["places", "guides", "events", "media", "seo-templates"].includes(type) && (
+                                    <button type="button" disabled={busy} onClick={() => remove(item._id)} className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50">Delete</button>
+                                )}
+                            </div>
+                        </article>
+                        );
+                    })}
                     </div>
                 )}
 
