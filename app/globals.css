@@ -2158,17 +2158,17 @@ button { cursor: pointer; }
   display: flex;
   flex-direction: column;
   background: #ffffff;
-  border: 1px solid #e1e7dc;
+  border: 1px solid #e2e8f0;
   border-radius: 18px;
   overflow: hidden;
-  box-shadow: 0 4px 18px rgba(22, 45, 30, 0.04);
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
 .saas-business-card:hover {
-  transform: translateY(-6px);
-  border-color: #c5d7b8;
-  box-shadow: 0 22px 42px rgba(22, 45, 30, 0.12), 0 2px 6px rgba(22, 45, 30, 0.04);
+  transform: translateY(-5px);
+  border-color: #cbd5e1;
+  box-shadow: 0 20px 35px -8px rgba(15, 23, 42, 0.12), 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
 /* Card Media Header */
@@ -2177,7 +2177,7 @@ button { cursor: pointer; }
   display: block;
   height: 200px;
   overflow: hidden;
-  background: #173225;
+  background: #0f172a;
 }
 
 .saas-card-img {
@@ -2189,6 +2189,45 @@ button { cursor: pointer; }
 
 .saas-business-card:hover .saas-card-img {
   transform: scale(1.06);
+}
+
+/* Branded Storefront Fallback when logo exists without cover photo */
+.saas-card-logo-fallback {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 38%, #ffffff 0%, #f8fafc 55%, #e2e8f0 100%);
+  overflow: hidden;
+}
+
+.saas-card-logo-badge {
+  position: relative;
+  z-index: 2;
+  width: 84px;
+  height: 84px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  transition: transform 0.3s ease;
+}
+
+.saas-business-card:hover .saas-card-logo-badge {
+  transform: scale(1.08);
+}
+
+.saas-card-logo-center {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
 }
 
 /* Premium Fallback Art when no cover image exists */
@@ -2251,6 +2290,10 @@ button { cursor: pointer; }
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.14em;
+  color: rgba(15, 23, 42, 0.55);
+}
+
+.saas-card-art-fallback .art-watermark {
   color: rgba(255, 255, 255, 0.65);
 }
 
@@ -2272,7 +2315,7 @@ button { cursor: pointer; }
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 11px;
+  padding: 4px 10px;
   border-radius: 9999px;
   font-size: 11px;
   font-weight: 700;
@@ -2281,12 +2324,12 @@ button { cursor: pointer; }
 }
 
 .category-badge {
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(15, 23, 42, 0.76);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  color: #1f4231;
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
 }
 
 .card-badges-right {
@@ -2296,21 +2339,23 @@ button { cursor: pointer; }
 }
 
 .featured-badge {
-  background: linear-gradient(135deg, #f7b733 0%, #fc4a1a 100%);
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
   color: #ffffff;
-  box-shadow: 0 3px 10px rgba(252, 74, 26, 0.3);
+  box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.25);
 }
 
 .verified-badge {
-  background: #257a4e;
+  background: #059669;
   color: #ffffff;
-  box-shadow: 0 3px 10px rgba(37, 122, 78, 0.35);
+  box-shadow: 0 3px 10px rgba(5, 150, 105, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.25);
 }
 
 .saas-card-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(16, 32, 23, 0.45) 0%, transparent 60%);
+  background: linear-gradient(to top, rgba(15, 23, 42, 0.45) 0%, transparent 60%);
   pointer-events: none;
 }
 
@@ -2319,63 +2364,67 @@ button { cursor: pointer; }
   display: flex;
   flex-direction: column;
   flex: 1;
-  padding: 18px 18px 16px;
+  padding: 16px 18px 16px;
 }
 
-.saas-card-type-row {
+/* Clean Non-Wrapping Meta Chips */
+.saas-card-meta-chips {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px;
   margin-bottom: 8px;
 }
 
-.type-badge-pill {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #648168;
-}
-
-.quick-contact-pill {
+.meta-chip {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   padding: 3px 8px;
-  border-radius: 9999px;
-  background: #f1f7ed;
-  color: #2d6b47;
-  font-size: 10px;
-  font-weight: 700;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap !important;
+  word-break: keep-all !important;
+  flex-shrink: 0;
 }
 
+.meta-chip.type-chip {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+  text-transform: capitalize;
+}
+
+.meta-chip.price-chip {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+
+.meta-chip.hours-chip {
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+
+/* Card Title */
 .saas-card-title {
-  margin: 0 0 7px;
-  font-size: 18px;
+  margin: 0 0 6px;
+  font-size: 17px;
   font-weight: 700;
   line-height: 1.35;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
 }
 
 .saas-card-title a {
-  color: #1a3325;
+  color: #0f172a;
+  text-decoration: none;
   transition: color 0.15s ease;
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.saas-card-title a:hover {
-  color: #3b7454;
-}
-
-.saas-card-description {
-  margin: 0 0 16px;
-  color: #647366;
-  font-size: 13px;
-  line-height: 1.55;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -2383,14 +2432,141 @@ button { cursor: pointer; }
   flex: 1;
 }
 
+.saas-card-title a:hover {
+  color: #059669;
+}
+
+.title-verified-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ecfdf5;
+  color: #059669;
+  border: 1px solid #a7f3d0;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.saas-card-description {
+  margin: 0 0 10px;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex: 1;
+}
+
+.saas-card-description.fallback-desc {
+  color: #64748b;
+}
+
+/* Card Services Preview Chips */
+.card-services-preview-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0 0 10px;
+}
+
+.card-service-chip {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 500;
+  color: #334155;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  padding: 2.5px 8px;
+  border-radius: 9999px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.card-service-chip.more-chip {
+  color: #64748b;
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  font-weight: 600;
+}
+
+/* Action Buttons Grid */
+.card-action-buttons-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 6px 0 10px;
+  width: 100%;
+}
+
+.card-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+  border: none;
+  cursor: pointer;
+}
+
+.card-cta-btn.cta-call {
+  background: #064e3b;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(6, 78, 59, 0.22);
+}
+
+.card-cta-btn.cta-call:hover {
+  background: #047857;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(6, 78, 59, 0.32);
+}
+
+.card-cta-btn.cta-whatsapp {
+  background: #15803d;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(21, 128, 61, 0.22);
+}
+
+.card-cta-btn.cta-whatsapp:hover {
+  background: #16a34a;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.32);
+}
+
+.card-cta-btn.cta-view-full {
+  background: #f1f5f9;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  grid-column: 1 / -1;
+}
+
+.card-cta-btn.cta-view-full:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+  transform: translateY(-1px);
+}
+
 /* Card Footer with Location and Action */
 .saas-card-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding-top: 14px;
-  border-top: 1px solid #f0f3eb;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid #f1f5f9;
   margin-top: auto;
 }
 
@@ -2398,10 +2574,11 @@ button { cursor: pointer; }
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: #6c7c6d;
+  color: #64748b;
   font-size: 12px;
   font-weight: 500;
   min-width: 0;
+  flex: 1;
 }
 
 .saas-location-tag span {
@@ -2411,27 +2588,24 @@ button { cursor: pointer; }
 }
 
 .saas-location-tag svg {
-  color: #386f4e;
+  color: #059669;
   flex-shrink: 0;
 }
 
 .saas-details-action {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  border-radius: 9999px;
-  background: #f1f6ec;
-  color: #274f3c;
+  gap: 4px;
+  color: #059669;
   font-size: 12px;
   font-weight: 700;
+  text-decoration: none;
   flex-shrink: 0;
-  transition: all 0.2s ease;
+  transition: all 0.15s ease;
 }
 
 .saas-details-action:hover {
-  background: #264f3c;
-  color: #ffffff;
+  color: #047857;
   transform: translateX(2px);
 }
 
@@ -2716,6 +2890,20 @@ button { cursor: pointer; }
   }
   .saas-card-media {
     height: 185px;
+  }
+  .saas-card-body {
+    padding: 14px 14px 14px;
+  }
+  .saas-card-title {
+    font-size: 16px;
+  }
+  .card-action-buttons-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .card-cta-btn {
+    height: 42px;
+    font-size: 13px;
   }
   .directory-main-container {
     padding: 20px 16px 50px;
@@ -5181,7 +5369,7 @@ input[type="checkbox"].submission-checkbox,
   font-size: 10.5px !important;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  border-radius: 8px;
+  border-radius: 9999px !important;
   box-shadow: 0 3px 8px rgba(6, 95, 70, 0.4);
   border: 1px solid rgba(255, 255, 255, 0.25);
 }

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import PublicNavbar from "@/components/public-navbar";
 import PublicFooter from "@/components/public-footer";
 import BusinessDetailView from "@/components/business-detail-view";
+import { formatTime12 } from "@/components/opening-hours-picker";
 
 const FALLBACK_GRADIENTS = [
   "linear-gradient(135deg, #edf5eb 0%, #dceadc 100%)",
@@ -15,8 +16,31 @@ const FALLBACK_GRADIENTS = [
   "linear-gradient(135deg, #edf6f5 0%, #d8ebe9 100%)",
 ];
 
+function getTodayHours(openingHours) {
+  if (!openingHours) return null;
+  const weekly = openingHours.weekly;
+  if (weekly && typeof weekly === "object") {
+    const days = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+    const today = days[new Date().getDay()];
+    const periods = weekly[today];
+    if (Array.isArray(periods) && periods.length > 0) {
+      const p = periods[0];
+      if (p.open && p.close) {
+        if (p.open === "00:00" && (p.close === "23:59" || p.close === "24:00")) {
+          return "Open 24 Hours";
+        }
+        return `${formatTime12(p.open)} – ${formatTime12(p.close)}`;
+      }
+    }
+  }
+  if (openingHours.notes && openingHours.notes.length <= 35) {
+    return openingHours.notes;
+  }
+  return null;
+}
+
 function imageOf(item) {
-  return item?.coverImage?.url || item?.images?.[0]?.url || item?.logo?.url || "";
+  return item?.coverImage?.url || item?.images?.[0]?.url || "";
 }
 
 const WEEK_DAYS = [
@@ -191,9 +215,20 @@ function Card({ item }) {
   const initial = (item.name || "L").charAt(0).toUpperCase();
   const place = [item.address?.area, item.address?.city, item.location?.name]
     .filter(Boolean)
+    .filter((value, i, all) => all.indexOf(value) === i)
     .join(", ");
   const fallbackGradient =
     FALLBACK_GRADIENTS[Math.abs(item.name?.charCodeAt(0) || 0) % FALLBACK_GRADIENTS.length];
+  const todayHours = getTodayHours(item.openingHours);
+
+  const offerText = item.isSponsored && item.sponsoredTagline ? item.sponsoredTagline.trim() : null;
+  const rawDesc = (item.tagline || item.description || "").trim();
+  const isDescDuplicate = offerText && rawDesc && (
+    rawDesc.toLowerCase() === offerText.toLowerCase() ||
+    rawDesc.toLowerCase().startsWith(offerText.toLowerCase().slice(0, 30)) ||
+    offerText.toLowerCase().startsWith(rawDesc.toLowerCase().slice(0, 30))
+  );
+  const displayDesc = isDescDuplicate ? "" : rawDesc;
 
   return (
     <article className={`saas-business-card ${item.isSponsored ? "is-sponsored-card" : ""}`}>
@@ -205,6 +240,26 @@ function Card({ item }) {
             loading="lazy"
             className="saas-card-img"
           />
+        ) : item.logo?.url ? (
+          <div className="saas-card-logo-fallback">
+            <div className="saas-card-logo-badge">
+              <img
+                src={item.logo.url}
+                alt={item.logo.alt || `${item.name} logo`}
+                className="saas-card-logo-center"
+              />
+            </div>
+            <span className="art-watermark">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7" />
+                <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+                <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4" />
+                <path d="M2 7h20" />
+                <path d="M22 7a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2" />
+              </svg>
+              <span>GAAVCONNECT VERIFIED</span>
+            </span>
+          </div>
         ) : (
           <div className="saas-card-art-fallback" style={{ background: fallbackGradient }}>
             <div className="art-pattern-grid" aria-hidden="true" />
@@ -231,28 +286,26 @@ function Card({ item }) {
           </span>
 
           <div className="card-badges-right">
-            {item.isSponsored && (
+            {item.isSponsored ? (
               <span className="card-badge sponsored-badge" title="Promoted Sponsored Ad">
                 <span className="sponsored-sparkle">✦</span>
                 <span>{item.sponsoredBadge || "Sponsored"}</span>
               </span>
-            )}
-            {item.isFeatured && !item.isSponsored && (
+            ) : item.isFeatured ? (
               <span className="card-badge featured-badge" title="Featured local business">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
                   <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
                 </svg>
                 <span>Featured</span>
               </span>
-            )}
-            {item.verificationStatus === "verified" && (
+            ) : item.verificationStatus === "verified" ? (
               <span className="card-badge verified-badge" title="Verified local listing">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
                 <span>Verified</span>
               </span>
-            )}
+            ) : null}
           </div>
         </div>
 
@@ -260,77 +313,106 @@ function Card({ item }) {
       </Link>
 
       <div className="saas-card-body">
-        {item.isSponsored && (
-          <div className="sponsored-card-header-bar">
-            <span className="sponsored-platform-label">
-              <span className="sponsored-sparkle">✦</span> {item.sponsoredBadge || "Sponsored"}
-            </span>
-            <span className="sponsored-promoted-pill">Promoted Ad</span>
-          </div>
-        )}
-
-        <div className="saas-card-type-row">
-          <span className="type-badge-pill">
-            {item.businessType?.replace(/_/g, " ") || "local business"}
+        {/* Clean Non-Wrapping Meta Chips */}
+        <div className="saas-card-meta-chips">
+          <span className="meta-chip type-chip">
+            {item.businessType?.replace(/_/g, " ") || "business"}
           </span>
-          {item.contact?.phone && (
-            <span className="quick-contact-pill" title="Phone verified">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-              </svg>
-              <span>Available</span>
+          {item.priceRange && item.priceRange !== "not_applicable" && (
+            <span className="meta-chip price-chip">
+              {item.priceRange === "budget" ? "₹ Budget" : item.priceRange === "moderate" ? "₹₹ Moderate" : item.priceRange === "premium" ? "₹₹₹ Premium" : "₹₹₹ Luxury"}
+            </span>
+          )}
+          {todayHours && (
+            <span className="meta-chip hours-chip" title="Today's operating hours">
+              ⏰ {todayHours}
             </span>
           )}
         </div>
 
         <h3 className="saas-card-title">
           <Link href={`/businesses/${item.slug}`}>{item.name}</Link>
+          {item.verificationStatus === "verified" && (
+            <span className="title-verified-mark" title="Verified Business">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </span>
+          )}
         </h3>
 
-        {item.isSponsored && item.sponsoredTagline && (
+        {offerText ? (
           <div className="sponsored-ad-offer-banner">
-            <span className="offer-badge-icon">🏷️ OFFER</span>
-            <p className="offer-badge-text">{item.sponsoredTagline}</p>
+            <span className="offer-badge-icon">🏷️ SPECIAL OFFER</span>
+            <p className="offer-badge-text">{offerText}</p>
+          </div>
+        ) : null}
+
+        {displayDesc ? (
+          <p className="saas-card-description">{displayDesc}</p>
+        ) : (
+          <p className="saas-card-description fallback-desc">
+            {item.services && item.services.length > 0
+              ? `Specialized in ${item.services.slice(0, 2).join(", ")} & more in ${place || "Nashik District"}.`
+              : `Verified local business serving customers in ${place || "Nashik District"}.`}
+          </p>
+        )}
+
+        {/* Services preview tags */}
+        {Array.isArray(item.services) && item.services.length > 0 && (
+          <div className="card-services-preview-row">
+            {item.services.slice(0, 3).map((svc, i) => (
+              <span className="card-service-chip" key={i}>
+                {svc}
+              </span>
+            ))}
+            {item.services.length > 3 && (
+              <span className="card-service-chip more-chip">
+                +{item.services.length - 3} more
+              </span>
+            )}
           </div>
         )}
 
-        <p className="saas-card-description">
-          {item.tagline ||
-            item.description ||
-            "Discover verified services, local contact, and directions."}
-        </p>
-
-        {/* Sponsored direct quick actions */}
-        {item.isSponsored && (item.contact?.phone || item.contact?.whatsapp) && (
-          <div className="sponsored-quick-actions">
-            {item.contact?.phone && (
-              <a
-                href={`tel:${item.contact.phone}`}
-                className="sponsored-action-btn action-call"
-                title="Call Business"
-              >
-                📞 Call
-              </a>
-            )}
-            {item.contact?.whatsapp && (
-              <a
-                href={`https://wa.me/${item.contact.whatsapp.replace(/[^0-9]/g, "")}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="sponsored-action-btn action-wa"
-                title="WhatsApp Business"
-              >
-                💬 WhatsApp
-              </a>
-            )}
+        {/* Direct quick actions */}
+        <div className="card-action-buttons-grid">
+          {item.contact?.phone && (
+            <a
+              href={`tel:${item.contact.phone}`}
+              className="card-cta-btn cta-call"
+              title={`Call ${item.name}`}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+              </svg>
+              <span>Call</span>
+            </a>
+          )}
+          {item.contact?.whatsapp && (
+            <a
+              href={`https://wa.me/${item.contact.whatsapp.replace(/[^0-9]/g, "")}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="card-cta-btn cta-whatsapp"
+              title={`WhatsApp ${item.name}`}
+            >
+              <span>💬 WhatsApp</span>
+            </a>
+          )}
+          {!item.contact?.phone && !item.contact?.whatsapp && (
             <Link
               href={`/businesses/${item.slug}`}
-              className="sponsored-action-btn action-view"
+              className="card-cta-btn cta-view-full"
+              title={`View details for ${item.name}`}
             >
-              Explore →
+              <span>Explore Details</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
             </Link>
-          </div>
-        )}
+          )}
+        </div>
 
         <div className="saas-card-footer">
           <span className="saas-location-tag" title={place || "Local area"}>

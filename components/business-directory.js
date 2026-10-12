@@ -151,7 +151,7 @@ function DirectoryIcon({ name, size = 18 }) {
 }
 
 function imageFor(item) {
-  return item?.coverImage?.url || item?.images?.[0]?.url || item?.logo?.url || "";
+  return item?.coverImage?.url || item?.images?.[0]?.url || "";
 }
 
 export default function BusinessDirectory() {
@@ -527,6 +527,14 @@ export default function BusinessDirectory() {
                 const fallbackGradient = GRADIENTS[index % GRADIENTS.length];
                 const todayHours = getTodayHours(item.openingHours);
 
+                const offerText = item.isSponsored && item.sponsoredTagline ? item.sponsoredTagline.trim() : null;
+                const rawDesc = (item.tagline || item.description || "").trim();
+                const isDescDuplicate = offerText && rawDesc && (
+                  rawDesc.toLowerCase() === offerText.toLowerCase() ||
+                  rawDesc.toLowerCase().startsWith(offerText.toLowerCase().slice(0, 35))
+                );
+                const displayDesc = isDescDuplicate ? "" : rawDesc;
+
                 return (
                   <article className={`saas-business-card ${item.isSponsored ? "is-sponsored-card" : ""}`} key={item._id}>
                     {/* Card Media Header */}
@@ -542,6 +550,20 @@ export default function BusinessDirectory() {
                           loading="lazy"
                           className="saas-card-img"
                         />
+                      ) : item.logo?.url ? (
+                        <div className="saas-card-logo-fallback">
+                          <div className="saas-card-logo-badge">
+                            <img
+                              src={item.logo.url}
+                              alt={item.logo.alt || `${item.name} logo`}
+                              className="saas-card-logo-center"
+                            />
+                          </div>
+                          <span className="art-watermark">
+                            <DirectoryIcon name="store" size={13} />
+                            <span>GAAVCONNECT VERIFIED</span>
+                          </span>
+                        </div>
                       ) : (
                         <div
                           className="saas-card-art-fallback"
@@ -558,121 +580,84 @@ export default function BusinessDirectory() {
                         </div>
                       )}
 
-                      {/* Top Badges */}
+                      {/* Top Floating Badges */}
                       <div className="saas-card-badges-top">
                         <span className="card-badge category-badge">
                           {item.category?.name || "Local place"}
                         </span>
 
                         <div className="card-badges-right">
-                          {item.isSponsored && (
-                            <span className="card-badge sponsored-badge" title="Promoted Sponsored Ad">
+                          {item.isSponsored ? (
+                            <span className="card-badge sponsored-badge" title="Promoted Sponsored Listing">
                               <span className="sponsored-sparkle">✦</span>
                               <span>{item.sponsoredBadge || "Sponsored"}</span>
                             </span>
-                          )}
-                          {item.isFeatured && !item.isSponsored && (
-                            <span className="card-badge featured-badge" title="Featured local business">
+                          ) : item.isFeatured ? (
+                            <span className="card-badge featured-badge" title="Featured listing">
                               <DirectoryIcon name="star" size={12} />
                               <span>Featured</span>
                             </span>
-                          )}
-                          {item.verificationStatus === "verified" && (
+                          ) : item.verificationStatus === "verified" ? (
                             <span className="card-badge verified-badge" title="Verified local listing">
                               <DirectoryIcon name="check" size={12} />
                               <span>Verified</span>
                             </span>
-                          )}
+                          ) : null}
                         </div>
                       </div>
 
-                      {/* Gradient overlay for contrast */}
                       <div className="saas-card-overlay" aria-hidden="true" />
                     </Link>
 
                     {/* Card Content Body */}
                     <div className="saas-card-body">
-                      {item.isSponsored ? (
-                        <div className="sponsored-card-header-bar">
-                          <span className="sponsored-platform-label">
-                            <span className="sponsored-sparkle">✦</span> {item.sponsoredBadge || "Sponsored"}
-                          </span>
-                          <span className="sponsored-promoted-pill">Promoted Ad</span>
-                        </div>
-                      ) : (
-                        <div className="verified-directory-header-bar">
-                          <span className="verified-listing-pill">
-                            <span className="verified-dot">●</span> Directory Verified
-                          </span>
-                          {item.establishedYear ? (
-                            <span className="est-year-pill">
-                              Est. {item.establishedYear} ({new Date().getFullYear() - item.establishedYear}+ Yrs)
-                            </span>
-                          ) : item.location?.name ? (
-                            <span className="est-year-pill">
-                              {item.location.name} Local
-                            </span>
-                          ) : null}
-                        </div>
-                      )}
-
-                      <div className="saas-card-type-row">
-                        <span className="type-badge-pill">
-                          {item.businessType?.replace(/_/g, " ") || "local business"}
+                      {/* Clean Non-Wrapping Meta Chips */}
+                      <div className="saas-card-meta-chips">
+                        <span className="meta-chip type-chip">
+                          {item.businessType?.replace(/_/g, " ") || "business"}
                         </span>
                         {item.priceRange && item.priceRange !== "not_applicable" && (
-                          <span className="type-badge-pill" style={{ color: "#047857", background: "#ecfdf5", borderColor: "#a7f3d0" }}>
+                          <span className="meta-chip price-chip">
                             {item.priceRange === "budget" ? "₹ Budget" : item.priceRange === "moderate" ? "₹₹ Moderate" : item.priceRange === "premium" ? "₹₹₹ Premium" : "₹₹₹₹ Luxury"}
                           </span>
                         )}
                         {todayHours && (
-                          <span className="type-badge-pill hours-pill" title="Today's operating hours">
+                          <span className="meta-chip hours-chip" title="Today's operating hours">
                             ⏰ {todayHours}
-                          </span>
-                        )}
-                        {item.contact?.phone && (
-                          <span className="quick-contact-pill" title="Phone verified">
-                            <DirectoryIcon name="phone" size={12} />
-                            <span>Available</span>
                           </span>
                         )}
                       </div>
 
+                      {/* Business Title */}
                       <h3 className="saas-card-title">
                         <Link href={`/businesses/${item.slug}`}>{item.name}</Link>
+                        {item.verificationStatus === "verified" && (
+                          <span className="title-verified-mark" title="Verified Business">
+                            <DirectoryIcon name="check" size={12} />
+                          </span>
+                        )}
                       </h3>
 
-                      {item.isSponsored && item.sponsoredTagline ? (
+                      {/* Promoted Offer Banner */}
+                      {offerText ? (
                         <div className="sponsored-ad-offer-banner">
-                          <span className="offer-badge-icon">🏷️ OFFER</span>
-                          <p className="offer-badge-text">{item.sponsoredTagline}</p>
+                          <span className="offer-badge-icon">🏷️ SPECIAL OFFER</span>
+                          <p className="offer-badge-text">{offerText}</p>
                         </div>
+                      ) : null}
+
+                      {/* Business Description / Tagline */}
+                      {displayDesc ? (
+                        <p className="saas-card-description">{displayDesc}</p>
                       ) : (
-                        (item.establishedYear || (item.paymentMethods && item.paymentMethods.length > 0)) && (
-                          <div className="standard-business-highlight-strip">
-                            {item.establishedYear && (
-                              <span className="highlight-item">
-                                <span className="highlight-icon">🏛️</span>
-                                <span>{new Date().getFullYear() - item.establishedYear}+ Yrs Legacy</span>
-                              </span>
-                            )}
-                            {item.paymentMethods && item.paymentMethods.length > 0 && (
-                              <span className="highlight-item">
-                                <span className="highlight-icon">💳</span>
-                                <span>{item.paymentMethods.slice(0, 2).join(" · ")}</span>
-                              </span>
-                            )}
-                          </div>
-                        )
+                        <p className="saas-card-description fallback-desc">
+                          {item.services && item.services.length > 0
+                            ? `Specialized in ${item.services.slice(0, 2).join(", ")} & more in ${place || "Nashik District"}.`
+                            : `Verified local business serving customers in ${place || "Nashik District"}.`}
+                        </p>
                       )}
 
-                      <p className="saas-card-description">
-                        {item.tagline ||
-                          item.description ||
-                          "Discover services, verified timings, customer reviews, and directions."}
-                      </p>
-
-                      {/* Services preview tags */}
+                      {/* Services Chips */}
                       {Array.isArray(item.services) && item.services.length > 0 && (
                         <div className="card-services-preview-row">
                           {item.services.slice(0, 3).map((svc, i) => (
@@ -688,52 +673,55 @@ export default function BusinessDirectory() {
                         </div>
                       )}
 
-                      {/* Direct quick actions (Call, WhatsApp, Explore) */}
-                      {(item.contact?.phone || item.contact?.whatsapp) && (
-                        <div className="sponsored-quick-actions">
-                          {item.contact?.phone && (
-                            <a
-                              href={`tel:${item.contact.phone}`}
-                              className="sponsored-action-btn action-call"
-                              title="Call Business"
-                            >
-                              📞 Call
-                            </a>
-                          )}
-                          {item.contact?.whatsapp && (
-                            <a
-                              href={`https://wa.me/${item.contact.whatsapp.replace(/[^0-9]/g, "")}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="sponsored-action-btn action-wa"
-                              title="WhatsApp Business"
-                            >
-                              💬 WhatsApp
-                            </a>
-                          )}
+                      {/* Direct Conversion Buttons (Call & WhatsApp) */}
+                      <div className="card-action-buttons-grid">
+                        {item.contact?.phone && (
+                          <a
+                            href={`tel:${item.contact.phone}`}
+                            className="card-cta-btn cta-call"
+                            title={`Call ${item.name}`}
+                          >
+                            <DirectoryIcon name="phone" size={14} />
+                            <span>Call</span>
+                          </a>
+                        )}
+                        {item.contact?.whatsapp && (
+                          <a
+                            href={`https://wa.me/${item.contact.whatsapp.replace(/[^0-9]/g, "")}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="card-cta-btn cta-whatsapp"
+                            title={`WhatsApp ${item.name}`}
+                          >
+                            <span>💬 WhatsApp</span>
+                          </a>
+                        )}
+                        {!item.contact?.phone && !item.contact?.whatsapp && (
                           <Link
                             href={`/businesses/${item.slug}`}
-                            className="sponsored-action-btn action-view"
+                            className="card-cta-btn cta-view-full"
+                            title={`View details for ${item.name}`}
                           >
-                            Explore →
+                            <span>Explore Details</span>
+                            <DirectoryIcon name="arrow" size={13} />
                           </Link>
-                        </div>
-                      )}
+                        )}
+                      </div>
 
-                      {/* Card Footer with Location & Action */}
+                      {/* Card Footer with Location & View Details */}
                       <div className="saas-card-footer">
                         <span className="saas-location-tag" title={place || "Local area"}>
-                          <DirectoryIcon name="pin" size={14} />
+                          <DirectoryIcon name="pin" size={13} />
                           <span>{place || "Nashik District"}</span>
                         </span>
 
                         <Link
                           href={`/businesses/${item.slug}`}
                           className="saas-details-action"
-                          aria-label={`Explore ${item.name}`}
+                          aria-label={`View details for ${item.name}`}
                         >
                           <span>View details</span>
-                          <DirectoryIcon name="arrow" size={14} />
+                          <DirectoryIcon name="arrow" size={13} />
                         </Link>
                       </div>
                     </div>
