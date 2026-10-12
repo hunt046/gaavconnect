@@ -5,6 +5,7 @@ import OpenStreetMapPlaceAutocomplete from "@/components/openstreetmap-place-aut
 import PublicNavbar from "@/components/public-navbar";
 import PublicFooter from "@/components/public-footer";
 import { formatTime12 } from "@/components/opening-hours-picker";
+import { openBusinessWhatsAppShare } from "@/lib/business/whatsapp-share";
 import { useEffect, useMemo, useState } from "react";
 
 function getTodayHours(openingHours) {
@@ -708,21 +709,38 @@ export default function BusinessDirectory() {
                         )}
                       </div>
 
-                      {/* Card Footer with Location & View Details */}
+                      {/* Card Footer with Location, WhatsApp Share & View Details */}
                       <div className="saas-card-footer">
                         <span className="saas-location-tag" title={place || "Local area"}>
                           <DirectoryIcon name="pin" size={13} />
                           <span>{place || "Nashik District"}</span>
                         </span>
 
-                        <Link
-                          href={`/businesses/${item.slug}`}
-                          className="saas-details-action"
-                          aria-label={`View details for ${item.name}`}
-                        >
-                          <span>View details</span>
-                          <DirectoryIcon name="arrow" size={13} />
-                        </Link>
+                        <div className="card-footer-actions">
+                          <button
+                            type="button"
+                            className="card-wa-share-action"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              openBusinessWhatsAppShare(item);
+                            }}
+                            title="Share on WhatsApp"
+                            aria-label={`Share ${item.name} on WhatsApp`}
+                          >
+                            <span className="share-icon-mini">💬</span>
+                            <span>Share</span>
+                          </button>
+
+                          <Link
+                            href={`/businesses/${item.slug}`}
+                            className="saas-details-action"
+                            aria-label={`View details for ${item.name}`}
+                          >
+                            <span>Details</span>
+                            <DirectoryIcon name="arrow" size={13} />
+                          </Link>
+                        </div>
                       </div>
                     </div>
                   </article>

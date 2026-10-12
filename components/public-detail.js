@@ -6,6 +6,7 @@ import PublicNavbar from "@/components/public-navbar";
 import PublicFooter from "@/components/public-footer";
 import BusinessDetailView from "@/components/business-detail-view";
 import { formatTime12 } from "@/components/opening-hours-picker";
+import { openBusinessWhatsAppShare } from "@/lib/business/whatsapp-share";
 
 const FALLBACK_GRADIENTS = [
   "linear-gradient(135deg, #edf5eb 0%, #dceadc 100%)",
@@ -423,17 +424,34 @@ function Card({ item }) {
             <span>{place || "Nashik District"}</span>
           </span>
 
-          <Link
-            href={`/businesses/${item.slug}`}
-            className="saas-details-action"
-            aria-label={`Explore ${item.name}`}
-          >
-            <span>View details</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M5 12h14" />
-              <path d="m12 5 7 7-7 7" />
-            </svg>
-          </Link>
+          <div className="card-footer-actions">
+            <button
+              type="button"
+              className="card-wa-share-action"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                openBusinessWhatsAppShare(item);
+              }}
+              title="Share on WhatsApp"
+              aria-label={`Share ${item.name} on WhatsApp`}
+            >
+              <span className="share-icon-mini">💬</span>
+              <span>Share</span>
+            </button>
+
+            <Link
+              href={`/businesses/${item.slug}`}
+              className="saas-details-action"
+              aria-label={`Explore ${item.name}`}
+            >
+              <span>Details</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </Link>
+          </div>
         </div>
       </div>
     </article>

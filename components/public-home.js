@@ -6,6 +6,7 @@ import PublicNavbar from "@/components/public-navbar";
 import PublicFooter from "@/components/public-footer";
 import EntryIntroSplash from "@/components/entry-intro-splash";
 import { formatTime12 } from "@/components/opening-hours-picker";
+import { openBusinessWhatsAppShare } from "@/lib/business/whatsapp-share";
 import { useCallback, useMemo, useState } from "react";
 
 function getTodayHours(openingHours) {
@@ -392,14 +393,31 @@ function BusinessCard({ item, index }) {
             <span>{location || "Nashik District"}</span>
           </span>
 
-          <Link
-            href={`/businesses/${item.slug}`}
-            className="saas-details-action"
-            aria-label={`Explore ${item.name}`}
-          >
-            <span>View details</span>
-            <HomeIcon name="arrow" size={14} />
-          </Link>
+          <div className="card-footer-actions">
+            <button
+              type="button"
+              className="card-wa-share-action"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                openBusinessWhatsAppShare(item);
+              }}
+              title="Share on WhatsApp"
+              aria-label={`Share ${item.name} on WhatsApp`}
+            >
+              <span className="share-icon-mini">💬</span>
+              <span>Share</span>
+            </button>
+
+            <Link
+              href={`/businesses/${item.slug}`}
+              className="saas-details-action"
+              aria-label={`Explore ${item.name}`}
+            >
+              <span>Details</span>
+              <HomeIcon name="arrow" size={14} />
+            </Link>
+          </div>
         </div>
       </div>
     </article>
