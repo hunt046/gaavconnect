@@ -107,6 +107,25 @@ export default function BusinessDetailView({ item, title, description }) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [lightboxIndex, allPhotos.length]);
 
+  // Track photo gallery open analytics
+  useEffect(() => {
+    if (lightboxIndex !== null && typeof window !== "undefined") {
+      const bizSlug = item?.slug || (window.location.pathname.startsWith("/businesses/") ? window.location.pathname.split("/")[2] : "");
+      window.dispatchEvent(
+        new CustomEvent("gaavconnect:analytics", {
+          detail: {
+            eventType: "gallery_open",
+            entitySlug: bizSlug,
+            metadata: {
+              photoIndex: lightboxIndex,
+              actionLabel: "Photo Lightbox View",
+            },
+          },
+        })
+      );
+    }
+  }, [lightboxIndex, item?.slug]);
+
   const formattedAddress = [
     item.address?.line1,
     item.address?.line2,

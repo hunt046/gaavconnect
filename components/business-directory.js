@@ -208,6 +208,7 @@ export default function BusinessDirectory() {
                   metadata: {
                     searchQuery: query.trim(),
                     resultsCount: (result.items || []).length,
+                    isZeroResult: (result.items || []).length === 0,
                     locationFilter: location.trim(),
                   },
                 },

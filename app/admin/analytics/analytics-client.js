@@ -312,6 +312,59 @@ export default function AnalyticsClient({ user }) {
     const [error, setError] = useState("");
     const [lastRefreshed, setLastRefreshed] = useState("");
 
+    // Merchant Performance Report Modal State
+    const [merchantReportModal, setMerchantReportModal] = useState({
+        isOpen: false,
+        slug: "",
+        range: "7d",
+        loading: false,
+        error: "",
+        data: null,
+        copied: false,
+    });
+
+    const openMerchantReport = useCallback(async (slug, reportRange = "7d") => {
+        setMerchantReportModal({
+            isOpen: true,
+            slug,
+            range: reportRange,
+            loading: true,
+            error: "",
+            data: null,
+            copied: false,
+        });
+
+        try {
+            const res = await fetch(
+                `/api/admin/analytics/merchant-report?slug=${encodeURIComponent(slug)}&range=${reportRange}`
+            );
+            const result = await res.json();
+            if (!res.ok || !result.success) {
+                throw new Error(result.message || "Failed to generate report.");
+            }
+            setMerchantReportModal((prev) => ({
+                ...prev,
+                loading: false,
+                data: result.data,
+            }));
+        } catch (err) {
+            setMerchantReportModal((prev) => ({
+                ...prev,
+                loading: false,
+                error: err.message || "Failed to load merchant snapshot.",
+            }));
+        }
+    }, []);
+
+    const copyMerchantReportText = useCallback(() => {
+        if (!merchantReportModal.data?.whatsappMessage) return;
+        navigator.clipboard.writeText(merchantReportModal.data.whatsappMessage);
+        setMerchantReportModal((prev) => ({ ...prev, copied: true }));
+        setTimeout(() => {
+            setMerchantReportModal((prev) => ({ ...prev, copied: false }));
+        }, 2200);
+    }, [merchantReportModal.data]);
+
     const fetchData = useCallback(async () => {
         setLoading(true);
         setError("");
@@ -893,6 +946,92 @@ export default function AnalyticsClient({ user }) {
                         </p>
                     </div>
 
+                    {/* Scroll Depth & Section Engagement */}
+                    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+                            <div>
+                                <h2 className="text-sm font-bold text-slate-900">
+                                    📜 Scroll Depth &amp; Section Engagement
+                                </h2>
+                                <p className="text-xs text-slate-500">
+                                    How far visitors read down business profiles before taking action or leaving
+                                </p>
+                            </div>
+                            <div className="inline-flex items-center gap-2 rounded-xl border border-purple-200 bg-purple-50/70 px-3 py-1.5 text-xs font-bold text-purple-800">
+                                <span>🖼️</span>
+                                <span>
+                                    {formatNumber(businessInsights?.totalGalleryOpens || 0)} Photo Gallery Opens
+                                </span>
+                            </div>
+                        </div>
+
+                        <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                            <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-4">
+                                <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
+                                    <span>25% Scroll</span>
+                                    <span className="text-[10px] text-slate-400">Header &amp; Intro</span>
+                                </div>
+                                <p className="mt-2 text-2xl font-black text-slate-800">
+                                    {formatNumber(businessInsights?.scrollDepthStats?.m25 || 0)}
+                                </p>
+                                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                                    <div className="h-full bg-slate-500 rounded-full" style={{ width: "100%" }} />
+                                </div>
+                            </div>
+                            <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-4">
+                                <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
+                                    <span>50% Scroll</span>
+                                    <span className="text-[10px] text-slate-400">Services &amp; Details</span>
+                                </div>
+                                <p className="mt-2 text-2xl font-black text-blue-700">
+                                    {formatNumber(businessInsights?.scrollDepthStats?.m50 || 0)}
+                                </p>
+                                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                                    <div
+                                        className="h-full bg-blue-500 rounded-full"
+                                        style={{
+                                            width: `${Math.min(100, Math.round(((businessInsights?.scrollDepthStats?.m50 || 0) / Math.max(1, businessInsights?.scrollDepthStats?.m25 || 1)) * 100))}%`,
+                                        }}
+                                    />
+                                </div>
+                            </div>
+                            <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-4">
+                                <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
+                                    <span>75% Scroll</span>
+                                    <span className="text-[10px] text-slate-400">Photos &amp; Hours</span>
+                                </div>
+                                <p className="mt-2 text-2xl font-black text-emerald-700">
+                                    {formatNumber(businessInsights?.scrollDepthStats?.m75 || 0)}
+                                </p>
+                                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                                    <div
+                                        className="h-full bg-emerald-500 rounded-full"
+                                        style={{
+                                            width: `${Math.min(100, Math.round(((businessInsights?.scrollDepthStats?.m75 || 0) / Math.max(1, businessInsights?.scrollDepthStats?.m25 || 1)) * 100))}%`,
+                                        }}
+                                    />
+                                </div>
+                            </div>
+                            <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-4">
+                                <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
+                                    <span>100% Scroll</span>
+                                    <span className="text-[10px] text-slate-400">Full Completion</span>
+                                </div>
+                                <p className="mt-2 text-2xl font-black text-purple-700">
+                                    {formatNumber(businessInsights?.scrollDepthStats?.m100 || 0)}
+                                </p>
+                                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                                    <div
+                                        className="h-full bg-purple-500 rounded-full"
+                                        style={{
+                                            width: `${Math.min(100, Math.round(((businessInsights?.scrollDepthStats?.m100 || 0) / Math.max(1, businessInsights?.scrollDepthStats?.m25 || 1)) * 100))}%`,
+                                        }}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     {/* Most Viewed Businesses Table */}
                     <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
                         <div className="border-b border-slate-100 p-5 sm:p-6">
@@ -938,6 +1077,14 @@ export default function AnalyticsClient({ user }) {
                                                 </td>
                                                 <td className="px-6 py-3.5 text-right">
                                                     <div className="flex items-center justify-end gap-2">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => openMerchantReport(biz.slug, "7d")}
+                                                            className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-800 shadow-sm transition hover:bg-emerald-100"
+                                                            title="Generate Weekly/Monthly Performance Snapshot for Merchant WhatsApp"
+                                                        >
+                                                            <span>📊</span> WhatsApp Report
+                                                        </button>
                                                         <a
                                                             href={`/businesses/${biz.slug}`}
                                                             target="_blank"
@@ -1027,7 +1174,91 @@ export default function AnalyticsClient({ user }) {
 
             {/* TAB 3: SOURCES & DEVICES */}
             {activeTab === "tech" && (
-                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                <div className="space-y-8">
+                    {/* 🏷️ UTM Campaign & Social Attribution */}
+                    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+                            <div>
+                                <h2 className="text-sm font-bold text-slate-900">
+                                    🏷️ UTM Campaign &amp; Social Attribution
+                                </h2>
+                                <p className="text-xs text-slate-500">
+                                    Know exactly where leads originate: Instagram Story, WhatsApp Groups, Meta Ads, and merchant campaigns
+                                </p>
+                            </div>
+                            <span className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-1 text-xs font-semibold text-indigo-700">
+                                <span>🎯</span> {(techInsights?.campaigns || []).length} Active Channels
+                            </span>
+                        </div>
+
+                        {(!techInsights?.campaigns || techInsights.campaigns.length === 0) ? (
+                            <div className="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 p-6 text-center">
+                                <p className="text-xs font-semibold text-slate-700">No UTM campaigns recorded in this period</p>
+                                <p className="mt-1 max-w-md mx-auto text-[11px] text-slate-500">
+                                    When shop owners (like Pranav Jadhav) post links on Instagram Story or WhatsApp groups with UTM parameters, exact visitor and lead attribution will appear here automatically.
+                                </p>
+                                <div className="mt-3 inline-block rounded-lg bg-white border border-slate-200 px-3 py-1.5 font-mono text-[11px] text-slate-600 select-all">
+                                    gaavconnect.in/businesses/... ?utm_source=instagram&amp;utm_medium=story&amp;utm_campaign=pranav_launch
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="mt-4 overflow-x-auto">
+                                <table className="w-full text-left text-xs">
+                                    <thead className="bg-slate-50/70 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                        <tr>
+                                            <th className="px-4 py-3">Source</th>
+                                            <th className="px-4 py-3">Medium</th>
+                                            <th className="px-4 py-3">Campaign</th>
+                                            <th className="px-4 py-3 text-right">Visitors</th>
+                                            <th className="px-4 py-3 text-right">Pageviews</th>
+                                            <th className="px-4 py-3 text-right">Direct Leads (Calls / WA)</th>
+                                            <th className="px-4 py-3 text-right">Conv. Rate</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-slate-100">
+                                        {techInsights.campaigns.map((c, idx) => (
+                                            <tr key={`${c.source}-${c.medium}-${c.campaign}-${idx}`} className="hover:bg-slate-50/60">
+                                                <td className="px-4 py-3 font-semibold text-slate-900 capitalize">
+                                                    <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold ${
+                                                        c.source.includes("instagram") ? "bg-pink-50 text-pink-700 border border-pink-200" :
+                                                        c.source.includes("whatsapp") ? "bg-emerald-50 text-emerald-700 border border-emerald-200" :
+                                                        c.source.includes("google") ? "bg-blue-50 text-blue-700 border border-blue-200" :
+                                                        "bg-slate-100 text-slate-700"
+                                                    }`}>
+                                                        {c.source}
+                                                    </span>
+                                                </td>
+                                                <td className="px-4 py-3 text-slate-600 font-mono text-[11px]">
+                                                    {c.medium}
+                                                </td>
+                                                <td className="px-4 py-3 text-slate-800 font-medium">
+                                                    {c.campaign}
+                                                </td>
+                                                <td className="px-4 py-3 text-right font-bold text-slate-900">
+                                                    {formatNumber(c.visitors)}
+                                                </td>
+                                                <td className="px-4 py-3 text-right text-slate-600">
+                                                    {formatNumber(c.views)}
+                                                </td>
+                                                <td className="px-4 py-3 text-right">
+                                                    <span className="font-extrabold text-emerald-700">
+                                                        {formatNumber(c.leads || 0)} leads
+                                                    </span>
+                                                </td>
+                                                <td className="px-4 py-3 text-right font-bold text-slate-900">
+                                                    <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
+                                                        {c.conversionRate || 0}%
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                     {/* Acquisition Sources */}
                     <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
                         <h2 className="text-sm font-bold text-slate-900">Traffic Sources</h2>
@@ -1137,6 +1368,7 @@ export default function AnalyticsClient({ user }) {
                         </div>
                     </div>
                 </div>
+            </div>
             )}
 
             {/* TAB 4: GOOGLE SEARCH CONSOLE */}
@@ -1519,6 +1751,186 @@ export default function AnalyticsClient({ user }) {
                             </button>
                         </div>
                     </form>
+                </div>
+            )}
+
+            {/* Merchant Performance Snapshot & WhatsApp Share Modal */}
+            {merchantReportModal.isOpen && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm animate-in fade-in duration-150"
+                    role="dialog"
+                    aria-modal="true"
+                    onClick={() => setMerchantReportModal((prev) => ({ ...prev, isOpen: false }))}
+                >
+                    <div
+                        className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        {/* Modal Header */}
+                        <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-6 py-4">
+                            <div className="flex items-center gap-3">
+                                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-100 text-lg text-emerald-700 shadow-sm">
+                                    📊
+                                </span>
+                                <div>
+                                    <h3 className="text-base font-extrabold text-slate-900">
+                                        Merchant Performance Snapshot
+                                    </h3>
+                                    <p className="text-xs text-slate-500">
+                                        {merchantReportModal.data?.business?.name || merchantReportModal.slug} · Tangible ROI Proof for Owner
+                                    </p>
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setMerchantReportModal((prev) => ({ ...prev, isOpen: false }))}
+                                className="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 hover:bg-slate-200/60 hover:text-slate-700"
+                            >
+                                ✕
+                            </button>
+                        </div>
+
+                        {/* Modal Body */}
+                        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+                            {/* Period Selector Tabs */}
+                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                                <div className="text-xs font-semibold text-slate-700">Snapshot Timeframe:</div>
+                                <div className="inline-flex rounded-xl bg-slate-100 p-1">
+                                    <button
+                                        type="button"
+                                        onClick={() => openMerchantReport(merchantReportModal.slug, "7d")}
+                                        className={`rounded-lg px-3 py-1 text-xs font-bold transition ${
+                                            merchantReportModal.range === "7d"
+                                                ? "bg-white text-emerald-700 shadow-sm"
+                                                : "text-slate-600 hover:text-slate-900"
+                                        }`}
+                                    >
+                                        Last 7 Days (Weekly)
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => openMerchantReport(merchantReportModal.slug, "30d")}
+                                        className={`rounded-lg px-3 py-1 text-xs font-bold transition ${
+                                            merchantReportModal.range === "30d"
+                                                ? "bg-white text-emerald-700 shadow-sm"
+                                                : "text-slate-600 hover:text-slate-900"
+                                        }`}
+                                    >
+                                        Last 30 Days (Monthly)
+                                    </button>
+                                </div>
+                            </div>
+
+                            {merchantReportModal.loading ? (
+                                <div className="flex h-48 flex-col items-center justify-center gap-3">
+                                    <span className="h-6 w-6 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent" />
+                                    <p className="text-xs font-semibold text-slate-500">
+                                        Aggregating verified customer inquiries &amp; impressions…
+                                    </p>
+                                </div>
+                            ) : merchantReportModal.error ? (
+                                <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs font-semibold text-rose-700">
+                                    {merchantReportModal.error}
+                                </div>
+                            ) : merchantReportModal.data ? (
+                                <>
+                                    {/* Highlights Grid */}
+                                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                                        <div className="rounded-2xl border border-slate-100 bg-slate-50/60 p-3.5 text-center">
+                                            <span className="text-[11px] font-bold text-slate-500">👁️ Profile Views</span>
+                                            <p className="mt-1 text-2xl font-black text-slate-900">
+                                                {formatNumber(merchantReportModal.data.metrics.views)}
+                                            </p>
+                                        </div>
+                                        <div className="rounded-2xl border border-blue-100 bg-blue-50/50 p-3.5 text-center">
+                                            <span className="text-[11px] font-bold text-blue-600">📞 Phone Calls</span>
+                                            <p className="mt-1 text-2xl font-black text-blue-900">
+                                                {formatNumber(merchantReportModal.data.metrics.phoneClicks)}
+                                            </p>
+                                        </div>
+                                        <div className="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-3.5 text-center">
+                                            <span className="text-[11px] font-bold text-emerald-600">💬 WhatsApp Leads</span>
+                                            <p className="mt-1 text-2xl font-black text-emerald-900">
+                                                {formatNumber(merchantReportModal.data.metrics.whatsappClicks)}
+                                            </p>
+                                        </div>
+                                        <div className="rounded-2xl border border-amber-100 bg-amber-50/50 p-3.5 text-center">
+                                            <span className="text-[11px] font-bold text-amber-600">📍 Directions Map</span>
+                                            <p className="mt-1 text-2xl font-black text-amber-900">
+                                                {formatNumber(merchantReportModal.data.metrics.directionsClicks)}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    {/* Conversion Proof Banner */}
+                                    <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
+                                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                                            <div>
+                                                <div className="text-xs font-bold text-emerald-900">
+                                                    Direct Customer Leads: {formatNumber(merchantReportModal.data.metrics.totalInquiries)}
+                                                </div>
+                                                <p className="text-[11px] text-emerald-700">
+                                                    Lead conversion rate: {merchantReportModal.data.metrics.engagementRate}% of unique local visitors.
+                                                </p>
+                                            </div>
+                                            <span className="rounded-full bg-emerald-200/80 px-2.5 py-1 text-[11px] font-extrabold text-emerald-900">
+                                                Top: {merchantReportModal.data.metrics.topChannel}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    {/* WhatsApp Message Preview */}
+                                    <div>
+                                        <div className="flex items-center justify-between mb-2">
+                                            <label className="text-xs font-bold text-slate-800">
+                                                📱 Ready-to-Send WhatsApp Report (Marathi &amp; English):
+                                            </label>
+                                            <span className="text-[10px] text-slate-400">
+                                                Owner Phone: {merchantReportModal.data.business.phone || "Not set in profile"}
+                                            </span>
+                                        </div>
+                                        <div className="relative">
+                                            <pre className="max-h-56 overflow-y-auto whitespace-pre-wrap rounded-2xl border border-slate-200 bg-slate-900 p-4 text-[11px] leading-relaxed text-emerald-300 font-sans shadow-inner">
+                                                {merchantReportModal.data.whatsappMessage}
+                                            </pre>
+                                        </div>
+                                    </div>
+                                </>
+                            ) : null}
+                        </div>
+
+                        {/* Modal Footer Actions */}
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/80 px-6 py-4">
+                            <button
+                                type="button"
+                                onClick={copyMerchantReportText}
+                                disabled={!merchantReportModal.data}
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:opacity-50"
+                            >
+                                {merchantReportModal.copied ? "✓ Copied to Clipboard!" : "📋 Copy Report Text"}
+                            </button>
+
+                            <div className="flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setMerchantReportModal((prev) => ({ ...prev, isOpen: false }))}
+                                    className="rounded-xl px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-200/60"
+                                >
+                                    Close
+                                </button>
+                                {merchantReportModal.data?.whatsappShareUrl && (
+                                    <a
+                                        href={merchantReportModal.data.whatsappShareUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700"
+                                    >
+                                        <span>📲 Share via WhatsApp</span>
+                                    </a>
+                                )}
+                            </div>
+                        </div>
+                    </div>
                 </div>
             )}
         </main>

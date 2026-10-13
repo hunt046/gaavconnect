@@ -32,6 +32,8 @@ const eventSchema = z.object({
         "website_click",
         "directions_click",
         "cta_click",
+        "scroll_depth",
+        "gallery_open",
     ]),
     pagePath: z.string().min(1).max(2048),
     pageTitle: z.string().max(250).optional().default(""),
@@ -40,6 +42,11 @@ const eventSchema = z.object({
     referrer: z.string().max(2048).optional().default(""),
     entitySlug: z.string().max(250).optional().default(""),
     entityId: z.string().regex(/^[0-9a-fA-F]{24}$/).optional().nullable(),
+    utmSource: z.string().max(100).optional().default(""),
+    utmMedium: z.string().max(100).optional().default(""),
+    utmCampaign: z.string().max(150).optional().default(""),
+    utmContent: z.string().max(150).optional().default(""),
+    utmTerm: z.string().max(150).optional().default(""),
     metadata: z.record(z.string(), z.any()).optional().default({}),
 });
 
@@ -171,6 +178,16 @@ export async function POST(request) {
             }
             if (typeof data.metadata.resultsCount === "number") {
                 safeMetadata.resultsCount = Math.max(0, Math.min(10000, data.metadata.resultsCount));
+                safeMetadata.isZeroResult = safeMetadata.resultsCount === 0;
+            }
+            if (typeof data.metadata.isZeroResult === "boolean") {
+                safeMetadata.isZeroResult = data.metadata.isZeroResult;
+            }
+            if (typeof data.metadata.milestone === "number") {
+                safeMetadata.milestone = Math.min(100, Math.max(0, Math.round(data.metadata.milestone)));
+            }
+            if (typeof data.metadata.photoIndex === "number") {
+                safeMetadata.photoIndex = Math.min(100, Math.max(0, Math.round(data.metadata.photoIndex)));
             }
             if (typeof data.metadata.actionLabel === "string") {
                 safeMetadata.actionLabel = data.metadata.actionLabel.trim().slice(0, 100);
@@ -178,6 +195,24 @@ export async function POST(request) {
             if (typeof data.metadata.targetUrl === "string") {
                 safeMetadata.targetUrl = sanitizePagePath(data.metadata.targetUrl);
             }
+        }
+
+        // UTM Attribution processing (direct params or parsed from pagePath)
+        let utmSource = (data.utmSource || "").trim().toLowerCase().slice(0, 100);
+        let utmMedium = (data.utmMedium || "").trim().toLowerCase().slice(0, 100);
+        let utmCampaign = (data.utmCampaign || "").trim().toLowerCase().slice(0, 150);
+        let utmContent = (data.utmContent || "").trim().toLowerCase().slice(0, 150);
+        let utmTerm = (data.utmTerm || "").trim().toLowerCase().slice(0, 150);
+
+        if (!utmSource && data.pagePath.includes("utm_")) {
+            try {
+                const parsedUrl = new URL(data.pagePath, "https://gaavconnect.in");
+                utmSource = (parsedUrl.searchParams.get("utm_source") || "").trim().toLowerCase().slice(0, 100);
+                utmMedium = (parsedUrl.searchParams.get("utm_medium") || "").trim().toLowerCase().slice(0, 100);
+                utmCampaign = (parsedUrl.searchParams.get("utm_campaign") || "").trim().toLowerCase().slice(0, 150);
+                utmContent = (parsedUrl.searchParams.get("utm_content") || "").trim().toLowerCase().slice(0, 150);
+                utmTerm = (parsedUrl.searchParams.get("utm_term") || "").trim().toLowerCase().slice(0, 150);
+            } catch {}
         }
 
         await connectDB();
@@ -208,6 +243,11 @@ export async function POST(request) {
             region,
             entitySlug: (data.entitySlug || "").trim().slice(0, 250),
             entityId: data.entityId || null,
+            utmSource,
+            utmMedium,
+            utmCampaign,
+            utmContent,
+            utmTerm,
             metadata: safeMetadata,
         });
 

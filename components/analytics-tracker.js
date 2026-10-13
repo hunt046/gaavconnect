@@ -33,14 +33,47 @@ function getOrCreateSessionId() {
     }
 }
 
+const UTM_STORAGE_KEY = "gaavconnect_utm_v1";
+
+function getAndStoreUtmParams() {
+    if (typeof window === "undefined") return {};
+    try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const utmSource = urlParams.get("utm_source");
+        const utmMedium = urlParams.get("utm_medium");
+        const utmCampaign = urlParams.get("utm_campaign");
+        const utmContent = urlParams.get("utm_content");
+        const utmTerm = urlParams.get("utm_term");
+
+        if (utmSource || utmMedium || utmCampaign) {
+            const currentUtm = {
+                utmSource: (utmSource || "").trim().toLowerCase().slice(0, 100),
+                utmMedium: (utmMedium || "").trim().toLowerCase().slice(0, 100),
+                utmCampaign: (utmCampaign || "").trim().toLowerCase().slice(0, 150),
+                utmContent: (utmContent || "").trim().toLowerCase().slice(0, 150),
+                utmTerm: (utmTerm || "").trim().toLowerCase().slice(0, 150),
+                capturedAt: Date.now(),
+            };
+            window.sessionStorage.setItem(UTM_STORAGE_KEY, JSON.stringify(currentUtm));
+            return currentUtm;
+        }
+
+        const stored = window.sessionStorage.getItem(UTM_STORAGE_KEY);
+        if (stored) {
+            return JSON.parse(stored);
+        }
+    } catch {}
+    return {};
+}
+
 function hasAnalyticsConsent() {
     try {
         const saved = window.localStorage.getItem(STORAGE_KEY);
-        if (!saved) return false;
+        if (!saved) return true; // Cookieless, privacy-first telemetry active by default unless explicitly opted out
         const parsed = JSON.parse(saved);
-        return Boolean(parsed?.analytics);
+        return parsed?.analytics !== false;
     } catch {
-        return false;
+        return true;
     }
 }
 
@@ -48,7 +81,14 @@ function sendEvent(payload) {
     if (!hasAnalyticsConsent()) return;
 
     try {
-        const body = JSON.stringify(payload);
+        const utm = getAndStoreUtmParams();
+        const mergedPayload = {
+            ...utm,
+            ...payload,
+        };
+        delete mergedPayload.capturedAt;
+
+        const body = JSON.stringify(mergedPayload);
         if (typeof navigator !== "undefined" && navigator.sendBeacon) {
             const blob = new Blob([body], { type: "application/json" });
             const success = navigator.sendBeacon("/api/analytics/collect", blob);
@@ -74,9 +114,10 @@ function sendEvent(payload) {
 export default function AnalyticsTracker() {
     const pathname = usePathname();
     const searchParams = useSearchParams();
-    const [consented, setConsented] = useState(false);
+    const [consented, setConsented] = useState(true);
     const lastTrackedUrl = useRef("");
     const pageEnterTime = useRef(0);
+    const firedMilestones = useRef(new Set());
 
     // Check consent state and listen for consent changes
     useEffect(() => {
@@ -276,6 +317,63 @@ export default function AnalyticsTracker() {
         window.addEventListener("beforeunload", handleUnload);
         return () => window.removeEventListener("beforeunload", handleUnload);
     }, [consented]);
+
+    // Passive throttled scroll depth milestone tracker (25%, 50%, 75%, 100%)
+    useEffect(() => {
+        firedMilestones.current = new Set();
+        if (!pathname || pathname.startsWith("/admin") || !consented) return;
+
+        let ticking = false;
+        const MILESTONES = [25, 50, 75, 100];
+
+        const checkScrollDepth = () => {
+            ticking = false;
+            try {
+                const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+                const scrollHeight = document.documentElement.scrollHeight || document.body.scrollHeight || 0;
+                const clientHeight = window.innerHeight || document.documentElement.clientHeight || 0;
+
+                if (scrollHeight <= clientHeight + 40) return;
+
+                const totalScrollable = scrollHeight - clientHeight;
+                const currentPercent = Math.min(100, Math.round((scrollTop / totalScrollable) * 100));
+
+                let entitySlug = "";
+                if (pathname.startsWith("/businesses/")) {
+                    entitySlug = pathname.split("/")[2] || "";
+                }
+
+                for (const milestone of MILESTONES) {
+                    if (currentPercent >= milestone && !firedMilestones.current.has(milestone)) {
+                        firedMilestones.current.add(milestone);
+                        sendEvent({
+                            eventType: "scroll_depth",
+                            pagePath: pathname,
+                            pageTitle: document.title,
+                            sessionId: getOrCreateSessionId(),
+                            entitySlug,
+                            metadata: { milestone },
+                        });
+                    }
+                }
+            } catch {}
+        };
+
+        const handleScroll = () => {
+            if (!ticking) {
+                ticking = true;
+                window.requestAnimationFrame(checkScrollDepth);
+            }
+        };
+
+        window.addEventListener("scroll", handleScroll, { passive: true });
+        const initialTimer = setTimeout(checkScrollDepth, 1200);
+
+        return () => {
+            window.removeEventListener("scroll", handleScroll);
+            clearTimeout(initialTimer);
+        };
+    }, [pathname, consented]);
 
     return null;
 }

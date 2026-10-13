@@ -22,6 +22,8 @@ const analyticsEventSchema = new Schema(
                 "website_click",
                 "directions_click",
                 "cta_click",
+                "scroll_depth",
+                "gallery_open",
             ],
             index: true,
         },
@@ -139,6 +141,39 @@ const analyticsEventSchema = new Schema(
             default: "",
             index: true,
         },
+        utmSource: {
+            type: String,
+            trim: true,
+            maxlength: 100,
+            default: "",
+            index: true,
+        },
+        utmMedium: {
+            type: String,
+            trim: true,
+            maxlength: 100,
+            default: "",
+            index: true,
+        },
+        utmCampaign: {
+            type: String,
+            trim: true,
+            maxlength: 150,
+            default: "",
+            index: true,
+        },
+        utmContent: {
+            type: String,
+            trim: true,
+            maxlength: 150,
+            default: "",
+        },
+        utmTerm: {
+            type: String,
+            trim: true,
+            maxlength: 150,
+            default: "",
+        },
         metadata: {
             type: Schema.Types.Mixed,
             default: () => ({}),
@@ -156,6 +191,8 @@ const analyticsEventSchema = new Schema(
 analyticsEventSchema.index({ timestamp: -1, eventType: 1 });
 analyticsEventSchema.index({ eventType: 1, pagePath: 1, timestamp: -1 });
 analyticsEventSchema.index({ eventType: 1, entitySlug: 1, timestamp: -1 });
+analyticsEventSchema.index({ utmSource: 1, timestamp: -1 });
+analyticsEventSchema.index({ utmCampaign: 1, timestamp: -1 });
 analyticsEventSchema.index({ visitorHash: 1, timestamp: -1 });
 analyticsEventSchema.index({ sessionId: 1, timestamp: -1 });
 

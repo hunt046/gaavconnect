@@ -499,6 +499,22 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
         setBusinesses(businessData.items || []);
         setPagination(businessData.pagination || null);
         setCategories(categoryData.success ? categoryData.items || [] : []);
+
+        if (filters.q && typeof window !== "undefined") {
+          window.dispatchEvent(
+            new CustomEvent("gaavconnect:analytics", {
+              detail: {
+                eventType: "search",
+                metadata: {
+                  searchQuery: filters.q.trim(),
+                  resultsCount: (businessData.items || []).length,
+                  isZeroResult: (businessData.items || []).length === 0,
+                  locationFilter: filters.location || "",
+                },
+              },
+            })
+          );
+        }
       } catch (loadError) {
         setError(loadError.message || "Something went wrong while loading local discoveries.");
         setBusinesses([]);
