@@ -11444,6 +11444,25 @@ button {
   border-radius: 0 0 16px 0;
 }
 
+/* Balanced 4-Photo Showcase (1 Large Left, 1 Top Right, 2 Bottom Right) */
+.biz-photo-mosaic.count-4 {
+  grid-template-columns: 1.35fr 1fr;
+}
+.biz-photo-mosaic.count-4 .biz-photo-secondary-grid {
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+}
+.biz-photo-mosaic.count-4 .biz-photo-thumb-wrap:first-child {
+  grid-column: span 2;
+  border-radius: 0 16px 0 0;
+}
+.biz-photo-mosaic.count-4 .biz-photo-thumb-wrap:nth-child(2) {
+  border-radius: 0;
+}
+.biz-photo-mosaic.count-4 .biz-photo-thumb-wrap:nth-child(3) {
+  border-radius: 0 0 16px 0;
+}
+
 .biz-photo-thumb-wrap {
   position: relative;
   height: 100%;
