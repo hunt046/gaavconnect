@@ -235,12 +235,19 @@ function Card({ item }) {
     <article className={`saas-business-card ${item.isSponsored ? "is-sponsored-card" : ""}`}>
       <Link href={`/businesses/${item.slug}`} className="saas-card-media" tabIndex={-1}>
         {image ? (
-          <img
-            src={image}
-            alt={item.coverImage?.alt || item.name}
-            loading="lazy"
-            className="saas-card-img"
-          />
+          <>
+            <div
+              className="saas-card-img-backdrop"
+              style={{ backgroundImage: `url(${image})` }}
+              aria-hidden="true"
+            />
+            <img
+              src={image}
+              alt={item.coverImage?.alt || item.name}
+              loading="lazy"
+              className="saas-card-img"
+            />
+          </>
         ) : item.logo?.url ? (
           <div className="saas-card-logo-fallback">
             <div className="saas-card-logo-badge">

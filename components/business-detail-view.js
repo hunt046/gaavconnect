@@ -345,7 +345,12 @@ export default function BusinessDetailView({ item, title, description }) {
                   if (e.key === "Enter" || e.key === " ") setLightboxIndex(0);
                 }}
               >
-                <img src={allPhotos[0].url} alt={allPhotos[0].alt} />
+                <div
+                  className="biz-photo-single-backdrop"
+                  style={{ backgroundImage: `url(${allPhotos[0].url})` }}
+                  aria-hidden="true"
+                />
+                <img src={allPhotos[0].url} alt={allPhotos[0].alt} className="biz-photo-single-img" />
                 <div className="biz-photo-expand-badge">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
@@ -366,7 +371,12 @@ export default function BusinessDetailView({ item, title, description }) {
                   }}
                   aria-label={`View photo 1 of ${allPhotos.length}`}
                 >
-                  <img src={allPhotos[0].url} alt={allPhotos[0].alt} />
+                  <div
+                    className="biz-photo-feature-backdrop"
+                    style={{ backgroundImage: `url(${allPhotos[0].url})` }}
+                    aria-hidden="true"
+                  />
+                  <img src={allPhotos[0].url} alt={allPhotos[0].alt} className="biz-photo-feature-img" />
                   <div className="biz-photo-overlay-tag">
                     <span className="biz-photo-chip">Featured Photo</span>
                   </div>
@@ -390,7 +400,12 @@ export default function BusinessDetailView({ item, title, description }) {
                         }}
                         aria-label={`View photo ${actualIdx + 1} of ${allPhotos.length}`}
                       >
-                        <img src={photo.url} alt={photo.alt} loading="lazy" />
+                        <div
+                          className="biz-photo-thumb-backdrop"
+                          style={{ backgroundImage: `url(${photo.url})` }}
+                          aria-hidden="true"
+                        />
+                        <img src={photo.url} alt={photo.alt} loading="lazy" className="biz-photo-thumb-img" />
                         {isLastVisible && allPhotos.length > 5 ? (
                           <div className="biz-photo-more-overlay">
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

@@ -545,12 +545,19 @@ export default function BusinessDirectory() {
                       aria-label={`View details for ${item.name}`}
                     >
                       {image ? (
-                        <img
-                          src={image}
-                          alt={item.coverImage?.alt || item.name}
-                          loading="lazy"
-                          className="saas-card-img"
-                        />
+                        <>
+                          <div
+                            className="saas-card-img-backdrop"
+                            style={{ backgroundImage: `url(${image})` }}
+                            aria-hidden="true"
+                          />
+                          <img
+                            src={image}
+                            alt={item.coverImage?.alt || item.name}
+                            loading="lazy"
+                            className="saas-card-img"
+                          />
+                        </>
                       ) : item.logo?.url ? (
                         <div className="saas-card-logo-fallback">
                           <div className="saas-card-logo-badge">

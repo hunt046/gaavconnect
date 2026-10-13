@@ -2171,24 +2171,40 @@ button { cursor: pointer; }
   box-shadow: 0 20px 35px -8px rgba(15, 23, 42, 0.12), 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
-/* Card Media Header */
+/* Card Media Header - Responsive & Never Cropped */
 .saas-card-media {
   position: relative;
-  display: block;
-  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 205px;
   overflow: hidden;
-  background: #0f172a;
+  background: #090d16;
+}
+
+.saas-card-img-backdrop {
+  position: absolute;
+  inset: -16px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(20px) brightness(0.48) saturate(1.25);
+  transform: scale(1.18);
+  opacity: 0.88;
+  pointer-events: none;
 }
 
 .saas-card-img {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  max-height: 205px;
+  object-fit: contain !important;
   transition: transform 0.4s ease;
 }
 
 .saas-business-card:hover .saas-card-img {
-  transform: scale(1.06);
+  transform: scale(1.04);
 }
 
 /* Branded Storefront Fallback when logo exists without cover photo */
@@ -11336,19 +11352,37 @@ button {
   height: 100%;
   overflow: hidden;
   cursor: pointer;
-  background: #e8eee5;
+  background: #090d16;
   border-radius: 16px 0 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.biz-photo-feature img {
+.biz-photo-feature-backdrop {
+  position: absolute;
+  inset: -20px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(24px) brightness(0.5) saturate(1.25);
+  transform: scale(1.15);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.biz-photo-feature img,
+.biz-photo-feature-img {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain !important;
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.biz-photo-feature:hover img {
-  transform: scale(1.035);
+.biz-photo-feature:hover img,
+.biz-photo-feature:hover .biz-photo-feature-img {
+  transform: scale(1.03);
 }
 
 .biz-photo-overlay-tag {
@@ -11384,7 +11418,10 @@ button {
   height: 100%;
   overflow: hidden;
   cursor: pointer;
-  background: #e8eee5;
+  background: #090d16;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .biz-photo-thumb-wrap:first-child {
@@ -11399,15 +11436,30 @@ button {
   border-radius: 0 0 16px 0;
 }
 
-.biz-photo-thumb-wrap img {
+.biz-photo-thumb-backdrop {
+  position: absolute;
+  inset: -14px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(18px) brightness(0.5) saturate(1.25);
+  transform: scale(1.15);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.biz-photo-thumb-wrap img,
+.biz-photo-thumb-img {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain !important;
   transition: transform 0.35s ease;
 }
 
-.biz-photo-thumb-wrap:hover img {
-  transform: scale(1.05);
+.biz-photo-thumb-wrap:hover img,
+.biz-photo-thumb-wrap:hover .biz-photo-thumb-img {
+  transform: scale(1.04);
 }
 
 .biz-photo-more-overlay {
@@ -11455,24 +11507,45 @@ button {
 
 .biz-photo-single {
   width: 100%;
-  height: 400px;
+  min-height: 280px;
+  max-height: 520px;
+  height: 440px;
   border-radius: 20px;
   overflow: hidden;
   position: relative;
   cursor: pointer;
-  box-shadow: 0 8px 30px rgba(15, 30, 20, 0.07);
-  background: #e8eee5;
+  box-shadow: 0 8px 30px rgba(15, 30, 20, 0.08);
+  background: #090d16;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.biz-photo-single img {
+.biz-photo-single-backdrop {
+  position: absolute;
+  inset: -24px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(28px) brightness(0.5) saturate(1.25);
+  transform: scale(1.15);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.biz-photo-single img,
+.biz-photo-single-img {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  max-height: 520px;
+  object-fit: contain !important;
   transition: transform 0.4s ease;
 }
 
-.biz-photo-single:hover img {
-  transform: scale(1.025);
+.biz-photo-single:hover img,
+.biz-photo-single:hover .biz-photo-single-img {
+  transform: scale(1.02);
 }
 
 .biz-photo-expand-badge {
@@ -12454,6 +12527,16 @@ button {
   .biz-content-layout {
     padding-left: 16px;
     padding-right: 16px;
+  }
+  .biz-photo-single {
+    height: 280px;
+    min-height: 200px;
+    max-height: 350px;
+    border-radius: 14px;
+  }
+  .biz-photo-single img,
+  .biz-photo-single-img {
+    max-height: 350px;
   }
   .biz-photo-mosaic {
     height: 260px;
