@@ -1216,42 +1216,49 @@ export default function AnalyticsClient({ user }) {
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-100">
-                                        {techInsights.campaigns.map((c, idx) => (
-                                            <tr key={`${c.source}-${c.medium}-${c.campaign}-${idx}`} className="hover:bg-slate-50/60">
-                                                <td className="px-4 py-3 font-semibold text-slate-900 capitalize">
-                                                    <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold ${
-                                                        c.source.includes("instagram") ? "bg-pink-50 text-pink-700 border border-pink-200" :
-                                                        c.source.includes("whatsapp") ? "bg-emerald-50 text-emerald-700 border border-emerald-200" :
-                                                        c.source.includes("google") ? "bg-blue-50 text-blue-700 border border-blue-200" :
-                                                        "bg-slate-100 text-slate-700"
-                                                    }`}>
-                                                        {c.source}
-                                                    </span>
-                                                </td>
-                                                <td className="px-4 py-3 text-slate-600 font-mono text-[11px]">
-                                                    {c.medium}
-                                                </td>
-                                                <td className="px-4 py-3 text-slate-800 font-medium">
-                                                    {c.campaign}
-                                                </td>
-                                                <td className="px-4 py-3 text-right font-bold text-slate-900">
-                                                    {formatNumber(c.visitors)}
-                                                </td>
-                                                <td className="px-4 py-3 text-right text-slate-600">
-                                                    {formatNumber(c.views)}
-                                                </td>
-                                                <td className="px-4 py-3 text-right">
-                                                    <span className="font-extrabold text-emerald-700">
-                                                        {formatNumber(c.leads || 0)} leads
-                                                    </span>
-                                                </td>
-                                                <td className="px-4 py-3 text-right font-bold text-slate-900">
-                                                    <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
-                                                        {c.conversionRate || 0}%
-                                                    </span>
-                                                </td>
-                                            </tr>
-                                        ))}
+                                        {(techInsights?.campaigns || []).map((c, idx) => {
+                                            const source = String(c?.source || "(direct)");
+                                            const medium = String(c?.medium || "(none)");
+                                            const campaign = String(c?.campaign || "(organic/direct)");
+                                            const lowerSource = source.toLowerCase();
+
+                                            return (
+                                                <tr key={`${source}-${medium}-${campaign}-${idx}`} className="hover:bg-slate-50/60">
+                                                    <td className="px-4 py-3 font-semibold text-slate-900 capitalize">
+                                                        <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold ${
+                                                            lowerSource.includes("instagram") ? "bg-pink-50 text-pink-700 border border-pink-200" :
+                                                            lowerSource.includes("whatsapp") ? "bg-emerald-50 text-emerald-700 border border-emerald-200" :
+                                                            lowerSource.includes("google") ? "bg-blue-50 text-blue-700 border border-blue-200" :
+                                                            "bg-slate-100 text-slate-700"
+                                                        }`}>
+                                                            {source}
+                                                        </span>
+                                                    </td>
+                                                    <td className="px-4 py-3 text-slate-600 font-mono text-[11px]">
+                                                        {medium}
+                                                    </td>
+                                                    <td className="px-4 py-3 text-slate-800 font-medium">
+                                                        {campaign}
+                                                    </td>
+                                                    <td className="px-4 py-3 text-right font-bold text-slate-900">
+                                                        {formatNumber(c?.visitors || 0)}
+                                                    </td>
+                                                    <td className="px-4 py-3 text-right text-slate-600">
+                                                        {formatNumber(c?.views || 0)}
+                                                    </td>
+                                                    <td className="px-4 py-3 text-right">
+                                                        <span className="font-extrabold text-emerald-700">
+                                                            {formatNumber(c?.leads || 0)} leads
+                                                        </span>
+                                                    </td>
+                                                    <td className="px-4 py-3 text-right font-bold text-slate-900">
+                                                        <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
+                                                            {c?.conversionRate || 0}%
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
                                     </tbody>
                                 </table>
                             </div>
