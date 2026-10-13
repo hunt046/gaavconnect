@@ -107,12 +107,25 @@ export default function BusinessDetailView({ item, title, description }) {
     .filter(Boolean)
     .join(", ");
 
-  const googleMapsUrl =
-    Number.isFinite(item.coordinates?.latitude) && Number.isFinite(item.coordinates?.longitude)
-      ? `https://www.google.com/maps/dir/?api=1&destination=${item.coordinates.latitude},${item.coordinates.longitude}`
-      : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-          item.address?.formatted || formattedAddress || title
-        )}`;
+  // Prefer the business's own Google Maps link if present (opens exact place)
+  const ownGoogleMapsLink = [
+    item.contact?.website,
+    ...(item.socialLinks?.other || []).map((o) => o?.url),
+  ].find(
+    (url) =>
+      url &&
+      (url.includes("maps.app.goo.gl") ||
+        url.includes("google.com/maps") ||
+        url.includes("goo.gl/maps"))
+  );
+
+  const googleMapsUrl = ownGoogleMapsLink
+    ? ownGoogleMapsLink
+    : Number.isFinite(item.coordinates?.latitude) && Number.isFinite(item.coordinates?.longitude)
+    ? `https://www.google.com/maps/dir/?api=1&destination=${item.coordinates.latitude},${item.coordinates.longitude}`
+    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+        item.address?.formatted || formattedAddress || title
+      )}`;
 
   const todayKey = getTodayDayKey();
   const todayPeriods = item.openingHours?.weekly?.[todayKey] || [];
@@ -284,7 +297,7 @@ export default function BusinessDetailView({ item, title, description }) {
               <span>Get Directions ↗</span>
             </a>
 
-            {item.contact?.website && (
+            {item.contact?.website && !ownGoogleMapsLink && (
               <a
                 className="biz-action-btn secondary"
                 target="_blank"
