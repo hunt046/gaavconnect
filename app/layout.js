@@ -6,7 +6,7 @@ import { getGlobalSeoSettings, getOrganizationStructuredData } from "@/lib/seo/p
 
 export async function generateMetadata() {
   const settings = await getGlobalSeoSettings();
-  const siteUrl = settings.siteUrl || "https://gaavconnect.in";
+  const siteUrl = settings.siteUrl || "https://www.gaavconnect.in";
   const title = settings.defaultTitle || "GaavConnect — Local Businesses & Places in Nashik District (Ghoti, Igatpuri)";
   const description =
     settings.defaultDescription ||
@@ -91,7 +91,7 @@ export async function generateMetadata() {
 
 export default async function RootLayout({ children }) {
   const settings = await getGlobalSeoSettings();
-  const siteUrl = settings.siteUrl || "https://gaavconnect.in";
+  const siteUrl = settings.siteUrl || "https://www.gaavconnect.in";
   const orgData = await getOrganizationStructuredData();
 
   const websiteData = {

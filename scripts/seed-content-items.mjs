@@ -221,7 +221,7 @@ Escape the urban noise and spend a weekend immersed in the mist. Organized at la
       startsAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // in 7 days
       endsAt: new Date(Date.now() + 8 * 24 * 60 * 60 * 1000),
       venue: "Lakeside Agro Grounds, Bhavali Dam Road, Igatpuri",
-      registrationUrl: "https://gaavconnect.in/events/igatpuri-monsoon-camping-fest",
+      registrationUrl: "https://www.gaavconnect.in/events/igatpuri-monsoon-camping-fest",
     },
     status: "published",
     location: igatpuri?._id || null,

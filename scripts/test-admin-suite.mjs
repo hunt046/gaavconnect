@@ -272,7 +272,7 @@ async function runSuite() {
     body: {
       data: {
         siteName: currentSeo.siteName || "GaavConnect",
-        siteUrl: currentSeo.siteUrl || "https://gaavconnect.in",
+        siteUrl: currentSeo.siteUrl || "https://www.gaavconnect.in",
         defaultTitle: "GaavConnect — Rural Local Discovery & SEO Platform",
         titleTemplate: "%s | GaavConnect",
         defaultDescription: "Discover verified highway dhabas, agricultural clinics, shops and services in Nashik district.",

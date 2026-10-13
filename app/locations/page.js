@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
   const settings = await getGlobalSeoSettings();
-  const siteUrl = settings.siteUrl || "https://gaavconnect.in";
+  const siteUrl = settings.siteUrl || "https://www.gaavconnect.in";
   const title = "Explore Towns, Villages & Cities in Nashik District (Ghoti, Igatpuri) | GaavConnect";
   const description =
     "Discover verified businesses, highway dhabas, farmstays, clinics, and services across Ghoti, Igatpuri, Trimbakeshwar, Sinnar, and Nashik City on GaavConnect.";
@@ -64,7 +64,7 @@ export async function generateMetadata() {
 export default async function LocationsPage() {
   let locations = [];
   const settings = await getGlobalSeoSettings();
-  const siteUrl = settings.siteUrl || "https://gaavconnect.in";
+  const siteUrl = settings.siteUrl || "https://www.gaavconnect.in";
 
   try {
     await connectDB();

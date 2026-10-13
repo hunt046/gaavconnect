@@ -320,8 +320,8 @@ async function createPitchDeck() {
   doc.roundedRect(36, y, contentWidth, 80, 6).fillAndStroke("#ecfdf5", colors.emerald);
   doc.fillColor(colors.emerald).fontSize(13).font("Helvetica-Bold").text("Ready to List Your Business?", 46, y + 10);
   doc.fillColor(colors.dark).fontSize(8.5).font("Helvetica").text(
-    "🌐 Website:  https://gaavconnect.in\n" +
-    "📝 Free Listing Link:  https://gaavconnect.in/add-business\n" +
+    "🌐 Website:  https://www.gaavconnect.in\n" +
+    "📝 Free Listing Link:  https://www.gaavconnect.in/add-business\n" +
     "📞 Founder Helpline & WhatsApp:  +91 9373545169\n" +
     "📸 Official Instagram:  @gaavconnect.in",
     46,

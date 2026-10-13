@@ -4,7 +4,7 @@ import { SEOSettings } from "@/models/SEOConfig";
 export const dynamic = "force-dynamic";
 
 export default async function robots() {
-  let base = (process.env.NEXT_PUBLIC_SITE_URL || "https://gaavconnect.in").replace(/\/$/, "");
+  let base = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.gaavconnect.in").replace(/\/$/, "");
 
   try {
     await connectDB();

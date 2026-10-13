@@ -513,7 +513,7 @@ export async function seedAllPlaces() {
         title: place.seo.title,
         description: place.seo.description,
         noIndex: false,
-        canonicalUrl: `https://gaavconnect.in/places/${place.slug}`
+        canonicalUrl: `https://www.gaavconnect.in/places/${place.slug}`
       },
       publishedAt: new Date(),
       createdBy: adminId,

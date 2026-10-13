@@ -10,15 +10,15 @@ export default function ContactPage() {
     "@graph": [
       {
         "@type": "ContactPage",
-        "@id": "https://gaavconnect.in/contact#page",
+        "@id": "https://www.gaavconnect.in/contact#page",
         name: "Contact GaavConnect — Founder Helpline & Support",
         description:
           "Contact GaavConnect founder Om Vilas Shinde directly for business listings, advertising, and support in Nashik, Ghoti, and Igatpuri. Call/WA: +91 9373545169.",
-        url: "https://gaavconnect.in/contact",
+        url: "https://www.gaavconnect.in/contact",
         mainEntity: {
           "@type": "Organization",
           name: "GaavConnect",
-          url: "https://gaavconnect.in",
+          url: "https://www.gaavconnect.in",
           contactPoint: {
             "@type": "ContactPoint",
             telephone: "+919373545169",
@@ -31,8 +31,8 @@ export default function ContactPage() {
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: "https://gaavconnect.in" },
-          { "@type": "ListItem", position: 2, name: "Contact", item: "https://gaavconnect.in/contact" },
+          { "@type": "ListItem", position: 1, name: "Home", item: "https://www.gaavconnect.in" },
+          { "@type": "ListItem", position: 2, name: "Contact", item: "https://www.gaavconnect.in/contact" },
         ],
       },
     ],

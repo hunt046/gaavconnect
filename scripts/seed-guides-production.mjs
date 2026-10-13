@@ -354,7 +354,7 @@ async function seedDatabase(uri, label) {
         title: guide.seo.title,
         description: guide.seo.description,
         noIndex: false,
-        canonicalUrl: `https://gaavconnect.in/guides/${guide.slug}`
+        canonicalUrl: `https://www.gaavconnect.in/guides/${guide.slug}`
       },
       publishedAt: new Date(),
       createdBy: adminId,

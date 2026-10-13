@@ -5,7 +5,7 @@ import { getStaticPageMetadata } from "@/lib/seo/static-pages";
 export const generateMetadata = () => getStaticPageMetadata("/add-business");
 
 export default function AddBusinessPage() {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://gaavconnect.in";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.gaavconnect.in";
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [

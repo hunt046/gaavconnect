@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
   const settings = await getGlobalSeoSettings();
-  const siteUrl = settings.siteUrl || "https://gaavconnect.in";
+  const siteUrl = settings.siteUrl || "https://www.gaavconnect.in";
   const title = "Explore Verified Businesses in Nashik District (Ghoti, Igatpuri) | GaavConnect";
   const description =
     "Search verified local shops, highway dhabas, farmstays, medical stores, mechanics, and agro services across Ghoti, Igatpuri, and Nashik district on GaavConnect.";
@@ -59,7 +59,7 @@ export async function generateMetadata() {
 
 export default async function BusinessesPage() {
   const settings = await getGlobalSeoSettings();
-  const siteUrl = settings.siteUrl || "https://gaavconnect.in";
+  const siteUrl = settings.siteUrl || "https://www.gaavconnect.in";
 
   const structuredData = {
     "@context": "https://schema.org",

@@ -185,7 +185,7 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   if (staticGuides[slug]) {
     const s = staticGuides[slug];
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://gaavconnect.in";
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.gaavconnect.in";
     return {
       title: { absolute: `${s.title} | GaavConnect Guides` },
       description: s.summary,

@@ -182,9 +182,9 @@ export default function PublicFooter({ className = "" }) {
                 <Phone className="w-4 h-4" />
               </a>
               <a
-                href="https://gaavconnect.in"
+                href="https://www.gaavconnect.in"
                 className="saas-social-icon-btn saas-social-globe"
-                title="Official Website gaavconnect.in"
+                title="Official Website www.gaavconnect.in"
                 aria-label="Website"
               >
                 <Globe className="w-4 h-4" />

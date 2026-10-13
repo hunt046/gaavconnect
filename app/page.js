@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
   const settings = await getGlobalSeoSettings();
-  const siteUrl = settings.siteUrl || "https://gaavconnect.in";
+  const siteUrl = settings.siteUrl || "https://www.gaavconnect.in";
   const title = settings.defaultTitle || "GaavConnect — Local Businesses & Places in Nashik District (Ghoti, Igatpuri)";
   const description = settings.defaultDescription || "Discover verified local shops, highway dhabas, farmstays, trusted services, and places across Ghoti, Igatpuri, Nashik City, and NH-160 highway on GaavConnect.";
   const image = settings.defaultImage || `${siteUrl}/gaavconnect-logo.svg`;
@@ -118,7 +118,7 @@ export default async function Home() {
   }
 
   const settings = await getGlobalSeoSettings();
-  const siteUrl = settings.siteUrl || "https://gaavconnect.in";
+  const siteUrl = settings.siteUrl || "https://www.gaavconnect.in";
 
   const structuredData = {
     "@context": "https://schema.org",

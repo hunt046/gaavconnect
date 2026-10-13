@@ -173,7 +173,7 @@ async function run() {
     seo: {
       title: "Kalinga Royal Dhaba & Restaurant | Ghoti",
       description: "Authentic highway dhaba food and family dining in Ghoti, Nashik.",
-      canonicalUrl: "https://gaavconnect.in/businesses/kalinga-royal-dhaba",
+      canonicalUrl: "https://www.gaavconnect.in/businesses/kalinga-royal-dhaba",
       noIndex: false,
     },
   };

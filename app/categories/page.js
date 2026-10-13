@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
   const settings = await getGlobalSeoSettings();
-  const siteUrl = settings.siteUrl || "https://gaavconnect.in";
+  const siteUrl = settings.siteUrl || "https://www.gaavconnect.in";
   const title = "Browse Business Categories in Nashik District (Ghoti, Igatpuri) | GaavConnect";
   const description =
     "Explore business categories across Nashik district — from highway dhabas and misal joints to agro farmstays, medical stores, mechanics, and shops on GaavConnect.";
@@ -63,7 +63,7 @@ export default async function CategoriesPage() {
   let categories = [];
   const countMap = {};
   const settings = await getGlobalSeoSettings();
-  const siteUrl = settings.siteUrl || "https://gaavconnect.in";
+  const siteUrl = settings.siteUrl || "https://www.gaavconnect.in";
 
   try {
     await connectDB();

@@ -21,7 +21,7 @@ export default async function sitemap() {
 
     if (settings?.sitemapEnabled === false || settings?.robotsIndex === false) return [];
 
-    const base = (settings?.siteUrl || process.env.NEXT_PUBLIC_SITE_URL || "https://gaavconnect.in").replace(/\/$/, "");
+    const base = (settings?.siteUrl || process.env.NEXT_PUBLIC_SITE_URL || "https://www.gaavconnect.in").replace(/\/$/, "");
     if (!/^https?:\/\//i.test(base)) return [];
 
     const noIndexTypes = new Set(noIndexTemplates.map((item) => item.entityType));

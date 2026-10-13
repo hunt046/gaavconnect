@@ -364,8 +364,8 @@ async function createMarathiPitchDeck() {
   doc.roundedRect(36, y, contentWidth, 80, 6).fillAndStroke("#ecfdf5", colors.emerald);
   doc.font(fontBold).fillColor(colors.emerald).fontSize(13).text("आपला व्यवसाय आजच मोफत जोडा!", 46, y + 10);
   doc.font(fontRegular).fillColor(colors.dark).fontSize(8.5).text(
-    "🌐 अधिकृत वेबसाईट:  https://gaavconnect.in\n" +
-    "📝 मोफत नोंदणी लिंक:  https://gaavconnect.in/add-business\n" +
+    "🌐 अधिकृत वेबसाईट:  https://www.gaavconnect.in\n" +
+    "📝 मोफत नोंदणी लिंक:  https://www.gaavconnect.in/add-business\n" +
     "📞 संस्थापक थेट हेल्पलाइन व व्हॉट्सॲप:  +91 9373545169\n" +
     "📸 अधिकृत इन्स्टाग्राम:  @gaavconnect.in",
     46,

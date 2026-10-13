@@ -141,20 +141,20 @@ export default async function AboutPage() {
     "@graph": [
       {
         "@type": "AboutPage",
-        "@id": "https://gaavconnect.in/about#page",
+        "@id": "https://www.gaavconnect.in/about#page",
         name: "About GaavConnect — Founded by Om Vilas Shinde",
         description:
           "GaavConnect is the dedicated local discovery platform for Nashik District, founded by Om Vilas Shinde to empower local businesses, dhabas, farmstays, and rural shops across Ghoti, Igatpuri, and Nashik.",
-        url: "https://gaavconnect.in/about",
+        url: "https://www.gaavconnect.in/about",
         mainEntity: {
           "@type": "Person",
-          "@id": "https://gaavconnect.in/about#founder",
+          "@id": "https://www.gaavconnect.in/about#founder",
           name: "Om Vilas Shinde",
           jobTitle: "Founder & CEO",
           worksFor: {
             "@type": "Organization",
             name: "GaavConnect",
-            url: "https://gaavconnect.in",
+            url: "https://www.gaavconnect.in",
           },
           sameAs: [
             "https://instagram.com/gaavconnect.in?vrfl=eHM3azVteWFoNml3",
@@ -165,8 +165,8 @@ export default async function AboutPage() {
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: "https://gaavconnect.in" },
-          { "@type": "ListItem", position: 2, name: "About", item: "https://gaavconnect.in/about" },
+          { "@type": "ListItem", position: 1, name: "Home", item: "https://www.gaavconnect.in" },
+          { "@type": "ListItem", position: 2, name: "About", item: "https://www.gaavconnect.in/about" },
         ],
       },
     ],
