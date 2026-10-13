@@ -11099,25 +11099,87 @@ button {
 
 .biz-title-row {
   display: flex;
+  align-items: flex-start;
+  gap: 22px;
+  margin-bottom: 14px;
+}
+
+.biz-brand-logo-frame {
+  position: relative;
+  display: inline-flex;
   align-items: center;
-  gap: 18px;
-  margin-bottom: 10px;
+  justify-content: center;
+  min-width: 90px;
+  max-width: 145px;
+  height: 88px;
+  padding: 8px 14px;
+  background: #ffffff;
+  border: 1.5px solid #dce8d5;
+  border-radius: 18px;
+  box-shadow: 0 4px 18px rgba(20, 45, 28, 0.06), 0 1px 3px rgba(0, 0, 0, 0.03);
+  flex-shrink: 0;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.2s ease;
+}
+
+.biz-brand-logo-frame:hover {
+  transform: translateY(-2px);
+  border-color: #274f3c;
+  box-shadow: 0 8px 26px rgba(20, 45, 28, 0.12), 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.biz-brand-logo-img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+}
+
+.biz-logo-zoom-hint {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #dce8d5;
+  color: #274f3c;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.biz-brand-logo-frame:hover .biz-logo-zoom-hint {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .biz-logo-avatar {
-  width: 68px;
-  height: 68px;
-  border-radius: 18px;
-  object-fit: cover;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  min-width: 80px;
+  max-width: 130px;
+  height: 80px;
+  border-radius: 16px;
+  object-fit: contain;
+  border: 1.5px solid #dce8d5;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
   background: #ffffff;
+  padding: 6px;
   flex-shrink: 0;
 }
 
 .biz-title-text-group {
   display: flex;
   flex-direction: column;
+  flex: 1;
+  min-width: 0;
 }
 
 .biz-main-title {
@@ -12726,8 +12788,31 @@ button {
   .biz-action-btn {
     justify-content: center;
   }
+  .biz-title-row {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+    margin-bottom: 12px !important;
+  }
+  .biz-brand-logo-frame {
+    min-width: 80px !important;
+    max-width: 140px !important;
+    height: 72px !important;
+    padding: 6px 12px !important;
+    border-radius: 14px !important;
+  }
+  .biz-title-text-group {
+    width: 100% !important;
+  }
   .biz-main-title {
-    font-size: 26px;
+    font-size: clamp(24px, 6.2vw, 32px) !important;
+    line-height: 1.15 !important;
+    margin-bottom: 6px !important;
+    width: 100% !important;
+  }
+  .biz-main-tagline {
+    font-size: 15px !important;
+    margin-bottom: 14px !important;
   }
   .biz-card-box {
     padding: 20px 16px;

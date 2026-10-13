@@ -75,10 +75,21 @@ export default function BusinessDetailView({ item, title, description }) {
   // Gallery images displayed in sidebar (next to Operating Hours):
   const displayGallery = coverPhoto ? galleryPhotos : galleryPhotos.slice(1);
 
-  // All photos for lightbox viewing
+  const logoPhoto = item?.logo?.url
+    ? {
+        url: item.logo.url,
+        alt: item.logo.alt || `${title} official brand logo`,
+        isLogo: true,
+      }
+    : null;
+
+  // All photos for lightbox viewing (cover, gallery, and logo)
   const allPhotos = [];
   if (displayCover) allPhotos.push(displayCover);
   displayGallery.forEach((p) => allPhotos.push(p));
+  if (logoPhoto && !allPhotos.some((p) => p.url === logoPhoto.url)) {
+    allPhotos.push(logoPhoto);
+  }
 
   // Keyboard navigation for photo lightbox
   useEffect(() => {
@@ -187,11 +198,37 @@ export default function BusinessDetailView({ item, title, description }) {
 
           <div className="biz-title-row">
             {item.logo?.url && (
-              <img
-                src={item.logo.url}
-                alt={item.logo.alt || `${title} logo`}
-                className="biz-logo-avatar"
-              />
+              <div
+                className="biz-brand-logo-frame"
+                title={`${title} - Official Brand Logo (Click to view full size)`}
+                onClick={() => {
+                  const lIdx = allPhotos.findIndex((p) => p.url === item.logo.url);
+                  if (lIdx !== -1) setLightboxIndex(lIdx);
+                }}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    const lIdx = allPhotos.findIndex((p) => p.url === item.logo.url);
+                    if (lIdx !== -1) setLightboxIndex(lIdx);
+                  }
+                }}
+              >
+                <img
+                  src={item.logo.url}
+                  alt={item.logo.alt || `${title} logo`}
+                  className="biz-brand-logo-img"
+                  loading="eager"
+                />
+                <span className="biz-logo-zoom-hint" aria-hidden="true" title="View Full Logo">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    <line x1="11" y1="8" x2="11" y2="14" />
+                    <line x1="8" y1="11" x2="14" y2="11" />
+                  </svg>
+                </span>
+              </div>
             )}
             <div className="biz-title-text-group">
               <h1 className="biz-main-title">{title}</h1>
