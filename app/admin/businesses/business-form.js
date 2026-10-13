@@ -215,9 +215,18 @@ function toPayload(form) {
             preferredMethod: form.contact.preferredMethod,
         },
         socialLinks: Object.fromEntries(
-            Object.entries(form.socialLinks).map(([key, value]) => [
+            Object.entries(form.socialLinks || {}).map(([key, value]) => [
                 key,
-                typeof value === "string" ? value.trim() : value,
+                key === "other" && Array.isArray(value)
+                    ? value
+                        .filter((item) => item?.platform || item?.url)
+                        .map((item) => ({
+                            platform: String(item.platform || "").trim(),
+                            url: String(item.url || "").trim(),
+                        }))
+                    : typeof value === "string"
+                    ? value.trim()
+                    : value,
             ])
         ),
         address: Object.fromEntries(

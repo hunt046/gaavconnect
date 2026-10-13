@@ -127,11 +127,12 @@ const businessPatchSchema = z.object({
 
         other: z.array(
             z.object({
+                _id: z.any().optional(),
                 platform: z.string().trim().min(1).max(50),
                 url: requiredUrlSchema,
-            }).strict()
+            }).passthrough()
         ).max(20),
-    }).partial().strict(),
+    }).partial().passthrough(),
 
     address: z.object({
         line1: optionalText(200),

@@ -138,6 +138,7 @@ const businessInputSchema = z
                     .array(
                         z
                             .object({
+                                _id: z.any().optional(),
                                 platform: z
                                     .string()
                                     .trim()
@@ -145,12 +146,12 @@ const businessInputSchema = z
                                     .max(50),
                                 url: requiredUrlSchema,
                             })
-                            .strict()
+                            .passthrough()
                     )
                     .max(20)
                     .optional(),
             })
-            .strict()
+            .passthrough()
             .optional()
             .default({}),
 

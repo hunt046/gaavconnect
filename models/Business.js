@@ -161,20 +161,23 @@ const businessSchema = new Schema(
             tiktok: { type: String, trim: true, maxlength: 2048, default: "" },
             other: {
                 type: [
-                    {
-                        platform: {
-                            type: String,
-                            trim: true,
-                            maxlength: 50,
-                            required: true,
+                    new Schema(
+                        {
+                            platform: {
+                                type: String,
+                                trim: true,
+                                maxlength: 50,
+                                required: true,
+                            },
+                            url: {
+                                type: String,
+                                trim: true,
+                                maxlength: 2048,
+                                required: true,
+                            },
                         },
-                        url: {
-                            type: String,
-                            trim: true,
-                            maxlength: 2048,
-                            required: true,
-                        },
-                    },
+                        { _id: false }
+                    ),
                 ],
                 default: [],
             },
