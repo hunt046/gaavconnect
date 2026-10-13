@@ -2,6 +2,7 @@ import PublicHome from "@/components/public-home";
 import StructuredData from "@/components/structured-data";
 import { connectDB } from "@/lib/db";
 import { getGlobalSeoSettings } from "@/lib/seo/public-metadata";
+import { HOMEPAGE_KEYWORDS, HOMEPAGE_FAQS } from "@/lib/seo/keywords";
 import Business from "@/models/Business";
 import Category from "@/models/Category";
 import Location from "@/models/Location";
@@ -12,26 +13,25 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   const settings = await getGlobalSeoSettings();
   const siteUrl = settings.siteUrl || "https://www.gaavconnect.in";
-  const title = settings.defaultTitle || "GaavConnect — Local Businesses & Places in Nashik District (Ghoti, Igatpuri)";
-  const description = settings.defaultDescription || "Discover verified local shops, highway dhabas, farmstays, trusted services, and places across Ghoti, Igatpuri, Nashik City, and NH-160 highway on GaavConnect.";
+  const title = settings.defaultTitle || "GaavConnect (गाव कनेक्ट) — Local Businesses, Shops & Dhabas in Nashik District (Ghoti, Igatpuri)";
+  const description =
+    settings.defaultDescription ||
+    "GaavConnect (गाव कनेक्ट / Gav Connect) is Nashik district's premier local discovery platform. Find verified shops, highway dhabas on NH-160, farmstays in Igatpuri, electronics stores in Ghoti, doctors, agro centers & rural services.";
   const image = settings.defaultImage || `${siteUrl}/gaavconnect-logo.svg`;
 
   return {
+    metadataBase: new URL(siteUrl),
     title: { absolute: title },
     description,
-    keywords: [
-      "local businesses in Nashik district",
-      "Ghoti business directory",
-      "Igatpuri shops and hotels",
-      "best highway dhabas NH-160",
-      "Nashik farmstays and resorts",
-      "Trimbakeshwar local services",
-      "Sinnar shops",
-      "misal pav Igatpuri Ghoti",
-      "Om Vilas Shinde",
-      "GaavConnect",
-    ],
-    alternates: { canonical: "/" },
+    keywords: HOMEPAGE_KEYWORDS,
+    alternates: {
+      canonical: `${siteUrl}`,
+      languages: {
+        "en-IN": `${siteUrl}`,
+        "mr-IN": `${siteUrl}`,
+        "x-default": `${siteUrl}`,
+      },
+    },
     robots: {
       index: true,
       follow: true,
@@ -50,7 +50,7 @@ export async function generateMetadata() {
       siteName: settings.siteName || "GaavConnect",
       locale: "en_IN",
       url: siteUrl,
-      images: [{ url: image, alt: "GaavConnect — Local Discovery in Nashik District" }],
+      images: [{ url: image, alt: "GaavConnect (गाव कनेक्ट) — Local Discovery in Nashik District" }],
     },
     twitter: {
       card: "summary_large_image",
@@ -127,6 +127,17 @@ export default async function Home() {
         "@type": "WebSite",
         "@id": `${siteUrl}/#website`,
         name: settings.siteName || "GaavConnect",
+        alternateName: [
+          "गाव कनेक्ट",
+          "Gav Connect",
+          "GavConnect",
+          "GaaaavConnect",
+          "Gaaavconnect",
+          "Gaon Connect",
+          "GaonConnect",
+          "Gram Connect",
+          "GaavConnect India",
+        ],
         url: siteUrl,
         description: settings.defaultDescription,
         inLanguage: ["en-IN", "mr-IN"],
@@ -140,6 +151,7 @@ export default async function Home() {
         "@type": "Organization",
         "@id": `${siteUrl}/#organization`,
         name: settings.organizationName || "GaavConnect",
+        alternateName: ["गाव कनेक्ट", "Gav Connect", "GaavConnect India"],
         url: siteUrl,
         logo: `${siteUrl}/gaavconnect-logo.svg`,
         founder: {
@@ -181,6 +193,30 @@ export default async function Home() {
             longitude: 73.7898,
           },
         },
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${siteUrl}/#faq`,
+        mainEntity: HOMEPAGE_FAQS.map((faq) => ({
+          "@type": "Question",
+          name: `${faq.question} (${faq.questionMr})`,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: `${faq.answer} ${faq.answerMr}`,
+          },
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${siteUrl}/#breadcrumbs`,
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: siteUrl,
+          },
+        ],
       },
     ],
   };

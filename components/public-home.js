@@ -7,6 +7,7 @@ import PublicFooter from "@/components/public-footer";
 import EntryIntroSplash from "@/components/entry-intro-splash";
 import { formatTime12 } from "@/components/opening-hours-picker";
 import { openBusinessWhatsAppShare } from "@/lib/business/whatsapp-share";
+import { POPULAR_SEARCH_TAGS, HOMEPAGE_FAQS, isBrandQuery } from "@/lib/seo/keywords";
 import { useCallback, useMemo, useState } from "react";
 
 function getTodayHours(openingHours) {
@@ -509,11 +510,16 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
   );
 
   const featuredCategories = useMemo(() => categories.slice(0, 6), [categories]);
+  const [openFaqIndex, setOpenFaqIndex] = useState(0);
 
   function handleSearch(event) {
     event.preventDefault();
+    const rawQ = query.trim();
+    // If user searched for the platform or typos ("gaavconnect", "gav connect", "गाव कनेक्ट", "gaaaavconnect"),
+    // don't restrict to a strict matching query—show all published listings!
+    const effectiveQ = isBrandQuery(rawQ) ? "" : rawQ;
     const next = {
-      q: query.trim(),
+      q: effectiveQ,
       location: selectedPlace?.searchText || location.trim(),
       businessType,
     };
@@ -543,7 +549,7 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
         <span className="announcement-separator">·</span>
         <span>Starting in Nashik district</span>
         <span className="announcement-right">
-          Made for the places we call home <span aria-hidden="true">✦</span>
+          गाव कनेक्ट · Made for the places we call home <span aria-hidden="true">✦</span>
         </span>
       </div>
 
@@ -554,7 +560,7 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
         <div className="home-hero-inner">
           <div className="home-hero-badge">
             <span className="badge-glow-dot" />
-            <span>LOCAL BUSINESS DISCOVERY</span>
+            <span>GAAVCONNECT · गाव कनेक्ट · GAV CONNECT</span>
             <span className="badge-sep">·</span>
             <span>NASHIK DISTRICT</span>
           </div>
@@ -566,7 +572,7 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
           </h1>
 
           <p className="home-hero-subtext">
-            Explore verified highway dhabas, local farmstays, healthcare, shops, and essential everyday services across Ghoti, Igatpuri, Nashik City, and NH-160 highway on GaavConnect.
+            Explore verified highway dhabas, local farmstays, electronics stores, healthcare, and essential everyday services across Ghoti, Igatpuri, Nashik City, and NH-160 highway on GaavConnect (गाव कनेक्ट / Gav Connect).
           </p>
 
           {/* Integrated Clean SaaS Search Bar */}
@@ -1152,6 +1158,145 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
               <span aria-hidden="true">↗</span>
             </a>
           </div>
+        </div>
+      </section>
+
+      {/* Popular Local Searches & Keyword Hub */}
+      <section className="home-keyword-hub" aria-label="Popular Local Searches in Nashik District">
+        <div className="keyword-hub-header">
+          <span className="keyword-hub-badge">
+            <HomeIcon name="spark" size={13} />
+            <span>TRENDING SEARCHES · लोकप्रिय स्थानिक शोध</span>
+          </span>
+          <h2 className="keyword-hub-title">
+            Popular Searches across Ghoti, Igatpuri &amp; Nashik
+          </h2>
+          <p className="keyword-hub-sub">
+            Instant 1-click discovery for verified local businesses, dhabas, farmstays, and essential services on GaavConnect (गाव कनेक्ट).
+          </p>
+        </div>
+
+        <div className="keyword-chips-grid">
+          {POPULAR_SEARCH_TAGS.map((tag, idx) => (
+            <button
+              key={idx}
+              type="button"
+              className="keyword-chip-btn"
+              onClick={() => {
+                const nextQ = tag.businessType ? "" : tag.query;
+                const nextType = tag.businessType || "";
+                setQuery(nextQ);
+                setBusinessType(nextType);
+                const next = {
+                  q: nextQ,
+                  location: selectedPlace?.searchText || location.trim(),
+                  businessType: nextType,
+                };
+                setSubmitted(next);
+                loadData(next);
+                const placesEl = document.getElementById("places");
+                if (placesEl) {
+                  placesEl.scrollIntoView({ behavior: "smooth" });
+                }
+              }}
+            >
+              <span className="chip-mr">{tag.labelMr}</span>
+              <span className="chip-en">({tag.labelEn})</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* About GaavConnect & Rural Discovery Guide */}
+      <section className="home-seo-editorial" aria-label="About GaavConnect and Rural Discovery Network">
+        <div className="editorial-header">
+          <span className="editorial-badge">
+            <span>ABOUT GAAVCONNECT · गाव कनेक्ट परिचय</span>
+          </span>
+          <h2 className="editorial-title">
+            Connecting Rural Enterprises with <em>Maharashtra &amp; Highway Travelers</em>
+          </h2>
+          <p className="editorial-lead">
+            GaavConnect (also searched as <strong>गाव कनेक्ट</strong>, <strong>Gav Connect</strong>, <strong>Gaaaavconnect</strong>, or <strong>Gaon Connect</strong>) is Nashik district&apos;s verified hyper-local directory. Built by <strong>Om Vilas Shinde</strong>, the platform empowers small town shops, highway dhaba owners, and rural services to be easily discovered on Google and our direct local network.
+          </p>
+        </div>
+
+        <div className="editorial-grid">
+          <article className="editorial-card">
+            <span className="editorial-card-icon" aria-hidden="true">📍</span>
+            <h3>Ghoti &amp; Igatpuri Highway Junctions</h3>
+            <p>
+              Direct discovery for shops in Ghoti Budruk market, Bhandardara road, and NH-160 Mumbai-Nashik highway eateries and dhabas.
+            </p>
+            <span className="editorial-mr-tag">घोटी व इगतपुरी स्थानिक बाजारपेठ</span>
+          </article>
+
+          <article className="editorial-card">
+            <span className="editorial-card-icon" aria-hidden="true">🌿</span>
+            <h3>Farmstays, Stays &amp; Tourism</h3>
+            <p>
+              Find scenic lake-view farmstays, monsoon villas, and meditation retreats around Igatpuri, Kalsubai Peak, and Trimbakeshwar.
+            </p>
+            <span className="editorial-mr-tag">फार्मस्टे, रिसॉर्ट्स व पर्यटन</span>
+          </article>
+
+          <article className="editorial-card">
+            <span className="editorial-card-icon" aria-hidden="true">🛠️</span>
+            <h3>Everyday Services &amp; Healthcare</h3>
+            <p>
+              Direct contact details for trusted electronics repair, diagnostic labs, 24/7 highway mechanics, krushi seva kendras, and daily supplies.
+            </p>
+            <span className="editorial-mr-tag">दवाखाने, इलेक्ट्रॉनिक्स व कृषी सेवा</span>
+          </article>
+        </div>
+      </section>
+
+      {/* Frequently Asked Questions Accordion */}
+      <section className="home-faq-section" id="faq" aria-label="Frequently Asked Questions">
+        <div className="faq-header">
+          <span className="faq-badge">
+            <HomeIcon name="spark" size={13} />
+            <span>KNOWLEDGE BASE · वारंवार विचारले जाणारे प्रश्न</span>
+          </span>
+          <h2 className="faq-title">
+            Frequently Asked Questions about <em>GaavConnect</em>
+          </h2>
+          <p className="faq-sub">
+            Learn more about searching, registering businesses, and connecting with local owners across Nashik District in English and Marathi.
+          </p>
+        </div>
+
+        <div className="faq-accordion-list">
+          {HOMEPAGE_FAQS.map((faq, index) => {
+            const isOpen = openFaqIndex === index;
+            return (
+              <div
+                key={index}
+                className={`faq-accordion-item ${isOpen ? "is-open" : ""}`}
+              >
+                <button
+                  type="button"
+                  className="faq-accordion-trigger"
+                  onClick={() => setOpenFaqIndex(isOpen ? -1 : index)}
+                  aria-expanded={isOpen}
+                >
+                  <div className="faq-trigger-content">
+                    <span>{faq.question}</span>
+                    <span className="faq-trigger-mr">{faq.questionMr}</span>
+                  </div>
+                  <span className="faq-accordion-chevron" aria-hidden="true">
+                    ▼
+                  </span>
+                </button>
+                {isOpen && (
+                  <div className="faq-accordion-body">
+                    <p className="faq-answer-en">{faq.answer}</p>
+                    <p className="faq-answer-mr">{faq.answerMr}</p>
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       </section>
 

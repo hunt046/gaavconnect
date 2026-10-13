@@ -7,6 +7,7 @@ import Location from "@/models/Location";
 import { getPrimaryLocationTerm } from "@/lib/business/location-search";
 import { apiError, apiSuccess } from "@/lib/api/response";
 import { getCache, setCache, createQueryHash, CACHE_TTL } from "@/lib/cache/redis";
+import { isBrandQuery } from "@/lib/seo/keywords";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -152,7 +153,7 @@ export async function GET(request) {
         if (businessType) filter.businessType = businessType;
 
         const searchGroups = [];
-        if (q) {
+        if (q && !isBrandQuery(q)) {
             const expression = new RegExp(escapeRegex(q), "i");
             searchGroups.push({ $or: [
                 { name: expression },

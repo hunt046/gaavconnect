@@ -3,14 +3,15 @@ import "./globals.css";
 import CookieConsent from "@/components/cookie-consent";
 import AnalyticsTracker from "@/components/analytics-tracker";
 import { getGlobalSeoSettings, getOrganizationStructuredData } from "@/lib/seo/public-metadata";
+import { HOMEPAGE_KEYWORDS } from "@/lib/seo/keywords";
 
 export async function generateMetadata() {
   const settings = await getGlobalSeoSettings();
   const siteUrl = settings.siteUrl || "https://www.gaavconnect.in";
-  const title = settings.defaultTitle || "GaavConnect — Local Businesses & Places in Nashik District (Ghoti, Igatpuri)";
+  const title = settings.defaultTitle || "GaavConnect (गाव कनेक्ट) — Local Businesses & Places in Nashik District (Ghoti, Igatpuri)";
   const description =
     settings.defaultDescription ||
-    "Discover verified local businesses, highway dhabas, farmstays, shops, healthcare, and trusted services across Ghoti, Igatpuri, Nashik City, and rural Maharashtra with GaavConnect.";
+    "Discover verified local businesses, highway dhabas, farmstays, shops, healthcare, and trusted services across Ghoti, Igatpuri, Nashik City, and rural Maharashtra with GaavConnect (गाव कनेक्ट / Gav Connect).";
   const image = settings.defaultImage || `${siteUrl}/gaavconnect-logo.svg`;
   const allowIndex = settings.robotsIndex !== false;
 
@@ -22,20 +23,15 @@ export async function generateMetadata() {
     creator: "Om Vilas Shinde",
     publisher: "GaavConnect",
     category: "local business directory",
-    keywords: [
-      "local businesses in Nashik",
-      "Ghoti business directory",
-      "Igatpuri businesses",
-      "Nashik district services",
-      "highway dhabas NH-160",
-      "farmstays in Igatpuri",
-      "Maharashtra local directory",
-      "restaurants near me",
-      "local shops and services",
-      "Om Vilas Shinde",
-      "GaavConnect",
-    ],
-    alternates: { canonical: "/" },
+    keywords: HOMEPAGE_KEYWORDS,
+    alternates: {
+      canonical: `${siteUrl}`,
+      languages: {
+        "en-IN": `${siteUrl}`,
+        "mr-IN": `${siteUrl}`,
+        "x-default": `${siteUrl}`,
+      },
+    },
     openGraph: {
       type: "website",
       siteName: "GaavConnect",
@@ -43,7 +39,7 @@ export async function generateMetadata() {
       description,
       url: siteUrl,
       locale: "en_IN",
-      images: [{ url: image, alt: "GaavConnect — Local Business Discovery in Nashik District" }],
+      images: [{ url: image, alt: "GaavConnect (गाव कनेक्ट) — Local Business Discovery in Nashik District" }],
     },
     twitter: {
       card: "summary_large_image",
@@ -99,6 +95,17 @@ export default async function RootLayout({ children }) {
     "@type": "WebSite",
     "@id": `${siteUrl}/#website`,
     name: settings.siteName || "GaavConnect",
+    alternateName: [
+      "गाव कनेक्ट",
+      "Gav Connect",
+      "GavConnect",
+      "GaaaavConnect",
+      "Gaaavconnect",
+      "Gaon Connect",
+      "GaonConnect",
+      "Gram Connect",
+      "GaavConnect India",
+    ],
     url: siteUrl,
     description: settings.defaultDescription,
     inLanguage: ["en-IN", "mr-IN"],

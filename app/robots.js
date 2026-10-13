@@ -43,6 +43,12 @@ export default async function robots() {
       },
     ],
     sitemap: `${base}/sitemap.xml`,
-    host: base,
+    host: (() => {
+      try {
+        return new URL(base).hostname;
+      } catch {
+        return "www.gaavconnect.in";
+      }
+    })(),
   };
 }
