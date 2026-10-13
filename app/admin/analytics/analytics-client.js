@@ -342,10 +342,11 @@ export default function AnalyticsClient({ user }) {
             if (!res.ok || !result.success) {
                 throw new Error(result.message || "Failed to generate report.");
             }
+            const reportData = result.report || result.data || result;
             setMerchantReportModal((prev) => ({
                 ...prev,
                 loading: false,
-                data: result.data,
+                data: reportData,
             }));
         } catch (err) {
             setMerchantReportModal((prev) => ({

@@ -20,7 +20,7 @@ export async function GET(request) {
         const customEnd = searchParams.get("endDate");
 
         const report = await getMerchantReport({ slug, range, customStart, customEnd });
-        return apiSuccess(report);
+        return apiSuccess({ report, data: report, ...report });
     } catch (error) {
         console.error("[ANALYTICS] Merchant report generation failed:", error.message);
         return apiError(error.message || "Failed to generate merchant report.", 500);
