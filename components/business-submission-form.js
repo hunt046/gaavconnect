@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import PublicNavbar from "@/components/public-navbar";
 import PublicFooter from "@/components/public-footer";
 import OpeningHoursPicker, { formatWeeklySummary } from "@/components/opening-hours-picker";
+import ImageCropModal from "@/components/image-crop-modal";
 
 const BUSINESS_TYPES = [
   ["business", "General Local Business"],
@@ -114,6 +115,7 @@ export default function BusinessSubmissionForm() {
   const [photoError, setPhotoError] = useState("");
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [logoError, setLogoError] = useState("");
+  const [cropTarget, setCropTarget] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -216,7 +218,7 @@ export default function BusinessSubmissionForm() {
     });
   }
 
-  async function handlePhotoUpload(e) {
+  function handlePhotoUpload(e) {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -225,26 +227,69 @@ export default function BusinessSubmissionForm() {
       setPhotoError("Choose a JPG, PNG, or WebP photo.");
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      setPhotoError("Photo must be 5 MB or smaller.");
+    if (file.size > 10 * 1024 * 1024) {
+      setPhotoError("Photo must be 10 MB or smaller.");
       return;
     }
 
-    setUploadingPhoto(true);
     setPhotoError("");
+    setCropTarget({
+      file,
+      purpose: "photo",
+      aspect: "16:9",
+      title: "Crop Storefront / Banner Photo",
+      subtitle: "Drag and zoom to frame your business photo perfectly (16:9 Banner)",
+    });
+    e.target.value = "";
+  }
+
+  function handleLogoUpload(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const allowed = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+    if (!allowed.includes(file.type)) {
+      setLogoError("Choose a JPG, PNG, or WebP image.");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setLogoError("Logo file must be 10 MB or smaller.");
+      return;
+    }
+
+    setLogoError("");
+    setCropTarget({
+      file,
+      purpose: "logo",
+      aspect: "1:1",
+      title: "Crop Business Logo",
+      subtitle: "Position your logo in the square frame (1:1 Square)",
+    });
+    e.target.value = "";
+  }
+
+  async function uploadCroppedFile(croppedFile, purpose) {
+    if (purpose === "photo") {
+      setUploadingPhoto(true);
+      setPhotoError("");
+    } else {
+      setUploadingLogo(true);
+      setLogoError("");
+    }
 
     try {
-      const sigRes = await fetch("/api/business-submissions/upload-signature?purpose=submission-cover", {
+      const endpointPurpose = purpose === "photo" ? "submission-cover" : "submission-logo";
+      const sigRes = await fetch(`/api/business-submissions/upload-signature?purpose=${endpointPurpose}`, {
         method: "POST",
       });
       const sigData = await sigRes.json();
       if (!sigRes.ok || !sigData.success) {
-        throw new Error(sigData.message || "Could not prepare photo upload.");
+        throw new Error(sigData.message || "Could not prepare image upload.");
       }
 
       const config = sigData.upload;
       const body = new FormData();
-      body.append("file", file);
+      body.append("file", croppedFile);
       body.append("api_key", config.apiKey);
       body.append("timestamp", String(config.timestamp));
       body.append("signature", config.signature);
@@ -261,66 +306,23 @@ export default function BusinessSubmissionForm() {
         throw new Error(upData.error?.message || "Cloudinary image upload failed.");
       }
 
-      setForm((prev) => ({ ...prev, coverImageUrl: upData.secure_url }));
-    } catch (err) {
-      setPhotoError(err.message || "Upload failed. You can also paste an image URL directly.");
-    } finally {
-      setUploadingPhoto(false);
-      e.target.value = "";
-    }
-  }
-
-  async function handleLogoUpload(e) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    const allowed = ["image/jpeg", "image/png", "image/webp", "image/avif"];
-    if (!allowed.includes(file.type)) {
-      setLogoError("Choose a JPG, PNG, or WebP image.");
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      setLogoError("Logo file must be 5 MB or smaller.");
-      return;
-    }
-
-    setUploadingLogo(true);
-    setLogoError("");
-
-    try {
-      const sigRes = await fetch("/api/business-submissions/upload-signature?purpose=submission-logo", {
-        method: "POST",
-      });
-      const sigData = await sigRes.json();
-      if (!sigRes.ok || !sigData.success) {
-        throw new Error(sigData.message || "Could not prepare logo upload.");
+      if (purpose === "photo") {
+        setForm((prev) => ({ ...prev, coverImageUrl: upData.secure_url }));
+      } else {
+        setForm((prev) => ({ ...prev, logoUrl: upData.secure_url }));
       }
-
-      const config = sigData.upload;
-      const body = new FormData();
-      body.append("file", file);
-      body.append("api_key", config.apiKey);
-      body.append("timestamp", String(config.timestamp));
-      body.append("signature", config.signature);
-      body.append("folder", config.folder);
-      body.append("public_id", config.publicId);
-      body.append("upload_preset", config.uploadPreset);
-
-      const upRes = await fetch(config.uploadUrl, {
-        method: "POST",
-        body,
-      });
-      const upData = await upRes.json();
-      if (!upRes.ok || !upData.secure_url) {
-        throw new Error(upData.error?.message || "Cloudinary logo upload failed.");
-      }
-
-      setForm((prev) => ({ ...prev, logoUrl: upData.secure_url }));
     } catch (err) {
-      setLogoError(err.message || "Upload failed. You can also paste an image URL directly.");
+      if (purpose === "photo") {
+        setPhotoError(err.message || "Upload failed. You can also paste an image URL directly.");
+      } else {
+        setLogoError(err.message || "Upload failed. You can also paste an image URL directly.");
+      }
     } finally {
-      setUploadingLogo(false);
-      e.target.value = "";
+      if (purpose === "photo") {
+        setUploadingPhoto(false);
+      } else {
+        setUploadingLogo(false);
+      }
     }
   }
 
@@ -1052,6 +1054,21 @@ export default function BusinessSubmissionForm() {
             </p>
           </div>
         </form>
+
+        {cropTarget && (
+          <ImageCropModal
+            file={cropTarget.file}
+            aspectRatio={cropTarget.aspect}
+            title={cropTarget.title}
+            subtitle={cropTarget.subtitle}
+            onCropComplete={async (croppedFile) => {
+              const p = cropTarget.purpose;
+              setCropTarget(null);
+              await uploadCroppedFile(croppedFile, p);
+            }}
+            onClose={() => setCropTarget(null)}
+          />
+        )}
       </section>
 
       <PublicFooter />

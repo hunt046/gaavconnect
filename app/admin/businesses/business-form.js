@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import OpenStreetMapPlaceAutocomplete from "@/components/openstreetmap-place-autocomplete";
 import OpeningHoursPicker from "@/components/opening-hours-picker";
+import ImageCropModal from "@/components/image-crop-modal";
 
 const TYPES = [
     ["business", "General business"],
@@ -309,6 +310,7 @@ export default function BusinessForm({ business, onClose, onSaved }) {
     const [error, setError] = useState("");
     const [fieldErrors, setFieldErrors] = useState({});
     const [slugTouched, setSlugTouched] = useState(isEditing);
+    const [cropTarget, setCropTarget] = useState(null);
 
     useEffect(() => {
         let active = true;
@@ -825,7 +827,14 @@ export default function BusinessForm({ business, onClose, onSaved }) {
                                         onChange={(event) => {
                                             const file = event.target.files?.[0];
                                             event.target.value = "";
-                                            uploadImage(file, purpose);
+                                            if (!file) return;
+                                            setCropTarget({
+                                                file,
+                                                purpose,
+                                                aspect: purpose === "business-logo" ? "1:1" : "16:9",
+                                                title: purpose === "business-logo" ? "Crop Business Logo" : "Crop Cover Image",
+                                                subtitle: purpose === "business-logo" ? "Square (1:1) frame for brand logo or icon" : "Banner (16:9) frame for business cover photo",
+                                            });
                                         }}
                                     />
                                     {uploading === purpose && <p role="status" className="mt-2 text-xs text-blue-600">Uploading image…</p>}
@@ -854,11 +863,18 @@ export default function BusinessForm({ business, onClose, onSaved }) {
                                         onChange={(event) => {
                                             const file = event.target.files?.[0];
                                             event.target.value = "";
+                                            if (!file) return;
                                             if (form.images.length >= 20) {
                                                 setError("A business can have at most 20 gallery images.");
                                                 return;
                                             }
-                                            uploadImage(file, "business-gallery");
+                                            setCropTarget({
+                                                file,
+                                                purpose: "business-gallery",
+                                                aspect: "16:9",
+                                                title: "Crop Gallery Photo",
+                                                subtitle: "Frame your gallery photo (16:9, 4:3, or 1:1)",
+                                            });
                                         }}
                                     />
                                     {form.images.length > 0 && (
@@ -949,6 +965,21 @@ export default function BusinessForm({ business, onClose, onSaved }) {
                         </div>
                     </footer>
                 </form>
+
+                {cropTarget && (
+                    <ImageCropModal
+                        file={cropTarget.file}
+                        aspectRatio={cropTarget.aspect}
+                        title={cropTarget.title}
+                        subtitle={cropTarget.subtitle}
+                        onCropComplete={async (croppedFile) => {
+                            const targetPurpose = cropTarget.purpose;
+                            setCropTarget(null);
+                            await uploadImage(croppedFile, targetPurpose);
+                        }}
+                        onClose={() => setCropTarget(null)}
+                    />
+                )}
             </section>
         </div>
     );
