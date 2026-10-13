@@ -47,25 +47,38 @@ export default function BusinessDetailView({ item, title, description }) {
   const [copiedCardText, setCopiedCardText] = useState(false);
 
   // Consolidate all photos: cover image + gallery images
-  const allPhotos = [];
-  if (item?.coverImage?.url) {
-    allPhotos.push({
-      url: item.coverImage.url,
-      alt: item.coverImage.alt || `${title} cover photo`,
-      isCover: true,
-    });
-  }
+  // Separate Cover Photo and Gallery Photos
+  const coverPhoto = item?.coverImage?.url
+    ? {
+        url: item.coverImage.url,
+        alt: item.coverImage.alt || `${title} cover photo`,
+        isCover: true,
+      }
+    : null;
+
+  const galleryPhotos = [];
   if (Array.isArray(item?.images)) {
     item.images.forEach((img, idx) => {
       if (img?.url && (!item.coverImage?.url || img.url !== item.coverImage.url)) {
-        allPhotos.push({
+        galleryPhotos.push({
           url: img.url,
           alt: img.alt || `${title} photo ${idx + 1}`,
           isCover: false,
+          galleryIndex: idx,
         });
       }
     });
   }
+
+  // Cover image displayed on top banner:
+  const displayCover = coverPhoto || (galleryPhotos.length > 0 ? galleryPhotos[0] : null);
+  // Gallery images displayed in sidebar (next to Operating Hours):
+  const displayGallery = coverPhoto ? galleryPhotos : galleryPhotos.slice(1);
+
+  // All photos for lightbox viewing
+  const allPhotos = [];
+  if (displayCover) allPhotos.push(displayCover);
+  displayGallery.forEach((p) => allPhotos.push(p));
 
   // Keyboard navigation for photo lightbox
   useEffect(() => {
@@ -331,111 +344,33 @@ export default function BusinessDetailView({ item, title, description }) {
         </div>
       </header>
 
-      {/* 3. Modern Bento Multi-Photo Gallery Showcase */}
-      {allPhotos.length > 0 && (
-        <section className="biz-photo-gallery-section" aria-label="Photo Gallery">
+      {/* 3. Single Cover Image Banner (Full Width on Top) */}
+      {displayCover && (
+        <section className="biz-photo-gallery-section" aria-label="Cover Photo">
           <div className="biz-photo-gallery-inner">
-            {allPhotos.length === 1 ? (
+            <div
+              className="biz-photo-single"
+              onClick={() => setLightboxIndex(0)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") setLightboxIndex(0);
+              }}
+              title="Click to view full cover photo"
+            >
               <div
-                className="biz-photo-single"
-                onClick={() => setLightboxIndex(0)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") setLightboxIndex(0);
-                }}
-              >
-                <div
-                  className="biz-photo-single-backdrop"
-                  style={{ backgroundImage: `url(${allPhotos[0].url})` }}
-                  aria-hidden="true"
-                />
-                <img src={allPhotos[0].url} alt={allPhotos[0].alt} className="biz-photo-single-img" />
-                <div className="biz-photo-expand-badge">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
-                  </svg>
-                  <span>View Full Photo</span>
-                </div>
+                className="biz-photo-single-backdrop"
+                style={{ backgroundImage: `url(${displayCover.url})` }}
+                aria-hidden="true"
+              />
+              <img src={displayCover.url} alt={displayCover.alt} className="biz-photo-single-img" />
+              <div className="biz-photo-expand-badge">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                </svg>
+                <span>View Full Photo</span>
               </div>
-            ) : (
-              <div className={`biz-photo-mosaic count-${Math.min(allPhotos.length, 5)}`}>
-                {/* Feature Photo (Large Left) */}
-                <div
-                  className="biz-photo-feature"
-                  onClick={() => setLightboxIndex(0)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") setLightboxIndex(0);
-                  }}
-                  aria-label={`View photo 1 of ${allPhotos.length}`}
-                >
-                  <div
-                    className="biz-photo-feature-backdrop"
-                    style={{ backgroundImage: `url(${allPhotos[0].url})` }}
-                    aria-hidden="true"
-                  />
-                  <img src={allPhotos[0].url} alt={allPhotos[0].alt} className="biz-photo-feature-img" />
-                  <div className="biz-photo-overlay-tag">
-                    <span className="biz-photo-chip">Featured Photo</span>
-                  </div>
-                </div>
-
-                {/* Secondary Photos (Right Stack/Grid) */}
-                <div className="biz-photo-secondary-grid">
-                  {allPhotos.slice(1, 5).map((photo, sIdx) => {
-                    const actualIdx = sIdx + 1;
-                    const isLastVisible = actualIdx === 4 || actualIdx === allPhotos.length - 1;
-                    const remaining = allPhotos.length - 5;
-                    return (
-                      <div
-                        key={photo.url + sIdx}
-                        className="biz-photo-thumb-wrap"
-                        onClick={() => setLightboxIndex(actualIdx)}
-                        role="button"
-                        tabIndex={0}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" || e.key === " ") setLightboxIndex(actualIdx);
-                        }}
-                        aria-label={`View photo ${actualIdx + 1} of ${allPhotos.length}`}
-                      >
-                        <div
-                          className="biz-photo-thumb-backdrop"
-                          style={{ backgroundImage: `url(${photo.url})` }}
-                          aria-hidden="true"
-                        />
-                        <img src={photo.url} alt={photo.alt} loading="lazy" className="biz-photo-thumb-img" />
-                        {isLastVisible && allPhotos.length > 5 ? (
-                          <div className="biz-photo-more-overlay">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                              <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
-                              <circle cx="9" cy="9" r="2" />
-                              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
-                            </svg>
-                            <span>+{remaining + 1} More Photos</span>
-                          </div>
-                        ) : null}
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* View All Photos Overlay Badge Button */}
-                <button
-                  type="button"
-                  className="biz-view-all-photos-btn"
-                  onClick={() => setLightboxIndex(0)}
-                >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
-                    <circle cx="9" cy="9" r="2" />
-                    <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
-                  </svg>
-                  <span>View All {allPhotos.length} Photos</span>
-                </button>
-              </div>
-            )}
+            </div>
           </div>
         </section>
       )}
@@ -886,6 +821,66 @@ export default function BusinessDetailView({ item, title, description }) {
               </button>
             </div>
           </div>
+
+          {/* Photo Gallery Showcase in Sidebar (next to Operating Hours) */}
+          {displayGallery.length > 0 && (
+            <div className="biz-sidebar-gallery-card">
+              <div className="share-card-badge-row">
+                <span className="share-card-tag">📸 STOREFRONT & GALLERY</span>
+                <span className="share-card-subtag">
+                  {displayGallery.length} {displayGallery.length === 1 ? "Photo" : "Photos"}
+                </span>
+              </div>
+              <h4 className="share-card-heading">Photos & Premises</h4>
+              <p className="share-card-sub">
+                Shopfront, clinic boards, interior & setup. Tap any photo to view full size.
+              </p>
+
+              <div className={`biz-sidebar-gallery-grid count-${Math.min(displayGallery.length, 4)}`}>
+                {displayGallery.map((photo, gIdx) => {
+                  const actualIdx = displayCover ? gIdx + 1 : gIdx;
+                  return (
+                    <div
+                      key={photo.url + gIdx}
+                      className="biz-sidebar-gallery-thumb"
+                      onClick={() => setLightboxIndex(actualIdx)}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") setLightboxIndex(actualIdx);
+                      }}
+                      title="Tap to view full photo"
+                    >
+                      <div
+                        className="biz-sidebar-thumb-backdrop"
+                        style={{ backgroundImage: `url(${photo.url})` }}
+                        aria-hidden="true"
+                      />
+                      <img src={photo.url} alt={photo.alt} loading="lazy" />
+                      <div className="biz-sidebar-thumb-overlay">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                        </svg>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                className="btn-view-all-gallery"
+                onClick={() => setLightboxIndex(displayCover ? 1 : 0)}
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+                  <circle cx="9" cy="9" r="2" />
+                  <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+                </svg>
+                <span>View Full Gallery ({displayGallery.length} Photos) ↗</span>
+              </button>
+            </div>
+          )}
         </aside>
       </section>
 
