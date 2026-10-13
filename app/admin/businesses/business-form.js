@@ -815,8 +815,25 @@ export default function BusinessForm({ business, onClose, onSaved }) {
                                     <p className={labelClass}>{label}</p>
                                     {form[key].url && (
                                         <div className="mt-2 flex items-center gap-3">
-                                            <img src={form[key].url} alt={form[key].alt || ""} className="h-16 w-16 rounded-xl border border-slate-200 object-cover" />
-                                            <button type="button" onClick={() => setValue(key, { ...blankImage })} className="text-xs font-semibold text-rose-600 hover:text-rose-700">Remove image</button>
+                                            <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-900 shadow-sm" style={{ height: "64px", width: "96px" }}>
+                                                <img src={form[key].url} alt={form[key].alt || ""} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                                            </div>
+                                            <div className="flex flex-col gap-1">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setCropTarget({
+                                                        imageUrl: form[key].url,
+                                                        purpose,
+                                                        aspect: purpose === "business-logo" ? "1:1" : "16:9",
+                                                        title: purpose === "business-logo" ? "Re-crop Business Logo" : "Re-crop Cover Image",
+                                                        subtitle: "Drag and zoom to re-frame existing photo",
+                                                    })}
+                                                    className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 hover:text-emerald-700 transition"
+                                                >
+                                                    <span>✂ Crop / ॲडजस्ट करा</span>
+                                                </button>
+                                                <button type="button" onClick={() => setValue(key, { ...blankImage })} className="text-xs font-semibold text-rose-600 hover:text-rose-700 text-left transition">Remove image</button>
+                                            </div>
                                         </div>
                                     )}
                                     <input
@@ -878,12 +895,63 @@ export default function BusinessForm({ business, onClose, onSaved }) {
                                         }}
                                     />
                                     {form.images.length > 0 && (
-                                        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                                        <div className="mt-3.5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                                             {form.images.map((image, index) => (
-                                                <div key={image.publicId || `${image.url}-${index}`} className="relative overflow-hidden rounded-xl border border-slate-200">
-                                                    <img src={image.url} alt={image.alt || ""} className="h-28 w-full object-cover" />
-                                                    <button type="button" onClick={() => setValue("images", form.images.filter((_, imageIndex) => imageIndex !== index))} className="absolute right-2 top-2 rounded-lg bg-white/95 px-2 py-1 text-xs font-semibold text-rose-700 shadow">Remove</button>
-                                                    <input aria-label={`Gallery image ${index + 1} alt text`} maxLength={200} value={image.alt || ""} onChange={(event) => setValue("images", form.images.map((item, imageIndex) => imageIndex === index ? { ...item, alt: event.target.value } : item))} className="w-full border-t border-slate-200 px-2 py-2 text-xs outline-none focus:border-blue-500" placeholder="Image alt text" />
+                                                <div key={image.publicId || `${image.url}-${index}`} className="group relative flex flex-col rounded-xl border border-slate-200 bg-slate-50 shadow-sm overflow-hidden">
+                                                    {/* Fixed Height Container - Never Distorts Form */}
+                                                    <div className="relative w-full overflow-hidden bg-slate-900" style={{ height: "130px", maxHeight: "130px" }}>
+                                                        <img
+                                                            src={image.url}
+                                                            alt={image.alt || ""}
+                                                            style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                                                        />
+                                                        <div className="absolute inset-0 bg-black/10 group-hover:bg-black/30 transition pointer-events-none" />
+                                                        <div className="absolute top-2 right-2 flex items-center gap-1 z-10">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => setCropTarget({
+                                                                    imageUrl: image.url,
+                                                                    purpose: "business-gallery-recrop",
+                                                                    galleryIndex: index,
+                                                                    aspect: "16:9",
+                                                                    title: "Re-frame Gallery Photo",
+                                                                    subtitle: "Drag and zoom to frame this existing gallery photo",
+                                                                })}
+                                                                className="rounded-lg bg-slate-900/90 hover:bg-slate-950 text-white px-2 py-0.5 text-[11px] font-semibold shadow backdrop-blur transition"
+                                                                title="Crop / Frame this photo"
+                                                            >
+                                                                ✂ Crop
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => setValue("images", form.images.filter((_, imageIndex) => imageIndex !== index))}
+                                                                className="rounded-lg bg-white/95 hover:bg-white text-rose-700 px-1.5 py-0.5 text-[11px] font-bold shadow transition"
+                                                                title="Remove photo"
+                                                            >
+                                                                ✕
+                                                            </button>
+                                                        </div>
+                                                        <span className="absolute bottom-1.5 left-2 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-slate-200">
+                                                            #{index + 1}
+                                                        </span>
+                                                    </div>
+                                                    <div className="bg-white p-1.5 border-t border-slate-200">
+                                                        <input
+                                                            aria-label={`Gallery image ${index + 1} alt text`}
+                                                            maxLength={200}
+                                                            value={image.alt || ""}
+                                                            onChange={(event) =>
+                                                                setValue(
+                                                                    "images",
+                                                                    form.images.map((item, imageIndex) =>
+                                                                        imageIndex === index ? { ...item, alt: event.target.value } : item
+                                                                    )
+                                                                )
+                                                            }
+                                                            className="w-full rounded-md border border-slate-200 px-2 py-1 text-xs text-slate-700 outline-none focus:border-blue-500"
+                                                            placeholder="Image caption / alt text"
+                                                        />
+                                                    </div>
                                                 </div>
                                             ))}
                                         </div>
@@ -969,13 +1037,61 @@ export default function BusinessForm({ business, onClose, onSaved }) {
                 {cropTarget && (
                     <ImageCropModal
                         file={cropTarget.file}
+                        imageUrl={cropTarget.imageUrl}
                         aspectRatio={cropTarget.aspect}
                         title={cropTarget.title}
                         subtitle={cropTarget.subtitle}
                         onCropComplete={async (croppedFile) => {
                             const targetPurpose = cropTarget.purpose;
+                            const galleryIdx = cropTarget.galleryIndex;
                             setCropTarget(null);
-                            await uploadImage(croppedFile, targetPurpose);
+
+                            if (targetPurpose === "business-gallery-recrop" && typeof galleryIdx === "number") {
+                                setUploading("business-gallery");
+                                try {
+                                    const sigRes = await fetch("/api/admin/uploads/signature", {
+                                        method: "POST",
+                                        credentials: "same-origin",
+                                        headers: { "Content-Type": "application/json" },
+                                        body: JSON.stringify({
+                                            purpose: "business-gallery",
+                                            filename: croppedFile.name,
+                                            mimeType: croppedFile.type,
+                                            bytes: croppedFile.size,
+                                        }),
+                                    });
+                                    const sigData = await sigRes.json();
+                                    if (!sigRes.ok || !sigData.success) throw new Error(sigData.message || "Failed signature");
+                                    const config = sigData.upload;
+                                    const body = new FormData();
+                                    body.append("file", croppedFile);
+                                    body.append("api_key", config.apiKey);
+                                    body.append("timestamp", String(config.timestamp));
+                                    body.append("signature", config.signature);
+                                    body.append("folder", config.folder);
+                                    body.append("public_id", config.publicId);
+                                    body.append("upload_preset", config.uploadPreset);
+
+                                    const uploadRes = await fetch(config.uploadUrl, { method: "POST", body });
+                                    const uploadData = await uploadRes.json();
+                                    if (!uploadRes.ok || !uploadData.secure_url) throw new Error("Upload failed");
+
+                                    setValue(
+                                        "images",
+                                        form.images.map((item, idx) =>
+                                            idx === galleryIdx
+                                                ? { ...item, url: uploadData.secure_url, publicId: uploadData.public_id }
+                                                : item
+                                        )
+                                    );
+                                } catch (err) {
+                                    setError("Failed to update cropped image: " + err.message);
+                                } finally {
+                                    setUploading("");
+                                }
+                            } else {
+                                await uploadImage(croppedFile, targetPurpose);
+                            }
                         }}
                         onClose={() => setCropTarget(null)}
                     />

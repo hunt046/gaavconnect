@@ -1058,6 +1058,7 @@ export default function BusinessSubmissionForm() {
         {cropTarget && (
           <ImageCropModal
             file={cropTarget.file}
+            imageUrl={cropTarget.imageUrl}
             aspectRatio={cropTarget.aspect}
             title={cropTarget.title}
             subtitle={cropTarget.subtitle}
