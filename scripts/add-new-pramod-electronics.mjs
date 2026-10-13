@@ -1,20 +1,22 @@
 import mongoose from "mongoose";
-import dotenv from "dotenv";
-dotenv.config({ path: ".env.local" });
 
-const uri = process.env.MONGODB_URI;
+const PROD_URI = "mongodb+srv://SEO-OM-PRODUCT:admin1234@ecommerce-cluster.ddi9clk.mongodb.net/SEO-Om?appName=ecommerce-cluster";
+const DEV_URI = "mongodb+srv://SEO-OM-PRODUCT:admin1234@ecommerce-cluster.ddi9clk.mongodb.net/SEO-Om-dev?appName=ecommerce-cluster";
 
-async function main() {
-  await mongoose.connect(uri);
-  const db = mongoose.connection.db;
+async function addToDb(uri, label) {
+  console.log(`\nConnecting to ${label} (${uri.split("/")[3]?.split("?")[0]})...`);
+  const conn = await mongoose.createConnection(uri).asPromise();
+  const db = conn.db;
 
   const categoryDoc = await db.collection("categories").findOne({ slug: "electronics-mobile-stores" });
-  if (!categoryDoc) throw new Error("Category electronics-mobile-stores not found");
+  if (!categoryDoc) throw new Error(`Category electronics-mobile-stores not found in ${label}`);
 
   const locationDoc = await db.collection("locations").findOne({ slug: "ghoti" });
-  if (!locationDoc) throw new Error("Location ghoti not found");
+  if (!locationDoc) throw new Error(`Location ghoti not found in ${label}`);
 
-  const adminUser = await db.collection("users").findOne({ role: "admin" }) || { _id: new mongoose.Types.ObjectId("6ac8771980657e353d95ca16") };
+  const adminUser = (await db.collection("users").findOne({ role: "admin" })) ||
+    (await db.collection("Users").findOne({ role: "admin" })) ||
+    { _id: new mongoose.Types.ObjectId("6ac8771980657e353d95ca16") };
 
   const allDaysPeriod = [{ open: "09:00", close: "21:00" }];
 
@@ -147,12 +149,17 @@ async function main() {
     { upsert: true }
   );
 
-  console.log("Upsert result:", res);
+  console.log(`[${label}] Upsert result:`, res);
+  const count = await db.collection("businesses").countDocuments();
+  console.log(`[${label}] Total businesses in DB: ${count}`);
 
-  const saved = await db.collection("businesses").findOne({ slug: "new-pramod-electronics-ghoti" });
-  console.log("Saved business:", saved?.name, saved?.slug, "ID:", saved?._id);
+  await conn.close();
+}
 
-  await mongoose.disconnect();
+async function main() {
+  await addToDb(PROD_URI, "PRODUCTION (SEO-Om)");
+  await addToDb(DEV_URI, "DEVELOPMENT (SEO-Om-dev)");
+  console.log("\nDone! Added to both production and dev databases.");
 }
 
 main().catch(console.error);
