@@ -73,7 +73,7 @@ export default async function Home() {
         .populate({ path: "category", select: "name slug description icon", match: { status: "active", "seo.noIndex": { $ne: true } } })
         .populate({ path: "location", select: "name slug type address coverImage", match: { status: "active", "seo.noIndex": { $ne: true } } })
         .sort({ isSponsored: -1, sponsoredPriority: -1, isFeatured: -1, publishedAt: -1, name: 1 })
-        .limit(8)
+        .limit(24)
         .lean()
         .exec(),
       Category.find({ status: "active", "seo.noIndex": { $ne: true } })
@@ -102,7 +102,7 @@ export default async function Home() {
       businesses: visibleBusinesses,
       categories,
       locations,
-      pagination: { page: 1, limit: 8, total: visibleBusinesses.length, totalPages: visibleBusinesses.length ? 1 : 0 },
+      pagination: { page: 1, limit: 24, total: visibleBusinesses.length, totalPages: visibleBusinesses.length ? 1 : 0 },
     };
     initialData = JSON.parse(JSON.stringify(initialData));
   } catch (error) {

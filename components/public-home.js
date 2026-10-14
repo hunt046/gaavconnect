@@ -477,7 +477,7 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
       setLoading(true);
       setError("");
       try {
-        const params = new URLSearchParams({ limit: "8" });
+        const params = new URLSearchParams({ limit: "24" });
         if (filters.q) params.set("q", filters.q);
         if (filters.location) params.set("locationText", filters.location);
         if (filters.businessType) params.set("businessType", filters.businessType);
@@ -938,7 +938,7 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
           </div>
         ) : businesses.length ? (
           <div className="saas-cards-grid">
-            {businesses.slice(0, 8).map((item, index) => (
+            {businesses.slice(0, 24).map((item, index) => (
               <BusinessCard key={item._id} item={item} index={index} />
             ))}
           </div>
@@ -968,9 +968,9 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
           </div>
         ) : null}
 
-        {!loading && pagination?.total > 8 && (
+        {!loading && (pagination?.total > businesses.length || businesses.length >= 24) && (
           <div className="section-bottom-note">
-            <span>Showing 8 of {pagination.total} local places</span>
+            <span>Showing {businesses.length} of {pagination.total || businesses.length} local places</span>
             <Link className="button-secondary" href="/businesses">
               See every result <HomeIcon name="arrow" size={16} />
             </Link>
