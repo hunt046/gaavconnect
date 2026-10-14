@@ -454,7 +454,7 @@ export default function BusinessesClient() {
                                             )}
                                             <div className="min-w-0">
                                                 <p className="truncate text-sm font-semibold text-slate-800">{business.name || "Unnamed business"}</p>
-                                                <p className="truncate text-xs text-slate-400">/{business.slug || "no-slug"}</p>
+                                                <a href={`/businesses/${business.slug}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 truncate text-xs font-medium text-emerald-600 hover:text-emerald-700 hover:underline">/businesses/{business.slug || "no-slug"} ↗</a>
                                             </div>
                                         </div>
                                         <div className="flex flex-col items-end gap-1 shrink-0">
@@ -504,6 +504,7 @@ export default function BusinessesClient() {
                                         >
                                             {busyId === business._id ? "Loading…" : "Edit"}
                                         </button>
+                                        <a href={`/businesses/${business.slug}`} target="_blank" rel="noopener noreferrer" className="flex-1 inline-flex items-center justify-center whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">View ↗</a>
                                         {business.status !== "archived" && (
                                             <button
                                                 type="button"
@@ -546,7 +547,7 @@ export default function BusinessesClient() {
                                                     )}
                                                     <div className="min-w-0">
                                                         <p className="max-w-48 truncate text-xs font-semibold text-slate-800">{business.name || "Unnamed business"}</p>
-                                                        <p className="mt-0.5 max-w-48 truncate text-[10px] text-slate-400">/{business.slug || "no-slug"}</p>
+                                                        <a href={`/businesses/${business.slug}`} target="_blank" rel="noopener noreferrer" className="mt-0.5 inline-flex items-center gap-0.5 max-w-48 truncate text-[10px] font-medium text-emerald-600 hover:text-emerald-700 hover:underline">/businesses/{business.slug || "no-slug"} ↗</a>
                                                     </div>
                                                 </div>
                                             </td>
@@ -594,6 +595,7 @@ export default function BusinessesClient() {
                                                     >
                                                         {busyId === business._id ? "Loading…" : "Edit"}
                                                     </button>
+                                                    <a href={`/businesses/${business.slug}`} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50" title="Open live public profile">View ↗</a>
                                                     {business.status !== "archived" && (
                                                         <button
                                                             type="button"
