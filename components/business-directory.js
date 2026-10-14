@@ -5,7 +5,7 @@ import OpenStreetMapPlaceAutocomplete from "@/components/openstreetmap-place-aut
 import PublicNavbar from "@/components/public-navbar";
 import PublicFooter from "@/components/public-footer";
 import { formatTime12 } from "@/components/opening-hours-picker";
-import { openBusinessWhatsAppShare } from "@/lib/business/whatsapp-share";
+import { openBusinessWhatsAppShare, getBusinessWhatsAppUrl } from "@/lib/business/whatsapp-share";
 import { useEffect, useMemo, useState } from "react";
 
 function getTodayHours(openingHours) {
@@ -714,7 +714,7 @@ export default function BusinessDirectory() {
                         )}
                         {item.contact?.whatsapp && (
                           <a
-                            href={`https://wa.me/${item.contact.whatsapp.replace(/[^0-9]/g, "")}`}
+                            href={getBusinessWhatsAppUrl(item.contact.whatsapp, item.name)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="card-cta-btn cta-whatsapp"

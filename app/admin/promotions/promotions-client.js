@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import PageHeader from "../components/page-header";
 import CreateCampaignModal from "./create-campaign-modal";
+import { getBusinessWhatsAppUrl } from "@/lib/business/whatsapp-share";
 
 const PAGE_SIZE = 20;
 
@@ -609,7 +610,7 @@ export default function PromotionsAdminClient() {
                                                             </a>
                                                             {item.whatsapp && (
                                                                 <a
-                                                                    href={`https://wa.me/${item.whatsapp.replace(/[^0-9]/g, "")}`}
+                                                                    href={getBusinessWhatsAppUrl(item.whatsapp, item.businessName || item.contactName)}
                                                                     target="_blank"
                                                                     rel="noopener noreferrer"
                                                                     className="whitespace-nowrap rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] text-emerald-700 font-bold hover:bg-emerald-100"
@@ -757,7 +758,7 @@ export default function PromotionsAdminClient() {
                                                 </a>
                                                 {item.whatsapp && (
                                                     <a
-                                                        href={`https://wa.me/${item.whatsapp.replace(/[^0-9]/g, "")}`}
+                                                        href={getBusinessWhatsAppUrl(item.whatsapp, item.businessName || item.contactName)}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
                                                         className="text-emerald-700 font-bold hover:underline"

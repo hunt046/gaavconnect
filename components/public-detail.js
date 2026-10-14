@@ -6,7 +6,7 @@ import PublicNavbar from "@/components/public-navbar";
 import PublicFooter from "@/components/public-footer";
 import BusinessDetailView from "@/components/business-detail-view";
 import { formatTime12 } from "@/components/opening-hours-picker";
-import { openBusinessWhatsAppShare } from "@/lib/business/whatsapp-share";
+import { openBusinessWhatsAppShare, getBusinessWhatsAppUrl } from "@/lib/business/whatsapp-share";
 
 const FALLBACK_GRADIENTS = [
   "linear-gradient(135deg, #edf5eb 0%, #dceadc 100%)",
@@ -416,7 +416,7 @@ function Card({ item }) {
           )}
           {item.contact?.whatsapp && (
             <a
-              href={`https://wa.me/${item.contact.whatsapp.replace(/[^0-9]/g, "")}`}
+              href={getBusinessWhatsAppUrl(item.contact.whatsapp, item.name)}
               target="_blank"
               rel="noopener noreferrer"
               className="card-cta-btn cta-whatsapp"
@@ -894,7 +894,7 @@ export default function PublicDetail({ kind, slug, initialItem = null, initialDa
                       className="detail-secondary"
                       target="_blank"
                       rel="noreferrer"
-                      href={`https://wa.me/${item.contact.whatsapp.replace(/\D/g, "")}`}
+                      href={getBusinessWhatsAppUrl(item.contact.whatsapp, item.name)}
                     >
                       WhatsApp ↗
                     </a>

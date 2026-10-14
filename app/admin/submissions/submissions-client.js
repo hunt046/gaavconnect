@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import PageHeader from "../components/page-header";
 import BusinessForm from "../businesses/business-form";
+import { getBusinessWhatsAppUrl } from "@/lib/business/whatsapp-share";
 
 const PAGE_SIZE = 20;
 const STATUS_OPTIONS = [
@@ -666,7 +667,7 @@ export default function SubmissionsClient({ user }) {
                                                 </Field>
                                                 <Field label="WhatsApp">
                                                     {item.whatsapp ? (
-                                                        <a className="text-emerald-700 hover:underline" href={`https://wa.me/${item.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noreferrer">
+                                                        <a className="text-emerald-700 hover:underline" href={getBusinessWhatsAppUrl(item.whatsapp, item.name)} target="_blank" rel="noopener noreferrer">
                                                             {item.whatsapp}
                                                         </a>
                                                     ) : "—"}

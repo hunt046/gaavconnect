@@ -6,7 +6,7 @@ import PublicNavbar from "@/components/public-navbar";
 import PublicFooter from "@/components/public-footer";
 import EntryIntroSplash from "@/components/entry-intro-splash";
 import { formatTime12 } from "@/components/opening-hours-picker";
-import { openBusinessWhatsAppShare } from "@/lib/business/whatsapp-share";
+import { openBusinessWhatsAppShare, getBusinessWhatsAppUrl } from "@/lib/business/whatsapp-share";
 import { POPULAR_SEARCH_TAGS, HOMEPAGE_FAQS, isBrandQuery } from "@/lib/seo/keywords";
 import { useCallback, useMemo, useState } from "react";
 
@@ -392,7 +392,7 @@ function BusinessCard({ item, index }) {
           )}
           {item.contact?.whatsapp && (
             <a
-              href={`https://wa.me/${item.contact.whatsapp.replace(/[^0-9]/g, "")}`}
+              href={getBusinessWhatsAppUrl(item.contact.whatsapp, item.name)}
               target="_blank"
               rel="noopener noreferrer"
               className="card-cta-btn cta-whatsapp"
