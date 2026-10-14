@@ -149,12 +149,21 @@ export default function BusinessDetailView({ item, title, description }) {
         url.includes("goo.gl/maps"))
   );
 
+  const destinationQuery = [
+    title,
+    item.address?.line1,
+    item.address?.landmark && `Near ${item.address.landmark}`,
+    item.address?.area,
+    item.address?.city,
+    item.address?.postalCode,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
   const googleMapsUrl = ownGoogleMapsLink
     ? ownGoogleMapsLink
-    : Number.isFinite(item.coordinates?.latitude) && Number.isFinite(item.coordinates?.longitude)
-    ? `https://www.google.com/maps/dir/?api=1&destination=${item.coordinates.latitude},${item.coordinates.longitude}`
     : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-        item.address?.formatted || formattedAddress || title
+        item.address?.formatted || destinationQuery || formattedAddress || title
       )}`;
 
   const todayKey = getTodayDayKey();
@@ -340,18 +349,6 @@ export default function BusinessDetailView({ item, title, description }) {
                 <span>WhatsApp</span>
               </a>
             )}
-
-            <a
-              className="biz-action-btn directions"
-              target="_blank"
-              rel="noreferrer"
-              href={googleMapsUrl}
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                <polygon points="3 11 22 2 13 21 11 13 3 11" />
-              </svg>
-              <span>Get Directions ↗</span>
-            </a>
 
             {item.contact?.website && !ownGoogleMapsLink && (
               <a
@@ -829,19 +826,6 @@ export default function BusinessDetailView({ item, title, description }) {
                 </p>
               </div>
             )}
-
-            {/* High-Contrast Legible Emerald Directions Button */}
-            <a
-              className="maps-directions-btn"
-              target="_blank"
-              rel="noreferrer"
-              href={googleMapsUrl}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                <polygon points="3 11 22 2 13 21 11 13 3 11" />
-              </svg>
-              <span>Get directions on Google Maps ↗</span>
-            </a>
 
             <div className="biz-sidebar-footer-links">
               {item.location?.name && (
