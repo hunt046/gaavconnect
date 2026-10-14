@@ -16,6 +16,7 @@ export default async function PublicEntityPage({ params }) {
   const { slug } = await params;
   
   let initialItem = null;
+  let relatedBusinesses = [];
   try {
     await connectDB();
     const item = await Business.findOne({ slug, status: "published" })
@@ -35,6 +36,22 @@ export default async function PublicEntityPage({ params }) {
 
     if (item && item.category && item.location) {
       initialItem = JSON.parse(JSON.stringify(item));
+      const related = await Business.find({
+        status: "published",
+        slug: { $ne: slug },
+        $or: [
+          { location: item.location._id },
+          { category: item.category._id },
+        ],
+      })
+        .select("name slug tagline description coverImage logo businessType location category contact services")
+        .populate("category", "name slug")
+        .populate("location", "name slug")
+        .sort({ isSponsored: -1, isFeatured: -1, publishedAt: -1 })
+        .limit(3)
+        .lean()
+        .exec();
+      relatedBusinesses = JSON.parse(JSON.stringify(related));
     }
   } catch (error) {
     console.error("[PUBLIC BUSINESS SSR] Could not load initial item for slug:", slug, error.message);
@@ -49,7 +66,7 @@ export default async function PublicEntityPage({ params }) {
   return (
     <>
       <StructuredData data={structuredData} />
-      <PublicDetail kind="businesses" slug={slug} initialItem={initialItem} />
+      <PublicDetail kind="businesses" slug={slug} initialItem={initialItem} relatedBusinesses={relatedBusinesses} />
     </>
   );
 }

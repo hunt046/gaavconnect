@@ -59,8 +59,8 @@ export default async function sitemap() {
         dynamicEntries.push({
           url: `${base}/locations/${item.slug}`,
           lastModified: item.updatedAt || now,
-          changeFrequency: "weekly",
-          priority: 0.85,
+          changeFrequency: "daily",
+          priority: 0.9,
         });
       }
     }
@@ -70,8 +70,8 @@ export default async function sitemap() {
         dynamicEntries.push({
           url: `${base}/categories/${item.slug}`,
           lastModified: item.updatedAt || now,
-          changeFrequency: "weekly",
-          priority: 0.85,
+          changeFrequency: "daily",
+          priority: 0.9,
         });
       }
     }
@@ -81,8 +81,8 @@ export default async function sitemap() {
         dynamicEntries.push({
           url: `${base}/businesses/${item.slug}`,
           lastModified: item.updatedAt || now,
-          changeFrequency: "weekly",
-          priority: 0.8,
+          changeFrequency: "daily",
+          priority: 0.9,
         });
       }
     }

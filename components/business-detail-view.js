@@ -40,7 +40,7 @@ function hasSocialLinks(links) {
   );
 }
 
-export default function BusinessDetailView({ item, title, description }) {
+export default function BusinessDetailView({ item, title, description, relatedBusinesses = [] }) {
   const [lightboxIndex, setLightboxIndex] = useState(null);
   const [copiedAddress, setCopiedAddress] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
@@ -936,6 +936,53 @@ export default function BusinessDetailView({ item, title, description }) {
           )}
         </aside>
       </section>
+
+      {/* 5.5 SEO Inter-Linking: Related Local Businesses */}
+      {relatedBusinesses && relatedBusinesses.length > 0 && (
+        <section className="biz-related-places-section" aria-label="Explore Related Businesses in Nashik District">
+          <div className="biz-related-header">
+            <div className="biz-related-badge">
+              <span className="live-pulse-dot" aria-hidden="true" />
+              <span>EXPLORE {item.location?.name?.toUpperCase() || "NASHIK DISTRICT"}</span>
+            </div>
+            <h3 className="biz-related-title">
+              More Verified Businesses in {item.location?.name || "Nashik District"}
+            </h3>
+            <p className="biz-related-sub">
+              Discover other verified local shops, agro suppliers, dhabas, and services around {item.name}.
+            </p>
+          </div>
+
+          <div className="biz-related-cards-grid">
+            {relatedBusinesses.map((rel) => (
+              <article key={rel._id} className="biz-related-card">
+                <Link href={`/businesses/${rel.slug}`} className="biz-related-card-link">
+                  <div className="biz-related-card-top">
+                    {rel.logo?.url ? (
+                      <img src={rel.logo.url} alt={rel.name} className="biz-related-card-logo" />
+                    ) : (
+                      <div className="biz-related-card-logo-fallback">
+                        {(rel.name || "G").charAt(0).toUpperCase()}
+                      </div>
+                    )}
+                    <div className="biz-related-card-meta">
+                      <span className="biz-related-cat">{rel.category?.name || "Local Business"}</span>
+                      <h4 className="biz-related-name">{rel.name}</h4>
+                    </div>
+                  </div>
+                  <p className="biz-related-desc">
+                    {rel.tagline || (rel.description ? rel.description.slice(0, 85) + "…" : `Verified service in ${rel.location?.name || "Nashik"}.`)}
+                  </p>
+                  <div className="biz-related-card-footer">
+                    <span className="biz-related-loc">📍 {rel.location?.name || "Nashik"}</span>
+                    <span className="biz-related-view-btn">View Details ↗</span>
+                  </div>
+                </Link>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* 6. Fullscreen Lightbox Modal */}
       {lightboxIndex !== null && allPhotos[lightboxIndex] && (

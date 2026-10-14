@@ -545,7 +545,7 @@ function CategoryShowcaseCard({ title, item, parent, subcategories = [], busines
   );
 }
 
-export default function PublicDetail({ kind, slug, initialItem = null, initialData = null }) {
+export default function PublicDetail({ kind, slug, initialItem = null, initialData = null, relatedBusinesses = [] }) {
   const [data, setData] = useState(
     initialData
       ? initialData
@@ -642,7 +642,7 @@ export default function PublicDetail({ kind, slug, initialItem = null, initialDa
         </section>
       ) : item ? (
         isBusiness ? (
-          <BusinessDetailView item={item} title={title} description={description} />
+          <BusinessDetailView item={item} title={title} description={description} relatedBusinesses={relatedBusinesses} />
         ) : (
           <>
             {/* SaaS Styled Breadcrumb */}
