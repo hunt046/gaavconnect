@@ -530,7 +530,25 @@ export default function BusinessDirectory() {
                 const todayHours = getTodayHours(item.openingHours);
 
                 const offerText = item.isSponsored && item.sponsoredTagline ? item.sponsoredTagline.trim() : null;
-                const rawDesc = (item.tagline || item.description || "").trim();
+                const tagline = (item.tagline || "").trim();
+                const description = (item.description || "").trim();
+                let rawDesc = "";
+
+                if (tagline && description) {
+                  if (
+                    description.toLowerCase().startsWith(tagline.toLowerCase()) ||
+                    tagline.toLowerCase().startsWith(description.toLowerCase())
+                  ) {
+                    rawDesc = description.length >= tagline.length ? description : tagline;
+                  } else if (tagline.length >= 85) {
+                    rawDesc = tagline;
+                  } else {
+                    rawDesc = `${tagline} — ${description}`;
+                  }
+                } else {
+                  rawDesc = description || tagline;
+                }
+
                 const isDescDuplicate = offerText && rawDesc && (
                   rawDesc.toLowerCase() === offerText.toLowerCase() ||
                   rawDesc.toLowerCase().startsWith(offerText.toLowerCase().slice(0, 35))
