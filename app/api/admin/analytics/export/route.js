@@ -56,7 +56,8 @@ export async function GET(request) {
                 "Category",
                 "Location",
                 "Status",
-                "Views",
+                "Period Views",
+                "Lifetime Views",
                 "Unique Visitors",
             ];
             const rows = result.topBusinesses.map((b) => [
@@ -66,6 +67,7 @@ export async function GET(request) {
                 b.locationName,
                 b.status,
                 b.views,
+                b.lifetimeViews || b.views,
                 b.uniqueVisitors,
             ]);
             csvContent = generateCsv(headers, rows);

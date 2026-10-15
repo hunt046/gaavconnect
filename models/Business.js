@@ -332,7 +332,14 @@ const businessSchema = new Schema(
             },
         },
 
-        // 12. Audit fields
+        // 12. Discovery & Lifetime Performance Metrics
+        metrics: {
+            lifetimeViews: { type: Number, default: 0, min: 0 },
+            lifetimeInquiries: { type: Number, default: 0, min: 0 },
+            baselineViewsOffset: { type: Number, default: 0, min: 0 },
+        },
+
+        // 13. Audit fields
         createdBy: {
             type: Schema.Types.ObjectId,
             ref: "User",

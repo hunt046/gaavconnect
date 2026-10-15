@@ -1055,6 +1055,7 @@ export default function AnalyticsClient({ user }) {
                                             <th className="px-4 py-3">Category</th>
                                             <th className="px-4 py-3">Location</th>
                                             <th className="px-4 py-3 text-right">Views</th>
+                                            <th className="px-4 py-3 text-right text-emerald-700">🌟 Lifetime Views</th>
                                             <th className="px-4 py-3 text-right">Visitors</th>
                                             <th className="px-6 py-3 text-right">Actions</th>
                                         </tr>
@@ -1072,6 +1073,9 @@ export default function AnalyticsClient({ user }) {
                                                 <td className="px-4 py-3.5 text-slate-600">{biz.locationName}</td>
                                                 <td className="px-4 py-3.5 text-right font-bold text-slate-900">
                                                     {formatNumber(biz.views)}
+                                                </td>
+                                                <td className="px-4 py-3.5 text-right font-black text-emerald-700">
+                                                    {formatNumber(biz.lifetimeViews || biz.views)}
                                                 </td>
                                                 <td className="px-4 py-3.5 text-right text-slate-600">
                                                     {formatNumber(biz.uniqueVisitors)}
@@ -1843,9 +1847,15 @@ export default function AnalyticsClient({ user }) {
                             ) : merchantReportModal.data ? (
                                 <>
                                     {/* Highlights Grid */}
-                                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+                                        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-center col-span-2 sm:col-span-1 shadow-sm">
+                                            <span className="text-[11px] font-bold text-emerald-800">🌟 Lifetime Views</span>
+                                            <p className="mt-1 text-2xl font-black text-emerald-950">
+                                                {formatNumber(merchantReportModal.data.metrics.lifetimeViews)}
+                                            </p>
+                                        </div>
                                         <div className="rounded-2xl border border-slate-100 bg-slate-50/60 p-3.5 text-center">
-                                            <span className="text-[11px] font-bold text-slate-500">👁️ Profile Views</span>
+                                            <span className="text-[11px] font-bold text-slate-500">👁️ Period Views</span>
                                             <p className="mt-1 text-2xl font-black text-slate-900">
                                                 {formatNumber(merchantReportModal.data.metrics.views)}
                                             </p>
@@ -1862,7 +1872,7 @@ export default function AnalyticsClient({ user }) {
                                                 {formatNumber(merchantReportModal.data.metrics.whatsappClicks)}
                                             </p>
                                         </div>
-                                        <div className="rounded-2xl border border-amber-100 bg-amber-50/50 p-3.5 text-center">
+                                        <div className="rounded-2xl border border-amber-100 bg-amber-50/50 p-3.5 text-center col-span-2 sm:col-span-1">
                                             <span className="text-[11px] font-bold text-amber-600">📍 Directions Map</span>
                                             <p className="mt-1 text-2xl font-black text-amber-900">
                                                 {formatNumber(merchantReportModal.data.metrics.directionsClicks)}

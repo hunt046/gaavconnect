@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { connectDB } from "@/lib/db";
 import AnalyticsEvent from "@/models/AnalyticsEvent";
+import Business from "@/models/Business";
 import { getClientIp, hashRateLimitKey } from "@/lib/auth/rate-limit-utils";
 import RateLimitEntry from "@/models/RateLimitEntry";
 import {
@@ -277,6 +278,38 @@ export async function POST(request) {
             ].includes(data.eventType)
         ) {
             incrementPlatformMetric("inquiry", 1).catch(() => {});
+        }
+
+        // Atomically increment business-level lifetime views & direct customer inquiries
+        let targetBizSlug = (data.entitySlug || "").trim();
+        if (!targetBizSlug && sanitizedPath.startsWith("/businesses/")) {
+            const rawSlug = sanitizedPath.split("/")[2] || "";
+            targetBizSlug = rawSlug.split(/[?#]/)[0].trim();
+        }
+
+        if (targetBizSlug) {
+            if (
+                data.eventType === "business_view" ||
+                (data.eventType === "page_view" && pageType === "business")
+            ) {
+                Business.updateOne(
+                    { slug: targetBizSlug },
+                    { $inc: { "metrics.lifetimeViews": 1 } }
+                ).catch(() => {});
+            } else if (
+                [
+                    "phone_click",
+                    "whatsapp_click",
+                    "website_click",
+                    "directions_click",
+                    "cta_click",
+                ].includes(data.eventType)
+            ) {
+                Business.updateOne(
+                    { slug: targetBizSlug },
+                    { $inc: { "metrics.lifetimeInquiries": 1 } }
+                ).catch(() => {});
+            }
         }
 
         return new NextResponse(null, {
