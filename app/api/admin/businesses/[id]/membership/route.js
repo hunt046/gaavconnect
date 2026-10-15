@@ -68,33 +68,47 @@ export async function PATCH(request, context) {
             finalExpiresAt = now;
         }
 
-        business.membership = {
-            status: data.status,
-            amount: data.amount,
-            paidAt: finalPaidAt,
-            expiresAt: finalExpiresAt,
-            plan: data.plan,
-            paymentMethod: data.paymentMethod,
-            notes: data.notes,
+        const updateDoc = {
+            membership: {
+                status: data.status,
+                amount: data.amount,
+                paidAt: finalPaidAt,
+                expiresAt: finalExpiresAt,
+                plan: data.plan,
+                paymentMethod: data.paymentMethod,
+                notes: data.notes,
+            },
+            updatedBy: auth.user.id,
         };
 
-        business.updatedBy = auth.user._id;
-        await business.save();
+        if (data.status === "paid") {
+            updateDoc.verificationStatus = "verified";
+        }
 
-        await invalidateBusinessCache(business.slug);
+        const updatedBusiness = await Business.findByIdAndUpdate(
+            id,
+            { $set: updateDoc },
+            { new: true }
+        ).lean();
+
+        if (!updatedBusiness) {
+            return apiError("Business not found.", 404);
+        }
+
+        await invalidateBusinessCache(updatedBusiness.slug);
 
         return apiSuccess({
             message: data.status === "paid" ? "Business marked as Paid Member!" : "Membership status updated.",
             business: {
-                _id: business._id,
-                name: business.name,
-                slug: business.slug,
-                verificationStatus: business.verificationStatus,
-                membership: business.membership,
+                _id: updatedBusiness._id,
+                name: updatedBusiness.name,
+                slug: updatedBusiness.slug,
+                verificationStatus: updatedBusiness.verificationStatus,
+                membership: updatedBusiness.membership,
             },
         });
     } catch (error) {
         console.error("[MEMBERSHIP] Update failed:", error.message);
-        return apiError("Failed to update membership status.", 500);
+        return apiError(error.message || "Failed to update membership status.", 500);
     }
 }
