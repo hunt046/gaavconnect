@@ -315,69 +315,82 @@ export default function PaidMembersClient({ user }) {
                                                 )}
                                                 <div className="min-w-0">
                                                     <h4 className="text-xs font-bold text-slate-900 truncate">{biz.name}</h4>
-                                                    <p className="text-[11px] text-slate-500">
+                                                    <p className="text-[11px] text-slate-500 truncate">
                                                         {biz.location?.name || "Nashik"} • {biz.category?.name || "Business"}
                                                     </p>
                                                 </div>
                                             </div>
-                                            <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-extrabold text-emerald-700 bg-emerald-50 rounded-lg ring-1 ring-emerald-200 shrink-0">
-                                                ₹{biz.membership?.amount || 0}
-                                            </span>
+                                            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-black text-emerald-800 bg-emerald-50 rounded-xl ring-1 ring-emerald-200 whitespace-nowrap shrink-0">
+                                                <span>₹{biz.membership?.amount || 0}</span>
+                                                <span className="text-[9px] font-bold text-emerald-600 uppercase">PAID ✓</span>
+                                            </div>
                                         </div>
 
                                         <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
-                                            <span className="bg-slate-100 px-2 py-0.5 rounded-md font-medium text-slate-700">
+                                            <span className="bg-slate-100 px-2 py-0.5 rounded-md font-medium text-slate-700 whitespace-nowrap">
                                                 📋 {biz.membership?.plan || "Founding Member"}
                                             </span>
                                             {biz.contact?.phone && (
-                                                <span className="font-semibold text-slate-700">
+                                                <a
+                                                    href={`tel:${biz.contact.phone}`}
+                                                    className="font-semibold text-slate-700 hover:text-emerald-600 transition whitespace-nowrap"
+                                                >
                                                     📞 {biz.contact.phone}
-                                                </span>
+                                                </a>
                                             )}
                                         </div>
 
-                                        {/* 1-Click WhatsApp Marketing Actions */}
-                                        <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+                                        {/* 1-Click WhatsApp Marketing Actions - 3 Responsive Buttons */}
+                                        <div className="pt-2 border-t border-slate-100">
+                                            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">WhatsApp 1-Click Marketing</p>
                                             {hasPhone ? (
-                                                <>
+                                                <div className="grid grid-cols-3 gap-1.5">
                                                     <a
                                                         href={generateWeeklyReportUrl(biz)}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        className="flex items-center justify-center gap-1.5 py-2 px-2.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-[11px] font-bold rounded-xl border border-emerald-200 transition"
+                                                        className="flex items-center justify-center gap-1 py-2 px-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-[11px] font-bold rounded-xl border border-emerald-200 transition text-center shadow-2xs whitespace-nowrap"
                                                     >
-                                                        📊 Weekly Report
+                                                        <span>📊 Report</span>
                                                     </a>
                                                     <a
                                                         href={generateThankYouUrl(biz)}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        className="flex items-center justify-center gap-1.5 py-2 px-2.5 bg-teal-50 text-teal-700 hover:bg-teal-100 text-[11px] font-bold rounded-xl border border-teal-200 transition"
+                                                        className="flex items-center justify-center gap-1 py-2 px-1.5 bg-teal-50 text-teal-700 hover:bg-teal-100 text-[11px] font-bold rounded-xl border border-teal-200 transition text-center shadow-2xs whitespace-nowrap"
                                                     >
-                                                        💐 VIP Thank You
+                                                        <span>💐 VIP Note</span>
                                                     </a>
-                                                </>
+                                                    <a
+                                                        href={generateStatusStoryUrl(biz)}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="flex items-center justify-center gap-1 py-2 px-1.5 bg-slate-50 text-slate-700 hover:bg-slate-100 text-[11px] font-bold rounded-xl border border-slate-200 transition text-center shadow-2xs whitespace-nowrap"
+                                                    >
+                                                        <span>📸 Status</span>
+                                                    </a>
+                                                </div>
                                             ) : (
-                                                <span className="col-span-2 text-center text-xs text-slate-400 py-1">No phone on file</span>
+                                                <span className="block text-center text-xs text-slate-400 py-1">No phone on file</span>
                                             )}
                                         </div>
 
-                                        <div className="flex items-center justify-end gap-2">
-                                            <button
-                                                type="button"
-                                                onClick={() => openEditPayment(biz)}
-                                                className="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200"
-                                            >
-                                                Edit Amount
-                                            </button>
+                                        <div className="flex items-center justify-between gap-2 pt-1">
                                             <a
                                                 href={`/businesses/${biz.slug}`}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="px-3 py-1.5 text-xs font-semibold text-emerald-600 hover:underline"
+                                                className="text-xs font-semibold text-emerald-600 hover:underline"
                                             >
-                                                View Listing ↗
+                                                View Live Profile ↗
                                             </a>
+                                            <button
+                                                type="button"
+                                                onClick={() => openEditPayment(biz)}
+                                                className="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200 transition"
+                                            >
+                                                ✏️ Edit Payment
+                                            </button>
                                         </div>
                                     </div>
                                 );
@@ -389,12 +402,12 @@ export default function PaidMembersClient({ user }) {
                             <table className="w-full text-left">
                                 <thead className="bg-slate-50/80 border-b border-slate-100">
                                     <tr>
-                                        <th className="px-5 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Business</th>
-                                        <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Category & Loc</th>
-                                        <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Paid Amount</th>
-                                        <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Plan & Date</th>
-                                        <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Owner Contact</th>
-                                        <th className="px-5 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-slate-400">WhatsApp Marketing</th>
+                                        <th className="whitespace-nowrap px-5 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Business</th>
+                                        <th className="whitespace-nowrap px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Category & Loc</th>
+                                        <th className="whitespace-nowrap px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Paid Amount</th>
+                                        <th className="whitespace-nowrap px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Plan & Date</th>
+                                        <th className="whitespace-nowrap px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Owner Contact</th>
+                                        <th className="whitespace-nowrap px-5 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-slate-400">WhatsApp Marketing</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
@@ -402,7 +415,7 @@ export default function PaidMembersClient({ user }) {
                                         const hasPhone = Boolean(biz.contact?.phone);
                                         return (
                                             <tr key={biz._id} className="hover:bg-slate-50/60 transition">
-                                                <td className="px-5 py-4">
+                                                <td className="px-5 py-4 min-w-[200px]">
                                                     <div className="flex items-center gap-3">
                                                         {biz.logo?.url ? (
                                                             <img src={biz.logo.url} alt="" className="w-10 h-10 rounded-xl object-cover border border-slate-100 shrink-0" />
@@ -424,19 +437,19 @@ export default function PaidMembersClient({ user }) {
                                                         </div>
                                                     </div>
                                                 </td>
-                                                <td className="px-4 py-4 text-xs text-slate-600">
+                                                <td className="whitespace-nowrap px-4 py-4 text-xs text-slate-600">
                                                     <div>{biz.category?.name || "Uncategorized"}</div>
                                                     <div className="text-[11px] text-slate-400 font-medium">{biz.location?.name || "Nashik"}</div>
                                                 </td>
-                                                <td className="px-4 py-4">
-                                                    <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 rounded-xl ring-1 ring-emerald-200">
-                                                        <span className="text-xs font-extrabold text-emerald-800">
+                                                <td className="whitespace-nowrap px-4 py-4">
+                                                    <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 rounded-xl ring-1 ring-emerald-200 whitespace-nowrap shrink-0">
+                                                        <span className="text-xs font-black text-emerald-800 tabular-nums">
                                                             ₹{biz.membership?.amount || 0}
                                                         </span>
-                                                        <span className="text-[10px] font-bold text-emerald-600">PAID ✓</span>
+                                                        <span className="text-[10px] font-bold text-emerald-600 tracking-wide uppercase">PAID ✓</span>
                                                     </div>
                                                 </td>
-                                                <td className="px-4 py-4 text-xs text-slate-600">
+                                                <td className="whitespace-nowrap px-4 py-4 text-xs text-slate-600">
                                                     <div className="font-semibold text-slate-800">
                                                         {biz.membership?.plan || "Founding Member"}
                                                     </div>
@@ -450,16 +463,19 @@ export default function PaidMembersClient({ user }) {
                                                             : "Recently"}
                                                     </div>
                                                 </td>
-                                                <td className="px-4 py-4 text-xs">
+                                                <td className="whitespace-nowrap px-4 py-4 text-xs">
                                                     {biz.contact?.phone ? (
-                                                        <span className="font-semibold text-slate-800">
+                                                        <a
+                                                            href={`tel:${biz.contact.phone}`}
+                                                            className="font-semibold text-slate-800 hover:text-emerald-600 transition"
+                                                        >
                                                             📞 {biz.contact.phone}
-                                                        </span>
+                                                        </a>
                                                     ) : (
                                                         <span className="text-slate-400">—</span>
                                                     )}
                                                 </td>
-                                                <td className="px-5 py-4 text-right">
+                                                <td className="whitespace-nowrap px-5 py-4 text-right">
                                                     <div className="inline-flex items-center gap-1.5">
                                                         {hasPhone ? (
                                                             <>
@@ -467,7 +483,7 @@ export default function PaidMembersClient({ user }) {
                                                                     href={generateWeeklyReportUrl(biz)}
                                                                     target="_blank"
                                                                     rel="noopener noreferrer"
-                                                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 rounded-lg border border-emerald-200 hover:bg-emerald-100 transition shadow-2xs"
+                                                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 rounded-lg border border-emerald-200 hover:bg-emerald-100 transition shadow-2xs whitespace-nowrap"
                                                                     title="Send Monday Leads Report on WhatsApp"
                                                                 >
                                                                     <span>📊 Report</span>
@@ -476,7 +492,7 @@ export default function PaidMembersClient({ user }) {
                                                                     href={generateThankYouUrl(biz)}
                                                                     target="_blank"
                                                                     rel="noopener noreferrer"
-                                                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-teal-700 bg-teal-50 rounded-lg border border-teal-200 hover:bg-teal-100 transition shadow-2xs"
+                                                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-teal-700 bg-teal-50 rounded-lg border border-teal-200 hover:bg-teal-100 transition shadow-2xs whitespace-nowrap"
                                                                     title="Send VIP Founding Member Thank You Note"
                                                                 >
                                                                     <span>💐 VIP Note</span>
@@ -485,7 +501,7 @@ export default function PaidMembersClient({ user }) {
                                                                     href={generateStatusStoryUrl(biz)}
                                                                     target="_blank"
                                                                     rel="noopener noreferrer"
-                                                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-slate-700 bg-slate-50 rounded-lg border border-slate-200 hover:bg-slate-100 transition shadow-2xs"
+                                                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-slate-700 bg-slate-50 rounded-lg border border-slate-200 hover:bg-slate-100 transition shadow-2xs whitespace-nowrap"
                                                                     title="Send WhatsApp Status Text"
                                                                 >
                                                                     <span>📸 Status</span>
@@ -497,7 +513,7 @@ export default function PaidMembersClient({ user }) {
                                                         <button
                                                             type="button"
                                                             onClick={() => openEditPayment(biz)}
-                                                            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100"
+                                                            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition"
                                                             title="Edit Payment Details"
                                                         >
                                                             ✏️

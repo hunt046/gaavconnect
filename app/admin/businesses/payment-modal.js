@@ -67,19 +67,19 @@ export default function PaymentModal({ business, isOpen, onClose, onSuccess }) {
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-            <div className="relative w-full max-w-lg overflow-hidden bg-white rounded-2xl shadow-2xl border border-slate-100">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
+            <div className="relative w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden bg-white rounded-2xl shadow-2xl border border-slate-100">
                 {/* Modal Header */}
-                <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-linear-to-r from-emerald-50/70 to-teal-50/40">
+                <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-slate-100 bg-linear-to-r from-emerald-50/70 to-teal-50/40 shrink-0">
                     <div className="flex items-center gap-3">
-                        <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-emerald-600 text-white font-bold text-lg shadow-sm">
+                        <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-emerald-600 text-white font-bold text-lg shadow-sm shrink-0">
                             ₹
                         </div>
-                        <div>
+                        <div className="min-w-0">
                             <h3 className="text-base font-bold text-slate-900">
                                 {status === "paid" ? "Mark as Paid Member" : "Update Payment Status"}
                             </h3>
-                            <p className="text-xs text-slate-500 truncate max-w-72">
+                            <p className="text-xs text-slate-500 truncate max-w-64 sm:max-w-72">
                                 {business.name}
                             </p>
                         </div>
@@ -94,7 +94,7 @@ export default function PaymentModal({ business, isOpen, onClose, onSuccess }) {
                 </div>
 
                 {/* Modal Body */}
-                <form onSubmit={handleSubmit} className="p-6 space-y-5">
+                <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-5 overflow-y-auto">
                     {error && (
                         <div className="p-3 text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl">
                             {error}
