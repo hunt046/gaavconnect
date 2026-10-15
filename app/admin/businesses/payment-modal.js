@@ -52,11 +52,11 @@ export default function PaymentModal({ business, isOpen, onClose, onSuccess }) {
 
             const data = await res.json();
             if (!res.ok) {
-                throw new Error(data.error?.message || "Failed to update payment status.");
+                throw new Error(data.message || data.error?.message || "Failed to update payment status.");
             }
 
             if (onSuccess) {
-                onSuccess(data.data.business);
+                onSuccess(data.business || data.data?.business || business);
             }
             onClose();
         } catch (err) {

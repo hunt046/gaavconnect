@@ -50,11 +50,12 @@ export default function PaidMembersClient({ user }) {
 
             const res = await fetch(`/api/admin/paid-members?${params.toString()}`);
             const data = await res.json();
-            if (!res.ok) throw new Error(data.error?.message || "Failed to load paid members.");
+            if (!res.ok) throw new Error(data.message || data.error?.message || "Failed to load paid members.");
 
-            setStats(data.data.stats || {});
-            setItems(data.data.items || []);
-            setUnpaidEligible(data.data.unpaidEligible || []);
+            const payload = data.data || data;
+            setStats(payload.stats || {});
+            setItems(payload.items || []);
+            setUnpaidEligible(payload.unpaidEligible || []);
         } catch (err) {
             setError(err.message);
         } finally {
