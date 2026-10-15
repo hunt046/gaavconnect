@@ -7,6 +7,7 @@ import PublicFooter from "@/components/public-footer";
 import BusinessDetailView, { isGoogleMapsUrl, getCleanImageAlt } from "@/components/business-detail-view";
 import { formatTime12 } from "@/components/opening-hours-picker";
 import { openBusinessWhatsAppShare, getBusinessWhatsAppUrl } from "@/lib/business/whatsapp-share";
+import LocationAreaGuideCard from "@/components/location-area-guide";
 
 const FALLBACK_GRADIENTS = [
   "linear-gradient(135deg, #edf5eb 0%, #dceadc 100%)",
@@ -995,6 +996,13 @@ export default function PublicDetail({ kind, slug, initialItem = null, initialDa
                     ))}
                   </div>
                 </section>
+              )}
+
+              {/* Regional Area Guide & Highlights (For Location Pages) */}
+              {isLocation && (
+                <div style={{ maxWidth: "1280px", margin: "0 auto", padding: "0 1.25rem", width: "100%" }}>
+                  <LocationAreaGuideCard slug={slug} title={title} />
+                </div>
               )}
 
               {/* Places Section */}

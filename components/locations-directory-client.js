@@ -58,6 +58,17 @@ const LOCATION_METADATA = {
     pincode: "422212",
     colorTheme: "orange",
   },
+  "nashik": {
+    marathi: "नाशिक",
+    categoryType: "Urban & Metro",
+    typeBadge: "District Capital & Metro",
+    tagline: "Wine Capital • Ancient Godavari Heritage & Commercial Hub",
+    description: "The vibrant cultural, commercial, and wine capital of Maharashtra along the sacred Godavari River. Features premier hospitals, fine dining, industrial zones, historic Panchavati, and Sula vineyards.",
+    tags: ["Wine Capital", "Hospitals & Healthcare", "Panchavati Heritage", "Automotive & MIDC", "Retail Bazaars"],
+    taluka: "Nashik Taluka",
+    pincode: "422001",
+    colorTheme: "blue",
+  },
   "nashik-city": {
     marathi: "नाशिक शहर",
     categoryType: "Urban & Metro",
