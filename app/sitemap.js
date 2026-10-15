@@ -12,10 +12,10 @@ export default async function sitemap() {
     await connectDB();
     const [settings, businesses, categories, locations, contentItems, noIndexTemplates] = await Promise.all([
       SEOSettings.findOne({ key: "global" }).select("siteUrl sitemapEnabled robotsIndex").lean().exec(),
-      Business.find({ status: "published", "seo.noIndex": { $ne: true } }).select("slug updatedAt").lean().exec(),
-      Category.find({ status: "active", "seo.noIndex": { $ne: true } }).select("slug updatedAt").lean().exec(),
+      Business.find({ status: "published", "seo.noIndex": { $ne: true } }).select("slug updatedAt coverImage logo images").lean().exec(),
+      Category.find({ status: "active", "seo.noIndex": { $ne: true } }).select("slug updatedAt icon coverImage").lean().exec(),
       Location.find({ status: "active", "seo.noIndex": { $ne: true } }).select("slug updatedAt").lean().exec(),
-      ContentItem.find({ status: "published", "seo.noIndex": { $ne: true } }).select("kind slug updatedAt").lean().exec(),
+      ContentItem.find({ status: "published", "seo.noIndex": { $ne: true } }).select("kind slug updatedAt coverImage").lean().exec(),
       SEOTemplate.find({ noIndexByDefault: true }).select("entityType").lean().exec(),
     ]);
 
@@ -67,33 +67,49 @@ export default async function sitemap() {
 
     if (!noIndexTypes.has("category")) {
       for (const item of categories) {
+        const catImages = [item.icon?.url, item.coverImage?.url].filter(
+          (u) => typeof u === "string" && /^https?:\/\//i.test(u)
+        );
         dynamicEntries.push({
           url: `${base}/categories/${item.slug}`,
           lastModified: item.updatedAt || now,
           changeFrequency: "daily",
           priority: 0.9,
+          ...(catImages.length > 0 ? { images: [...new Set(catImages)] } : {}),
         });
       }
     }
 
     if (!noIndexTypes.has("business")) {
       for (const item of businesses) {
+        const rawPhotos = [
+          item.coverImage?.url,
+          item.logo?.url,
+          ...(Array.isArray(item.images) ? item.images.map((img) => img?.url) : []),
+        ].filter((u) => typeof u === "string" && /^https?:\/\//i.test(u));
+        const itemImages = [...new Set(rawPhotos)];
+
         dynamicEntries.push({
           url: `${base}/businesses/${item.slug}`,
           lastModified: item.updatedAt || now,
           changeFrequency: "daily",
           priority: 0.9,
+          ...(itemImages.length > 0 ? { images: itemImages } : {}),
         });
       }
     }
 
     for (const item of contentItems) {
       const segment = item.kind === "guide" ? "guides" : item.kind === "place" ? "places" : "events";
+      const contentImages = [item.coverImage?.url].filter(
+        (u) => typeof u === "string" && /^https?:\/\//i.test(u)
+      );
       dynamicEntries.push({
         url: `${base}/${segment}/${item.slug}`,
         lastModified: item.updatedAt || now,
         changeFrequency: "weekly",
         priority: 0.75,
+        ...(contentImages.length > 0 ? { images: [...new Set(contentImages)] } : {}),
       });
     }
 
