@@ -291,7 +291,48 @@ const businessSchema = new Schema(
             select: false,
         },
 
-        // 11. Audit fields
+        // 11. Membership & Paid Listings Tracking
+        membership: {
+            status: {
+                type: String,
+                enum: ["unpaid", "paid", "expired"],
+                default: "unpaid",
+                index: true,
+            },
+            amount: {
+                type: Number,
+                default: 0,
+                min: 0,
+            },
+            paidAt: {
+                type: Date,
+                default: null,
+            },
+            expiresAt: {
+                type: Date,
+                default: null,
+            },
+            plan: {
+                type: String,
+                trim: true,
+                maxlength: 100,
+                default: "Founding Member (1 Year)",
+            },
+            paymentMethod: {
+                type: String,
+                trim: true,
+                maxlength: 50,
+                default: "UPI",
+            },
+            notes: {
+                type: String,
+                trim: true,
+                maxlength: 1000,
+                default: "",
+            },
+        },
+
+        // 12. Audit fields
         createdBy: {
             type: Schema.Types.ObjectId,
             ref: "User",

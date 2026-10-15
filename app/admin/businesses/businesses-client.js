@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import BusinessForm from "./business-form";
 import PromoteBusinessModal from "./promote-modal";
+import PaymentModal from "./payment-modal";
 import StatusBadge from "../components/status-badge";
 import PageHeader from "../components/page-header";
 
@@ -98,6 +99,8 @@ export default function BusinessesClient() {
     const [formOpen, setFormOpen] = useState(false);
     const [promotingBusiness, setPromotingBusiness] = useState(null);
     const [promoteModalOpen, setPromoteModalOpen] = useState(false);
+    const [payingBusiness, setPayingBusiness] = useState(null);
+    const [paymentModalOpen, setPaymentModalOpen] = useState(false);
     const [busyId, setBusyId] = useState("");
 
     useEffect(() => {
@@ -293,6 +296,16 @@ export default function BusinessesClient() {
         await loadBusinesses();
     }
 
+    function openPaymentModal(business) {
+        setPayingBusiness(business);
+        setPaymentModalOpen(true);
+    }
+
+    async function handlePaymentSuccess(updatedBusiness) {
+        setNotice(`Updated membership payment for "${updatedBusiness.name}"`);
+        await loadBusinesses();
+    }
+
     async function handleSaved(message) {
         setFormOpen(false);
         setEditingBusiness(null);
@@ -480,6 +493,25 @@ export default function BusinessesClient() {
                                                 ★ Featured
                                             </span>
                                         )}
+                                        {business.membership?.status === "paid" ? (
+                                            <button
+                                                type="button"
+                                                onClick={() => openPaymentModal(business)}
+                                                className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-300 hover:bg-emerald-100"
+                                                title="Paid Member - Click to manage"
+                                            >
+                                                ₹{business.membership?.amount || 0} Paid ✓
+                                            </button>
+                                        ) : (
+                                            <button
+                                                type="button"
+                                                onClick={() => openPaymentModal(business)}
+                                                className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 hover:ring-1 hover:ring-emerald-300"
+                                                title="Click to mark as paid member"
+                                            >
+                                                + Mark Paid
+                                            </button>
+                                        )}
                                     </div>
 
                                     {/* Action Buttons: Touch-friendly & Responsive */}
@@ -574,6 +606,19 @@ export default function BusinessesClient() {
                                                 <div className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
                                                     <button
                                                         type="button"
+                                                        onClick={() => openPaymentModal(business)}
+                                                        disabled={Boolean(busyId)}
+                                                        className={`inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition shadow-xs disabled:opacity-50 ${
+                                                            business.membership?.status === "paid"
+                                                                ? "border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 ring-1 ring-emerald-200 font-bold"
+                                                                : "border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:bg-emerald-50/50 hover:text-emerald-700"
+                                                        }`}
+                                                        title={business.membership?.status === "paid" ? `₹${business.membership?.amount || 0} Paid - Click to edit` : "Mark as Paid Member"}
+                                                    >
+                                                        {business.membership?.status === "paid" ? `₹${business.membership?.amount || 0} Paid ✓` : "+ Mark Paid"}
+                                                    </button>
+                                                    <button
+                                                        type="button"
                                                         onClick={() => openPromoteModal(business)}
                                                         disabled={Boolean(busyId)}
                                                         className={`inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition shadow-xs disabled:opacity-50 ${
@@ -645,6 +690,18 @@ export default function BusinessesClient() {
                         setPromotingBusiness(null);
                     }}
                     onSuccess={handlePromoteSuccess}
+                />
+            )}
+
+            {paymentModalOpen && (
+                <PaymentModal
+                    business={payingBusiness}
+                    isOpen={paymentModalOpen}
+                    onClose={() => {
+                        setPaymentModalOpen(false);
+                        setPayingBusiness(null);
+                    }}
+                    onSuccess={handlePaymentSuccess}
                 />
             )}
         </div>
