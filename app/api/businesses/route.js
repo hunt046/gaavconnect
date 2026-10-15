@@ -161,7 +161,11 @@ export async function GET(request) {
                 { description: expression },
                 { "address.city": expression },
                 { "address.area": expression },
+                { "address.formatted": expression },
                 { services: expression },
+                { amenities: expression },
+                { "seo.title": expression },
+                { "seo.description": expression },
             ] });
         }
 

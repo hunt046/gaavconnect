@@ -291,6 +291,12 @@ Electric vehicle drivers traveling between Mumbai and Nashik can find 30kW - 60k
 **4. 24-Hour Fuel Stations with Clean Restrooms**
 Major company-owned petrol pumps operate along both sides of NH-160, offering well-lit forecourts, digital air towers, and maintained washrooms for families.
 
+**5. 24/7 Emergency Medical Stores & Highway Pharmacies**
+In case of sudden health issues, pediatric emergencies, fever, or motion sickness on the ghats, commuters can access round-the-clock medical essentials at verified pharmacies in Ghoti. [Anand Medical & General Stores](https://www.gaavconnect.in/businesses/anand-medical-general-stores) on Old Agra Road, Ghoti (Taluka Igatpuri) operates 24/7 with a dedicated night emergency counter, cold-chain insulin storage, first-aid surgical supplies, infant nutrition, and doorstep delivery.
+
+**6. Safe Drinking Water, RO Purifiers & Water Softener Solutions**
+High TDS, hard water scaling (क्षार), and monsoon turbidity are common along the Western Ghats. For travelers, highway dhabas, and Igatpuri farmstays requiring pure drinking water or water treatment, [Jai Bhagwati Water Solution](https://www.gaavconnect.in/businesses/jai-bhagwati-water-solution) in Ghoti specializes in residential and commercial RO purifiers, water softeners, hardness removal, UV/UF filtration, and multi-brand servicing.
+
 ---
 
 ## Driver Safety Guidelines on the Ghats
