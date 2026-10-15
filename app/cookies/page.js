@@ -12,31 +12,46 @@ export default function CookiesPage() {
       <StructuredData data={structuredData} />
       <PublicInfoPage
         eyebrow="COOKIE & STORAGE POLICY"
-        title="Simple choices. No"
-        highlight="surprises."
-        description="GaavConnect provides a preference panel so you can decide how optional browser storage should be treated."
-        breadcrumbs={[{ label: "Cookie policy" }]}
+        title="Clear choices. Complete"
+        highlight="control."
+        description="This Cookie Policy explains what cookies, web beacons, and local storage mechanisms are used on GaavConnect, including essential site preferences and third-party advertising cookies."
+        breadcrumbs={[{ label: "Cookie Policy" }]}
         sections={[
           {
-            title: "What the preference panel stores",
-            body: "When you save your choice, GaavConnect stores a small preference record in your browser’s local storage. It records whether optional analytics or marketing preferences were selected.",
+            title: "1. What are cookies & local storage?",
+            body: "Cookies are small text files stored on your computer or mobile device when you visit websites. Local storage allows web applications to store small amounts of data locally within your browser. These technologies allow websites to remember user preferences, facilitate navigation, and deliver relevant advertisements.",
           },
           {
-            title: "Essential storage",
-            body: "Essential storage is treated as always on because it is needed to remember the preference interface state. Clearing browser storage may cause the banner to appear again.",
+            title: "2. Essential browser storage",
+            body: "Essential storage is required for the technical operation of GaavConnect. It records your cookie consent preferences so you are not prompted repeatedly on every page. Essential cookies do not track personal identities or browsing activity across external websites.",
           },
           {
-            title: "Optional analytics and marketing",
-            body: "These preference categories are available for future integrations, but the preference panel does not activate tracking code without explicit user consent.",
+            title: "3. Advertising cookies (Google AdSense)",
+            body: "We display ads provided by Google AdSense and third-party advertising partners to help keep local business listings free for rural shop owners across Nashik District.",
+            points: [
+              "Google uses cookies (such as DoubleClick) to serve ads based on prior visits to GaavConnect or other websites on the Internet.",
+              "Advertising cookies help prevent the same ad from showing repetitively, detect click fraud, and display ads that match user interests.",
+              "You can opt out of personalized Google advertising at any time by visiting Google Ads Settings (https://adssettings.google.com).",
+              "You can also opt out of third-party advertising cookies through the Digital Advertising Alliance at https://www.aboutads.info.",
+            ],
+            link: { href: "https://adssettings.google.com", label: "Manage Google Ad Preferences" },
           },
           {
-            title: "Change or withdraw your choice",
-            body: "Use “Cookie settings” in the website footer to reopen the preference panel and save a different choice. You can also clear site data in your browser settings.",
+            title: "4. Aggregated analytics & performance",
+            body: "We measure anonymized site performance, such as most-viewed business categories, search queries, and page load latency. This helps us ensure that travelers on highway NH-160 can quickly find food stops and medical emergencies without delay.",
           },
           {
-            title: "Questions",
-            body: "For questions about browser preferences or website data handling, reach out to founder Om Vilas Shinde (+91 9373545169).",
-            link: { href: "/contact", label: "Contact guidance" },
+            title: "5. How to control or disable cookies",
+            body: "You can modify your cookie settings at any time:",
+            points: [
+              "Footer Controls: Click 'Cookie Preferences' at the bottom of any GaavConnect page to update your on-site preferences.",
+              "Browser Controls: You can configure your browser (Chrome, Safari, Firefox, Edge) to block third-party cookies or delete existing cookies via your browser's security settings.",
+            ],
+          },
+          {
+            title: "6. Questions & Contact",
+            body: "If you have questions regarding our cookie practices, please contact founder Om Vilas Shinde (+91 9373545169).",
+            link: { href: "/contact", label: "Contact Helpline" },
           },
         ]}
       />

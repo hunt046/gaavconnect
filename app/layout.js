@@ -140,6 +140,8 @@ export default async function RootLayout({ children }) {
           <AnalyticsTracker />
         </Suspense>
         <CookieConsent />
+        {/* Infolinks script temporarily paused during Google AdSense review verification */}
+        {/*
         <script
           type="text/javascript"
           dangerouslySetInnerHTML={{
@@ -151,6 +153,7 @@ export default async function RootLayout({ children }) {
           src="https://resources.infolinks.com/js/infolinks_main.js"
           async
         />
+        */}
       </body>
     </html>
   );

@@ -28,6 +28,7 @@ test("Page type inference recognizes GaavConnect routes accurately", () => {
     assert.equal(inferPageType("/guides/nashik-food-trail"), "guide");
     assert.equal(inferPageType("/events/nashik-wine-fest"), "event");
     assert.equal(inferPageType("/privacy"), "info");
+    assert.equal(inferPageType("/terms"), "info");
     assert.equal(inferPageType("/unknown-custom-page"), "other");
 });
 

@@ -291,7 +291,12 @@ export default function PublicFooter({ className = "" }) {
               </li>
               <li>
                 <Link href="/privacy" className="saas-footer-link">
-                  Privacy Notice
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link href="/terms" className="saas-footer-link">
+                  Terms of Service
                 </Link>
               </li>
               <li>
