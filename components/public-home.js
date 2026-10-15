@@ -1252,7 +1252,7 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
             Connecting Rural Enterprises with <em>Maharashtra &amp; Highway Travelers</em>
           </h2>
           <p className="editorial-lead">
-            GaavConnect (also searched as <strong>गाव कनेक्ट</strong>, <strong>Gav Connect</strong>, <strong>Gaaaavconnect</strong>, or <strong>Gaon Connect</strong>) is Nashik district&apos;s verified hyper-local directory. Built by <strong>Om Vilas Shinde</strong>, the platform empowers small town shops, highway dhaba owners, and rural services to be easily discovered on Google and our direct local network.
+            GaavConnect (also searched as <strong>गाव कनेक्ट</strong>, <strong>Gav Connect</strong>, or <strong>Gaav Connect</strong>) is Nashik district&apos;s verified hyper-local directory and business discovery platform. Built by <strong>Om Vilas Shinde</strong>, the platform empowers small town shops, highway dhaba owners, and rural services across Ghoti, Igatpuri, and Nashik to be easily discovered on Google and our direct local network.
           </p>
         </div>
 
