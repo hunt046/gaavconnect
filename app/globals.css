@@ -12578,6 +12578,17 @@ button {
   border-color: #86efac;
 }
 
+.biz-contact-row.maps {
+  background: #f0f7ff;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+}
+
+.biz-contact-row.maps:hover {
+  background: #dbeafe;
+  border-color: #93c5fd;
+}
+
 .biz-contact-icon {
   font-size: 16px;
   width: 24px;

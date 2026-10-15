@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import PublicNavbar from "@/components/public-navbar";
 import PublicFooter from "@/components/public-footer";
-import BusinessDetailView from "@/components/business-detail-view";
+import BusinessDetailView, { isGoogleMapsUrl } from "@/components/business-detail-view";
 import { formatTime12 } from "@/components/opening-hours-picker";
 import { openBusinessWhatsAppShare, getBusinessWhatsAppUrl } from "@/lib/business/whatsapp-share";
 
@@ -917,7 +917,7 @@ export default function PublicDetail({ kind, slug, initialItem = null, initialDa
                       rel="noreferrer"
                       href={item.contact.website}
                     >
-                      Website ↗
+                      {isGoogleMapsUrl(item.contact.website) ? "Google Maps ↗" : "Website ↗"}
                     </a>
                   )}
                 </div>
