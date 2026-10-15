@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import PublicNavbar from "@/components/public-navbar";
 import PublicFooter from "@/components/public-footer";
-import BusinessDetailView, { isGoogleMapsUrl } from "@/components/business-detail-view";
+import BusinessDetailView, { isGoogleMapsUrl, getCleanImageAlt } from "@/components/business-detail-view";
 import { formatTime12 } from "@/components/opening-hours-picker";
 import { openBusinessWhatsAppShare, getBusinessWhatsAppUrl } from "@/lib/business/whatsapp-share";
 
@@ -261,7 +261,7 @@ function Card({ item }) {
             />
             <img
               src={image}
-              alt={item.coverImage?.alt || item.name}
+              alt={getCleanImageAlt(item.coverImage?.alt, `${item.name} in ${item.location?.name || "Nashik"}`)}
               loading="lazy"
               className="saas-card-img"
             />
@@ -271,7 +271,7 @@ function Card({ item }) {
             <div className="saas-card-logo-badge">
               <img
                 src={item.logo.url}
-                alt={item.logo.alt || `${item.name} logo`}
+                alt={getCleanImageAlt(item.logo.alt, `${item.name} logo`)}
                 className="saas-card-logo-center"
               />
             </div>
@@ -936,7 +936,7 @@ export default function PublicDetail({ kind, slug, initialItem = null, initialDa
                   slug={slug}
                 />
               ) : image ? (
-                <img src={image} alt={item.coverImage?.alt || title} />
+                <img src={image} alt={getCleanImageAlt(item.coverImage?.alt, title)} />
               ) : (
                 <div className="saas-category-hero-card">
                   <div className="cat-card-glass-glow" aria-hidden="true" />

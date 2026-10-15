@@ -8,6 +8,7 @@ import EntryIntroSplash from "@/components/entry-intro-splash";
 import { formatTime12 } from "@/components/opening-hours-picker";
 import { openBusinessWhatsAppShare, getBusinessWhatsAppUrl } from "@/lib/business/whatsapp-share";
 import { POPULAR_SEARCH_TAGS, HOMEPAGE_FAQS, isBrandQuery } from "@/lib/seo/keywords";
+import { getCleanImageAlt } from "@/components/business-detail-view";
 import { useCallback, useMemo, useState } from "react";
 
 function getTodayHours(openingHours) {
@@ -258,7 +259,7 @@ function BusinessCard({ item, index }) {
             />
             <img
               src={image}
-              alt={item.coverImage?.alt || item.name}
+              alt={getCleanImageAlt(item.coverImage?.alt, `${item.name} in ${item.location?.name || "Nashik"}`)}
               loading={index < 3 ? "eager" : "lazy"}
               className="saas-card-img"
             />
@@ -268,7 +269,7 @@ function BusinessCard({ item, index }) {
             <div className="saas-card-logo-badge">
               <img
                 src={item.logo.url}
-                alt={item.logo.alt || `${item.name} logo`}
+                alt={getCleanImageAlt(item.logo.alt, `${item.name} logo`)}
                 className="saas-card-logo-center"
               />
             </div>

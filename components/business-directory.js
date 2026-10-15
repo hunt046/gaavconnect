@@ -6,6 +6,7 @@ import PublicNavbar from "@/components/public-navbar";
 import PublicFooter from "@/components/public-footer";
 import { formatTime12 } from "@/components/opening-hours-picker";
 import { openBusinessWhatsAppShare, getBusinessWhatsAppUrl } from "@/lib/business/whatsapp-share";
+import { getCleanImageAlt } from "@/components/business-detail-view";
 import { useEffect, useMemo, useState } from "react";
 
 function getTodayHours(openingHours) {
@@ -572,7 +573,7 @@ export default function BusinessDirectory() {
                           />
                           <img
                             src={image}
-                            alt={item.coverImage?.alt || item.name}
+                            alt={getCleanImageAlt(item.coverImage?.alt, `${item.name} in ${item.location?.name || "Nashik"}`)}
                             loading="lazy"
                             className="saas-card-img"
                           />
@@ -582,7 +583,7 @@ export default function BusinessDirectory() {
                           <div className="saas-card-logo-badge">
                             <img
                               src={item.logo.url}
-                              alt={item.logo.alt || `${item.name} logo`}
+                              alt={getCleanImageAlt(item.logo.alt, `${item.name} logo`)}
                               className="saas-card-logo-center"
                             />
                           </div>

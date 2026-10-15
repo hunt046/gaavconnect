@@ -51,18 +51,31 @@ export function isGoogleMapsUrl(url) {
   );
 }
 
+export function getCleanImageAlt(alt, fallback) {
+  if (
+    !alt ||
+    typeof alt !== "string" ||
+    /^whatsapp[\s_-]?image|^img[\s_-]?\d|^\d+[\s_-]\d+|^screenshot|^untitled|^image[\s_-]?\d|^post$|^logo$|^footwear-cropped$/i.test(alt.trim())
+  ) {
+    return fallback;
+  }
+  return alt.trim();
+}
+
 export default function BusinessDetailView({ item, title, description, relatedBusinesses = [] }) {
   const [lightboxIndex, setLightboxIndex] = useState(null);
   const [copiedAddress, setCopiedAddress] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
   const [copiedCardText, setCopiedCardText] = useState(false);
 
+  const locationLabel = item?.location?.name || "Nashik";
+
   // Consolidate all photos: cover image + gallery images
   // Separate Cover Photo and Gallery Photos
   const coverPhoto = item?.coverImage?.url
     ? {
         url: item.coverImage.url,
-        alt: item.coverImage.alt || `${title} cover photo`,
+        alt: getCleanImageAlt(item.coverImage.alt, `${title} - Storefront & Premises in ${locationLabel}, Nashik`),
         isCover: true,
       }
     : null;
@@ -73,7 +86,7 @@ export default function BusinessDetailView({ item, title, description, relatedBu
       if (img?.url && (!item.coverImage?.url || img.url !== item.coverImage.url)) {
         galleryPhotos.push({
           url: img.url,
-          alt: img.alt || `${title} photo ${idx + 1}`,
+          alt: getCleanImageAlt(img.alt, `${title} - Business Photo ${idx + 1} in ${locationLabel}`),
           isCover: false,
           galleryIndex: idx,
         });
@@ -89,7 +102,7 @@ export default function BusinessDetailView({ item, title, description, relatedBu
   const logoPhoto = item?.logo?.url
     ? {
         url: item.logo.url,
-        alt: item.logo.alt || `${title} official brand logo`,
+        alt: getCleanImageAlt(item.logo.alt, `${title} - Official Verified Logo`),
         isLogo: true,
       }
     : null;
@@ -255,7 +268,7 @@ export default function BusinessDetailView({ item, title, description, relatedBu
               >
                 <img
                   src={item.logo.url}
-                  alt={item.logo.alt || `${title} logo`}
+                  alt={getCleanImageAlt(item.logo.alt, `${title} - Official Verified Logo`)}
                   className="biz-brand-logo-img"
                   loading="eager"
                 />
