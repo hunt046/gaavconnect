@@ -11,9 +11,9 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   const settings = await getGlobalSeoSettings();
   const siteUrl = settings.siteUrl || "https://www.gaavconnect.in";
-  const title = "Explore Towns, Villages & Cities in Nashik District (Ghoti, Igatpuri) | GaavConnect";
+  const title = "Explore Towns, Cities & Commercial Hubs in Maharashtra | GaavConnect (गाव कनेक्ट)";
   const description =
-    "Discover verified businesses, highway dhabas, farmstays, clinics, and services across Ghoti, Igatpuri, Trimbakeshwar, Sinnar, and Nashik City on GaavConnect.";
+    "Discover verified local businesses, highway dhabas, farmstays, manufacturers, and services across Ghoti, Igatpuri, Nashik, Pune, Mumbai, Thane, Shirdi, Sinnar, and Maharashtra on GaavConnect.";
   const canonical = `${siteUrl}/locations`;
   const logoUrl = `${siteUrl}/gaavconnect-logo.svg`;
 
@@ -21,12 +21,16 @@ export async function generateMetadata() {
     title: { absolute: title },
     description,
     keywords: [
-      "locations in Nashik",
+      "locations in Maharashtra",
+      "Nashik district directory",
       "Igatpuri directory",
       "Ghoti local area",
-      "Trimbakeshwar shops",
-      "Sinnar businesses",
-      "Nashik district towns",
+      "Pune business directory",
+      "Mumbai wholesale trade",
+      "Thane highway corridor",
+      "Shirdi hotels and stays",
+      "Sinnar MIDC businesses",
+      "गाव कनेक्ट शहरे",
       "GaavConnect locations",
     ],
     alternates: { canonical },
@@ -86,8 +90,8 @@ export default async function LocationsPage() {
       {
         "@type": "CollectionPage",
         "@id": `${siteUrl}/locations#page`,
-        name: "Towns, Villages & Cities in Nashik District",
-        description: "Explore all towns and locations across Nashik, Ghoti, and Igatpuri.",
+        name: "Towns, Cities & Commercial Hubs in Maharashtra",
+        description: "Explore verified local businesses, trade hubs, and services across Ghoti, Igatpuri, Nashik, Pune, Mumbai, Thane, Shirdi, and Maharashtra on GaavConnect (गाव कनेक्ट).",
         url: `${siteUrl}/locations`,
         isPartOf: { "@type": "WebSite", name: "GaavConnect", url: siteUrl },
         mainEntity: {
