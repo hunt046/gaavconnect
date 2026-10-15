@@ -12,6 +12,8 @@ import {
 test("optional URLs accept empty values and valid HTTP(S) URLs only", () => {
     assert.equal(optionalUrlSchema.safeParse("").success, true);
     assert.equal(optionalUrlSchema.safeParse("https://example.com/profile").success, true);
+    assert.equal(optionalUrlSchema.safeParse("https://maps.app.goo.gl/BqXu63sZxmBFRX2MA").success, true);
+    assert.equal(optionalUrlSchema.safeParse("https://www.google.com/maps/search/?api=1&query=Jai+Bhagwati+Water+Solution").success, true);
     assert.equal(optionalUrlSchema.safeParse("javascript:alert(1)").success, false);
 });
 

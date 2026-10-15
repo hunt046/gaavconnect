@@ -704,14 +704,27 @@ export default function BusinessForm({ business, onClose, onSaved }) {
 
                         <Section title="Contact information" description="These fields are optional unless your business requirements specify otherwise.">
                             {[
-                                ["phone", "Phone", "tel"],
-                                ["alternatePhone", "Alternate phone", "tel"],
-                                ["whatsapp", "WhatsApp number", "tel"],
-                                ["email", "Email address", "email"],
-                                ["website", "Website URL", "url"],
-                            ].map(([key, label, type]) => (
-                                <Field key={key} label={label}>
-                                    <input type={type} maxLength={key === "email" ? 254 : 2048} className={inputClass} value={form.contact[key] || ""} onChange={(event) => setNested("contact", key, event.target.value)} placeholder={type === "url" ? "https://example.com" : ""} />
+                                ["phone", "Phone", "tel", "", ""],
+                                ["alternatePhone", "Alternate phone", "tel", "", ""],
+                                ["whatsapp", "WhatsApp number", "tel", "", ""],
+                                ["email", "Email address", "email", "", ""],
+                                [
+                                    "website",
+                                    "Website URL / Google Maps Link",
+                                    "url",
+                                    "https://maps.app.goo.gl/... or https://example.com",
+                                    "Paste your Google Maps place link or official business website.",
+                                ],
+                            ].map(([key, label, type, customPlaceholder, hint]) => (
+                                <Field key={key} label={label} hint={hint || undefined}>
+                                    <input
+                                        type={type}
+                                        maxLength={key === "email" ? 254 : 2048}
+                                        className={inputClass}
+                                        value={form.contact[key] || ""}
+                                        onChange={(event) => setNested("contact", key, event.target.value)}
+                                        placeholder={customPlaceholder || (type === "url" ? "https://example.com" : "")}
+                                    />
                                 </Field>
                             ))}
 
