@@ -910,14 +910,14 @@ export default function PublicDetail({ kind, slug, initialItem = null, initialDa
                       Instagram ↗
                     </a>
                   )}
-                  {item.contact?.website && (
+                  {item.contact?.website && !isGoogleMapsUrl(item.contact.website) && (
                     <a
                       className="detail-secondary"
                       target="_blank"
                       rel="noreferrer"
                       href={item.contact.website}
                     >
-                      {isGoogleMapsUrl(item.contact.website) ? "Google Maps ↗" : "Website ↗"}
+                      Website ↗
                     </a>
                   )}
                 </div>
