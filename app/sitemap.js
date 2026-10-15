@@ -12,7 +12,11 @@ export default async function sitemap() {
     await connectDB();
     const [settings, businesses, categories, locations, contentItems, noIndexTemplates] = await Promise.all([
       SEOSettings.findOne({ key: "global" }).select("siteUrl sitemapEnabled robotsIndex").lean().exec(),
-      Business.find({ status: "published", "seo.noIndex": { $ne: true } }).select("slug updatedAt coverImage logo images").lean().exec(),
+      Business.find({ status: "published", "seo.noIndex": { $ne: true } })
+        .populate({ path: "category", select: "_id", match: { status: "active" } })
+        .populate({ path: "location", select: "_id", match: { status: "active" } })
+        .select("slug updatedAt coverImage logo images category location")
+        .lean().exec(),
       Category.find({ status: "active", "seo.noIndex": { $ne: true } }).select("slug updatedAt icon coverImage").lean().exec(),
       Location.find({ status: "active", "seo.noIndex": { $ne: true } }).select("slug updatedAt").lean().exec(),
       ContentItem.find({ status: "published", "seo.noIndex": { $ne: true } }).select("kind slug updatedAt coverImage").lean().exec(),
@@ -82,6 +86,7 @@ export default async function sitemap() {
 
     if (!noIndexTypes.has("business")) {
       for (const item of businesses) {
+        if (!item.category || !item.location) continue;
         const rawPhotos = [
           item.coverImage?.url,
           item.logo?.url,

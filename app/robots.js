@@ -26,12 +26,12 @@ export default async function robots() {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/admin/", "/api/"],
+        disallow: ["/admin", "/admin/", "/api", "/api/"],
       },
       {
         userAgent: "Googlebot",
         allow: "/",
-        disallow: ["/admin/", "/api/"],
+        disallow: ["/admin", "/admin/", "/api", "/api/"],
       },
       {
         userAgent: "Mediapartners-Google",
