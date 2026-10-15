@@ -210,11 +210,11 @@ export default function BusinessDetailView({ item, title, description, relatedBu
               <span className="pill-dot" />
               <span>{item.businessType ? item.businessType.replace(/_/g, " ").toUpperCase() : "LOCAL BUSINESS"}</span>
             </span>
-            <span className="biz-pill-badge biz-verified-badge">
+            <span className="biz-pill-badge biz-verified-badge" title={`${title} is verified on GaavConnect`}>
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <polyline points="20 6 9 17 4 12" />
               </svg>
-              <span>Verified Business</span>
+              <span>Verified on GaavConnect</span>
             </span>
             {item.isSponsored && (
               <span className="biz-pill-badge biz-sponsored-badge">
@@ -736,6 +736,71 @@ export default function BusinessDetailView({ item, title, description, relatedBu
               </div>
             </article>
           )}
+
+          {/* Frequently Asked Questions (SEO & Rich Results Q&A) */}
+          <article className="biz-card-box biz-faq-box">
+            <span className="biz-section-eyebrow">FREQUENTLY ASKED QUESTIONS</span>
+            <h3 className="biz-section-title">FAQs about {title}</h3>
+
+            <div className="biz-faq-list">
+              <details className="biz-faq-item" open>
+                <summary className="biz-faq-question">
+                  <span>How do I contact {title} in {item.location?.name || "Ghoti"}?</span>
+                  <span className="biz-faq-arrow" aria-hidden="true">▼</span>
+                </summary>
+                <div className="biz-faq-answer">
+                  <p>
+                    You can contact {title} directly by calling{" "}
+                    <strong>{item.contact?.phone || "the listed number"}</strong> or sending a message on WhatsApp. GaavConnect connects you directly to local business owners without any broker or middleman commissions.
+                  </p>
+                </div>
+              </details>
+
+              <details className="biz-faq-item">
+                <summary className="biz-faq-question">
+                  <span>Where is {title} located?</span>
+                  <span className="biz-faq-arrow" aria-hidden="true">▼</span>
+                </summary>
+                <div className="biz-faq-answer">
+                  <p>
+                    {title} is located at{" "}
+                    <strong>{formattedAddress || `${item.location?.name || "Ghoti"}, Nashik District, Maharashtra`}</strong>.
+                    You can click the <em>Get Directions</em> button above to open turn-by-turn navigation in Google Maps.
+                  </p>
+                </div>
+              </details>
+
+              <details className="biz-faq-item">
+                <summary className="biz-faq-question">
+                  <span>What products or services does {title} provide?</span>
+                  <span className="biz-faq-arrow" aria-hidden="true">▼</span>
+                </summary>
+                <div className="biz-faq-answer">
+                  <p>
+                    {title} specializes in{" "}
+                    <strong>
+                      {Array.isArray(item.services) && item.services.length > 0
+                        ? item.services.join(", ")
+                        : item.category?.name || "local products and services"}
+                    </strong>{" "}
+                    serving {item.location?.name || "Ghoti"}, Igatpuri taluka, and the Nashik rural region.
+                  </p>
+                </div>
+              </details>
+
+              <details className="biz-faq-item">
+                <summary className="biz-faq-question">
+                  <span>Is {title} verified on GaavConnect?</span>
+                  <span className="biz-faq-arrow" aria-hidden="true">▼</span>
+                </summary>
+                <div className="biz-faq-answer">
+                  <p>
+                    Yes, {title} is an officially listed and verified business on the GaavConnect local search directory (गाव कनेक्ट). All details including phone numbers, physical address, and photos are verified for authenticity.
+                  </p>
+                </div>
+              </details>
+            </div>
+          </article>
         </div>
 
         {/* Right Sticky Sidebar: Quick Actions & Contact */}

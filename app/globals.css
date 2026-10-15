@@ -12437,6 +12437,76 @@ button {
 }
 
 /* ==========================================================================
+   BUSINESS FAQ ACCORDION (SEO & RICH RESULTS)
+   ========================================================================== */
+
+.biz-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.biz-faq-item {
+  border: 1px solid #e3eae0;
+  border-radius: 12px;
+  background: #fbfdfa;
+  overflow: hidden;
+  transition: all 0.2s ease;
+}
+
+.biz-faq-item[open] {
+  border-color: #2e7d32;
+  background: #ffffff;
+  box-shadow: 0 3px 12px rgba(46, 125, 50, 0.06);
+}
+
+.biz-faq-question {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #173426;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.biz-faq-question::-webkit-details-marker {
+  display: none;
+}
+
+.biz-faq-arrow {
+  font-size: 11px;
+  color: #667e6c;
+  transition: transform 0.2s ease;
+}
+
+.biz-faq-item[open] .biz-faq-arrow {
+  transform: rotate(180deg);
+  color: #2e7d32;
+}
+
+.biz-faq-answer {
+  padding: 0 20px 18px 20px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #4b5d4f;
+  border-top: 1px solid #f0f4ee;
+  padding-top: 14px;
+}
+
+.biz-faq-answer p {
+  margin: 0;
+}
+
+.biz-faq-answer strong {
+  color: #173426;
+}
+
+/* ==========================================================================
    STICKY RIGHT SIDEBAR & QUICK CONTACT CARD
    ========================================================================== */
 
