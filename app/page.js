@@ -161,7 +161,6 @@ export default async function Home() {
           url: `${siteUrl}/about`,
         },
         sameAs: [
-          "https://instagram.com/gaavconnect.in?vrfl=eHM3azVteWFoNml3",
           "https://www.instagram.com/gaavconnect.in/",
         ],
         contactPoint: {

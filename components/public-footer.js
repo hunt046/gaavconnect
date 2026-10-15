@@ -95,7 +95,7 @@ export default function PublicFooter({ className = "" }) {
               </a>
 
               <a
-                href="https://instagram.com/gaavconnect.in?vrfl=eHM3azVteWFoNml3"
+                href="https://www.instagram.com/gaavconnect.in/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="saas-btn-instagram group"
@@ -154,7 +154,7 @@ export default function PublicFooter({ className = "" }) {
             {/* Social Icons Bar */}
             <div className="saas-footer-social-row">
               <a
-                href="https://instagram.com/gaavconnect.in?vrfl=eHM3azVteWFoNml3"
+                href="https://www.instagram.com/gaavconnect.in/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="saas-social-icon-btn saas-social-insta"

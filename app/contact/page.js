@@ -62,7 +62,7 @@ export default function ContactPage() {
             title: "Follow Us on Instagram @gaavconnect.in",
             body: "Check out our official Instagram account for featured businesses, local discovery reels, and tourist updates across Nashik and Igatpuri.",
             link: {
-              href: "https://instagram.com/gaavconnect.in?vrfl=eHM3azVteWFoNml3",
+              href: "https://www.instagram.com/gaavconnect.in/",
               label: "📸 Follow @gaavconnect.in on Instagram ↗",
             },
           },

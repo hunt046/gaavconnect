@@ -157,7 +157,6 @@ export default async function AboutPage() {
             url: "https://www.gaavconnect.in",
           },
           sameAs: [
-            "https://instagram.com/gaavconnect.in?vrfl=eHM3azVteWFoNml3",
             "https://www.instagram.com/gaavconnect.in/",
           ],
         },
@@ -224,7 +223,7 @@ export default async function AboutPage() {
                 </a>
 
                 <a
-                  href="https://instagram.com/gaavconnect.in?vrfl=eHM3azVteWFoNml3"
+                  href="https://www.instagram.com/gaavconnect.in/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="about-btn-secondary"
@@ -309,7 +308,7 @@ export default async function AboutPage() {
                       <span>Call: +91 9373545169</span>
                     </a>
                     <a
-                      href="https://instagram.com/gaavconnect.in?vrfl=eHM3azVteWFoNml3"
+                      href="https://www.instagram.com/gaavconnect.in/"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="about-founder-link about-link-insta"
@@ -560,7 +559,7 @@ export default async function AboutPage() {
                 </div>
                 <div className="about-insta-cta-wrap">
                   <a
-                    href="https://instagram.com/gaavconnect.in?vrfl=eHM3azVteWFoNml3"
+                    href="https://www.instagram.com/gaavconnect.in/"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="about-insta-btn group"

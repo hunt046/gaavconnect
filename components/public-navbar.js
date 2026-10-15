@@ -320,7 +320,7 @@ export default function PublicNavbar({ activePath = "" }) {
                   <Phone className="w-3.5 h-3.5 inline mr-1 text-slate-700" /> Call
                 </a>
                 <a
-                  href="https://instagram.com/gaavconnect.in?vrfl=eHM3azVteWFoNml3"
+                  href="https://www.instagram.com/gaavconnect.in/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mobile-founder-insta"

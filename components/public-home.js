@@ -1183,7 +1183,7 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
           </div>
           <div className="home-instagram-right">
             <a
-              href="https://instagram.com/gaavconnect.in?vrfl=eHM3azVteWFoNml3"
+              href="https://www.instagram.com/gaavconnect.in/"
               target="_blank"
               rel="noopener noreferrer"
               className="home-instagram-follow-btn"
