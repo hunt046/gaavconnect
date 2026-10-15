@@ -3,6 +3,8 @@ import { z } from "zod";
 import { connectDB } from "@/lib/db";
 import AnalyticsEvent from "@/models/AnalyticsEvent";
 import Business from "@/models/Business";
+import ContentItem from "@/models/ContentItem";
+import Location from "@/models/Location";
 import { getClientIp, hashRateLimitKey } from "@/lib/auth/rate-limit-utils";
 import RateLimitEntry from "@/models/RateLimitEntry";
 import {
@@ -252,6 +254,8 @@ export async function POST(request) {
             metadata: safeMetadata,
         });
 
+        const asyncUpdates = [];
+
         // Atomically increment platform lifetime metrics for social proof and trust
         if (
             [
@@ -265,9 +269,9 @@ export async function POST(request) {
                 "event_view",
             ].includes(data.eventType)
         ) {
-            incrementPlatformMetric("view", 1).catch(() => {});
+            asyncUpdates.push(incrementPlatformMetric("view", 1).catch(() => {}));
         } else if (data.eventType === "search") {
-            incrementPlatformMetric("search", 1).catch(() => {});
+            asyncUpdates.push(incrementPlatformMetric("search", 1).catch(() => {}));
         } else if (
             [
                 "phone_click",
@@ -277,7 +281,7 @@ export async function POST(request) {
                 "cta_click",
             ].includes(data.eventType)
         ) {
-            incrementPlatformMetric("inquiry", 1).catch(() => {});
+            asyncUpdates.push(incrementPlatformMetric("inquiry", 1).catch(() => {}));
         }
 
         // Atomically increment business-level lifetime views & direct customer inquiries
@@ -292,10 +296,12 @@ export async function POST(request) {
                 data.eventType === "business_view" ||
                 (data.eventType === "page_view" && pageType === "business")
             ) {
-                Business.updateOne(
-                    { slug: targetBizSlug },
-                    { $inc: { "metrics.lifetimeViews": 1 } }
-                ).catch(() => {});
+                asyncUpdates.push(
+                    Business.updateOne(
+                        { slug: targetBizSlug },
+                        { $inc: { "metrics.lifetimeViews": 1 } }
+                    ).catch(() => {})
+                );
             } else if (
                 [
                     "phone_click",
@@ -305,11 +311,62 @@ export async function POST(request) {
                     "cta_click",
                 ].includes(data.eventType)
             ) {
-                Business.updateOne(
-                    { slug: targetBizSlug },
-                    { $inc: { "metrics.lifetimeInquiries": 1 } }
-                ).catch(() => {});
+                asyncUpdates.push(
+                    Business.updateOne(
+                        { slug: targetBizSlug },
+                        { $inc: { "metrics.lifetimeInquiries": 1 } }
+                    ).catch(() => {})
+                );
             }
+        }
+
+        // Atomically increment ContentItem lifetime views (Places, Guides, Events)
+        if (
+            ["place", "guide", "event"].includes(pageType) ||
+            ["place_view", "guide_view", "event_view"].includes(data.eventType)
+        ) {
+            let contentSlug = (data.entitySlug || "").trim();
+            if (!contentSlug) {
+                if (sanitizedPath.startsWith("/places/")) contentSlug = sanitizedPath.split("/")[2] || "";
+                else if (sanitizedPath.startsWith("/guides/")) contentSlug = sanitizedPath.split("/")[2] || "";
+                else if (sanitizedPath.startsWith("/events/")) contentSlug = sanitizedPath.split("/")[2] || "";
+            }
+            contentSlug = contentSlug.split(/[?#]/)[0].trim();
+            if (contentSlug) {
+                const kind =
+                    pageType === "place" || data.eventType === "place_view"
+                        ? "place"
+                        : pageType === "guide" || data.eventType === "guide_view"
+                        ? "guide"
+                        : "event";
+                asyncUpdates.push(
+                    ContentItem.updateOne(
+                        { kind, slug: contentSlug },
+                        { $inc: { "metrics.lifetimeViews": 1 } }
+                    ).catch(() => {})
+                );
+            }
+        }
+
+        // Atomically increment Location lifetime views
+        if (pageType === "location" || data.eventType === "location_view") {
+            let locSlug = (data.entitySlug || "").trim();
+            if (!locSlug && sanitizedPath.startsWith("/locations/")) {
+                locSlug = sanitizedPath.split("/")[2] || "";
+            }
+            locSlug = locSlug.split(/[?#]/)[0].trim();
+            if (locSlug) {
+                asyncUpdates.push(
+                    Location.updateOne(
+                        { slug: locSlug },
+                        { $inc: { "metrics.lifetimeViews": 1 } }
+                    ).catch(() => {})
+                );
+            }
+        }
+
+        if (asyncUpdates.length > 0) {
+            await Promise.allSettled(asyncUpdates);
         }
 
         return new NextResponse(null, {

@@ -177,6 +177,20 @@ const locationSchema = new Schema(
             default: 0,
         },
 
+        metrics: {
+            lifetimeViews: {
+                type: Number,
+                default: 0,
+                min: 0,
+                index: true,
+            },
+            baselineViewsOffset: {
+                type: Number,
+                default: 0,
+                min: 0,
+            },
+        },
+
         createdBy: {
             type: Schema.Types.ObjectId,
             ref: "User",

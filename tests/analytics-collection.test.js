@@ -93,3 +93,12 @@ test("Visitor hashes are irreversible HMAC digests with scope isolation", () => 
     assert.equal(hash1.length, 64);
     assert.equal(hash1.includes("192.168.1.1"), false);
 });
+
+test("Content page type routing identifies places, locations and guides consistently", () => {
+    assert.equal(inferPageType("/places/bhavali-dam"), "place");
+    assert.equal(inferPageType("/places/kalsubai-peak?utm_source=google"), "place");
+    assert.equal(inferPageType("/locations/ghoti"), "location");
+    assert.equal(inferPageType("/locations/igatpuri?filter=hotels"), "location");
+    assert.equal(inferPageType("/guides/mumbai-nashik-highway-food-trail"), "guide");
+});
+

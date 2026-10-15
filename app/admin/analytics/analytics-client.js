@@ -295,6 +295,12 @@ export default function AnalyticsClient({ user }) {
     const [techInsights, setTechInsights] = useState(null);
     const [gscStatus, setGscStatus] = useState(null);
 
+    // Content Performance & AdSense Intelligence (Places, Locations, Guides)
+    const [contentPerformance, setContentPerformance] = useState(null);
+    const [contentSubTab, setContentSubTab] = useState("all"); // 'all' | 'places' | 'locations' | 'guides'
+    const [contentSearchQuery, setContentSearchQuery] = useState("");
+    const [contentSortBy, setContentSortBy] = useState("views"); // 'views' | 'lifetime' | 'duration' | 'title'
+
     // Platform Lifetime Social Proof Metrics
     const [platformMetrics, setPlatformMetrics] = useState(null);
     const [savingMetrics, setSavingMetrics] = useState(false);
@@ -378,7 +384,7 @@ export default function AnalyticsClient({ user }) {
                 )}`;
             }
 
-            const [ovRes, trRes, tpRes, rtRes, biRes, srcRes, gscRes] = await Promise.all([
+            const [ovRes, trRes, tpRes, rtRes, biRes, srcRes, gscRes, cpRes] = await Promise.all([
                 fetch(`/api/admin/analytics/overview?${queryParams}`),
                 fetch(`/api/admin/analytics/trends?${queryParams}`),
                 fetch(`/api/admin/analytics/top-pages?${queryParams}&pageType=${pageTypeFilter}`),
@@ -386,9 +392,10 @@ export default function AnalyticsClient({ user }) {
                 fetch(`/api/admin/analytics/business-discovery?${queryParams}`),
                 fetch(`/api/admin/analytics/sources?${queryParams}`),
                 fetch(`/api/admin/analytics/search-console`),
+                fetch(`/api/admin/analytics/content-performance?${queryParams}`),
             ]);
 
-            const [ovData, trData, tpData, rtData, biData, srcData, gscData] = await Promise.all([
+            const [ovData, trData, tpData, rtData, biData, srcData, gscData, cpData] = await Promise.all([
                 ovRes.json(),
                 trRes.json(),
                 tpRes.json(),
@@ -396,6 +403,7 @@ export default function AnalyticsClient({ user }) {
                 biRes.json(),
                 srcRes.json(),
                 gscRes.json(),
+                cpRes.json(),
             ]);
 
             if (!ovRes.ok) throw new Error(ovData.message || "Failed to load overview");
@@ -408,6 +416,7 @@ export default function AnalyticsClient({ user }) {
             setBusinessInsights(biData);
             setTechInsights(srcData);
             setGscStatus(gscData);
+            setContentPerformance(cpData);
             setLastRefreshed(new Date().toISOString());
         } catch (err) {
             setError(err.message || "Could not retrieve analytics data.");
@@ -459,6 +468,47 @@ export default function AnalyticsClient({ user }) {
             setSavingMetrics(false);
         }
     };
+
+    const filteredContent = useMemo(() => {
+        if (!contentPerformance) return [];
+        let items = [];
+        if (contentSubTab === "places") items = contentPerformance.places || [];
+        else if (contentSubTab === "locations") items = contentPerformance.locations || [];
+        else if (contentSubTab === "guides") items = contentPerformance.guides || [];
+        else {
+            items = [
+                ...(contentPerformance.places || []),
+                ...(contentPerformance.locations || []),
+                ...(contentPerformance.guides || []),
+            ];
+        }
+
+        if (contentSearchQuery.trim()) {
+            const q = contentSearchQuery.toLowerCase().trim();
+            items = items.filter(
+                (item) =>
+                    item.title?.toLowerCase().includes(q) ||
+                    item.slug?.toLowerCase().includes(q) ||
+                    item.locationName?.toLowerCase().includes(q)
+            );
+        }
+
+        const sorted = [...items];
+        if (contentSortBy === "lifetime") {
+            sorted.sort((a, b) => (b.lifetimeViews || 0) - (a.lifetimeViews || 0));
+        } else if (contentSortBy === "duration") {
+            sorted.sort((a, b) => (b.avgDuration || 0) - (a.avgDuration || 0));
+        } else if (contentSortBy === "title") {
+            sorted.sort((a, b) => (a.title || "").localeCompare(b.title || ""));
+        } else {
+            sorted.sort(
+                (a, b) =>
+                    (b.views || 0) - (a.views || 0) || (b.lifetimeViews || 0) - (a.lifetimeViews || 0)
+            );
+        }
+
+        return sorted;
+    }, [contentPerformance, contentSubTab, contentSearchQuery, contentSortBy]);
 
     const handleSyncMetrics = async () => {
         setSavingMetrics(true);
@@ -559,7 +609,11 @@ export default function AnalyticsClient({ user }) {
                         </button>
                         <a
                             href={`/api/admin/analytics/export?type=${
-                                activeTab === "business" ? "businesses" : "pages"
+                                activeTab === "business"
+                                    ? "businesses"
+                                    : activeTab === "content"
+                                    ? "content"
+                                    : "pages"
                             }&range=${range}`}
                             download
                             className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-slate-800"
@@ -729,6 +783,20 @@ export default function AnalyticsClient({ user }) {
                 </button>
                 <button
                     type="button"
+                    onClick={() => setActiveTab("content")}
+                    className={`flex items-center gap-2 border-b-2 px-5 py-3 text-xs font-bold transition ${
+                        activeTab === "content"
+                            ? "border-blue-600 text-blue-700"
+                            : "border-transparent text-slate-500 hover:text-slate-800"
+                    }`}
+                >
+                    <span>🏞️ Places, Locations &amp; Guides</span>
+                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                        AdSense Engine
+                    </span>
+                </button>
+                <button
+                    type="button"
                     onClick={() => setActiveTab("business")}
                     className={`border-b-2 px-5 py-3 text-xs font-bold transition ${
                         activeTab === "business"
@@ -880,6 +948,543 @@ export default function AnalyticsClient({ user }) {
                                 </table>
                             </div>
                         )}
+                    </div>
+                </div>
+            )}
+
+            {/* TAB: CONTENT & ADSENSE INTELLIGENCE (PLACES, LOCATIONS, GUIDES) */}
+            {activeTab === "content" && (
+                <div className="space-y-8">
+                    {/* Header Banner */}
+                    <div className="rounded-2xl border border-amber-200/80 bg-gradient-to-r from-amber-50/70 via-orange-50/30 to-blue-50/40 p-6 shadow-sm">
+                        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                            <div className="space-y-1">
+                                <div className="inline-flex items-center gap-2 rounded-md bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-900">
+                                    <span>🎯 Google AdSense Revenue Engine</span>
+                                </div>
+                                <h2 className="text-lg font-bold text-slate-900">
+                                    Places, Locations &amp; Guides Audience Analytics
+                                </h2>
+                                <p className="max-w-3xl text-xs text-slate-600">
+                                    High-content editorial pages drive over 80% of organic Google visitors. Track real-time viewers, reading dwell times, scroll depths, and lifetime audience traffic across every tourist place, town directory, and seasonal travel guide.
+                                </p>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2.5">
+                                <a
+                                    href={`/api/admin/analytics/export?type=content&range=${range}`}
+                                    download
+                                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 hover:text-slate-900"
+                                >
+                                    <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            strokeWidth="2"
+                                            d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                                        />
+                                    </svg>
+                                    Export Content CSV
+                                </a>
+                                <button
+                                    type="button"
+                                    onClick={fetchData}
+                                    className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-slate-800"
+                                >
+                                    <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            strokeWidth="2"
+                                            d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                                        />
+                                    </svg>
+                                    Sync Data
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Top 4 KPI Cards */}
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        {/* Total Content Views */}
+                        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                            <span className="text-xs font-semibold text-slate-500">
+                                Total Content Pageviews
+                            </span>
+                            <div className="mt-2 flex items-baseline justify-between">
+                                <span className="text-2xl font-bold tracking-tight text-slate-900">
+                                    {formatNumber(contentPerformance?.summary?.totalContentViews || 0)}
+                                </span>
+                                <span className="rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700">
+                                    Ad Impressions
+                                </span>
+                            </div>
+                            <div className="mt-3 flex flex-wrap gap-1.5 border-t border-slate-100 pt-2.5 text-[11px] text-slate-600">
+                                <span className="rounded bg-slate-100 px-1.5 py-0.5 font-medium">
+                                    🏔️ {contentPerformance?.summary?.totalPlaceViews || 0} Places
+                                </span>
+                                <span className="rounded bg-slate-100 px-1.5 py-0.5 font-medium">
+                                    📍 {contentPerformance?.summary?.totalLocationViews || 0} Towns
+                                </span>
+                                <span className="rounded bg-slate-100 px-1.5 py-0.5 font-medium">
+                                    📖 {contentPerformance?.summary?.totalGuideViews || 0} Guides
+                                </span>
+                            </div>
+                        </div>
+
+                        {/* Unique Content Readers */}
+                        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                            <span className="text-xs font-semibold text-slate-500">
+                                Unique Readers / Viewers
+                            </span>
+                            <div className="mt-2 flex items-baseline justify-between">
+                                <span className="text-2xl font-bold tracking-tight text-slate-900">
+                                    {formatNumber(contentPerformance?.summary?.totalUniqueVisitors || 0)}
+                                </span>
+                                <span className="rounded-md bg-purple-50 px-2 py-0.5 text-[11px] font-semibold text-purple-700">
+                                    Audience Reach
+                                </span>
+                            </div>
+                            <p className="mt-3 border-t border-slate-100 pt-2.5 text-[11px] text-slate-500">
+                                Distinct individual readers consuming places, towns &amp; guides
+                            </p>
+                        </div>
+
+                        {/* Avg Reading Time */}
+                        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                            <span className="text-xs font-semibold text-slate-500">
+                                Avg Reading / Dwell Time
+                            </span>
+                            <div className="mt-2 flex items-baseline justify-between">
+                                <span className="text-2xl font-bold tracking-tight text-slate-900">
+                                    {formatDuration(contentPerformance?.summary?.overallAvgReadingTime || 0)}
+                                </span>
+                                <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                                    High Ad Viewability
+                                </span>
+                            </div>
+                            <p className="mt-3 border-t border-slate-100 pt-2.5 text-[11px] text-slate-500">
+                                Higher dwell time increases Google Active View % and CPM ad bids
+                            </p>
+                        </div>
+
+                        {/* Live Realtime Content Viewers */}
+                        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                            <div className="flex items-center justify-between">
+                                <span className="text-xs font-semibold text-slate-500">
+                                    Live Content Viewers
+                                </span>
+                                <span className="relative flex h-2.5 w-2.5">
+                                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+                                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+                                </span>
+                            </div>
+                            <div className="mt-2 flex items-baseline justify-between">
+                                <span className="text-2xl font-bold tracking-tight text-slate-900">
+                                    {contentPerformance?.summary?.activeRealtimeVisitors || 0} Active
+                                </span>
+                                <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                                    Last 15 Mins
+                                </span>
+                            </div>
+                            <p className="mt-3 border-t border-slate-100 pt-2.5 text-[11px] text-slate-500">
+                                Readers actively browsing travel places &amp; directories right now
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* Content Traffic Acquisition & AdSense Playbook */}
+                    <div className="grid gap-6 lg:grid-cols-2">
+                        {/* Traffic Sources */}
+                        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                            <h3 className="text-sm font-bold text-slate-900">
+                                Content Traffic Acquisition Channels
+                            </h3>
+                            <p className="mt-1 text-xs text-slate-500">
+                                Google AdSense favors high-intent organic search visitors from tourists and locals.
+                            </p>
+                            <div className="mt-5 space-y-3.5">
+                                <div>
+                                    <div className="flex justify-between text-xs font-semibold">
+                                        <span className="flex items-center gap-1.5 text-emerald-800">
+                                            <span className="h-2 w-2 rounded-full bg-emerald-500"></span>
+                                            Google Organic Search
+                                        </span>
+                                        <span className="text-slate-900">
+                                            {contentPerformance?.summary?.trafficSources?.search ?? 0}%
+                                        </span>
+                                    </div>
+                                    <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                                        <div
+                                            className="h-full bg-emerald-500 transition-all duration-500"
+                                            style={{
+                                                width: `${contentPerformance?.summary?.trafficSources?.search ?? 0}%`,
+                                            }}
+                                        ></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div className="flex justify-between text-xs font-semibold">
+                                        <span className="flex items-center gap-1.5 text-blue-800">
+                                            <span className="h-2 w-2 rounded-full bg-blue-500"></span>
+                                            Direct (Bookmarks &amp; Returning)
+                                        </span>
+                                        <span className="text-slate-900">
+                                            {contentPerformance?.summary?.trafficSources?.direct ?? 0}%
+                                        </span>
+                                    </div>
+                                    <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                                        <div
+                                            className="h-full bg-blue-500 transition-all duration-500"
+                                            style={{
+                                                width: `${contentPerformance?.summary?.trafficSources?.direct ?? 0}%`,
+                                            }}
+                                        ></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div className="flex justify-between text-xs font-semibold">
+                                        <span className="flex items-center gap-1.5 text-purple-800">
+                                            <span className="h-2 w-2 rounded-full bg-purple-500"></span>
+                                            Social &amp; WhatsApp Shares
+                                        </span>
+                                        <span className="text-slate-900">
+                                            {contentPerformance?.summary?.trafficSources?.social ?? 0}%
+                                        </span>
+                                    </div>
+                                    <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                                        <div
+                                            className="h-full bg-purple-500 transition-all duration-500"
+                                            style={{
+                                                width: `${contentPerformance?.summary?.trafficSources?.social ?? 0}%`,
+                                            }}
+                                        ></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div className="flex justify-between text-xs font-semibold">
+                                        <span className="flex items-center gap-1.5 text-slate-700">
+                                            <span className="h-2 w-2 rounded-full bg-slate-400"></span>
+                                            Referrals &amp; Other
+                                        </span>
+                                        <span className="text-slate-900">
+                                            {contentPerformance?.summary?.trafficSources?.other ?? 0}%
+                                        </span>
+                                    </div>
+                                    <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                                        <div
+                                            className="h-full bg-slate-400 transition-all duration-500"
+                                            style={{
+                                                width: `${contentPerformance?.summary?.trafficSources?.other ?? 0}%`,
+                                            }}
+                                        ></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* AdSense Revenue Playbook */}
+                        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                            <h3 className="text-sm font-bold text-slate-900">
+                                AdSense Monetization &amp; Verification Rules
+                            </h3>
+                            <p className="mt-1 text-xs text-slate-500">
+                                Best practices to ensure maximum AdSense approval and ad viewability:
+                            </p>
+                            <div className="mt-4 space-y-2.5 text-xs">
+                                <div className="rounded-xl border border-emerald-100 bg-emerald-50/60 p-3">
+                                    <p className="font-semibold text-emerald-950">
+                                        ✅ High Word Count = Multiple In-Article Ad Units
+                                    </p>
+                                    <p className="mt-0.5 text-slate-600">
+                                        Your 800+ word guides (Bhavali Dam, Kalsubai Peak, Harihar Fort) can fit 3 auto-ads comfortably without cluttering reader experience.
+                                    </p>
+                                </div>
+                                <div className="rounded-xl border border-blue-100 bg-blue-50/60 p-3">
+                                    <p className="font-semibold text-blue-950">
+                                        ✅ Active View Ad Metric (&gt;50% Visibility)
+                                    </p>
+                                    <p className="mt-0.5 text-slate-600">
+                                        Google rewards pages where readers spend at least 45 seconds or reach 50%+ scroll depth with higher programmatic eCPM bids.
+                                    </p>
+                                </div>
+                                <div className="rounded-xl border border-amber-100 bg-amber-50/60 p-3">
+                                    <p className="font-semibold text-amber-950">
+                                        ✅ Winter Season Queries Surge
+                                    </p>
+                                    <p className="mt-0.5 text-slate-600">
+                                        November through February sees a 4x spike in Igatpuri/Nashik tourism searches, multiplying ad revenue automatically.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Content Items Ranked Directory Table */}
+                    <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+                        {/* Table Controls */}
+                        <div className="border-b border-slate-100 p-5">
+                            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                                {/* Sub Tabs */}
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                    <button
+                                        type="button"
+                                        onClick={() => setContentSubTab("all")}
+                                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                                            contentSubTab === "all"
+                                                ? "bg-slate-900 text-white"
+                                                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                                        }`}
+                                    >
+                                        All Content (
+                                        {(contentPerformance?.places?.length || 0) +
+                                            (contentPerformance?.locations?.length || 0) +
+                                            (contentPerformance?.guides?.length || 0)}
+                                        )
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setContentSubTab("places")}
+                                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                                            contentSubTab === "places"
+                                                ? "bg-slate-900 text-white"
+                                                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                                        }`}
+                                    >
+                                        🏔️ Places ({contentPerformance?.places?.length || 0})
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setContentSubTab("locations")}
+                                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                                            contentSubTab === "locations"
+                                                ? "bg-slate-900 text-white"
+                                                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                                        }`}
+                                    >
+                                        📍 Locations ({contentPerformance?.locations?.length || 0})
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setContentSubTab("guides")}
+                                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                                            contentSubTab === "guides"
+                                                ? "bg-slate-900 text-white"
+                                                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                                        }`}
+                                    >
+                                        📖 Guides ({contentPerformance?.guides?.length || 0})
+                                    </button>
+                                </div>
+
+                                {/* Search and Sort */}
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <div className="relative">
+                                        <svg
+                                            className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400"
+                                            fill="none"
+                                            viewBox="0 0 24 24"
+                                            stroke="currentColor"
+                                        >
+                                            <path
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                strokeWidth="2"
+                                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                                            />
+                                        </svg>
+                                        <input
+                                            type="text"
+                                            placeholder="Search place, town or slug..."
+                                            value={contentSearchQuery}
+                                            onChange={(e) => setContentSearchQuery(e.target.value)}
+                                            className="w-48 rounded-xl border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 sm:w-56"
+                                        />
+                                    </div>
+                                    <select
+                                        value={contentSortBy}
+                                        onChange={(e) => setContentSortBy(e.target.value)}
+                                        aria-label="Sort content by"
+                                        className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                    >
+                                        <option value="views">Sort: Period Views</option>
+                                        <option value="lifetime">Sort: Lifetime Views</option>
+                                        <option value="duration">Sort: Reading Time</option>
+                                        <option value="title">Sort: Alphabetical</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Table */}
+                        <div className="overflow-x-auto">
+                            <table className="min-w-full divide-y divide-slate-200">
+                                <thead className="bg-slate-50/75">
+                                    <tr>
+                                        <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                            #
+                                        </th>
+                                        <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                            Content Item
+                                        </th>
+                                        <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                            Type
+                                        </th>
+                                        <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                            Location / Area
+                                        </th>
+                                        <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                            Period Views
+                                        </th>
+                                        <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                            Unique Viewers
+                                        </th>
+                                        <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                            Lifetime Total Views
+                                        </th>
+                                        <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                            Avg Reading Time
+                                        </th>
+                                        <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                            Ad RPM Potential
+                                        </th>
+                                        <th className="px-4 py-3 text-right text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                            Live Page
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100 bg-white">
+                                    {filteredContent.length === 0 ? (
+                                        <tr>
+                                            <td colSpan="10" className="px-6 py-12 text-center">
+                                                <p className="text-sm font-semibold text-slate-700">
+                                                    No matching content found
+                                                </p>
+                                                <p className="mt-1 text-xs text-slate-400">
+                                                    Try adjusting your search query or sub-tab filter.
+                                                </p>
+                                            </td>
+                                        </tr>
+                                    ) : (
+                                        filteredContent.map((item, idx) => {
+                                            const totalViews =
+                                                contentPerformance?.summary?.totalContentViews || 1;
+                                            const percentShare = Math.min(
+                                                100,
+                                                Math.round(((item.views || 0) / totalViews) * 100)
+                                            );
+
+                                            return (
+                                                <tr
+                                                    key={`${item.kind}-${item.slug}`}
+                                                    className="transition hover:bg-slate-50/70"
+                                                >
+                                                    <td className="whitespace-nowrap px-4 py-3 text-xs font-semibold text-slate-400">
+                                                        {idx + 1}
+                                                    </td>
+                                                    <td className="px-4 py-3">
+                                                        <div className="flex flex-col">
+                                                            <a
+                                                                href={item.liveUrl}
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                                className="text-xs font-bold text-slate-900 hover:text-blue-600"
+                                                            >
+                                                                {item.title}
+                                                            </a>
+                                                            <span className="font-mono text-[11px] text-slate-400">
+                                                                /{item.kind === "place" ? "places" : item.kind === "guide" ? "guides" : "locations"}/{item.slug}
+                                                            </span>
+                                                        </div>
+                                                    </td>
+                                                    <td className="whitespace-nowrap px-4 py-3">
+                                                        <span
+                                                            className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-semibold ${
+                                                                item.kind === "place"
+                                                                    ? "bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/60"
+                                                                    : item.kind === "guide"
+                                                                    ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/60"
+                                                                    : "bg-sky-50 text-sky-700 ring-1 ring-sky-200/60"
+                                                            }`}
+                                                        >
+                                                            {item.kind === "place"
+                                                                ? "🏔️ Place"
+                                                                : item.kind === "guide"
+                                                                ? "📖 Guide"
+                                                                : "📍 Location"}
+                                                        </span>
+                                                    </td>
+                                                    <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-600">
+                                                        {item.locationName}
+                                                    </td>
+                                                    <td className="whitespace-nowrap px-4 py-3">
+                                                        <div className="flex flex-col">
+                                                            <span className="text-xs font-bold text-slate-900">
+                                                                {formatNumber(item.views || 0)}
+                                                            </span>
+                                                            <div className="mt-1 h-1.5 w-16 overflow-hidden rounded-full bg-slate-100">
+                                                                <div
+                                                                    className="h-full bg-blue-600"
+                                                                    style={{ width: `${Math.max(4, percentShare)}%` }}
+                                                                ></div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td className="whitespace-nowrap px-4 py-3 text-xs font-medium text-slate-700">
+                                                        {formatNumber(item.uniqueVisitors || 0)}
+                                                    </td>
+                                                    <td className="whitespace-nowrap px-4 py-3">
+                                                        <span className="inline-flex items-center rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-800">
+                                                            {formatNumber(item.lifetimeViews || 0)}
+                                                        </span>
+                                                    </td>
+                                                    <td className="whitespace-nowrap px-4 py-3 text-xs font-medium text-slate-700">
+                                                        {formatDuration(item.avgDuration || 0)}
+                                                    </td>
+                                                    <td className="whitespace-nowrap px-4 py-3">
+                                                        <span
+                                                            title={item.rpmPotential?.tip}
+                                                            className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold ${
+                                                                item.rpmPotential?.level === "high"
+                                                                    ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/60"
+                                                                    : item.rpmPotential?.level === "medium"
+                                                                    ? "bg-amber-50 text-amber-700 ring-1 ring-amber-200/60"
+                                                                    : "bg-slate-100 text-slate-600 ring-1 ring-slate-200/60"
+                                                            }`}
+                                                        >
+                                                            {item.rpmPotential?.badge || "⚪ Emerging"}
+                                                        </span>
+                                                    </td>
+                                                    <td className="whitespace-nowrap px-4 py-3 text-right">
+                                                        <a
+                                                            href={item.liveUrl}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 transition hover:border-slate-400 hover:text-slate-900"
+                                                        >
+                                                            <span>Open</span>
+                                                            <svg
+                                                                className="h-3 w-3"
+                                                                fill="none"
+                                                                viewBox="0 0 24 24"
+                                                                stroke="currentColor"
+                                                            >
+                                                                <path
+                                                                    strokeLinecap="round"
+                                                                    strokeLinejoin="round"
+                                                                    strokeWidth="2"
+                                                                    d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                                                                />
+                                                            </svg>
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             )}

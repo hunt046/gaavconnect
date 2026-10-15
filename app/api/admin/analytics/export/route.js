@@ -6,6 +6,7 @@ import {
     getTopPages,
     getTrafficTrends,
     getBusinessDiscoveryInsights,
+    getContentPerformanceMetrics,
     generateCsv,
 } from "@/lib/analytics/aggregate";
 
@@ -80,6 +81,40 @@ export async function GET(request) {
             const result = await getBusinessDiscoveryInsights(dateRange);
             const headers = ["Search Query", "Search Count", "Zero Result Count"];
             const rows = result.searches.map((s) => [s.query, s.count, s.zeroResultsCount]);
+            csvContent = generateCsv(headers, rows);
+        } else if (type === "content") {
+            const result = await getContentPerformanceMetrics(dateRange);
+            const headers = [
+                "Kind",
+                "Title",
+                "Slug",
+                "Area / Location",
+                "Status",
+                "Period Views",
+                "Unique Visitors",
+                "Lifetime Views",
+                "Avg Reading Time (sec)",
+                "Ad RPM Potential",
+                "Live URL",
+            ];
+            const allItems = [
+                ...result.places.map((p) => ({ ...p, kindLabel: "Place" })),
+                ...result.locations.map((l) => ({ ...l, kindLabel: "Location" })),
+                ...result.guides.map((g) => ({ ...g, kindLabel: "Guide" })),
+            ];
+            const rows = allItems.map((item) => [
+                item.kindLabel,
+                item.title,
+                item.slug,
+                item.locationName || "",
+                item.status || "",
+                item.views || 0,
+                item.uniqueVisitors || 0,
+                item.lifetimeViews || 0,
+                item.avgDuration || 0,
+                item.rpmPotential?.label || "Emerging",
+                `https://www.gaavconnect.in${item.liveUrl}`,
+            ]);
             csvContent = generateCsv(headers, rows);
         } else {
             return apiError("Invalid export type.", 400);

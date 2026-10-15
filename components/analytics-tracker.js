@@ -341,6 +341,12 @@ export default function AnalyticsTracker() {
                 let entitySlug = "";
                 if (pathname.startsWith("/businesses/")) {
                     entitySlug = pathname.split("/")[2] || "";
+                } else if (pathname.startsWith("/places/")) {
+                    entitySlug = pathname.split("/")[2] || "";
+                } else if (pathname.startsWith("/locations/")) {
+                    entitySlug = pathname.split("/")[2] || "";
+                } else if (pathname.startsWith("/guides/")) {
+                    entitySlug = pathname.split("/")[2] || "";
                 }
 
                 for (const milestone of MILESTONES) {
