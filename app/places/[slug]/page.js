@@ -9,19 +9,83 @@ import StructuredData from "@/components/structured-data";
 import PlaceShareButton from "@/components/place-share-button";
 import RichMarkdownRenderer from "@/components/rich-markdown-renderer";
 import { buildEntityMetadata, getEntityStructuredData } from "@/lib/seo/public-metadata";
+import { findLandmarkBySlug } from "@/lib/data/town-guides";
 
 export const dynamic = "force-dynamic";
 
 async function getPlace(slug) {
   try {
     await connectDB();
-    const place = await ContentItem.findOne({ slug, kind: "place", status: "published" })
-      .populate("location", "name slug type")
+    let place = await ContentItem.findOne({ slug, kind: "place", status: "published" })
+      .populate("location", "name slug type address coverImage")
       .lean();
+
+    if (!place) {
+      const landmark = findLandmarkBySlug(slug);
+      if (landmark) {
+        const Location = (await import("@/models/Location")).default;
+        const loc = await Location.findOne({ slug: landmark.townSlug, status: "active" })
+          .select("name slug type address coverImage")
+          .lean();
+
+        place = {
+          _id: "landmark-" + landmark.slug,
+          slug: landmark.slug,
+          title: landmark.title,
+          summary: landmark.desc,
+          kind: "place",
+          location: loc || {
+            name: landmark.townName,
+            slug: landmark.townSlug,
+            type: "city",
+            address: { state: "Maharashtra" },
+          },
+          coverImage: {
+            url: loc?.coverImage?.url || "https://images.unsplash.com/photo-1596176530529-78163a4f7af2?auto=format&fit=crop&w=1200&q=80",
+            alt: landmark.title,
+          },
+          body: `# ${landmark.title} — Visitor & Landmark Guide
+
+${landmark.desc}
+
+---
+
+## Quick Landmark Snapshot
+- **Location:** ${landmark.title}, ${landmark.taluka || landmark.townName}
+- **Region:** ${landmark.taluka || landmark.townName}
+- **Best Season to Visit:** October to March (Pleasant Autumn & Winter)
+- **Category:** ${landmark.tag}
+- **Verified Listing:** Curated Destination on GaavConnect
+
+---
+
+## Why Visit ${landmark.title}
+${landmark.desc} As one of the premier highlights of **${landmark.townName}**, this destination attracts local travelers, weekend road-trippers, and history enthusiasts across Maharashtra. 
+
+### Key Highlights:
+1. **Scenic & Cultural Significance:** Renowned for its unique setting, rich architecture, and authentic local surroundings.
+2. **Easy Connectivity:** Well connected by major state transport, regional bus lines, and national highway corridors.
+3. **Local Food & Commerce:** Surrounded by authentic Maharashtrian eateries, local bazaars, and trusted merchants listed on GaavConnect.
+
+---
+
+## Travel & Navigation Tips
+- **Transit:** Easily accessible via regional roads connecting ${landmark.townName} with surrounding districts.
+- **Local Services:** Discover verified local stores, automotive repair, food stalls, and family stays directly on GaavConnect.
+`,
+          seo: {
+            title: `${landmark.title} | ${landmark.townName} Landmark & Visitor Guide`,
+            description: landmark.desc,
+          },
+          status: "published",
+        };
+      }
+    }
+
     if (!place) return null;
 
     let nearbyBusinesses = [];
-    if (place.location?._id) {
+    if (place.location?._id && typeof place.location._id === "object") {
       nearbyBusinesses = await Business.find({
         status: "published",
         location: place.location._id,
@@ -120,7 +184,7 @@ export default async function PlaceDetailPage({ params }) {
                     href={`/locations/${place.location.slug}`}
                     className="inline-flex items-center gap-1.5 bg-white/95 backdrop-blur-md text-emerald-900 hover:bg-white px-3 sm:px-4 py-1.5 rounded-full text-xs font-bold shadow-md transition"
                   >
-                    <span className="text-emerald-600">⌖</span> {place.location.name} · Nashik
+                    <span className="text-emerald-600">⌖</span> {place.location.name} · {place.location?.address?.district || place.location?.address?.state || "Maharashtra"}
                   </Link>
                 )}
                 <span className="inline-flex items-center gap-1 bg-black/60 backdrop-blur-md text-amber-300 border border-amber-300/30 px-3 py-1.5 rounded-full text-xs font-semibold shadow-sm">
@@ -131,7 +195,7 @@ export default async function PlaceDetailPage({ params }) {
               {/* Bottom Hero Title & Badges */}
               <div className="absolute bottom-4 sm:bottom-8 left-4 sm:left-8 right-4 sm:right-8 z-10 text-white">
                 <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-emerald-300 mb-1.5 block drop-shadow">
-                  Destination in Nashik District
+                  Destination in {place.location?.address?.district ? `${place.location.address.district} District` : (place.location?.name || "Maharashtra")}
                 </span>
                 <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-white tracking-tight drop-shadow-md leading-tight">
                   {place.title}
