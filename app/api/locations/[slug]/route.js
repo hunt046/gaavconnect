@@ -166,7 +166,7 @@ export async function GET(request, { params }) {
             status: "active",
         })
             .select(
-                "name slug type parent address coordinates description coverImage seo marathiName tagline featuredOnAbout sortOrder createdAt updatedAt"
+                "name slug type parent address coordinates description coverImage seo marathiName tagline featuredOnAbout sortOrder createdAt updatedAt guide"
             )
             .lean()
             .exec();

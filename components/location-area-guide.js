@@ -15,8 +15,8 @@ import { TOWN_GUIDES, getTownGuide } from "@/lib/data/town-guides";
 
 export { TOWN_GUIDES, getTownGuide };
 
-export default function LocationAreaGuideCard({ slug, title }) {
-  const guide = getTownGuide(slug, title);
+export default function LocationAreaGuideCard({ slug, title, customGuide }) {
+  const guide = getTownGuide(slug, title, customGuide);
 
   return (
     <section className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-9 mb-12 space-y-8">

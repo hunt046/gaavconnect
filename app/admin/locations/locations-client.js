@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { TOWN_GUIDES } from "@/lib/data/town-guides";
 
 const PAGE_SIZE = 20;
 const LOCATION_TYPES = [
@@ -48,6 +49,13 @@ function blankForm() {
         },
         coordinates: { latitude: "", longitude: "" },
         description: "",
+        guide: {
+            transit: "",
+            bestSeason: "",
+            specialty: "",
+            overview: "",
+            faqs: [],
+        },
         coverImage: { url: "", publicId: "", alt: "" },
         seo: { title: "", description: "", noIndex: false },
         status: "active",
@@ -232,6 +240,15 @@ export default function LocationsClient() {
                 longitude: item.coordinates?.longitude ?? "",
             },
             description: item.description || "",
+            guide: {
+                transit: item.guide?.transit || "",
+                bestSeason: item.guide?.bestSeason || "",
+                specialty: item.guide?.specialty || "",
+                overview: item.guide?.overview || "",
+                faqs: Array.isArray(item.guide?.faqs)
+                    ? item.guide.faqs.map((f) => ({ q: f?.q || "", a: f?.a || "" }))
+                    : [],
+            },
             coverImage: {
                 url: item.coverImage?.url || "",
                 publicId: item.coverImage?.publicId || "",
@@ -278,6 +295,17 @@ export default function LocationsClient() {
             },
             coordinates: { latitude, longitude },
             description: form.description.trim(),
+            guide: {
+                transit: form.guide?.transit?.trim() || "",
+                bestSeason: form.guide?.bestSeason?.trim() || "",
+                specialty: form.guide?.specialty?.trim() || "",
+                overview: form.guide?.overview?.trim() || "",
+                faqs: Array.isArray(form.guide?.faqs)
+                    ? form.guide.faqs
+                        .map((f) => ({ q: f.q?.trim() || "", a: f.a?.trim() || "" }))
+                        .filter((f) => f.q || f.a)
+                    : [],
+            },
             coverImage: {
                 url: form.coverImage.url.trim(),
                 publicId: form.coverImage.publicId.trim(),
@@ -317,6 +345,61 @@ export default function LocationsClient() {
         } finally {
             setBusy(false);
         }
+    }
+
+    function handleAutoFillGuide() {
+        const slug = form.slug.trim().toLowerCase();
+        const defaultGuide = TOWN_GUIDES[slug];
+        if (!defaultGuide) {
+            setError(`No pre-written default guide found for slug "${slug}". You can type custom guide details directly.`);
+            return;
+        }
+        setForm((current) => ({
+            ...current,
+            guide: {
+                transit: defaultGuide.transit || "",
+                bestSeason: defaultGuide.bestSeason || "",
+                specialty: defaultGuide.specialty || "",
+                overview: defaultGuide.overview || "",
+                faqs: Array.isArray(defaultGuide.faqs)
+                    ? defaultGuide.faqs.map((f) => ({ q: f.q || "", a: f.a || "" }))
+                    : [],
+            },
+        }));
+        setNotice(`Loaded default town guide for ${defaultGuide.taluka || slug}. You can now customize it and save.`);
+    }
+
+    function addFaq() {
+        setForm((current) => ({
+            ...current,
+            guide: {
+                ...current.guide,
+                faqs: [...(current.guide?.faqs || []), { q: "", a: "" }],
+            },
+        }));
+    }
+
+    function updateFaq(index, field, value) {
+        setForm((current) => {
+            const faqs = [...(current.guide?.faqs || [])];
+            if (faqs[index]) {
+                faqs[index] = { ...faqs[index], [field]: value };
+            }
+            return {
+                ...current,
+                guide: { ...current.guide, faqs },
+            };
+        });
+    }
+
+    function removeFaq(index) {
+        setForm((current) => {
+            const faqs = (current.guide?.faqs || []).filter((_, idx) => idx !== index);
+            return {
+                ...current,
+                guide: { ...current.guide, faqs },
+            };
+        });
     }
 
     async function uploadCoverImage(selectedFile) {
@@ -554,6 +637,125 @@ export default function LocationsClient() {
                     <Field label="Description">
                         <textarea rows={3} maxLength={3000} value={form.description} onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} className={inputClass} />
                     </Field>
+
+                    {/* Town Area Guide & FAQs (Google AdSense & SEO Rich Snippets) */}
+                    <div className="md:col-span-2 rounded-2xl border border-emerald-200 bg-emerald-50/40 p-5 space-y-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-200/70 pb-3">
+                            <div>
+                                <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                                    <span>🧭 Town Area Guide &amp; FAQs</span>
+                                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                                        Google AdSense &amp; Rich Snippets
+                                    </span>
+                                </h3>
+                                <p className="text-xs text-slate-600 mt-0.5">
+                                    Curated editorial content displayed on the public location page to prevent Google AdSense thin-content rejection.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={handleAutoFillGuide}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-white border border-emerald-300 text-emerald-800 shadow-xs hover:bg-emerald-100/60 transition cursor-pointer"
+                            >
+                                <span>✨ Auto-Fill with Curated Defaults</span>
+                            </button>
+                        </div>
+
+                        <div className="grid gap-3 sm:grid-cols-2">
+                            <Field label="Transit & Corridors" hint="e.g. NH-160 Highway • Kasara Local Train • Samruddhi Mahamarg">
+                                <input
+                                    maxLength={300}
+                                    value={form.guide?.transit || ""}
+                                    onChange={(e) => setForm((curr) => ({ ...curr, guide: { ...curr.guide, transit: e.target.value } }))}
+                                    className={inputClass}
+                                    placeholder="NH-160 Highway • Central Railway..."
+                                />
+                            </Field>
+                            <Field label="Best Season & Climate" hint="e.g. October to March (Winter 14°C–24°C & Morning Mist)">
+                                <input
+                                    maxLength={300}
+                                    value={form.guide?.bestSeason || ""}
+                                    onChange={(e) => setForm((curr) => ({ ...curr, guide: { ...curr.guide, bestSeason: e.target.value } }))}
+                                    className={inputClass}
+                                    placeholder="October to March (15°C–28°C)..."
+                                />
+                            </Field>
+                        </div>
+
+                        <Field label="Trade Specialty & Local Produce" hint="e.g. Ghoti Indrayani Rice Mills, Weekly Tuesday Mandi, 24/7 Dhabas">
+                            <input
+                                maxLength={500}
+                                value={form.guide?.specialty || ""}
+                                onChange={(e) => setForm((curr) => ({ ...curr, guide: { ...curr.guide, specialty: e.target.value } }))}
+                                className={inputClass}
+                                placeholder="Specialty crops, manufacturing, wholesale markets..."
+                            />
+                        </Field>
+
+                        <Field label="Detailed Town Overview (Editorial Story)" hint="Rich overview of town history, geography, lifestyle, and commerce.">
+                            <textarea
+                                rows={4}
+                                maxLength={4000}
+                                value={form.guide?.overview || ""}
+                                onChange={(e) => setForm((curr) => ({ ...curr, guide: { ...curr.guide, overview: e.target.value } }))}
+                                className={inputClass}
+                                placeholder="Provide a rich 150-300 word description of this town's culture, trade, and significance..."
+                            />
+                        </Field>
+
+                        <div className="pt-2 border-t border-emerald-200/70 space-y-3">
+                            <div className="flex items-center justify-between">
+                                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                                    Frequently Asked Questions (Google FAQPage Schema)
+                                </h4>
+                                <button
+                                    type="button"
+                                    onClick={addFaq}
+                                    className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 hover:underline cursor-pointer"
+                                >
+                                    + Add Question &amp; Answer
+                                </button>
+                            </div>
+
+                            {(!form.guide?.faqs || form.guide.faqs.length === 0) ? (
+                                <p className="text-xs text-slate-500 italic">
+                                    No custom FAQs added yet. The site will automatically use the curated defaults from the town guide. Click &apos;+ Add Question &amp; Answer&apos; or &apos;Auto-Fill with Curated Defaults&apos; above.
+                                </p>
+                            ) : (
+                                <div className="space-y-3">
+                                    {form.guide.faqs.map((faq, index) => (
+                                        <div key={index} className="rounded-xl border border-slate-200 bg-white p-3 space-y-2 shadow-xs">
+                                            <div className="flex items-center justify-between">
+                                                <span className="text-[11px] font-bold text-slate-500">FAQ #{index + 1}</span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => removeFaq(index)}
+                                                    className="text-[11px] font-semibold text-red-600 hover:text-red-700 hover:underline cursor-pointer"
+                                                >
+                                                    Remove
+                                                </button>
+                                            </div>
+                                            <input
+                                                maxLength={300}
+                                                value={faq.q}
+                                                onChange={(e) => updateFaq(index, "q", e.target.value)}
+                                                placeholder="Question (e.g. What is this town famous for?)"
+                                                className={inputClass}
+                                            />
+                                            <textarea
+                                                rows={2}
+                                                maxLength={1500}
+                                                value={faq.a}
+                                                onChange={(e) => updateFaq(index, "a", e.target.value)}
+                                                placeholder="Answer (detailed explanation with local facts...)"
+                                                className={inputClass}
+                                            />
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    </div>
                     <div className="md:col-span-2 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
                         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                             <div>

@@ -107,6 +107,24 @@ const patchLocationSchema = z
         status: z.enum(["active", "inactive"]),
 
         sortOrder: z.number().int().min(0).max(100000),
+
+        guide: z
+            .object({
+                transit: z.string().trim().max(300),
+                bestSeason: z.string().trim().max(300),
+                specialty: z.string().trim().max(500),
+                overview: z.string().trim().max(4000),
+                faqs: z
+                    .array(
+                        z.object({
+                            q: z.string().trim().max(300),
+                            a: z.string().trim().max(1500),
+                        })
+                    )
+                    .max(20),
+            })
+            .partial()
+            .strict(),
     })
     .partial()
     .strict();
@@ -448,7 +466,7 @@ export async function PATCH(request, { params }) {
          */
         for (const [key, value] of Object.entries(updates)) {
             if (
-                ["address", "coordinates", "coverImage", "seo"].includes(key)
+                ["address", "coordinates", "coverImage", "seo", "guide"].includes(key)
             ) {
                 for (const [nestedKey, nestedValue] of Object.entries(value)) {
                     location.set(`${key}.${nestedKey}`, nestedValue);

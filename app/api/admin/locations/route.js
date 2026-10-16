@@ -101,6 +101,27 @@ const locationInputSchema = z
 
         status: z.enum(["active", "inactive"]).optional().default("active"),
         sortOrder: z.number().int().min(0).max(100000).optional().default(0),
+
+        guide: z
+            .object({
+                transit: z.string().trim().max(300).optional().default(""),
+                bestSeason: z.string().trim().max(300).optional().default(""),
+                specialty: z.string().trim().max(500).optional().default(""),
+                overview: z.string().trim().max(4000).optional().default(""),
+                faqs: z
+                    .array(
+                        z.object({
+                            q: z.string().trim().max(300).optional().default(""),
+                            a: z.string().trim().max(1500).optional().default(""),
+                        })
+                    )
+                    .max(20)
+                    .optional()
+                    .default([]),
+            })
+            .strict()
+            .optional()
+            .default({}),
     })
     .strict();
 

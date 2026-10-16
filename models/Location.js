@@ -177,6 +177,42 @@ const locationSchema = new Schema(
             default: 0,
         },
 
+        guide: {
+            transit: {
+                type: String,
+                trim: true,
+                maxlength: 300,
+                default: "",
+            },
+            bestSeason: {
+                type: String,
+                trim: true,
+                maxlength: 300,
+                default: "",
+            },
+            specialty: {
+                type: String,
+                trim: true,
+                maxlength: 500,
+                default: "",
+            },
+            overview: {
+                type: String,
+                trim: true,
+                maxlength: 4000,
+                default: "",
+            },
+            faqs: {
+                type: [
+                    {
+                        q: { type: String, trim: true, maxlength: 300, default: "" },
+                        a: { type: String, trim: true, maxlength: 1500, default: "" },
+                    },
+                ],
+                default: [],
+            },
+        },
+
         metrics: {
             lifetimeViews: {
                 type: Number,

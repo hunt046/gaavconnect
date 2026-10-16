@@ -1008,7 +1008,7 @@ export default function PublicDetail({ kind, slug, initialItem = null, initialDa
               {/* Regional Area Guide & Highlights (For Location Pages) */}
               {isLocation && (
                 <div style={{ maxWidth: "1280px", margin: "0 auto", padding: "0 1.25rem", width: "100%" }}>
-                  <LocationAreaGuideCard slug={slug} title={title} />
+                  <LocationAreaGuideCard slug={slug} title={title} customGuide={item?.guide} />
                 </div>
               )}
 
