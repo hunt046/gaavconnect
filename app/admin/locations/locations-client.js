@@ -88,7 +88,10 @@ function Field({ label, children, hint }) {
 async function readResponse(response) {
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.success) {
-        throw new Error(data.message || "The request could not be completed.");
+        const errorDetails = Array.isArray(data.errors) && data.errors.length > 0
+            ? data.errors.map((e) => `${e.field ? e.field + ": " : ""}${e.message}`).join(", ")
+            : "";
+        throw new Error(errorDetails ? `${data.message || "Request failed"}: ${errorDetails}` : (data.message || "The request could not be completed."));
     }
     return data;
 }
@@ -351,14 +354,14 @@ export default function LocationsClient() {
                     ? form.guide.landmarks
                         .filter((lm) => lm && lm.title?.trim())
                         .map((lm) => ({
-                            title: lm.title.trim(),
-                            slug: (lm.slug?.trim() || slugify(lm.title)),
-                            tag: lm.tag?.trim() || "",
-                            desc: lm.desc?.trim() || "",
+                            title: lm.title.trim().slice(0, 180),
+                            slug: (lm.slug?.trim() || slugify(lm.title)).slice(0, 200),
+                            tag: lm.tag?.trim().slice(0, 100) || "",
+                            desc: lm.desc?.trim().slice(0, 1000) || "",
                             image: {
                                 url: lm.image?.url?.trim() || "",
                                 publicId: lm.image?.publicId?.trim() || "",
-                                alt: lm.image?.alt?.trim() || lm.title.trim(),
+                                alt: (lm.image?.alt?.trim() || lm.title.trim()).slice(0, 200),
                             },
                         }))
                     : [],
@@ -366,11 +369,11 @@ export default function LocationsClient() {
             coverImage: {
                 url: form.coverImage.url.trim(),
                 publicId: form.coverImage.publicId.trim(),
-                alt: form.coverImage.alt.trim(),
+                alt: form.coverImage.alt.trim().slice(0, 200),
             },
             seo: {
-                title: form.seo.title.trim(),
-                description: form.seo.description.trim(),
+                title: form.seo.title.trim().slice(0, 140),
+                description: form.seo.description.trim().slice(0, 300),
                 noIndex: Boolean(form.seo.noIndex),
             },
             status: form.status,
@@ -1412,10 +1415,10 @@ export default function LocationsClient() {
                         </div>
                     </div>
                     <Field label="SEO title">
-                        <input maxLength={70} value={form.seo.title} onChange={(event) => setForm((current) => ({ ...current, seo: { ...current.seo, title: event.target.value } }))} className={inputClass} />
+                        <input maxLength={140} value={form.seo.title} onChange={(event) => setForm((current) => ({ ...current, seo: { ...current.seo, title: event.target.value } }))} className={inputClass} />
                     </Field>
                     <Field label="SEO description">
-                        <textarea rows={2} maxLength={170} value={form.seo.description} onChange={(event) => setForm((current) => ({ ...current, seo: { ...current.seo, description: event.target.value } }))} className={inputClass} />
+                        <textarea rows={2} maxLength={300} value={form.seo.description} onChange={(event) => setForm((current) => ({ ...current, seo: { ...current.seo, description: event.target.value } }))} className={inputClass} />
                     </Field>
                     <label className="flex items-center gap-2 self-end pb-3 text-sm text-slate-700">
                         <input type="checkbox" checked={form.seo.noIndex} onChange={(event) => setForm((current) => ({ ...current, seo: { ...current.seo, noIndex: event.target.checked } }))} />

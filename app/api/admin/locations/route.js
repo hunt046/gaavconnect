@@ -81,9 +81,9 @@ const locationInputSchema = z
 
         coverImage: z
             .object({
-                url: optionalUrlSchema.optional().default(""),
-                publicId: z.string().trim().max(300).optional().default(""),
-                alt: z.string().trim().max(200).optional().default(""),
+                url: optionalUrlSchema.nullable().optional().default(""),
+                publicId: z.string().trim().max(300).nullable().optional().default(""),
+                alt: z.string().trim().max(200).nullable().optional().default(""),
             })
             .strict()
             .optional()
@@ -91,8 +91,8 @@ const locationInputSchema = z
 
         seo: z
             .object({
-                title: z.string().trim().max(70).optional().default(""),
-                description: z.string().trim().max(170).optional().default(""),
+                title: z.string().trim().max(140).optional().default(""),
+                description: z.string().trim().max(300).optional().default(""),
                 noIndex: z.boolean().optional().default(false),
             })
             .strict()
@@ -127,9 +127,9 @@ const locationInputSchema = z
                             desc: z.string().trim().max(1000).optional().default(""),
                             image: z
                                 .object({
-                                    url: optionalUrlSchema.optional().default(""),
-                                    publicId: z.string().trim().max(300).optional().default(""),
-                                    alt: z.string().trim().max(200).optional().default(""),
+                                    url: optionalUrlSchema.nullable().optional().default(""),
+                                    publicId: z.string().trim().max(300).nullable().optional().default(""),
+                                    alt: z.string().trim().max(200).nullable().optional().default(""),
                                 })
                                 .strict()
                                 .optional()

@@ -88,17 +88,17 @@ const patchLocationSchema = z
 
         coverImage: z
             .object({
-                url: optionalUrlSchema,
-                publicId: z.string().trim().max(300),
-                alt: z.string().trim().max(200),
+                url: optionalUrlSchema.nullable().optional(),
+                publicId: z.string().trim().max(300).nullable().optional(),
+                alt: z.string().trim().max(200).nullable().optional(),
             })
             .partial()
             .strict(),
 
         seo: z
             .object({
-                title: z.string().trim().max(70),
-                description: z.string().trim().max(170),
+                title: z.string().trim().max(140),
+                description: z.string().trim().max(300),
                 noIndex: z.boolean(),
             })
             .partial()
@@ -131,9 +131,9 @@ const patchLocationSchema = z
                             desc: z.string().trim().max(1000),
                             image: z
                                 .object({
-                                    url: optionalUrlSchema,
-                                    publicId: z.string().trim().max(300),
-                                    alt: z.string().trim().max(200),
+                                    url: optionalUrlSchema.nullable().optional(),
+                                    publicId: z.string().trim().max(300).nullable().optional(),
+                                    alt: z.string().trim().max(200).nullable().optional(),
                                 })
                                 .partial()
                                 .strict(),

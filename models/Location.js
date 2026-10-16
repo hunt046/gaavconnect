@@ -147,13 +147,13 @@ const locationSchema = new Schema(
             title: {
                 type: String,
                 trim: true,
-                maxlength: 70,
+                maxlength: 140,
                 default: "",
             },
             description: {
                 type: String,
                 trim: true,
-                maxlength: 170,
+                maxlength: 300,
                 default: "",
             },
             noIndex: {
