@@ -394,14 +394,38 @@ export async function GET(request) {
         if (location) filter.location = location;
 
         if (q) {
-            const safeSearch = new RegExp(escapeRegex(q), "i");
+            const cleanTokens = q.trim().split(/\s+/).filter((t) => t.length > 0);
+            const fullPhraseRx = new RegExp(escapeRegex(q.trim()), "i");
 
-            filter.$or = [
-                { name: safeSearch },
-                { slug: safeSearch },
-                { tagline: safeSearch },
-                { "address.city": safeSearch },
+            const makeTokenRegex = (token) => {
+                const clean = token.trim();
+                const escaped = escapeRegex(clean);
+                if (/^[a-zA-Z0-9]{1,3}$/.test(clean)) {
+                    return new RegExp(`\\b${escaped}\\b`, "i");
+                }
+                return new RegExp(escaped, "i");
+            };
+
+            const buildFieldOr = (regex) => [
+                { name: regex },
+                { slug: regex },
+                { tagline: regex },
+                { "address.city": regex },
+                { services: regex },
             ];
+
+            if (cleanTokens.length <= 1) {
+                filter.$or = buildFieldOr(makeTokenRegex(cleanTokens[0] || q));
+            } else {
+                filter.$or = [
+                    { $or: buildFieldOr(fullPhraseRx) },
+                    {
+                        $and: cleanTokens.map((token) => ({
+                            $or: buildFieldOr(makeTokenRegex(token)),
+                        })),
+                    },
+                ];
+            }
         }
 
         const skip = (page - 1) * limit;

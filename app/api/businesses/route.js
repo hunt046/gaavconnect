@@ -154,19 +154,47 @@ export async function GET(request) {
 
         const searchGroups = [];
         if (q && !isBrandQuery(q)) {
-            const expression = new RegExp(escapeRegex(q), "i");
-            searchGroups.push({ $or: [
-                { name: expression },
-                { tagline: expression },
-                { description: expression },
-                { "address.city": expression },
-                { "address.area": expression },
-                { "address.formatted": expression },
-                { services: expression },
-                { amenities: expression },
-                { "seo.title": expression },
-                { "seo.description": expression },
-            ] });
+            const cleanTokens = q.trim().split(/\s+/).filter((t) => t.length > 0);
+            const fullPhraseRx = new RegExp(escapeRegex(q.trim()), "i");
+
+            const makeTokenRegex = (token) => {
+                const clean = token.trim();
+                const escaped = escapeRegex(clean);
+                // For short alphanumeric words (<= 3 chars, e.g. "ro", "ac", "tv", "gym", "spa", "car", "bus"),
+                // enforce word boundaries so "ro" does not match "drone" or "pramod"
+                if (/^[a-zA-Z0-9]{1,3}$/.test(clean)) {
+                    return new RegExp(`\\b${escaped}\\b`, "i");
+                }
+                return new RegExp(escaped, "i");
+            };
+
+            const buildFieldOr = (regex) => [
+                { name: regex },
+                { tagline: regex },
+                { description: regex },
+                { "address.city": regex },
+                { "address.area": regex },
+                { "address.formatted": regex },
+                { services: regex },
+                { amenities: regex },
+                { "seo.title": regex },
+                { "seo.description": regex },
+            ];
+
+            if (cleanTokens.length <= 1) {
+                searchGroups.push({ $or: buildFieldOr(makeTokenRegex(cleanTokens[0] || q)) });
+            } else {
+                // Multi-word search: matches if the exact phrase is found OR if all tokens are present across fields
+                const exactPhraseGroup = { $or: buildFieldOr(fullPhraseRx) };
+                const allTokensGroup = {
+                    $and: cleanTokens.map((token) => ({
+                        $or: buildFieldOr(makeTokenRegex(token)),
+                    })),
+                };
+                searchGroups.push({
+                    $or: [exactPhraseGroup, allTokensGroup],
+                });
+            }
         }
 
         if (locationText) {
@@ -235,6 +263,36 @@ export async function GET(request) {
                 }
                 return item;
             });
+
+        if (q && visibleItems.length > 1) {
+            const qLower = q.toLowerCase().trim();
+            visibleItems.sort((a, b) => {
+                // Sponsored status always takes precedence
+                if (a.isSponsored !== b.isSponsored) return a.isSponsored ? -1 : 1;
+                if (a.isFeatured !== b.isFeatured) return a.isFeatured ? -1 : 1;
+
+                // Exact phrase in name
+                const aNameExact = a.name?.toLowerCase() === qLower;
+                const bNameExact = b.name?.toLowerCase() === qLower;
+                if (aNameExact !== bNameExact) return aNameExact ? -1 : 1;
+
+                const aNameHas = a.name?.toLowerCase().includes(qLower);
+                const bNameHas = b.name?.toLowerCase().includes(qLower);
+                if (aNameHas !== bNameHas) return aNameHas ? -1 : 1;
+
+                // Exact phrase in tagline
+                const aTaglineHas = a.tagline?.toLowerCase().includes(qLower);
+                const bTaglineHas = b.tagline?.toLowerCase().includes(qLower);
+                if (aTaglineHas !== bTaglineHas) return aTaglineHas ? -1 : 1;
+
+                // Exact phrase in services
+                const aServiceHas = (a.services || []).some((s) => s.toLowerCase().includes(qLower));
+                const bServiceHas = (b.services || []).some((s) => s.toLowerCase().includes(qLower));
+                if (aServiceHas !== bServiceHas) return aServiceHas ? -1 : 1;
+
+                return 0;
+            });
+        }
 
         const responseData = {
             items: visibleItems,
