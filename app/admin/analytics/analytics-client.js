@@ -327,6 +327,9 @@ export default function AnalyticsClient({ user }) {
         error: "",
         data: null,
         copied: false,
+        recipientPhone: "",
+        savingPhone: false,
+        phoneSaved: false,
     });
 
     const openMerchantReport = useCallback(async (slug, reportRange = "7d") => {
@@ -338,6 +341,9 @@ export default function AnalyticsClient({ user }) {
             error: "",
             data: null,
             copied: false,
+            recipientPhone: "",
+            savingPhone: false,
+            phoneSaved: false,
         });
 
         try {
@@ -349,10 +355,14 @@ export default function AnalyticsClient({ user }) {
                 throw new Error(result.message || "Failed to generate report.");
             }
             const reportData = result.report || result.data || result;
+            const initialPhone = reportData.business?.cleanPhone || reportData.business?.whatsapp || reportData.business?.phone || "";
             setMerchantReportModal((prev) => ({
                 ...prev,
                 loading: false,
                 data: reportData,
+                recipientPhone: initialPhone.replace(/\D/g, "").slice(-10),
+                savingPhone: false,
+                phoneSaved: false,
             }));
         } catch (err) {
             setMerchantReportModal((prev) => ({
@@ -362,6 +372,51 @@ export default function AnalyticsClient({ user }) {
             }));
         }
     }, []);
+
+    const handleSaveRecipientPhone = useCallback(async () => {
+        if (!merchantReportModal.data?.business?.id || !merchantReportModal.recipientPhone) return;
+        const cleanDigits = merchantReportModal.recipientPhone.replace(/\D/g, "").slice(-10);
+        if (cleanDigits.length !== 10) return;
+
+        setMerchantReportModal((prev) => ({ ...prev, savingPhone: true, phoneSaved: false }));
+        try {
+            const res = await fetch(`/api/admin/businesses/${merchantReportModal.data.business.id}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    contact: {
+                        whatsapp: cleanDigits,
+                        phone: cleanDigits,
+                    },
+                }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message || "Failed to update phone number.");
+            setMerchantReportModal((prev) => ({
+                ...prev,
+                savingPhone: false,
+                phoneSaved: true,
+                data: {
+                    ...prev.data,
+                    business: {
+                        ...prev.data.business,
+                        cleanPhone: cleanDigits,
+                        whatsapp: cleanDigits,
+                        phone: cleanDigits,
+                    },
+                },
+            }));
+            setTimeout(() => {
+                setMerchantReportModal((prev) => ({ ...prev, phoneSaved: false }));
+            }, 3000);
+        } catch (err) {
+            setMerchantReportModal((prev) => ({
+                ...prev,
+                savingPhone: false,
+                error: err.message || "Could not save phone number to profile.",
+            }));
+        }
+    }, [merchantReportModal.data, merchantReportModal.recipientPhone]);
 
     const copyMerchantReportText = useCallback(() => {
         if (!merchantReportModal.data?.whatsappMessage) return;
@@ -2517,12 +2572,55 @@ export default function AnalyticsClient({ user }) {
 
                                     {/* WhatsApp Message Preview */}
                                     <div>
+                                        {/* Editable WhatsApp Recipient Phone */}
+                                        <div className="mb-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 shadow-sm">
+                                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                                                <div>
+                                                    <label className="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
+                                                        <span>📲</span> Recipient WhatsApp Number (Business Owner):
+                                                    </label>
+                                                    <p className="text-[11px] text-emerald-700 mt-0.5">
+                                                        Verify or edit the 10-digit number before sending.
+                                                    </p>
+                                                </div>
+                                                <div className="flex items-center gap-2">
+                                                    <span className="text-xs font-bold text-slate-500">+91</span>
+                                                    <input
+                                                        type="tel"
+                                                        value={merchantReportModal.recipientPhone ?? ""}
+                                                        onChange={(e) => {
+                                                            const clean = e.target.value.replace(/\D/g, "").slice(0, 10);
+                                                            setMerchantReportModal((prev) => ({ ...prev, recipientPhone: clean }));
+                                                        }}
+                                                        placeholder="10-digit number"
+                                                        className="w-36 rounded-lg border border-emerald-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-900 shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 font-mono"
+                                                    />
+                                                    {merchantReportModal.recipientPhone &&
+                                                        merchantReportModal.recipientPhone !== (merchantReportModal.data.business?.cleanPhone || "") &&
+                                                        merchantReportModal.recipientPhone.length === 10 && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={handleSaveRecipientPhone}
+                                                                disabled={merchantReportModal.savingPhone}
+                                                                className="rounded-lg bg-emerald-700 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition hover:bg-emerald-800 disabled:opacity-50"
+                                                                title="Update this number in the business profile"
+                                                            >
+                                                                {merchantReportModal.savingPhone ? "Saving..." : "💾 Update Profile"}
+                                                            </button>
+                                                        )}
+                                                    {merchantReportModal.phoneSaved && (
+                                                        <span className="text-[11px] font-bold text-emerald-700">✓ Saved!</span>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
+
                                         <div className="flex items-center justify-between mb-2">
                                             <label className="text-xs font-bold text-slate-800">
                                                 📱 Ready-to-Send WhatsApp Report (Marathi &amp; English):
                                             </label>
                                             <span className="text-[10px] text-slate-400">
-                                                Owner Phone: {merchantReportModal.data.business.phone || "Not set in profile"}
+                                                Profile Phone: {merchantReportModal.data.business.whatsapp || merchantReportModal.data.business.phone || "Not set in profile"}
                                             </span>
                                         </div>
                                         <div className="relative">
@@ -2554,16 +2652,23 @@ export default function AnalyticsClient({ user }) {
                                 >
                                     Close
                                 </button>
-                                {merchantReportModal.data?.whatsappShareUrl && (
-                                    <a
-                                        href={merchantReportModal.data.whatsappShareUrl}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700"
-                                    >
-                                        <span>📲 Share via WhatsApp</span>
-                                    </a>
-                                )}
+                                {(() => {
+                                    const cleanDigits = (merchantReportModal.recipientPhone || "").replace(/\D/g, "").slice(-10);
+                                    const sendUrl = cleanDigits
+                                        ? `https://api.whatsapp.com/send/?phone=91${cleanDigits}&text=${encodeURIComponent(merchantReportModal.data?.whatsappMessage || "")}`
+                                        : `https://api.whatsapp.com/send/?text=${encodeURIComponent(merchantReportModal.data?.whatsappMessage || "")}`;
+
+                                    return (
+                                        <a
+                                            href={sendUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700"
+                                        >
+                                            <span>📲 Share via WhatsApp</span>
+                                        </a>
+                                    );
+                                })()}
                             </div>
                         </div>
                     </div>
