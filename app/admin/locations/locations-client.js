@@ -55,6 +55,7 @@ function blankForm() {
             specialty: "",
             overview: "",
             faqs: [],
+            landmarks: [],
         },
         coverImage: { url: "", publicId: "", alt: "" },
         seo: { title: "", description: "", noIndex: false },
@@ -248,6 +249,18 @@ export default function LocationsClient() {
                 faqs: Array.isArray(item.guide?.faqs)
                     ? item.guide.faqs.map((f) => ({ q: f?.q || "", a: f?.a || "" }))
                     : [],
+                landmarks: Array.isArray(item.guide?.landmarks)
+                    ? item.guide.landmarks.map((lm) => ({
+                        title: lm?.title || "",
+                        slug: lm?.slug || "",
+                        tag: lm?.tag || "",
+                        desc: lm?.desc || "",
+                        image: {
+                            url: lm?.image?.url || (typeof lm?.image === "string" ? lm.image : ""),
+                            alt: lm?.image?.alt || lm?.title || "",
+                        },
+                    }))
+                    : [],
             },
             coverImage: {
                 url: item.coverImage?.url || "",
@@ -304,6 +317,20 @@ export default function LocationsClient() {
                     ? form.guide.faqs
                         .map((f) => ({ q: f.q?.trim() || "", a: f.a?.trim() || "" }))
                         .filter((f) => f.q || f.a)
+                    : [],
+                landmarks: Array.isArray(form.guide?.landmarks)
+                    ? form.guide.landmarks
+                        .filter((lm) => lm && lm.title?.trim())
+                        .map((lm) => ({
+                            title: lm.title.trim(),
+                            slug: (lm.slug?.trim() || slugify(lm.title)),
+                            tag: lm.tag?.trim() || "",
+                            desc: lm.desc?.trim() || "",
+                            image: {
+                                url: lm.image?.url?.trim() || "",
+                                alt: lm.image?.alt?.trim() || lm.title.trim(),
+                            },
+                        }))
                     : [],
             },
             coverImage: {
@@ -364,6 +391,15 @@ export default function LocationsClient() {
                 faqs: Array.isArray(defaultGuide.faqs)
                     ? defaultGuide.faqs.map((f) => ({ q: f.q || "", a: f.a || "" }))
                     : [],
+                landmarks: Array.isArray(defaultGuide.landmarks)
+                    ? defaultGuide.landmarks.map((lm) => ({
+                        title: lm.title || "",
+                        slug: lm.slug || "",
+                        tag: lm.tag || "",
+                        desc: lm.desc || "",
+                        image: { url: lm.image?.url || (typeof lm.image === "string" ? lm.image : ""), alt: lm.title || "" },
+                    }))
+                    : [],
             },
         }));
         setNotice(`Loaded default town guide for ${defaultGuide.taluka || slug}. You can now customize it and save.`);
@@ -398,6 +434,55 @@ export default function LocationsClient() {
             return {
                 ...current,
                 guide: { ...current.guide, faqs },
+            };
+        });
+    }
+
+    function addLandmark() {
+        setForm((current) => ({
+            ...current,
+            guide: {
+                ...current.guide,
+                landmarks: [
+                    ...(current.guide?.landmarks || []),
+                    { title: "", slug: "", tag: "", desc: "", image: { url: "", alt: "" } },
+                ],
+            },
+        }));
+    }
+
+    function updateLandmark(index, field, value) {
+        setForm((current) => {
+            const landmarks = [...(current.guide?.landmarks || [])];
+            if (landmarks[index]) {
+                if (field === "imageUrl") {
+                    landmarks[index] = {
+                        ...landmarks[index],
+                        image: { ...landmarks[index].image, url: value },
+                    };
+                } else if (field === "title") {
+                    landmarks[index] = {
+                        ...landmarks[index],
+                        title: value,
+                        slug: landmarks[index].slug || slugify(value),
+                    };
+                } else {
+                    landmarks[index] = { ...landmarks[index], [field]: value };
+                }
+            }
+            return {
+                ...current,
+                guide: { ...current.guide, landmarks },
+            };
+        });
+    }
+
+    function removeLandmark(index) {
+        setForm((current) => {
+            const landmarks = (current.guide?.landmarks || []).filter((_, idx) => idx !== index);
+            return {
+                ...current,
+                guide: { ...current.guide, landmarks },
             };
         });
     }
@@ -750,6 +835,155 @@ export default function LocationsClient() {
                                                 placeholder="Answer (detailed explanation with local facts...)"
                                                 className={inputClass}
                                             />
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Famous Landmarks & Attractions */}
+                        <div className="pt-3 border-t border-emerald-200/70 space-y-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                                        <span>🏔️ Famous Landmarks &amp; Tourist Spots</span>
+                                        <span className="text-[10px] font-semibold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">
+                                            Dynamic Cards
+                                        </span>
+                                    </h4>
+                                    <p className="text-[11px] text-slate-500 mt-0.5">
+                                        Manage custom landmark cards, tags, and images shown on the location page. You can also manage full guide articles at{" "}
+                                        <a href="/admin/places" target="_blank" rel="noreferrer" className="text-emerald-700 underline font-semibold">
+                                            /admin/places ↗
+                                        </a>
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={addLandmark}
+                                    className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 hover:underline cursor-pointer"
+                                >
+                                    + Add Landmark
+                                </button>
+                            </div>
+
+                            {(!form.guide?.landmarks || form.guide.landmarks.length === 0) ? (
+                                <p className="text-xs text-slate-500 italic bg-white/60 p-3 rounded-xl border border-slate-200/60">
+                                    No custom landmarks added yet. The location page will automatically display places created in{" "}
+                                    <a href="/admin/places" target="_blank" rel="noreferrer" className="text-emerald-700 font-semibold underline">
+                                        Admin Places
+                                    </a>{" "}
+                                    or default curated landmarks. Click &apos;+ Add Landmark&apos; or &apos;Auto-Fill with Curated Defaults&apos; to customize them directly here.
+                                </p>
+                            ) : (
+                                <div className="space-y-3">
+                                    {form.guide.landmarks.map((lm, idx) => (
+                                        <div key={idx} className="rounded-xl border border-slate-200 bg-white p-3.5 space-y-3 shadow-xs">
+                                            <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                                                <span className="text-[11px] font-bold text-slate-600">Landmark #{idx + 1}</span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => removeLandmark(idx)}
+                                                    className="text-[11px] font-semibold text-red-600 hover:text-red-700 hover:underline cursor-pointer"
+                                                >
+                                                    Remove
+                                                </button>
+                                            </div>
+
+                                            <div className="grid gap-2 sm:grid-cols-2">
+                                                <div>
+                                                    <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">Landmark Title</label>
+                                                    <input
+                                                        maxLength={180}
+                                                        value={lm.title}
+                                                        onChange={(e) => updateLandmark(idx, "title", e.target.value)}
+                                                        placeholder="e.g. Bhavali Dam & Winter Lake Camping"
+                                                        className={inputClass}
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">Category / Tag</label>
+                                                    <input
+                                                        maxLength={100}
+                                                        value={lm.tag}
+                                                        onChange={(e) => updateLandmark(idx, "tag", e.target.value)}
+                                                        placeholder="e.g. Winter Camping & Lake"
+                                                        className={inputClass}
+                                                    />
+                                                </div>
+                                            </div>
+
+                                            <div className="grid gap-2 sm:grid-cols-2">
+                                                <div>
+                                                    <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">Slug / URL identifier</label>
+                                                    <input
+                                                        maxLength={200}
+                                                        value={lm.slug}
+                                                        onChange={(e) => updateLandmark(idx, "slug", e.target.value)}
+                                                        placeholder="e.g. bhavali-dam-waterfall"
+                                                        className={inputClass}
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">Image URL (Optional)</label>
+                                                    <div className="flex gap-2">
+                                                        <input
+                                                            maxLength={2048}
+                                                            value={lm.image?.url || ""}
+                                                            onChange={(e) => updateLandmark(idx, "imageUrl", e.target.value)}
+                                                            placeholder="https://res.cloudinary.com/..."
+                                                            className={inputClass}
+                                                        />
+                                                        {mediaItems.length > 0 && (
+                                                            <select
+                                                                value=""
+                                                                onChange={(e) => {
+                                                                    if (e.target.value) updateLandmark(idx, "imageUrl", e.target.value);
+                                                                }}
+                                                                className="text-xs border border-slate-200 rounded-xl px-2 py-1 bg-slate-50 shrink-0"
+                                                                title="Pick from Media Library"
+                                                            >
+                                                                <option value="">Media ▾</option>
+                                                                {mediaItems.map((m) => (
+                                                                    <option key={m._id} value={m.url}>
+                                                                        {m.title || m.publicId || "Media"}
+                                                                    </option>
+                                                                ))}
+                                                            </select>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {lm.image?.url && (
+                                                <div className="flex items-center gap-3 pt-1">
+                                                    <img
+                                                        src={lm.image.url}
+                                                        alt={lm.title || "Preview"}
+                                                        className="w-16 h-12 object-cover rounded-lg border border-slate-200"
+                                                    />
+                                                    <span className="text-xs text-slate-500 truncate max-w-xs">{lm.image.url}</span>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => updateLandmark(idx, "imageUrl", "")}
+                                                        className="text-xs text-red-500 hover:underline cursor-pointer"
+                                                    >
+                                                        Clear
+                                                    </button>
+                                                </div>
+                                            )}
+
+                                            <div>
+                                                <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">Short Description / Travel Tip</label>
+                                                <textarea
+                                                    rows={2}
+                                                    maxLength={1000}
+                                                    value={lm.desc}
+                                                    onChange={(e) => updateLandmark(idx, "desc", e.target.value)}
+                                                    placeholder="Highlights of this destination, route tips, and visiting advice..."
+                                                    className={inputClass}
+                                                />
+                                            </div>
                                         </div>
                                     ))}
                                 </div>

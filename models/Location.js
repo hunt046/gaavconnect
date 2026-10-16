@@ -211,6 +211,22 @@ const locationSchema = new Schema(
                 ],
                 default: [],
             },
+            landmarks: {
+                type: [
+                    {
+                        title: { type: String, trim: true, maxlength: 180, default: "" },
+                        slug: { type: String, trim: true, maxlength: 200, default: "" },
+                        tag: { type: String, trim: true, maxlength: 100, default: "" },
+                        desc: { type: String, trim: true, maxlength: 1000, default: "" },
+                        image: {
+                            url: { type: String, trim: true, maxlength: 2048, default: "" },
+                            publicId: { type: String, trim: true, maxlength: 300, default: "" },
+                            alt: { type: String, trim: true, maxlength: 200, default: "" },
+                        },
+                    },
+                ],
+                default: [],
+            },
         },
 
         metrics: {

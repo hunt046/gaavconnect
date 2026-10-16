@@ -41,7 +41,7 @@ async function getPlace(slug) {
             address: { state: "Maharashtra" },
           },
           coverImage: {
-            url: loc?.coverImage?.url || "https://images.unsplash.com/photo-1596176530529-78163a4f7af2?auto=format&fit=crop&w=1200&q=80",
+            url: loc?.coverImage?.url || "",
             alt: landmark.title,
           },
           body: `# ${landmark.title} — Visitor & Landmark Guide

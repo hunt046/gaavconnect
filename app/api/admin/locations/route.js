@@ -118,6 +118,28 @@ const locationInputSchema = z
                     .max(20)
                     .optional()
                     .default([]),
+                landmarks: z
+                    .array(
+                        z.object({
+                            title: z.string().trim().max(180).optional().default(""),
+                            slug: z.string().trim().max(200).optional().default(""),
+                            tag: z.string().trim().max(100).optional().default(""),
+                            desc: z.string().trim().max(1000).optional().default(""),
+                            image: z
+                                .object({
+                                    url: optionalUrlSchema.optional().default(""),
+                                    publicId: z.string().trim().max(300).optional().default(""),
+                                    alt: z.string().trim().max(200).optional().default(""),
+                                })
+                                .strict()
+                                .optional()
+                                .default({}),
+                        })
+                        .strict()
+                    )
+                    .max(30)
+                    .optional()
+                    .default([]),
             })
             .strict()
             .optional()

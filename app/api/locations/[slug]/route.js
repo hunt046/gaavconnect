@@ -3,6 +3,7 @@ import { connectDB } from "@/lib/db";
 import Location from "@/models/Location";
 import Business from "@/models/Business";
 import Category from "@/models/Category";
+import ContentItem from "@/models/ContentItem";
 import { apiError, apiSuccess } from "@/lib/api/response";
 import { getCache, setCache, createQueryHash, CACHE_TTL } from "@/lib/cache/redis";
 
@@ -218,6 +219,7 @@ export async function GET(request, { params }) {
             totalChildren,
             businesses,
             totalBusinesses,
+            places,
         ] = await Promise.all([
             Location.find(childFilter)
                 .select(
@@ -261,6 +263,17 @@ export async function GET(request, { params }) {
                 .exec(),
 
             Business.countDocuments(businessFilter),
+
+            ContentItem.find({
+                location: location._id,
+                kind: "place",
+                status: "published",
+            })
+                .select("title slug summary coverImage createdAt")
+                .sort({ createdAt: -1 })
+                .limit(12)
+                .lean()
+                .exec(),
         ]);
 
         // Exclude any records whose references became invalid or inactive.
@@ -292,6 +305,7 @@ export async function GET(request, { params }) {
                 total: totalBusinesses,
                 totalPages: Math.ceil(totalBusinesses / limit),
             },
+            places: places || [],
         };
 
         setCache(cacheKey, responseData, CACHE_TTL.SHORT).catch(() => {});

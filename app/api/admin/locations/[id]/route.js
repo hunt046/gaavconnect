@@ -122,6 +122,26 @@ const patchLocationSchema = z
                         })
                     )
                     .max(20),
+                landmarks: z
+                    .array(
+                        z.object({
+                            title: z.string().trim().max(180),
+                            slug: z.string().trim().max(200),
+                            tag: z.string().trim().max(100),
+                            desc: z.string().trim().max(1000),
+                            image: z
+                                .object({
+                                    url: optionalUrlSchema,
+                                    publicId: z.string().trim().max(300),
+                                    alt: z.string().trim().max(200),
+                                })
+                                .partial()
+                                .strict(),
+                        })
+                        .partial()
+                        .strict()
+                    )
+                    .max(30),
             })
             .partial()
             .strict(),

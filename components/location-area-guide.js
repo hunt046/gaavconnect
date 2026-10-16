@@ -15,8 +15,8 @@ import { TOWN_GUIDES, getTownGuide } from "@/lib/data/town-guides";
 
 export { TOWN_GUIDES, getTownGuide };
 
-export default function LocationAreaGuideCard({ slug, title, customGuide }) {
-  const guide = getTownGuide(slug, title, customGuide);
+export default function LocationAreaGuideCard({ slug, title, customGuide, places = [] }) {
+  const guide = getTownGuide(slug, title, customGuide, places);
 
   return (
     <section className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-9 mb-12 space-y-8">
@@ -87,30 +87,53 @@ export default function LocationAreaGuideCard({ slug, title, customGuide }) {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {guide.landmarks.map((place) => (
-              <Link
-                key={place.slug}
-                href={`/places/${place.slug}`}
-                className="group bg-slate-50/70 hover:bg-emerald-50/40 rounded-2xl border border-slate-200/80 hover:border-emerald-300 p-4 transition shadow-sm hover:shadow flex flex-col justify-between"
-              >
-                <div>
-                  <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white text-emerald-800 border border-emerald-200 mb-2">
-                    ✦ {place.tag}
-                  </span>
-                  <h4 className="text-sm font-bold text-slate-900 group-hover:text-emerald-700 transition">
-                    {place.title}
-                  </h4>
-                  <p className="mt-1 text-xs text-slate-500 line-clamp-2 leading-relaxed">
-                    {place.desc}
-                  </p>
-                </div>
-                <div className="mt-3 pt-2 border-t border-slate-200/60 flex items-center justify-between text-xs font-bold text-emerald-700">
-                  <span>Explore guide</span>
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                </div>
-              </Link>
-            ))}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {guide.landmarks.map((place) => {
+              const imageUrl = place.image || place.coverImage?.url || "";
+              return (
+                <Link
+                  key={place.slug}
+                  href={`/places/${place.slug}`}
+                  className="group bg-slate-50/70 hover:bg-emerald-50/40 rounded-2xl border border-slate-200/80 hover:border-emerald-300 overflow-hidden transition shadow-sm hover:shadow flex flex-col justify-between"
+                >
+                  {imageUrl ? (
+                    <div className="relative w-full h-44 bg-slate-900 overflow-hidden">
+                      <img
+                        src={imageUrl}
+                        alt={place.title}
+                        loading="lazy"
+                        className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent pointer-events-none" />
+                      <span className="absolute bottom-2.5 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/95 text-emerald-900 backdrop-blur-sm border border-white/60 shadow-sm">
+                        ✦ {place.tag || "Verified Landmark"}
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="px-4 pt-4">
+                      <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white text-emerald-800 border border-emerald-200 mb-1">
+                        ✦ {place.tag || "Verified Landmark"}
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="p-4 flex-1 flex flex-col justify-between">
+                    <div>
+                      <h4 className="text-sm font-bold text-slate-900 group-hover:text-emerald-700 transition">
+                        {place.title}
+                      </h4>
+                      <p className="mt-1 text-xs text-slate-500 line-clamp-2 leading-relaxed">
+                        {place.desc}
+                      </p>
+                    </div>
+                    <div className="mt-3 pt-2 border-t border-slate-200/60 flex items-center justify-between text-xs font-bold text-emerald-700">
+                      <span>Explore guide</span>
+                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </div>
       )}
