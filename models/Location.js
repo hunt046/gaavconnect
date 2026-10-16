@@ -194,14 +194,13 @@ const locationSchema = new Schema(
         createdBy: {
             type: Schema.Types.ObjectId,
             ref: "User",
-            required: true,
-            immutable: true,
+            default: null,
         },
 
         updatedBy: {
             type: Schema.Types.ObjectId,
             ref: "User",
-            required: true,
+            default: null,
         },
     },
     {

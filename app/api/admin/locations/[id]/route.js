@@ -460,6 +460,9 @@ export async function PATCH(request, { params }) {
             }
         }
 
+        if (!location.createdBy) {
+            location.createdBy = auth.user.id;
+        }
         location.updatedBy = auth.user.id;
 
         await location.save();
@@ -483,8 +486,9 @@ export async function PATCH(request, { params }) {
         }
 
         if (isDatabaseValidationError(error)) {
+            console.error("[LOCATIONS] Database validation failed:", error.message, error.errors);
             return apiError(
-                "Location data failed database validation.",
+                error.message || "Location data failed database validation.",
                 400
             );
         }
