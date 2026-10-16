@@ -397,6 +397,57 @@ export async function POST(request) {
             updatedBy: auth.user.id,
         });
 
+        // Sync landmark updates to ContentItem (places) so /places/[slug] and directories stay synchronized
+        if (Array.isArray(location.guide?.landmarks) && location.guide.landmarks.length > 0) {
+            try {
+                const ContentItem = (await import("@/models/ContentItem")).default;
+                for (const lm of location.guide.landmarks) {
+                    if (lm.slug) {
+                        const existing = await ContentItem.findOne({ kind: "place", slug: lm.slug }).select("_id").lean();
+                        const placeCover = {
+                            url: lm.image?.url || "",
+                            publicId: lm.image?.publicId || "",
+                            alt: lm.image?.alt || lm.title || "",
+                        };
+                        if (existing) {
+                            await ContentItem.updateOne(
+                                { _id: existing._id },
+                                {
+                                    $set: {
+                                        title: lm.title,
+                                        summary: (lm.desc || "").slice(0, 500),
+                                        location: location._id,
+                                        coverImage: placeCover,
+                                        updatedBy: auth.user.id,
+                                    },
+                                }
+                            );
+                        } else {
+                            await ContentItem.create({
+                                kind: "place",
+                                title: lm.title,
+                                slug: lm.slug,
+                                summary: (lm.desc || "").slice(0, 500),
+                                body: `# ${lm.title}\n\n${lm.desc || ""}`,
+                                status: "published",
+                                location: location._id,
+                                coverImage: placeCover,
+                                seo: {
+                                    title: `${lm.title} | ${location.name} Travel Guide`,
+                                    description: (lm.desc || "").slice(0, 300),
+                                },
+                                publishedAt: new Date(),
+                                createdBy: auth.user.id,
+                                updatedBy: auth.user.id,
+                            });
+                        }
+                    }
+                }
+            } catch (syncErr) {
+                console.warn("[LOCATIONS CREATE SYNC TO PLACES ERROR]", syncErr.message);
+            }
+        }
+
         // Invalidate location, business, and stats caches for zero data inconsistency
         await invalidateLocationCache(location.slug);
 
