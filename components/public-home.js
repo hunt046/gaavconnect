@@ -381,7 +381,7 @@ function BusinessCard({ item, index }) {
 
         {/* Direct quick actions */}
         <div className="card-action-buttons-grid">
-          {item.contact?.phone && (
+          {item.contact?.phone ? (
             <a
               href={`tel:${item.contact.phone}`}
               className="card-cta-btn cta-call"
@@ -390,8 +390,18 @@ function BusinessCard({ item, index }) {
               <HomeIcon name="phone" size={14} />
               <span>Call</span>
             </a>
-          )}
-          {item.contact?.whatsapp && (
+          ) : item.contact?.whatsapp ? (
+            <Link
+              href={`/businesses/${item.slug}`}
+              className="card-cta-btn cta-view-full cta-details-paired"
+              title={`View details for ${item.name}`}
+            >
+              <span>Details</span>
+              <HomeIcon name="arrow" size={13} />
+            </Link>
+          ) : null}
+
+          {item.contact?.whatsapp ? (
             <a
               href={getBusinessWhatsAppUrl(item.contact.whatsapp, item.name)}
               target="_blank"
@@ -401,7 +411,17 @@ function BusinessCard({ item, index }) {
             >
               <span>💬 WhatsApp</span>
             </a>
-          )}
+          ) : item.contact?.phone ? (
+            <Link
+              href={`/businesses/${item.slug}`}
+              className="card-cta-btn cta-view-full cta-details-paired"
+              title={`View details for ${item.name}`}
+            >
+              <span>Details</span>
+              <HomeIcon name="arrow" size={13} />
+            </Link>
+          ) : null}
+
           {!item.contact?.phone && !item.contact?.whatsapp && (
             <Link
               href={`/businesses/${item.slug}`}
@@ -686,79 +706,130 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
               </div>
             </div>
 
-            <button className="clean-search-submit" type="submit" aria-label="Search places">
-              <HomeIcon name="search" size={16} />
-              <span>Find it</span>
+            <button className="clean-search-submit" type="submit" aria-label="Search local places">
+              <HomeIcon name="search" size={17} />
+              <span className="clean-submit-desktop">Find places</span>
+              <span className="clean-submit-mobile">Search Places ↗</span>
             </button>
           </form>
 
-          {/* Quick Filter Pill Tags */}
-          <div className="home-quick-tags">
-            <span className="quick-tags-label">POPULAR:</span>
-            <button
-              type="button"
-              className="quick-tag-chip"
-              onClick={() => {
-                setQuery("coffee");
-                const next = {
-                  q: "coffee",
-                  location: selectedPlace?.searchText || location.trim(),
-                  businessType,
-                };
-                setSubmitted(next);
-                loadData(next);
-              }}
-            >
-              ☕ Chai & Cafes
-            </button>
-            <button
-              type="button"
-              className="quick-tag-chip"
-              onClick={() => {
-                setBusinessType("hotel");
-                const next = {
-                  q: query,
-                  location: selectedPlace?.searchText || location.trim(),
-                  businessType: "hotel",
-                };
-                setSubmitted(next);
-                loadData(next);
-              }}
-            >
-              🏨 Weekend Stays
-            </button>
-            <button
-              type="button"
-              className="quick-tag-chip"
-              onClick={() => {
-                setBusinessType("healthcare");
-                const next = {
-                  q: query,
-                  location: selectedPlace?.searchText || location.trim(),
-                  businessType: "healthcare",
-                };
-                setSubmitted(next);
-                loadData(next);
-              }}
-            >
-              ⚕️ Health & Care
-            </button>
-            <button
-              type="button"
-              className="quick-tag-chip"
-              onClick={() => {
-                setBusinessType("restaurant");
-                const next = {
-                  q: query,
-                  location: selectedPlace?.searchText || location.trim(),
-                  businessType: "restaurant",
-                };
-                setSubmitted(next);
-                loadData(next);
-              }}
-            >
-              🍽️ Local Dining
-            </button>
+          {/* Quick Filter Pill Tags - Mobile Scrollable Carousel */}
+          <div className="home-quick-tags-container" aria-label="Popular search suggestions">
+            <span className="quick-tags-label">TRENDING:</span>
+            <div className="home-quick-tags-scroll">
+              <button
+                type="button"
+                className="quick-tag-chip chip-highlight"
+                onClick={() => {
+                  setQuery("ro service");
+                  const next = {
+                    q: "ro service",
+                    location: selectedPlace?.searchText || location.trim(),
+                    businessType: "",
+                  };
+                  setSubmitted(next);
+                  loadData(next);
+                }}
+              >
+                💧 RO & Water Services
+              </button>
+              <button
+                type="button"
+                className="quick-tag-chip"
+                onClick={() => {
+                  setBusinessType("restaurant");
+                  const next = {
+                    q: query,
+                    location: selectedPlace?.searchText || location.trim(),
+                    businessType: "restaurant",
+                  };
+                  setSubmitted(next);
+                  loadData(next);
+                }}
+              >
+                🍽️ Highway Dhabas & Food
+              </button>
+              <button
+                type="button"
+                className="quick-tag-chip"
+                onClick={() => {
+                  setBusinessType("hotel");
+                  const next = {
+                    q: query,
+                    location: selectedPlace?.searchText || location.trim(),
+                    businessType: "hotel",
+                  };
+                  setSubmitted(next);
+                  loadData(next);
+                }}
+              >
+                🏨 Farmstays & Stays
+              </button>
+              <button
+                type="button"
+                className="quick-tag-chip"
+                onClick={() => {
+                  setQuery("electronics");
+                  const next = {
+                    q: "electronics",
+                    location: selectedPlace?.searchText || location.trim(),
+                    businessType: "",
+                  };
+                  setSubmitted(next);
+                  loadData(next);
+                }}
+              >
+                ⚡ Electronics & Mobile
+              </button>
+              <button
+                type="button"
+                className="quick-tag-chip"
+                onClick={() => {
+                  setBusinessType("healthcare");
+                  const next = {
+                    q: query,
+                    location: selectedPlace?.searchText || location.trim(),
+                    businessType: "healthcare",
+                  };
+                  setSubmitted(next);
+                  loadData(next);
+                }}
+              >
+                ⚕️ Doctors & Healthcare
+              </button>
+              <button
+                type="button"
+                className="quick-tag-chip"
+                onClick={() => {
+                  setQuery("coffee");
+                  const next = {
+                    q: "coffee",
+                    location: selectedPlace?.searchText || location.trim(),
+                    businessType: "",
+                  };
+                  setSubmitted(next);
+                  loadData(next);
+                }}
+              >
+                ☕ Chai & Cafes
+              </button>
+              <button
+                type="button"
+                className="quick-tag-chip"
+                onClick={() => {
+                  setQuery("agro");
+                  const next = {
+                    q: "agro",
+                    location: selectedPlace?.searchText || location.trim(),
+                    businessType: "",
+                  };
+                  setSubmitted(next);
+                  loadData(next);
+                }}
+              >
+                🌾 Krushi & Agro Centers
+              </button>
+            </div>
           </div>
 
           {/* Hero Lifetime Social Proof Pill */}
