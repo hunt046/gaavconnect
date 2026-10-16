@@ -608,6 +608,11 @@ export default function PublicDetail({ kind, slug, initialItem = null, initialDa
   const pagination = data?.pagination || data?.businessPagination || null;
   const totalBusinesses = pagination?.total ?? businesses.length;
   const title = item?.name || (isBusiness ? "Local business" : isCategory ? "Category" : "Discover locally");
+  const regionLabel = isLocation
+    ? (item?.address?.district && item?.address?.district.toLowerCase() !== item?.name?.toLowerCase()
+        ? `${item.address.district} District`
+        : (item?.address?.state || "Maharashtra"))
+    : "Nashik District";
   const description =
     item?.description || item?.tagline || "Discover trusted local places, useful services and people worth knowing.";
   const image = imageOf(item);
@@ -735,7 +740,9 @@ export default function PublicDetail({ kind, slug, initialItem = null, initialDa
               {item.tagline && <p className="detail-tagline">{item.tagline}</p>}
               <p className="saas-hero-description">
                 {description ||
-                  `Explore verified local businesses, shops, and services in ${title} across Ghoti, Igatpuri, and Nashik district.`}
+                  (isLocation
+                    ? `Explore verified local businesses, shops, commercial services, and sights in ${title}, ${regionLabel}.`
+                    : `Explore verified local businesses, shops, and services in ${title} across Ghoti, Igatpuri, and Nashik district.`)}
               </p>
 
               {/* Dynamic Meta Pills */}
@@ -805,7 +812,7 @@ export default function PublicDetail({ kind, slug, initialItem = null, initialDa
                     <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
                     <path d="M2 12h20" />
                   </svg>
-                  <span>Nashik District</span>
+                  <span>{regionLabel}</span>
                 </span>
                 <span className="saas-chip verified-chip">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -960,7 +967,7 @@ export default function PublicDetail({ kind, slug, initialItem = null, initialDa
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                         <polyline points="20 6 9 17 4 12" />
                       </svg>
-                      <span>Nashik District</span>
+                      <span>{regionLabel}</span>
                     </span>
                     <Link href="/businesses" className="cat-card-add-btn">
                       <span>Explore →</span>
@@ -1011,7 +1018,11 @@ export default function PublicDetail({ kind, slug, initialItem = null, initialDa
                   <div>
                     <span className="eyebrow">THE LOCAL DIRECTORY</span>
                     <h2>{isCategory ? `Places in ${title}` : `Places around ${title}`}</h2>
-                    <p>Verified local listings and community recommendations in Nashik district.</p>
+                    <p>
+                      {isLocation
+                        ? `Verified local listings, merchants, and community recommendations in ${title}, ${regionLabel}.`
+                        : "Verified local listings and community recommendations in Nashik district."}
+                    </p>
                   </div>
                   {totalBusinesses > 0 && (
                     <div className="heading-count-badge">
@@ -1025,6 +1036,65 @@ export default function PublicDetail({ kind, slug, initialItem = null, initialDa
                     {businesses.map((b) => (
                       <Card key={b._id} item={b} />
                     ))}
+                  </div>
+                ) : isLocation ? (
+                  <div className="saas-empty-category-card">
+                    <div className="empty-icon-ring">
+                      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                        <circle cx="12" cy="10" r="3" />
+                      </svg>
+                    </div>
+                    <h3>Local Business &amp; Merchant Directory for {title}</h3>
+                    <p>
+                      GaavConnect is actively verifying and expanding local business listings across {title}. If you operate a shop, resort, clinic, agro service, repair shop, or eatery in {title}, register your business profile for free with direct phone and WhatsApp contact to get discovered by local customers.
+                    </p>
+                    <div className="empty-action-group">
+                      <Link className="saas-btn-primary" href={`/add-business?location=${encodeURIComponent(slug)}`}>
+                        <span>+ List Your Business in {title} (Free)</span>
+                      </Link>
+                      <Link className="saas-btn-secondary" href="/businesses">
+                        <span>Browse Verified Businesses →</span>
+                      </Link>
+                      <Link className="saas-btn-subtle" href="/locations">
+                        <span>Explore All Locations</span>
+                      </Link>
+                    </div>
+                    <div style={{ marginTop: "1.75rem", paddingTop: "1.25rem", borderTop: "1px solid #e2e8f0", width: "100%", textAlign: "left" }}>
+                      <p style={{ fontSize: "0.8125rem", fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.75rem" }}>
+                        Popular Categories in {title}:
+                      </p>
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+                        {[
+                          { label: "Restaurants & Dhabas", href: "/categories/restaurants" },
+                          { label: "Hotels, Villas & Stays", href: "/categories/hotels" },
+                          { label: "Automobile & Repair", href: "/categories/automobile-services" },
+                          { label: "Healthcare & Clinics", href: "/categories/medical-healthcare" },
+                          { label: "Grocery & Daily Needs", href: "/categories/grocery-supermarkets" },
+                          { label: "Agriculture & Agro Services", href: "/categories/agriculture-farming" },
+                          { label: "Real Estate & Plots", href: "/categories/real-estate" },
+                          { label: "Education & Classes", href: "/categories/education-training" },
+                        ].map((cat) => (
+                          <Link
+                            key={cat.label}
+                            href={cat.href}
+                            style={{
+                              fontSize: "0.75rem",
+                              fontWeight: 600,
+                              color: "#0f766e",
+                              backgroundColor: "#f0fdf4",
+                              border: "1px solid #bbf7d0",
+                              padding: "0.35rem 0.75rem",
+                              borderRadius: "9999px",
+                              textDecoration: "none",
+                              transition: "all 0.15s ease",
+                            }}
+                          >
+                            ✦ {cat.label}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 ) : (
                   <div className="saas-empty-category-card">
