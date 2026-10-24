@@ -1,5 +1,5 @@
 export async function GET() {
-  const content = "google.com, pub-7496074987670410, DIRECT, f08c47fec0942fa0\n";
+  const content = "google.com, pub-7778964423995383, DIRECT, f08c47fec0942fa0\n";
   return new Response(content, {
     status: 200,
     headers: {
