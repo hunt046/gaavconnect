@@ -18,7 +18,7 @@ export default async function sitemap() {
         .select("slug updatedAt coverImage logo images category location")
         .lean().exec(),
       Category.find({ status: "active", "seo.noIndex": { $ne: true } }).select("slug updatedAt icon coverImage").lean().exec(),
-      Location.find({ status: "active", "seo.noIndex": { $ne: true } }).select("slug updatedAt").lean().exec(),
+      Location.find({ status: "active", "seo.noIndex": { $ne: true } }).select("slug updatedAt coverImage").lean().exec(),
       ContentItem.find({ status: "published", "seo.noIndex": { $ne: true } }).select("kind slug updatedAt coverImage").lean().exec(),
       SEOTemplate.find({ noIndexByDefault: true }).select("entityType").lean().exec(),
     ]);
@@ -30,18 +30,19 @@ export default async function sitemap() {
 
     const noIndexTypes = new Set(noIndexTemplates.map((item) => item.entityType));
     const now = new Date();
+    const brandLogoImage = [`${base}/logo-512x512.png`];
 
     const staticEntries = [
-      { url: base, lastModified: now, changeFrequency: "daily", priority: 1.0 },
-      { url: `${base}/businesses`, lastModified: now, changeFrequency: "daily", priority: 0.95 },
-      { url: `${base}/locations`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
-      { url: `${base}/categories`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
-      { url: `${base}/places`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
-      { url: `${base}/guides`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
+      { url: base, lastModified: now, changeFrequency: "daily", priority: 1.0, images: brandLogoImage },
+      { url: `${base}/businesses`, lastModified: now, changeFrequency: "daily", priority: 0.95, images: brandLogoImage },
+      { url: `${base}/locations`, lastModified: now, changeFrequency: "daily", priority: 0.9, images: brandLogoImage },
+      { url: `${base}/categories`, lastModified: now, changeFrequency: "daily", priority: 0.9, images: brandLogoImage },
+      { url: `${base}/places`, lastModified: now, changeFrequency: "weekly", priority: 0.8, images: brandLogoImage },
+      { url: `${base}/guides`, lastModified: now, changeFrequency: "weekly", priority: 0.8, images: brandLogoImage },
       { url: `${base}/events`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
       { url: `${base}/promote`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
       { url: `${base}/add-business`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
-      { url: `${base}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+      { url: `${base}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.7, images: brandLogoImage },
       { url: `${base}/contact`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
       { url: `${base}/how-it-works`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
       { url: `${base}/for-businesses`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
@@ -61,11 +62,15 @@ export default async function sitemap() {
 
     if (!noIndexTypes.has("location")) {
       for (const item of locations) {
+        const locImages = [item.coverImage?.url, `${base}/logo-512x512.png`].filter(
+          (u) => typeof u === "string" && /^https?:\/\//i.test(u)
+        );
         dynamicEntries.push({
           url: `${base}/locations/${item.slug}`,
           lastModified: item.updatedAt || now,
           changeFrequency: "daily",
           priority: 0.9,
+          ...(locImages.length > 0 ? { images: [...new Set(locImages)] } : {}),
         });
       }
     }

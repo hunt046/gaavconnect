@@ -157,6 +157,7 @@ export default function PublicFooter({ className = "" }) {
                 href="https://www.instagram.com/gaavconnect.in/"
                 target="_blank"
                 rel="noopener noreferrer"
+                itemProp="sameAs"
                 className="saas-social-icon-btn saas-social-insta"
                 title="Follow @gaavconnect.in on Instagram"
                 aria-label="Instagram"
@@ -188,6 +189,19 @@ export default function PublicFooter({ className = "" }) {
                 aria-label="Website"
               >
                 <Globe className="w-4 h-4" />
+              </a>
+            </div>
+
+            <div className="mt-2.5">
+              <a
+                href="https://www.instagram.com/gaavconnect.in/"
+                target="_blank"
+                rel="noopener noreferrer"
+                itemProp="sameAs"
+                className="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-emerald-700 transition"
+              >
+                <InstagramIcon className="w-3.5 h-3.5 text-pink-600 shrink-0" />
+                <span>Instagram: <strong className="font-semibold text-slate-700">@gaavconnect.in</strong></span>
               </a>
             </div>
           </div>

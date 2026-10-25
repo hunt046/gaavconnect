@@ -14,7 +14,7 @@ export async function generateMetadata() {
   const description =
     "Explore business categories across Nashik district — from highway dhabas and misal joints to agro farmstays, medical stores, mechanics, and shops on GaavConnect.";
   const canonical = `${siteUrl}/categories`;
-  const logoUrl = `${siteUrl}/gaavconnect-logo.svg`;
+  const logoUrl = `${siteUrl}/logo-512x512.png`;
 
   return {
     title: { absolute: title },

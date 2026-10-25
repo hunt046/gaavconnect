@@ -15,7 +15,7 @@ export async function generateMetadata() {
   const description =
     "Discover verified local businesses, highway dhabas, farmstays, manufacturers, and services across Ghoti, Igatpuri, Nashik, Pune, Mumbai, Thane, Shirdi, Sinnar, and Maharashtra on GaavConnect.";
   const canonical = `${siteUrl}/locations`;
-  const logoUrl = `${siteUrl}/gaavconnect-logo.svg`;
+  const logoUrl = `${siteUrl}/logo-512x512.png`;
 
   return {
     title: { absolute: title },

@@ -11,7 +11,7 @@ export async function generateMetadata() {
   const description =
     "Search verified local shops, highway dhabas, farmstays, medical stores, mechanics, and agro services across Ghoti, Igatpuri, and Nashik district on GaavConnect.";
   const canonical = `${siteUrl}/businesses`;
-  const logoUrl = `${siteUrl}/gaavconnect-logo.svg`;
+  const logoUrl = `${siteUrl}/logo-512x512.png`;
 
   return {
     title: { absolute: title },

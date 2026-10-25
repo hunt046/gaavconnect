@@ -16,8 +16,8 @@ export async function generateMetadata() {
   const title = settings.defaultTitle || "GaavConnect (गाव कनेक्ट) — Local Businesses, Shops & Dhabas in Nashik District (Ghoti, Igatpuri)";
   const description =
     settings.defaultDescription ||
-    "GaavConnect (गाव कनेक्ट / Gav Connect) is Nashik district's premier local discovery platform. Find verified shops, highway dhabas on NH-160, farmstays in Igatpuri, electronics stores in Ghoti, doctors, agro centers & rural services.";
-  const image = settings.defaultImage || `${siteUrl}/gaavconnect-logo.svg`;
+    "GaavConnect (गाव कनेक्ट / Gav Connect, @gaavconnect.in) is Nashik district's premier local discovery platform. Find verified shops, highway dhabas on NH-160, farmstays in Igatpuri, electronics stores in Ghoti, doctors, agro centers & rural services.";
+  const image = settings.defaultImage || `${siteUrl}/logo-512x512.png`;
 
   return {
     metadataBase: new URL(siteUrl),
@@ -50,7 +50,7 @@ export async function generateMetadata() {
       siteName: settings.siteName || "GaavConnect",
       locale: "en_IN",
       url: siteUrl,
-      images: [{ url: image, alt: "GaavConnect (गाव कनेक्ट) — Local Discovery in Nashik District" }],
+      images: [{ url: image, width: 512, height: 512, alt: "GaavConnect (गाव कनेक्ट) — Local Discovery in Nashik District", type: "image/png" }],
     },
     twitter: {
       card: "summary_large_image",
@@ -153,7 +153,14 @@ export default async function Home() {
         alternateName: ["गाव कनेक्ट", "Gav Connect", "Gaav Connect", "GaavConnect India", "GaavConnect Nashik"],
         disambiguatingDescription: "GaavConnect is Maharashtra's hyper-local discovery platform for verified businesses, shops, and services in Nashik District, founded by Om Vilas Shinde. It is not affiliated with vehicle booking or transport services.",
         url: siteUrl,
-        logo: `${siteUrl}/gaavconnect-logo.svg`,
+        logo: {
+          "@type": "ImageObject",
+          url: `${siteUrl}/logo-512x512.png`,
+          width: 512,
+          height: 512,
+          caption: "GaavConnect Logo",
+        },
+        image: `${siteUrl}/logo-512x512.png`,
         founder: {
           "@type": "Person",
           name: "Om Vilas Shinde",
@@ -162,6 +169,7 @@ export default async function Home() {
         },
         sameAs: [
           "https://www.instagram.com/gaavconnect.in/",
+          "https://instagram.com/gaavconnect.in",
         ],
         contactPoint: {
           "@type": "ContactPoint",

@@ -12,7 +12,7 @@ export async function generateMetadata() {
   const description =
     settings.defaultDescription ||
     "Discover verified local businesses, highway dhabas, farmstays, shops, healthcare, and trusted services across Ghoti, Igatpuri, Nashik City, and rural Maharashtra with GaavConnect (गाव कनेक्ट / Gav Connect).";
-  const image = settings.defaultImage || `${siteUrl}/gaavconnect-logo.svg`;
+  const image = settings.defaultImage || `${siteUrl}/logo-512x512.png`;
   const allowIndex = settings.robotsIndex !== false;
 
   return {
@@ -39,7 +39,7 @@ export async function generateMetadata() {
       description,
       url: siteUrl,
       locale: "en_IN",
-      images: [{ url: image, alt: "GaavConnect (गाव कनेक्ट) — Local Business Discovery in Nashik District" }],
+      images: [{ url: image, width: 512, height: 512, alt: "GaavConnect (गाव कनेक्ट) — Local Business Discovery in Nashik District", type: "image/png" }],
     },
     twitter: {
       card: "summary_large_image",
