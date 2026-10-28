@@ -268,6 +268,19 @@ export default function PublicNavbar({ activePath = "" }) {
             </Link>
 
             <Link
+              href="/tools/pdf"
+              onClick={() => setMenuOpen(false)}
+              className={`mobile-nav-item ${activePath === "/tools/pdf" ? "active" : ""}`}
+            >
+              <span className="item-icon">⚡</span>
+              <span className="item-text">
+                <strong>SafeDocs PDF Tools</strong>
+                <small>Merge, Photos to PDF, Compress (Free)</small>
+              </span>
+              <span className="item-arrow">→</span>
+            </Link>
+
+            <Link
               href="/about"
               onClick={() => setMenuOpen(false)}
               className={`mobile-nav-item ${activePath === "/about" ? "active" : ""}`}
