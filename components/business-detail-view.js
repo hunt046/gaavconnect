@@ -271,6 +271,9 @@ export default function BusinessDetailView({ item, title, description, relatedBu
                   alt={getCleanImageAlt(item.logo.alt, `${title} - Official Verified Logo`)}
                   className="biz-brand-logo-img"
                   loading="eager"
+                  decoding="async"
+                  width="96"
+                  height="96"
                 />
                 <span className="biz-logo-zoom-hint" aria-hidden="true" title="View Full Logo">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -454,7 +457,16 @@ export default function BusinessDetailView({ item, title, description, relatedBu
                 style={{ backgroundImage: `url(${displayCover.url})` }}
                 aria-hidden="true"
               />
-              <img src={displayCover.url} alt={displayCover.alt} className="biz-photo-single-img" />
+              <img
+                src={displayCover.url}
+                alt={displayCover.alt}
+                className="biz-photo-single-img"
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
+                width="1200"
+                height="675"
+              />
               <div className="biz-photo-expand-badge">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
@@ -1005,7 +1017,14 @@ export default function BusinessDetailView({ item, title, description, relatedBu
                         style={{ backgroundImage: `url(${photo.url})` }}
                         aria-hidden="true"
                       />
-                      <img src={photo.url} alt={photo.alt} loading="lazy" />
+                      <img
+                        src={photo.url}
+                        alt={photo.alt}
+                        loading="lazy"
+                        decoding="async"
+                        width="400"
+                        height="300"
+                      />
                       <div className="biz-sidebar-thumb-overlay">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                           <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />

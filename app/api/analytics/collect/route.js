@@ -209,7 +209,7 @@ export async function POST(request) {
 
         if (!utmSource && data.pagePath.includes("utm_")) {
             try {
-                const parsedUrl = new URL(data.pagePath, "https://gaavconnect.in");
+                const parsedUrl = new URL(data.pagePath, "https://www.gaavconnect.in");
                 utmSource = (parsedUrl.searchParams.get("utm_source") || "").trim().toLowerCase().slice(0, 100);
                 utmMedium = (parsedUrl.searchParams.get("utm_medium") || "").trim().toLowerCase().slice(0, 100);
                 utmCampaign = (parsedUrl.searchParams.get("utm_campaign") || "").trim().toLowerCase().slice(0, 150);

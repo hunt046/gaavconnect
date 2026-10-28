@@ -124,6 +124,8 @@ export default async function RootLayout({ children }) {
   return (
     <html lang="en-IN">
       <head>
+        <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
+        <link rel="sitemap" type="application/xml" title="Image Sitemap" href="/sitemap-images.xml" />
         <script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7778964423995383"

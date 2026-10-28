@@ -125,14 +125,18 @@ export default function PublicFooter({ className = "" }) {
           {/* Brand & Mission Column */}
           <div className="saas-footer-brand-col">
             <Link href="/" className="saas-footer-brand-logo" aria-label="GaavConnect Home">
-              <img
-                src="/gaavconnect-logo.svg"
-                alt="GaavConnect — Local Discovery in Nashik District"
-                width="240"
-                height="65"
-                className="saas-footer-logo-img"
-                loading="lazy"
-              />
+              <picture>
+                <source type="image/svg+xml" srcSet="/gaavconnect-logo.svg" />
+                <img
+                  src="/logo-512x512.png"
+                  alt="GaavConnect — Local Discovery in Nashik District"
+                  width="240"
+                  height="65"
+                  className="saas-footer-logo-img"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
             </Link>
 
             <p className="saas-footer-brand-copy">

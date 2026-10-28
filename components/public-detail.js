@@ -264,6 +264,9 @@ function Card({ item }) {
               src={image}
               alt={getCleanImageAlt(item.coverImage?.alt, `${item.name} in ${item.location?.name || "Nashik"}`)}
               loading="lazy"
+              decoding="async"
+              width="400"
+              height="250"
               className="saas-card-img"
             />
           </>
@@ -273,6 +276,10 @@ function Card({ item }) {
               <img
                 src={item.logo.url}
                 alt={getCleanImageAlt(item.logo.alt, `${item.name} logo`)}
+                loading="lazy"
+                decoding="async"
+                width="80"
+                height="80"
                 className="saas-card-logo-center"
               />
             </div>
@@ -944,7 +951,15 @@ export default function PublicDetail({ kind, slug, initialItem = null, initialDa
                   slug={slug}
                 />
               ) : image ? (
-                <img src={image} alt={getCleanImageAlt(item.coverImage?.alt, title)} />
+                <img
+                  src={image}
+                  alt={getCleanImageAlt(item.coverImage?.alt, title)}
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="async"
+                  width="800"
+                  height="500"
+                />
               ) : (
                 <div className="saas-category-hero-card">
                   <div className="cat-card-glass-glow" aria-hidden="true" />

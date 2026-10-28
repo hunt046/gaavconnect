@@ -1,0 +1,208 @@
+import { connectDB } from "@/lib/db";
+import Business from "@/models/Business";
+import Location from "@/models/Location";
+import ContentItem from "@/models/ContentItem";
+import Category from "@/models/Category";
+import { SEOSettings } from "@/models/SEOConfig";
+
+export const dynamic = "force-dynamic";
+
+function xmlEscape(str) {
+  if (!str || typeof str !== "string") return "";
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+export async function GET() {
+  try {
+    await connectDB();
+    const [settings, businesses, locations, places, guides, categories] = await Promise.all([
+      SEOSettings.findOne({ key: "global" }).select("siteUrl sitemapEnabled robotsIndex").lean().exec(),
+      Business.find({ status: "published", "seo.noIndex": { $ne: true } })
+        .populate({ path: "location", select: "name slug", match: { status: "active" } })
+        .populate({ path: "category", select: "name slug", match: { status: "active" } })
+        .select("name slug tagline description coverImage logo images location category updatedAt")
+        .lean()
+        .exec(),
+      Location.find({ status: "active", "seo.noIndex": { $ne: true } })
+        .select("name slug description coverImage updatedAt")
+        .lean()
+        .exec(),
+      ContentItem.find({ kind: "place", status: "published", "seo.noIndex": { $ne: true } })
+        .populate({ path: "location", select: "name slug" })
+        .select("title slug summary coverImage location updatedAt")
+        .lean()
+        .exec(),
+      ContentItem.find({ kind: "guide", status: "published", "seo.noIndex": { $ne: true } })
+        .select("title slug summary coverImage updatedAt")
+        .lean()
+        .exec(),
+      Category.find({ status: "active", "seo.noIndex": { $ne: true } })
+        .select("name slug description coverImage icon updatedAt")
+        .lean()
+        .exec(),
+    ]);
+
+    const base = (settings?.siteUrl || "https://www.gaavconnect.in").replace(/\/$/, "");
+
+    let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
+    xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n`;
+    xml += `        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n`;
+
+    // 1. Homepage & Platform Brand Images
+    xml += `  <url>\n`;
+    xml += `    <loc>${xmlEscape(base)}/</loc>\n`;
+    xml += `    <image:image>\n`;
+    xml += `      <image:loc>${xmlEscape(base)}/logo-512x512.png</image:loc>\n`;
+    xml += `      <image:title>GaavConnect Official Logo — Local Business Discovery</image:title>\n`;
+    xml += `      <image:caption>Official brand logo of GaavConnect (गाव कनेक्ट), connecting verified businesses, shops, and places across Nashik district, Ghoti, and Igatpuri</image:caption>\n`;
+    xml += `      <image:geo_location>Nashik, Maharashtra, India</image:geo_location>\n`;
+    xml += `      <image:license>${xmlEscape(base)}/terms</image:license>\n`;
+    xml += `    </image:image>\n`;
+    xml += `    <image:image>\n`;
+    xml += `      <image:loc>${xmlEscape(base)}/apple-touch-icon.png</image:loc>\n`;
+    xml += `      <image:title>GaavConnect App Icon</image:title>\n`;
+    xml += `      <image:caption>GaavConnect mobile application icon</image:caption>\n`;
+    xml += `      <image:geo_location>Nashik, Maharashtra, India</image:geo_location>\n`;
+    xml += `    </image:image>\n`;
+    xml += `  </url>\n`;
+
+    // 2. Verified Businesses (Cover, Logo & Gallery)
+    for (const b of businesses) {
+      if (!b.category || !b.location) continue;
+      const bUrl = `${base}/businesses/${b.slug}`;
+      const locName = b.location?.name || "Nashik District";
+      const catName = b.category?.name || "Local Services";
+
+      const photos = [];
+      if (b.coverImage?.url) {
+        photos.push({
+          url: b.coverImage.url,
+          title: `${b.name} - Storefront & Premises in ${locName}`,
+          caption: `${b.name} (${b.tagline || catName}) on Old Agra Road, ${locName}, Nashik District — Verified on GaavConnect`,
+          geo: `${locName}, Nashik, Maharashtra, India`,
+        });
+      }
+      if (b.logo?.url && (!b.coverImage?.url || b.logo.url !== b.coverImage.url)) {
+        photos.push({
+          url: b.logo.url,
+          title: `${b.name} - Official Verified Brand Logo`,
+          caption: `${b.name} business logo in ${locName}, Nashik District`,
+          geo: `${locName}, Nashik, Maharashtra, India`,
+        });
+      }
+      if (Array.isArray(b.images)) {
+        b.images.forEach((img, idx) => {
+          if (img?.url && !photos.some((p) => p.url === img.url)) {
+            photos.push({
+              url: img.url,
+              title: `${b.name} - Photo ${idx + 1} in ${locName}`,
+              caption: `${img.alt || `${b.name} products, services & facility in ${locName}`}`,
+              geo: `${locName}, Nashik, Maharashtra, India`,
+            });
+          }
+        });
+      }
+
+      if (photos.length > 0) {
+        xml += `  <url>\n`;
+        xml += `    <loc>${xmlEscape(bUrl)}</loc>\n`;
+        for (const p of photos) {
+          xml += `    <image:image>\n`;
+          xml += `      <image:loc>${xmlEscape(p.url)}</image:loc>\n`;
+          xml += `      <image:title>${xmlEscape(p.title)}</image:title>\n`;
+          xml += `      <image:caption>${xmlEscape(p.caption)}</image:caption>\n`;
+          xml += `      <image:geo_location>${xmlEscape(p.geo)}</image:geo_location>\n`;
+          xml += `      <image:license>${xmlEscape(base)}/terms</image:license>\n`;
+          xml += `    </image:image>\n`;
+        }
+        xml += `  </url>\n`;
+      }
+    }
+
+    // 3. Locations (Ghoti, Igatpuri, Nashik, etc.)
+    for (const loc of locations) {
+      if (!loc.coverImage?.url) continue;
+      const lUrl = `${base}/locations/${loc.slug}`;
+      xml += `  <url>\n`;
+      xml += `    <loc>${xmlEscape(lUrl)}</loc>\n`;
+      xml += `    <image:image>\n`;
+      xml += `      <image:loc>${xmlEscape(loc.coverImage.url)}</image:loc>\n`;
+      xml += `      <image:title>${xmlEscape(loc.name + " Hub — Businesses & Places in Nashik District")}</image:title>\n`;
+      xml += `      <image:caption>${xmlEscape(loc.description || `Explore verified shops, dhabas, farmstays, and services in ${loc.name}, Maharashtra`)}</image:caption>\n`;
+      xml += `      <image:geo_location>${xmlEscape(loc.name + ", Maharashtra, India")}</image:geo_location>\n`;
+      xml += `    </image:image>\n`;
+      xml += `  </url>\n`;
+    }
+
+    // 4. Places & Attractions (Bhandardara, Kalsubai, Harihar Fort, etc.)
+    for (const pl of places) {
+      if (!pl.coverImage?.url) continue;
+      const plUrl = `${base}/places/${pl.slug}`;
+      const locName = pl.location?.name || "Nashik District";
+      xml += `  <url>\n`;
+      xml += `    <loc>${xmlEscape(plUrl)}</loc>\n`;
+      xml += `    <image:image>\n`;
+      xml += `      <image:loc>${xmlEscape(pl.coverImage.url)}</image:loc>\n`;
+      xml += `      <image:title>${xmlEscape(pl.title + " — " + locName + ", Nashik District")}</image:title>\n`;
+      xml += `      <image:caption>${xmlEscape(pl.summary || `${pl.title} tourist destination and scenic attraction in ${locName}`)}</image:caption>\n`;
+      xml += `      <image:geo_location>${xmlEscape(locName + ", Maharashtra, India")}</image:geo_location>\n`;
+      xml += `    </image:image>\n`;
+      xml += `  </url>\n`;
+    }
+
+    // 5. Guides
+    for (const g of guides) {
+      if (!g.coverImage?.url) continue;
+      const gUrl = `${base}/guides/${g.slug}`;
+      xml += `  <url>\n`;
+      xml += `    <loc>${xmlEscape(gUrl)}</loc>\n`;
+      xml += `    <image:image>\n`;
+      xml += `      <image:loc>${xmlEscape(g.coverImage.url)}</image:loc>\n`;
+      xml += `      <image:title>${xmlEscape(g.title + " | Local Guide")}</image:title>\n`;
+      xml += `      <image:caption>${xmlEscape(g.summary || `GaavConnect local business discovery guide: ${g.title}`)}</image:caption>\n`;
+      xml += `      <image:geo_location>Nashik District, Maharashtra, India</image:geo_location>\n`;
+      xml += `    </image:image>\n`;
+      xml += `  </url>\n`;
+    }
+
+    // 6. Categories
+    for (const c of categories) {
+      const cImg = c.coverImage?.url || c.icon?.url;
+      if (!cImg || !/^https?:\/\//i.test(cImg)) continue;
+      const cUrl = `${base}/categories/${c.slug}`;
+      xml += `  <url>\n`;
+      xml += `    <loc>${xmlEscape(cUrl)}</loc>\n`;
+      xml += `    <image:image>\n`;
+      xml += `      <image:loc>${xmlEscape(cImg)}</image:loc>\n`;
+      xml += `      <image:title>${xmlEscape(c.name + " in Nashik District")}</image:title>\n`;
+      xml += `      <image:caption>${xmlEscape(c.description || `Browse top verified ${c.name} in Ghoti, Igatpuri, and Nashik`)}</image:caption>\n`;
+      xml += `      <image:geo_location>Nashik, Maharashtra, India</image:geo_location>\n`;
+      xml += `    </image:image>\n`;
+      xml += `  </url>\n`;
+    }
+
+    xml += `</urlset>\n`;
+
+    return new Response(xml, {
+      status: 200,
+      headers: {
+        "Content-Type": "application/xml; charset=utf-8",
+        "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400",
+      },
+    });
+  } catch (error) {
+    console.error("[SITEMAP-IMAGES ERROR]", error.message);
+    return new Response(
+      `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>`,
+      {
+        status: 500,
+        headers: { "Content-Type": "application/xml; charset=utf-8" },
+      }
+    );
+  }
+}

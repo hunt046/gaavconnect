@@ -14,7 +14,7 @@ export default async function robots() {
     if (settings?.robotsIndex === false) {
       return {
         rules: { userAgent: "*", disallow: "/" },
-        ...(base ? { sitemap: `${base}/sitemap.xml`, host: base } : {}),
+        ...(base ? { sitemap: [`${base}/sitemap.xml`, `${base}/sitemap-images.xml`], host: base } : {}),
       };
     }
   } catch (error) {
@@ -42,7 +42,10 @@ export default async function robots() {
         allow: "/",
       },
     ],
-    sitemap: `${base}/sitemap.xml`,
+    sitemap: [
+      `${base}/sitemap.xml`,
+      `${base}/sitemap-images.xml`,
+    ],
     host: (() => {
       try {
         return new URL(base).hostname;

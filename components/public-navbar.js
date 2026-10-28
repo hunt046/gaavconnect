@@ -77,13 +77,18 @@ export default function PublicNavbar({ activePath = "" }) {
         <div className="navbar-container">
           {/* Brand Logo */}
           <Link href="/" className="navbar-brand" onClick={() => setMenuOpen(false)}>
-            <img
-              src="/gaavconnect-logo.svg"
-              alt="GaavConnect"
-              className="navbar-brand-img"
-              width="210"
-              height="58"
-            />
+            <picture>
+              <source type="image/svg+xml" srcSet="/gaavconnect-logo.svg" />
+              <img
+                src="/logo-512x512.png"
+                alt="GaavConnect — Local Business Discovery in Nashik District"
+                className="navbar-brand-img"
+                width="210"
+                height="58"
+                loading="eager"
+                decoding="async"
+              />
+            </picture>
           </Link>
 
           {/* Desktop Navigation */}
@@ -142,7 +147,17 @@ export default function PublicNavbar({ activePath = "" }) {
       >
         <div className="mobile-drawer-header">
           <Link href="/" onClick={() => setMenuOpen(false)} className="mobile-drawer-logo">
-            <img src="/gaavconnect-logo.svg" alt="GaavConnect" width="180" height="50" />
+            <picture>
+              <source type="image/svg+xml" srcSet="/gaavconnect-logo.svg" />
+              <img
+                src="/logo-512x512.png"
+                alt="GaavConnect — Local Business Discovery in Nashik District"
+                width="180"
+                height="50"
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
           </Link>
           <button
             type="button"
