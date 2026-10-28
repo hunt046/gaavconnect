@@ -1,27 +1,36 @@
 import "dotenv/config";
 import mongoose from "mongoose";
 
-const MONGODB_URI = process.env.MONGODB_URI;
+const baseUri = process.env.MONGODB_URI;
 
-if (!MONGODB_URI) {
+if (!baseUri) {
   console.error("MONGODB_URI is not defined in environment variables");
   process.exit(1);
 }
 
-async function seed() {
-  await mongoose.connect(MONGODB_URI);
-  console.log("Connected to MongoDB");
+const dbTargets = [
+  baseUri, // Current URI (SEO-Om-dev)
+  baseUri.replace("SEO-Om-dev", "SEO-Om"), // Production database (SEO-Om)
+];
 
-  const db = mongoose.connection.db;
+async function seedDatabase(targetUri) {
+  const dbName = targetUri.includes("SEO-Om-dev") ? "SEO-Om-dev" : "SEO-Om";
+  console.log(`\nConnecting to target database: [${dbName}]...`);
+  
+  const conn = await mongoose.createConnection(targetUri).asPromise();
+  const db = conn.db;
 
-  const category = await db.collection("categories").findOne({ slug: "home-construction-services" });
+  const category = await db.collection("categories").findOne({ slug: "plumbing-services-sanitaryware" }) ||
+    await db.collection("categories").findOne({ slug: "home-construction-services" });
   if (!category) {
-    throw new Error("Category 'home-construction-services' not found!");
+    await conn.close();
+    throw new Error(`Category 'plumbing-services-sanitaryware' not found in ${dbName}!`);
   }
 
   const location = await db.collection("locations").findOne({ slug: "ghoti" });
   if (!location) {
-    throw new Error("Location 'ghoti' not found!");
+    await conn.close();
+    throw new Error(`Location 'ghoti' not found in ${dbName}!`);
   }
 
   const adminUser = await db.collection("Users").findOne({});
@@ -165,23 +174,29 @@ async function seed() {
 
   const existing = await db.collection("businesses").findOne({ slug: businessData.slug });
   if (existing) {
-    console.log("Business already exists. Updating Shreeram Motors...");
+    console.log(`[${dbName}] Business already exists. Updating Shreeram Motors...`);
     await db.collection("businesses").updateOne(
       { slug: businessData.slug },
       { $set: businessData }
     );
-    console.log("Updated Shreeram Motors successfully! ID:", existing._id.toString());
+    console.log(`[${dbName}] Updated Shreeram Motors successfully! ID: ${existing._id.toString()}`);
   } else {
     businessData.createdAt = new Date();
     const result = await db.collection("businesses").insertOne(businessData);
-    console.log("Inserted Shreeram Motors successfully! ID:", result.insertedId.toString());
+    console.log(`[${dbName}] Inserted Shreeram Motors successfully! ID: ${result.insertedId.toString()}`);
   }
 
-  await mongoose.disconnect();
-  console.log("Done!");
+  await conn.close();
 }
 
-seed().catch((err) => {
-  console.error("Error seeding business:", err);
+async function run() {
+  for (const uri of dbTargets) {
+    await seedDatabase(uri);
+  }
+  console.log("\nAll target databases seeded successfully!");
+}
+
+run().catch((err) => {
+  console.error("Error seeding databases:", err);
   process.exit(1);
 });
