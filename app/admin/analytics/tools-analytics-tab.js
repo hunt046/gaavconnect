@@ -44,8 +44,9 @@ export default function ToolsAnalyticsTab() {
                 cache: "no-store",
             });
             const json = await res.json();
-            if (json.success && json.data) {
-                setData(json.data);
+            const payload = json.data || json;
+            if (json.success && (payload.summary || payload.byTool || json.data)) {
+                setData(payload);
                 setLastUpdated(new Date().toLocaleTimeString("en-IN"));
             } else {
                 throw new Error(json.message || "Failed to load tool metrics");

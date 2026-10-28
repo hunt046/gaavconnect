@@ -7,7 +7,7 @@ import Location from "@/models/Location";
 import { optionalUrlSchema } from "@/lib/business/validation";
 import { requireAdmin } from "@/lib/api/require-admin";
 import { apiError, apiSuccess } from "@/lib/api/response";
-import { invalidateLocationCache } from "@/lib/cache/redis";
+import { invalidateLocationCache, getOrSetCache, CACHE_TTL } from "@/lib/cache/redis";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -246,8 +246,6 @@ export async function GET(request) {
     if (auth.response) return auth.response;
 
     try {
-        await connectDB();
-
         const { searchParams } = new URL(request.url);
 
         const page = Number(searchParams.get("page") || 1);
@@ -283,43 +281,51 @@ export async function GET(request) {
             return apiError("Search query is too long.", 400);
         }
 
-        const filter = {};
+        const cacheKey = `admin:locations:${page}:${limit}:${type || "all"}:${status || "all"}:${parent || "all"}:${search || "none"}`;
 
-        if (type) filter.type = type;
-        if (status) filter.status = status;
+        const { data } = await getOrSetCache(cacheKey, CACHE_TTL.STANDARD, async () => {
+            await connectDB();
 
-        if (parent === "root") {
-            filter.parent = null;
-        } else if (parent) {
-            filter.parent = new mongoose.Types.ObjectId(parent);
-        }
+            const filter = {};
 
-        if (search) {
-            const safeSearch = new RegExp(escapeRegex(search), "i");
-            filter.$or = [{ name: safeSearch }, { slug: safeSearch }];
-        }
+            if (type) filter.type = type;
+            if (status) filter.status = status;
 
-        const skip = (page - 1) * limit;
+            if (parent === "root") {
+                filter.parent = null;
+            } else if (parent) {
+                filter.parent = new mongoose.Types.ObjectId(parent);
+            }
 
-        const [items, total] = await Promise.all([
-            Location.find(filter)
-                .sort({ sortOrder: 1, name: 1, _id: 1 })
-                .skip(skip)
-                .limit(limit)
-                .lean()
-                .exec(),
-            Location.countDocuments(filter),
-        ]);
+            if (search) {
+                const safeSearch = new RegExp(escapeRegex(search), "i");
+                filter.$or = [{ name: safeSearch }, { slug: safeSearch }];
+            }
 
-        return apiSuccess({
-            items,
-            pagination: {
-                page,
-                limit,
-                total,
-                totalPages: Math.ceil(total / limit),
-            },
+            const skip = (page - 1) * limit;
+
+            const [items, total] = await Promise.all([
+                Location.find(filter)
+                    .sort({ sortOrder: 1, name: 1, _id: 1 })
+                    .skip(skip)
+                    .limit(limit)
+                    .lean()
+                    .exec(),
+                Location.countDocuments(filter),
+            ]);
+
+            return {
+                items,
+                pagination: {
+                    page,
+                    limit,
+                    total,
+                    totalPages: Math.ceil(total / limit),
+                },
+            };
         });
+
+        return apiSuccess(data);
     } catch (error) {
         console.error("[LOCATIONS] List failed:", error.message);
         return apiError("Unable to retrieve locations.", 500);

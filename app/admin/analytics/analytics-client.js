@@ -440,26 +440,19 @@ export default function AnalyticsClient({ user }) {
                 )}`;
             }
 
-            const [ovRes, trRes, tpRes, rtRes, biRes, srcRes, gscRes, cpRes] = await Promise.all([
+            // Phase 1: Core KPIs and Main Traffic Views (instant paint)
+            const [ovRes, trRes, tpRes, rtRes] = await Promise.all([
                 fetch(`/api/admin/analytics/overview?${queryParams}`),
                 fetch(`/api/admin/analytics/trends?${queryParams}`),
                 fetch(`/api/admin/analytics/top-pages?${queryParams}&pageType=${pageTypeFilter}`),
                 fetch(`/api/admin/analytics/realtime`),
-                fetch(`/api/admin/analytics/business-discovery?${queryParams}`),
-                fetch(`/api/admin/analytics/sources?${queryParams}`),
-                fetch(`/api/admin/analytics/search-console`),
-                fetch(`/api/admin/analytics/content-performance?${queryParams}`),
             ]);
 
-            const [ovData, trData, tpData, rtData, biData, srcData, gscData, cpData] = await Promise.all([
+            const [ovData, trData, tpData, rtData] = await Promise.all([
                 ovRes.json(),
                 trRes.json(),
                 tpRes.json(),
                 rtRes.json(),
-                biRes.json(),
-                srcRes.json(),
-                gscRes.json(),
-                cpRes.json(),
             ]);
 
             if (!ovRes.ok) throw new Error(ovData.message || "Failed to load overview");
@@ -469,14 +462,23 @@ export default function AnalyticsClient({ user }) {
             setIsHourly(Boolean(trData.isHourly));
             setTopPages(tpData.pages || []);
             setRealtime(rtData);
-            setBusinessInsights(biData);
-            setTechInsights(srcData);
-            setGscStatus(gscData);
-            setContentPerformance(cpData);
             setLastRefreshed(new Date().toISOString());
+            setLoading(false);
+
+            // Phase 2: Secondary Tab Insights (parallel, non-blocking)
+            Promise.allSettled([
+                fetch(`/api/admin/analytics/business-discovery?${queryParams}`).then((r) => r.json()),
+                fetch(`/api/admin/analytics/sources?${queryParams}`).then((r) => r.json()),
+                fetch(`/api/admin/analytics/search-console`).then((r) => r.json()),
+                fetch(`/api/admin/analytics/content-performance?${queryParams}`).then((r) => r.json()),
+            ]).then(([biResult, srcResult, gscResult, cpResult]) => {
+                if (biResult.status === "fulfilled") setBusinessInsights(biResult.value);
+                if (srcResult.status === "fulfilled") setTechInsights(srcResult.value);
+                if (gscResult.status === "fulfilled") setGscStatus(gscResult.value);
+                if (cpResult.status === "fulfilled") setContentPerformance(cpResult.value);
+            });
         } catch (err) {
             setError(err.message || "Could not retrieve analytics data.");
-        } finally {
             setLoading(false);
         }
     }, [range, startDate, endDate, pageTypeFilter]);

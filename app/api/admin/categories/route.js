@@ -7,7 +7,7 @@ import { connectDB } from "@/lib/db";
 import Category from "@/models/Category";
 import { requireAdmin } from "@/lib/api/require-admin";
 import { apiError, apiSuccess } from "@/lib/api/response";
-import { invalidateCategoryCache } from "@/lib/cache/redis";
+import { invalidateCategoryCache, getOrSetCache, CACHE_TTL } from "@/lib/cache/redis";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -53,8 +53,6 @@ export async function GET(request) {
     if (auth.response) return auth.response;
 
     try {
-        await connectDB();
-
         const { searchParams } = new URL(request.url);
 
         const page = Number(searchParams.get("page") || 1);
@@ -80,37 +78,45 @@ export async function GET(request) {
             return apiError("Search query is too long.", 400);
         }
 
-        const filter = {};
+        const cacheKey = `admin:categories:${page}:${limit}:${status || "all"}:${search || "none"}`;
 
-        if (status) filter.status = status;
+        const { data } = await getOrSetCache(cacheKey, CACHE_TTL.STANDARD, async () => {
+            await connectDB();
 
-        if (search) {
-            const safeSearch = new RegExp(escapeRegex(search), "i");
-            filter.$or = [{ name: safeSearch }, { slug: safeSearch }];
-        }
+            const filter = {};
 
-        const skip = (page - 1) * limit;
+            if (status) filter.status = status;
 
-        const [items, total] = await Promise.all([
-            Category.find(filter)
-                .select("-__v")
-                .sort({ sortOrder: 1, name: 1, _id: 1 })
-                .skip(skip)
-                .limit(limit)
-                .lean()
-                .exec(),
-            Category.countDocuments(filter),
-        ]);
+            if (search) {
+                const safeSearch = new RegExp(escapeRegex(search), "i");
+                filter.$or = [{ name: safeSearch }, { slug: safeSearch }];
+            }
 
-        return apiSuccess({
-            items,
-            pagination: {
-                page,
-                limit,
-                total,
-                totalPages: Math.ceil(total / limit),
-            },
+            const skip = (page - 1) * limit;
+
+            const [items, total] = await Promise.all([
+                Category.find(filter)
+                    .select("-__v")
+                    .sort({ sortOrder: 1, name: 1, _id: 1 })
+                    .skip(skip)
+                    .limit(limit)
+                    .lean()
+                    .exec(),
+                Category.countDocuments(filter),
+            ]);
+
+            return {
+                items,
+                pagination: {
+                    page,
+                    limit,
+                    total,
+                    totalPages: Math.ceil(total / limit),
+                },
+            };
         });
+
+        return apiSuccess(data);
     } catch (error) {
         console.error("[CATEGORIES] List failed:", error.message);
         return apiError("Unable to retrieve categories.", 500);
