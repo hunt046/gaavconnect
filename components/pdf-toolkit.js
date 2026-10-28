@@ -6,8 +6,6 @@ import {
   mergePdfFiles,
   convertImagesToPdf,
   compressPdfFile,
-  convertDocxToPdf,
-  convertPdfToDocx,
 } from "@/lib/tools/pdf-engine";
 
 const TOOLS = [
@@ -15,18 +13,18 @@ const TOOLS = [
     id: "merge",
     name: "Merge PDFs",
     marathi: "PDF एकत्र जोडा",
-    desc: "Combine multiple marksheets, certificates, or Aadhaar pages into 1 single PDF.",
+    desc: "Combine multiple marksheets, certificates, or Aadhaar pages into 1 clean PDF document.",
     icon: "📑",
     accept: ".pdf,application/pdf",
     multiple: true,
     actionLabel: "Merge PDFs Now",
-    actionLoading: "Merging in browser...",
+    actionLoading: "Merging PDFs in browser...",
   },
   {
     id: "img2pdf",
     name: "Photos to PDF",
     marathi: "फोटो ते PDF बनवा",
-    desc: "Convert mobile camera photos (JPG, PNG) into clean A4 portrait PDF pages.",
+    desc: "Convert mobile camera photos (Aadhaar front & back, marksheets) into clean A4 PDF pages.",
     icon: "📸",
     accept: "image/*",
     multiple: true,
@@ -37,42 +35,20 @@ const TOOLS = [
     id: "compress",
     name: "Compress PDF",
     marathi: "साइज कमी करा",
-    desc: "Reduce PDF file size to fit Police Bharti, MPSC, or govt website upload limits (under 2MB / 500KB).",
+    desc: "Reduce PDF file size to fit Police Bharti, MPSC, or Ladki Bahin upload limits (under 2MB / 500KB).",
     icon: "🗜️",
     accept: ".pdf,application/pdf",
     multiple: false,
     actionLabel: "Compress PDF Now",
     actionLoading: "Optimizing PDF size...",
   },
-  {
-    id: "word2pdf",
-    name: "Word to PDF",
-    marathi: "वर्ड ते पीडीएफ",
-    desc: "Convert Microsoft Word (.docx) documents into clean, non-editable PDF format.",
-    icon: "📝",
-    accept: ".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    multiple: false,
-    actionLabel: "Convert Word to PDF",
-    actionLoading: "Converting Word doc...",
-  },
-  {
-    id: "pdf2word",
-    name: "PDF to Word",
-    marathi: "पीडीएफ ते वर्ड",
-    desc: "Extract text from PDF and convert it into an editable Microsoft Word (.docx) file.",
-    icon: "📄",
-    accept: ".pdf,application/pdf",
-    multiple: false,
-    actionLabel: "Convert PDF to Word",
-    actionLoading: "Extracting Word text...",
-  },
 ];
 
 const PRESETS = [
-  { label: "🎓 College Admissions", hint: "Marksheets + LC + Domicile" },
-  { label: "👮 Police Bharti / MPSC", hint: "Under 2MB Govt Limit" },
-  { label: "🆔 Aadhaar Front + Back", hint: "2 Photos in 1 PDF" },
-  { label: "📜 7/12 & Ration Card", hint: "Family Scheme Uploads" },
+  { label: "🎓 College Admissions", hint: "Marksheets + LC + Domicile", toolId: "merge" },
+  { label: "👮 Police Bharti / MPSC", hint: "Under 2MB Govt Limit", toolId: "compress" },
+  { label: "🆔 Aadhaar Front + Back", hint: "2 Photos in 1 PDF", toolId: "img2pdf" },
+  { label: "📜 7/12 & Ration Card", hint: "Family Scheme Uploads", toolId: "merge" },
 ];
 
 function formatBytes(bytes) {
@@ -117,7 +93,6 @@ export default function PdfToolkit() {
     } else {
       setFiles(selected.slice(0, 1));
     }
-    // Reset file input so same file can be re-selected if needed
     e.target.value = "";
   }
 
@@ -155,18 +130,18 @@ export default function PdfToolkit() {
 
       if (activeTab === "merge") {
         if (files.length < 2) {
-          throw new Error("Please select at least 2 PDF files to merge.");
+          throw new Error("Please select at least 2 PDF files to merge together.");
         }
-        outputBlob = await mergePdfFiles(files, (curr, total, name) => {
-          setProgressMsg(`Processing ${curr} of ${total}: ${name}`);
+        outputBlob = await mergePdfFiles(files, (curr, total, msg) => {
+          setProgressMsg(msg || `Merging file ${curr} of ${total}...`);
         });
         outName = `GaavConnect_Merged_${Date.now().toString().slice(-4)}.pdf`;
       } else if (activeTab === "img2pdf") {
         outputBlob = await convertImagesToPdf(files, {
           orientation: imgOrientation,
           margin: 20,
-          onProgress: (curr, total, name) => {
-            setProgressMsg(`Formatting photo ${curr} of ${total}: ${name}`);
+          onProgress: (curr, total, msg) => {
+            setProgressMsg(msg || `Formatting photo ${curr} of ${total}...`);
           },
         });
         outName = `GaavConnect_Photos_${Date.now().toString().slice(-4)}.pdf`;
@@ -175,16 +150,6 @@ export default function PdfToolkit() {
           onProgress: (curr, total, msg) => setProgressMsg(msg),
         });
         outName = `GaavConnect_Compressed_${files[0].name.replace(/\.pdf$/i, "")}.pdf`;
-      } else if (activeTab === "word2pdf") {
-        outputBlob = await convertDocxToPdf(files[0], (curr, total, msg) => {
-          setProgressMsg(msg);
-        });
-        outName = `${files[0].name.replace(/\.docx?$/i, "")}_GaavConnect.pdf`;
-      } else if (activeTab === "pdf2word") {
-        outputBlob = await convertPdfToDocx(files[0], (curr, total, msg) => {
-          setProgressMsg(msg);
-        });
-        outName = `${files[0].name.replace(/\.pdf$/i, "")}_GaavConnect.docx`;
       }
 
       setResultBlob(outputBlob);
@@ -192,7 +157,7 @@ export default function PdfToolkit() {
       setResultSize(outputBlob.size);
     } catch (err) {
       console.error("[PDF TOOLKIT ERROR]", err);
-      setError(err.message || "Failed to process the files. Please check file format and try again.");
+      setError(err.message || "Failed to process files. Please verify format and try again.");
     } finally {
       setProcessing(false);
       setProgressMsg("");
@@ -212,51 +177,47 @@ export default function PdfToolkit() {
   }
 
   const shareText = encodeURIComponent(
-    `मित्रांनो, आधार कार्ड, मार्कशीट एकत्र जोडण्यासाठी किंवा फोटोचे PDF बनवण्यासाठी हे सुरक्षित फ्री टूल वापरा (कोणत्याही सर्व्हरवर सेव्ह होत नाही): https://www.gaavconnect.in/tools/pdf`
+    `मित्रांनो, आधार कार्ड, मार्कशीट एकत्र जोडण्यासाठी किंवा फोटोचे PDF बनवण्यासाठी हे मोफत व सुरक्षित टूल वापरा (तुमचे डॉक्युमेंट्स कोणत्याही सर्व्हरवर सेव्ह होत नाहीत): https://www.gaavconnect.in/tools/pdf`
   );
 
   return (
     <div className="safedocs-container">
-      {/* 1. Header with Trust Badge */}
+      {/* 1. Hero Header */}
       <header className="safedocs-hero">
         <div className="safedocs-pill-row">
           <span className="safedocs-privacy-badge">
             <span className="privacy-dot" />
-            <span>🔒 100% In-Browser Privacy — Zero Server Uploads</span>
+            <span>100% Private in Browser • Zero Server Uploads</span>
           </span>
-          <span className="safedocs-free-badge">मोफत व अमर्याद (Free Forever)</span>
+          <span className="safedocs-free-badge">मोफत व अमर्याद (100% Free)</span>
         </div>
 
         <h1 className="safedocs-title">
-          GaavConnect SafeDocs <span className="title-gradient">PDF Toolkit</span>
+          SafeDocs Document Toolkit <span className="title-serif">Fast, private & simple.</span>
         </h1>
         <p className="safedocs-subtitle">
-          Merge PDFs, convert camera photos to A4 PDF, compress file size, or convert Word documents. Fast, secure, and private on your phone without paying any cyber café fees.
+          Merge marksheets, convert phone photos to clean A4 PDF, and compress file size for government forms (Police Bharti, MPSC, Ladki Bahin). Free on your phone without cyber café fees.
         </p>
 
-        {/* Quick Presets for Maharashtra Govt Forms */}
-        <div className="safedocs-preset-chips">
-          <span className="preset-label">लोकप्रिय उपयोग (Popular):</span>
+        {/* Quick Presets */}
+        <div className="safedocs-preset-chips" aria-label="Popular shortcuts">
+          <span className="preset-label">लोकप्रिय (Popular):</span>
           {PRESETS.map((p, idx) => (
             <button
               key={idx}
               type="button"
-              className="preset-chip"
-              onClick={() => {
-                if (p.label.includes("Aadhaar")) handleTabChange("img2pdf");
-                else if (p.label.includes("Police")) handleTabChange("compress");
-                else handleTabChange("merge");
-              }}
+              className={`preset-chip ${activeTab === p.toolId ? "active" : ""}`}
+              onClick={() => handleTabChange(p.toolId)}
             >
               <strong>{p.label}</strong>
-              <span>({p.hint})</span>
+              <small>{p.hint}</small>
             </button>
           ))}
         </div>
       </header>
 
-      {/* 2. Tool Navigation Tabs */}
-      <div className="safedocs-tabs-bar" role="tablist">
+      {/* 2. Tool Tabs Switcher (3 Clean Segmented Tabs) */}
+      <nav className="safedocs-tabs-bar" role="tablist" aria-label="PDF Tools">
         {TOOLS.map((t) => (
           <button
             key={t.id}
@@ -273,15 +234,15 @@ export default function PdfToolkit() {
             </div>
           </button>
         ))}
-      </div>
+      </nav>
 
-      {/* 3. Main Active Tool Workspace */}
+      {/* 3. Main Workspace Card */}
       <section className="safedocs-card">
         <div className="safedocs-card-header">
           <div className="card-header-left">
             <span className="card-badge-icon">{currentTool.icon}</span>
             <div>
-              <h2 className="card-tool-name">{currentTool.name} ({currentTool.marathi})</h2>
+              <h2 className="card-tool-name">{currentTool.name} <span className="card-tool-marathi">({currentTool.marathi})</span></h2>
               <p className="card-tool-desc">{currentTool.desc}</p>
             </div>
           </div>
@@ -300,7 +261,7 @@ export default function PdfToolkit() {
           )}
         </div>
 
-        {/* File Dropzone / Picker */}
+        {/* Dropzone */}
         <div
           className={`safedocs-dropzone ${files.length > 0 ? "has-files" : ""}`}
           onClick={() => fileInputRef.current?.click()}
@@ -328,13 +289,15 @@ export default function PdfToolkit() {
             </div>
             <h3>{files.length > 0 ? "Add More Files" : "Tap or Drag Files Here"}</h3>
             <p className="dropzone-sub">
-              {currentTool.multiple ? "Supports selecting multiple files at once" : "Select one document to process"}
+              {currentTool.multiple
+                ? "Select multiple files from your phone gallery or computer"
+                : "Select one document to optimize"}
             </p>
-            <span className="btn-select-file">Choose from Phone / Computer ↗</span>
+            <span className="btn-select-file">Choose from Device ↗</span>
           </div>
         </div>
 
-        {/* Optional Controls for Photos to PDF */}
+        {/* Orientation toggle for Photos to PDF */}
         {activeTab === "img2pdf" && files.length > 0 && (
           <div className="safedocs-options-row">
             <span className="opt-title">Page Orientation:</span>
@@ -357,7 +320,7 @@ export default function PdfToolkit() {
           </div>
         )}
 
-        {/* Selected Files List with Re-order Controls */}
+        {/* Selected files list */}
         {files.length > 0 && (
           <div className="safedocs-file-list-wrap">
             <div className="file-list-heading">
@@ -383,6 +346,7 @@ export default function PdfToolkit() {
                           disabled={idx === 0}
                           onClick={() => handleMoveFile(idx, -1)}
                           title="Move up"
+                          aria-label="Move up"
                         >
                           ▲
                         </button>
@@ -392,6 +356,7 @@ export default function PdfToolkit() {
                           disabled={idx === files.length - 1}
                           onClick={() => handleMoveFile(idx, 1)}
                           title="Move down"
+                          aria-label="Move down"
                         >
                           ▼
                         </button>
@@ -402,6 +367,7 @@ export default function PdfToolkit() {
                       className="btn-remove-file"
                       onClick={() => handleRemoveFile(idx)}
                       title="Remove file"
+                      aria-label="Remove file"
                     >
                       ✕
                     </button>
@@ -412,7 +378,7 @@ export default function PdfToolkit() {
           </div>
         )}
 
-        {/* Error Notification */}
+        {/* Error notification */}
         {error && (
           <div className="safedocs-alert error">
             <span className="alert-icon">⚠️</span>
@@ -420,7 +386,7 @@ export default function PdfToolkit() {
           </div>
         )}
 
-        {/* Action Button */}
+        {/* Action button */}
         {files.length > 0 && !resultBlob && (
           <div className="safedocs-action-footer">
             <button
@@ -444,12 +410,12 @@ export default function PdfToolkit() {
           </div>
         )}
 
-        {/* Success Result Download Card */}
+        {/* Success result card */}
         {resultBlob && (
           <div className="safedocs-result-card">
             <div className="result-badge-row">
               <span className="result-pill-success">✓ Ready for Download</span>
-              <span className="result-pill-meta">100% Client-Side Safe</span>
+              <span className="result-pill-meta">100% In-Browser Safe</span>
             </div>
 
             <h3 className="result-filename">{resultFileName}</h3>
@@ -461,7 +427,7 @@ export default function PdfToolkit() {
               </div>
               {originalSize > 0 && (
                 <div className="stat-box">
-                  <span className="stat-label">Original Input:</span>
+                  <span className="stat-label">Original Size:</span>
                   <strong className="stat-val muted">{formatBytes(originalSize)}</strong>
                 </div>
               )}
@@ -486,7 +452,7 @@ export default function PdfToolkit() {
                   <polyline points="7 10 12 15 17 10" />
                   <line x1="12" y1="15" x2="12" y2="3" />
                 </svg>
-                <span>Download {resultFileName.endsWith(".docx") ? "Word Document" : "PDF"} Now</span>
+                <span>Download PDF Now</span>
               </button>
 
               <button
@@ -510,8 +476,8 @@ export default function PdfToolkit() {
         <div className="share-strip-left">
           <span className="share-whatsapp-icon">💬</span>
           <div>
-            <strong>मित्रांना व नातेवाईकांना मदत करा (Share on WhatsApp)</strong>
-            <p>Share this free, secure PDF tool with students and family in your WhatsApp groups.</p>
+            <strong>मित्रांना व नातेवाईकांना पाठवा (Share on WhatsApp)</strong>
+            <p>Share this free, secure PDF tool with students, farmers and job seekers in your family WhatsApp groups.</p>
           </div>
         </div>
         <a
@@ -524,23 +490,23 @@ export default function PdfToolkit() {
         </a>
       </section>
 
-      {/* 5. Local Discovery Cross-Promotion Strip */}
+      {/* 5. Local Xerox & Stationery Support */}
       <section className="safedocs-local-promo">
         <div className="promo-inner">
           <div className="promo-text">
             <span className="promo-eyebrow">स्थानिक सेवा व प्रिंटिंग (LOCAL SUPPORT)</span>
-            <h3>Need Physical Color Xerox, Lamination or Online Form Assistance?</h3>
+            <h3>Need Physical Color Xerox, Lamination or Stamp Paper?</h3>
             <p>
-              Find verified cyber cafés, stationery shops, and digital service centers across Ghoti, Igatpuri, and Nashik on GaavConnect with zero commission.
+              Find verified cyber cafés, stationery shops, and digital Xerox centers across Ghoti, Igatpuri, and Nashik on GaavConnect with contact numbers and exact directions.
             </p>
           </div>
-          <Link href="/categories/services-repairs" className="btn-promo-explore">
-            <span>Find Local Xerox Shops →</span>
+          <Link href="/businesses?category=printing-press-and-stationery" className="btn-promo-explore">
+            <span>Find Local Print & Xerox Shops →</span>
           </Link>
         </div>
       </section>
 
-      {/* 6. Comprehensive Bilingual FAQ Section for High SEO */}
+      {/* 6. FAQ Section */}
       <section className="safedocs-faq-section">
         <div className="faq-heading">
           <span className="eyebrow">नेहमी विचारले जाणारे प्रश्न (FAQ)</span>
@@ -552,7 +518,7 @@ export default function PdfToolkit() {
           <div className="faq-card">
             <h4>🔒 Are my Aadhaar cards or personal documents saved on your server?</h4>
             <p>
-              <strong>No, never!</strong> All file conversions, photo scaling, and PDF merging happen 100% inside your mobile phone or computer browser memory using client-side JavaScript. Your sensitive documents never leave your device and are never uploaded to any cloud.
+              <strong>No, never!</strong> All file operations, photo scaling, and PDF merging happen 100% inside your mobile phone or computer browser memory using client-side JavaScript. Your sensitive documents never leave your device and are never uploaded to any cloud.
             </p>
           </div>
 
@@ -564,7 +530,7 @@ export default function PdfToolkit() {
           </div>
 
           <div className="faq-card">
-            <h4>💰 Is there any payment, subscription, or limit like iLovePDF?</h4>
+            <h4>💰 Is there any payment or watermark like other online tools?</h4>
             <p>
               No. GaavConnect SafeDocs is 100% free forever without any daily quotas, subscription popups, or watermarks on your generated documents.
             </p>

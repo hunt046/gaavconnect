@@ -7,9 +7,9 @@ export const dynamic = "force-static";
 
 export function generateMetadata() {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.gaavconnect.in";
-  const title = "Free SafeDocs PDF Tools — Merge, Photos to PDF, Word & Compress | 100% Private | GaavConnect";
+  const title = "Free SafeDocs PDF Tools — Merge, Photos to PDF & Compress | 100% Private | GaavConnect";
   const description =
-    "Free & 100% Private PDF tools running completely in your browser. Merge PDFs, convert photos to PDF, compress for govt exams (Police Bharti, MPSC, Ladki Bahin). No server uploads.";
+    "Free & 100% Private PDF tools running completely in your browser. Merge PDFs, convert photos to PDF, compress for govt exams (Police Bharti, MPSC, Ladki Bahin). Zero server uploads.";
 
   return {
     title: { absolute: title },
@@ -21,8 +21,7 @@ export function generateMetadata() {
       "Police Bharti marksheet merge pdf",
       "MPSC document compressor",
       "Ladki Bahin form document merge",
-      "Word to PDF free",
-      "PDF to Word converter",
+      "PDF compressor under 2MB",
       "मोफत पीडीएफ टूल",
       "फोटो ते पीडीएफ बनवा",
       "आधार कार्ड एकत्र जोडा",
@@ -89,18 +88,16 @@ export default function SafeDocsPdfPage() {
         operatingSystem: "Web, iOS, Android, Windows, macOS",
         url: `${siteUrl}/tools/pdf`,
         description:
-          "Free, 100% private in-browser PDF tools to merge PDFs, convert camera photos to A4 PDF, compress file size under 2MB, and convert Word documents without server uploads.",
+          "Free, 100% private in-browser PDF tools to merge PDFs, convert camera photos to A4 PDF, and compress file size under 2MB without server uploads.",
         offers: {
           "@type": "Offer",
           price: "0",
           priceCurrency: "INR",
         },
         featureList: [
-          "Merge multiple PDFs into one",
+          "Merge multiple PDFs into one single document",
           "Convert mobile camera photos into clean A4 PDF",
-          "Compress PDF file size for government forms",
-          "Word (.docx) to PDF conversion",
-          "PDF to Word (.docx) text extraction",
+          "Compress PDF file size under 2MB for government forms",
           "100% Client-Side Privacy: zero files uploaded to servers",
         ],
         browserRequirements: "Requires JavaScript. Requires HTML5 Canvas.",
