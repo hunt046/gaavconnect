@@ -244,6 +244,11 @@ export default function PublicFooter({ className = "" }) {
                   Community Events
                 </Link>
               </li>
+              <li>
+                <Link href="/tools/pdf" className="saas-footer-link" style={{ color: "#059669", fontWeight: 600 }}>
+                  SafeDocs PDF Tools ⚡
+                </Link>
+              </li>
             </ul>
           </div>
 

@@ -47,6 +47,7 @@ const NAV_LINKS = [
   { href: "/places", label: "Places" },
   { href: "/guides", label: "Guides" },
   { href: "/events", label: "Events" },
+  { href: "/tools/pdf", label: "PDF Tools" },
   { href: "/promote", label: "Promote", isPromote: true },
   { href: "/about", label: "About" },
 ];

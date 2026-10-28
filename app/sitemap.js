@@ -42,6 +42,7 @@ export default async function sitemap() {
       { url: `${base}/events`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
       { url: `${base}/promote`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
       { url: `${base}/add-business`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
+      { url: `${base}/tools/pdf`, lastModified: now, changeFrequency: "daily", priority: 0.9, images: brandLogoImage },
       { url: `${base}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.7, images: brandLogoImage },
       { url: `${base}/contact`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
       { url: `${base}/how-it-works`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
