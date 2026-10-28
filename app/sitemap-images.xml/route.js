@@ -17,6 +17,17 @@ function xmlEscape(str) {
     .replace(/'/g, "&apos;");
 }
 
+function cleanCaption(alt, fallback) {
+  if (
+    !alt ||
+    typeof alt !== "string" ||
+    /^whatsapp[\s_-]?image|^img[\s_-]?\d|^\d+[\s_-]\d+|^screenshot|^untitled|^image[\s_-]?\d|^post$|^logo$/i.test(alt.trim())
+  ) {
+    return fallback;
+  }
+  return alt.trim();
+}
+
 export async function GET() {
   try {
     await connectDB();
@@ -101,7 +112,7 @@ export async function GET() {
             photos.push({
               url: img.url,
               title: `${b.name} - Photo ${idx + 1} in ${locName}`,
-              caption: `${img.alt || `${b.name} products, services & facility in ${locName}`}`,
+              caption: cleanCaption(img.alt, `${b.name} products, services & facility in ${locName}`),
               geo: `${locName}, Nashik, Maharashtra, India`,
             });
           }
