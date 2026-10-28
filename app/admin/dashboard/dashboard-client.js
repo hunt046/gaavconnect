@@ -20,6 +20,7 @@ const initialStats = {
     categories: { total: 0, active: 0, inactive: 0 },
     locations: { total: 0, active: 0, inactive: 0 },
     places: { total: 0, published: 0 }, guides: { total: 0, published: 0 }, events: { total: 0, published: 0 }, submissions: { pending: 0 },
+    tools: { totalViews: 0, totalOperations: 0, totalDownloads: 0 },
 };
 
 function formatDate(value) {
@@ -265,6 +266,7 @@ export default function DashboardClient({ user }) {
                 guides: { ...initialStats.guides, ...(data.stats?.guides || {}) },
                 events: { ...initialStats.events, ...(data.stats?.events || {}) },
                 submissions: { ...initialStats.submissions, ...(data.stats?.submissions || {}) },
+                tools: { ...initialStats.tools, ...(data.stats?.tools || {}) },
             });
 
             setBusinesses(
@@ -336,6 +338,14 @@ export default function DashboardClient({ user }) {
         { title: "Places", value: stats.places.total, description: stats.places.published + " published", icon: "locations", tone: "blue" },
         { title: "Guides", value: stats.guides.total, description: stats.guides.published + " published", icon: "categories", tone: "violet" },
         { title: "Events", value: stats.events.total, description: stats.events.published + " published", icon: "published", tone: "green" },
+        {
+            title: "SafeDocs PDF Toolkit",
+            value: stats.tools?.totalOperations || 0,
+            description: `${stats.tools?.totalViews || 0} visits · ${stats.tools?.totalDownloads || 0} downloads`,
+            icon: "spark",
+            tone: "green",
+            href: "/admin/analytics?tab=tools",
+        },
         { title: "Pending submissions", value: stats.submissions.pending, description: "Awaiting admin review", icon: "pending", tone: "amber" },
         {
             title: "Pending verification",
@@ -395,7 +405,11 @@ export default function DashboardClient({ user }) {
 
                                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                                     {statCards.map((card) => (
-                                        card.title === "Pending submissions" ? (
+                                        card.href ? (
+                                            <Link key={card.title} href={card.href} className="block rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2">
+                                                <StatCard {...card} loading={loading} />
+                                            </Link>
+                                        ) : card.title === "Pending submissions" ? (
                                             <Link key={card.title} href="/admin/submissions" className="block rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
                                                 <StatCard {...card} loading={loading} />
                                                 <span className="sr-only">Open business submissions inbox</span>

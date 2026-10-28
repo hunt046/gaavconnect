@@ -59,6 +59,26 @@ function formatBytes(bytes) {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
 }
 
+function trackToolUsage(payload) {
+  try {
+    if (typeof window === "undefined") return;
+    const body = JSON.stringify({
+      toolId: "pdf",
+      ...payload,
+    });
+    if (typeof navigator !== "undefined" && navigator.sendBeacon) {
+      const blob = new Blob([body], { type: "application/json" });
+      if (navigator.sendBeacon("/api/tools/track", blob)) return;
+    }
+    fetch("/api/tools/track", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
+      keepalive: true,
+    }).catch(() => {});
+  } catch {}
+}
+
 export default function PdfToolkit() {
   const [activeTab, setActiveTab] = useState("merge");
   const [files, setFiles] = useState([]);
@@ -72,6 +92,13 @@ export default function PdfToolkit() {
   const [imgOrientation, setImgOrientation] = useState("portrait");
   const fileInputRef = useRef(null);
 
+  // Track initial tool page view
+  const hasTrackedMount = useRef(false);
+  if (typeof window !== "undefined" && !hasTrackedMount.current) {
+    hasTrackedMount.current = true;
+    trackToolUsage({ action: "view", toolType: "all" });
+  }
+
   const currentTool = TOOLS.find((t) => t.id === activeTab) || TOOLS[0];
 
   function handleTabChange(tabId) {
@@ -80,6 +107,7 @@ export default function PdfToolkit() {
     setResultBlob(null);
     setError("");
     setProgressMsg("");
+    trackToolUsage({ action: "view", toolType: tabId });
   }
 
   function handleFileSelect(e) {
@@ -155,6 +183,20 @@ export default function PdfToolkit() {
       setResultBlob(outputBlob);
       setResultFileName(outName);
       setResultSize(outputBlob.size);
+
+      // Track successful operation in database
+      const savedBytes =
+        activeTab === "compress" && totalInSize > outputBlob.size
+          ? totalInSize - outputBlob.size
+          : 0;
+      trackToolUsage({
+        action: "operation",
+        toolType: activeTab,
+        fileCount: files.length,
+        inputBytes: totalInSize,
+        outputBytes: outputBlob.size,
+        savedBytes,
+      });
     } catch (err) {
       console.error("[PDF TOOLKIT ERROR]", err);
       setError(err.message || "Failed to process files. Please verify format and try again.");
@@ -174,6 +216,13 @@ export default function PdfToolkit() {
     a.click();
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 2000);
+
+    // Track download event in database
+    trackToolUsage({
+      action: "download",
+      toolType: activeTab,
+      outputBytes: resultSize,
+    });
   }
 
   const shareText = encodeURIComponent(

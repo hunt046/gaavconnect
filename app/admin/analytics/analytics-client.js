@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import PageHeader from "../components/page-header";
+import ToolsAnalyticsTab from "./tools-analytics-tab";
 
 function formatNumber(num) {
     if (num === null || num === undefined) return "0";
@@ -597,6 +598,12 @@ export default function AnalyticsClient({ user }) {
             if (!cancelled) {
                 fetchData();
                 fetchPlatformMetrics();
+                if (typeof window !== "undefined") {
+                    const params = new URLSearchParams(window.location.search);
+                    if (params.get("tab") === "tools") {
+                        setActiveTab("tools");
+                    }
+                }
             }
         });
 
@@ -911,6 +918,20 @@ export default function AnalyticsClient({ user }) {
                     <span>Social Proof &amp; Lifetime Views</span>
                     <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
                         Public Counter
+                    </span>
+                </button>
+                <button
+                    type="button"
+                    onClick={() => setActiveTab("tools")}
+                    className={`flex items-center gap-2 border-b-2 px-5 py-3 text-xs font-bold transition ${
+                        activeTab === "tools"
+                            ? "border-emerald-600 text-emerald-800"
+                            : "border-transparent text-slate-500 hover:text-slate-800"
+                    }`}
+                >
+                    <span>🛠️ Tools Usage</span>
+                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+                        SafeDocs PDF
                     </span>
                 </button>
             </div>
@@ -2438,6 +2459,9 @@ export default function AnalyticsClient({ user }) {
                     </form>
                 </div>
             )}
+
+            {/* TAB 7: TOOLS USAGE (SAFEDOCS PDF TOOLKIT) */}
+            {activeTab === "tools" && <ToolsAnalyticsTab />}
 
             {/* Merchant Performance Snapshot & WhatsApp Share Modal */}
             {merchantReportModal.isOpen && (

@@ -41,6 +41,7 @@ const secondaryNavigation = [
     { label: "Places", href: "/admin/places", icon: "book" },
     { label: "Guides", href: "/admin/guides", icon: "book" },
     { label: "Events", href: "/admin/events", icon: "calendar" },
+    { label: "Tools Analytics", href: "/admin/analytics?tab=tools", icon: "spark" },
     { label: "Media library", href: "/admin/media", icon: "image" },
     { label: "Submissions", href: "/admin/submissions", icon: "inbox" },
     { label: "SEO templates", href: "/admin/seo-templates", icon: "search" },
