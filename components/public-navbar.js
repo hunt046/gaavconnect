@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { Phone, Sparkles } from "lucide-react";
+import ToolsDrawer from "@/components/tools-drawer";
 
 function InstagramIcon({ className = "w-4 h-4", ...props }) {
   return (
@@ -47,13 +48,13 @@ const NAV_LINKS = [
   { href: "/places", label: "Places" },
   { href: "/guides", label: "Guides" },
   { href: "/events", label: "Events" },
-  { href: "/tools/pdf", label: "PDF Tools" },
   { href: "/promote", label: "Promote", isPromote: true },
   { href: "/about", label: "About" },
 ];
 
 export default function PublicNavbar({ activePath = "" }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [toolsDrawerOpen, setToolsDrawerOpen] = useState(false);
 
   // Close mobile drawer on route change or Escape key
   useEffect(() => {
@@ -94,7 +95,29 @@ export default function PublicNavbar({ activePath = "" }) {
 
           {/* Desktop Navigation */}
           <nav className="navbar-desktop-nav" aria-label="Main navigation">
-            {NAV_LINKS.map((link) => (
+            {NAV_LINKS.slice(0, 6).map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`navbar-link ${activePath === link.href ? "active" : ""}`}
+              >
+                {link.label}
+              </Link>
+            ))}
+
+            {/* Free Web Tools Flyout Button */}
+            <button
+              type="button"
+              onClick={() => setToolsDrawerOpen(true)}
+              className="navbar-tools-trigger-btn"
+              title="Open Free Online Web Tools Drawer"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Tools</span>
+              <span className="navbar-tools-pill">4 FREE</span>
+            </button>
+
+            {NAV_LINKS.slice(6).map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
@@ -267,18 +290,21 @@ export default function PublicNavbar({ activePath = "" }) {
               <span className="item-arrow">→</span>
             </Link>
 
-            <Link
-              href="/tools/pdf"
-              onClick={() => setMenuOpen(false)}
-              className={`mobile-nav-item ${activePath === "/tools/pdf" ? "active" : ""}`}
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                setToolsDrawerOpen(true);
+              }}
+              className="mobile-nav-item mobile-nav-tools"
             >
               <span className="item-icon">⚡</span>
               <span className="item-text">
-                <strong>SafeDocs PDF Tools</strong>
-                <small>Merge, Photos to PDF, Compress (Free)</small>
+                <strong>Free Online Web Tools</strong>
+                <small>MPSC resizer, Target KB, Passport & PDF</small>
               </span>
-              <span className="item-arrow">→</span>
-            </Link>
+              <span className="mobile-tools-badge">4 FREE</span>
+            </button>
 
             <Link
               href="/about"
@@ -366,6 +392,12 @@ export default function PublicNavbar({ activePath = "" }) {
           <span>Every business. Every location. Connected.</span>
         </div>
       </aside>
+
+      {/* Slide-Over Free Web Tools Drawer */}
+      <ToolsDrawer
+        isOpen={toolsDrawerOpen}
+        onClose={() => setToolsDrawerOpen(false)}
+      />
     </>
   );
 }
