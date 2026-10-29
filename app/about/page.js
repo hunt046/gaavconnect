@@ -11,6 +11,7 @@ import {
   MapPin,
   Sparkles,
   Phone,
+  Mail,
   ArrowUpRight,
   ShieldCheck,
   CheckCircle2,
@@ -22,6 +23,8 @@ import {
   Heart,
   ChevronRight,
   Globe,
+  FileCheck2,
+  Lock,
 } from "lucide-react";
 
 export const generateMetadata = () => getStaticPageMetadata("/about");
@@ -136,6 +139,11 @@ export default async function AboutPage() {
       ? locations.slice(0, 5)
       : fallbackRegions;
 
+  const founderPersonalInstagram = "https://www.instagram.com/_omm.46_?obrf=MWN4Y3RtNXFmcTN5eQ%3D%3D&utm_source=qr";
+  const platformInstagram = "https://www.instagram.com/gaavconnect.in/";
+  const founderEmail = "omshinde0412@gmail.com";
+  const founderPhone = "+919373545169";
+
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -150,14 +158,26 @@ export default async function AboutPage() {
           "@type": "Person",
           "@id": "https://www.gaavconnect.in/about#founder",
           name: "Om Vilas Shinde",
-          jobTitle: "Founder & CEO",
+          alternateName: "ओम विलास शिंदे",
+          jobTitle: "Founder & Chief Executive Officer",
+          image: "https://www.gaavconnect.in/om-shinde-founder.jpg",
+          email: `mailto:${founderEmail}`,
+          telephone: founderPhone,
+          address: {
+            "@type": "PostalAddress",
+            addressLocality: "Ghoti / Igatpuri",
+            addressRegion: "Maharashtra",
+            addressCountry: "IN",
+          },
           worksFor: {
             "@type": "Organization",
             name: "GaavConnect",
             url: "https://www.gaavconnect.in",
+            logo: "https://www.gaavconnect.in/logo-512x512.png",
           },
           sameAs: [
-            "https://www.instagram.com/gaavconnect.in/",
+            founderPersonalInstagram,
+            platformInstagram,
           ],
         },
       },
@@ -202,18 +222,18 @@ export default async function AboutPage() {
               </div>
 
               <h1 className="about-hero-title">
-                Good Places in Nashik Deserve to Be{" "}
+                Good Local Businesses in Nashik Deserve to Be{" "}
                 <span className="about-title-highlight">Discovered.</span>
               </h1>
 
               <p className="about-hero-lead">
-                Founded by <strong>Om Vilas Shinde</strong>, GaavConnect is the dedicated local discovery platform built to connect rural businesses, highway dhabas, scenic farmstays, and community services across <strong>Ghoti</strong>, <strong>Igatpuri</strong>, and rural Maharashtra directly with customers.
+                Founded by <strong>Om Vilas Shinde</strong>, GaavConnect (गाव कनेक्ट) is the dedicated regional search and discovery directory built to connect grassroots rural enterprises, highway family dhabas, essential clinics, and tourist farmstays across <strong>Ghoti</strong>, <strong>Igatpuri</strong>, and rural Maharashtra directly with customers — with <strong>0% commission</strong> and <strong>100% direct access</strong>.
               </p>
 
               {/* Action Buttons */}
               <div className="about-hero-actions">
                 <a
-                  href="https://wa.me/919373545169"
+                  href={`https://wa.me/919373545169`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="about-btn-primary"
@@ -223,13 +243,22 @@ export default async function AboutPage() {
                 </a>
 
                 <a
-                  href="https://www.instagram.com/gaavconnect.in/"
+                  href={`mailto:${founderEmail}`}
+                  className="about-btn-secondary"
+                  title="Direct founder email correspondence"
+                >
+                  <Mail className="w-4 h-4 text-emerald-600" />
+                  <span>{founderEmail}</span>
+                </a>
+
+                <a
+                  href={founderPersonalInstagram}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="about-btn-secondary"
+                  className="about-btn-insta-personal"
                 >
                   <InstagramIcon className="w-4 h-4 text-pink-500" />
-                  <span>Follow @gaavconnect.in</span>
+                  <span>@_omm.46_ (Founder)</span>
                   <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
                 </a>
 
@@ -249,101 +278,165 @@ export default async function AboutPage() {
               <div className="about-stat-card">
                 <span className="about-stat-num">50+</span>
                 <span className="about-stat-label">Towns & Villages Covered</span>
-                <span className="about-stat-sub">Ghoti, Igatpuri, Trimbak, Sinnar & rural belts</span>
+                <span className="about-stat-sub">Ghoti, Igatpuri, Trimbakeshwar, Sinnar & rural belts</span>
               </div>
               <div className="about-stat-card">
                 <span className="about-stat-num">0%</span>
                 <span className="about-stat-label">Listing Commission</span>
-                <span className="about-stat-sub">100% direct customer phone calls & WhatsApp</span>
+                <span className="about-stat-sub">100% direct customer phone calls & WhatsApp chats</span>
               </div>
               <div className="about-stat-card">
                 <span className="about-stat-num">NH-160</span>
                 <span className="about-stat-label">Highway Corridor Reach</span>
-                <span className="about-stat-sub">Daily discovery for Mumbai-Nashik commuters</span>
+                <span className="about-stat-sub">Daily discovery for Mumbai-Nashik highway travelers</span>
               </div>
               <div className="about-stat-card">
                 <span className="about-stat-num">100%</span>
-                <span className="about-stat-label">Direct Founder Access</span>
-                <span className="about-stat-sub">Talk directly to founder Om Vilas Shinde</span>
+                <span className="about-stat-label">Human-Verified Quality</span>
+                <span className="about-stat-sub">Direct access to founder Om Vilas Shinde</span>
               </div>
             </div>
           </div>
         </section>
 
-        {/* 4. FOUNDER SPOTLIGHT FEATURE */}
-        <section className="about-founder-section">
+        {/* 4. FOUNDER SPOTLIGHT FEATURE (EXECUTIVE PORTRAIT CARD) */}
+        <section className="about-founder-section" id="founder">
           <div className="about-container">
             <div className="about-founder-card">
               <div className="about-founder-grid">
                 {/* Left Profile Avatar & Contact */}
                 <div className="about-founder-profile-col">
-                  <div className="about-founder-avatar-wrap">
-                    <div className="about-founder-avatar-ring">
-                      <span className="about-founder-initials">OS</span>
-                    </div>
-                    <div className="about-founder-verified-badge">
-                      <BadgeCheck className="w-5 h-5 text-emerald-600 fill-emerald-100" />
+                  <div className="about-founder-portrait-container">
+                    <img
+                      src="/om-shinde-founder.jpg"
+                      alt="Om Vilas Shinde — Founder & CEO of GaavConnect"
+                      className="about-founder-portrait-img"
+                      width={320}
+                      height={460}
+                      loading="eager"
+                      decoding="async"
+                    />
+                    <div className="about-founder-verified-chip">
+                      <BadgeCheck className="w-4 h-4 text-emerald-600 fill-emerald-100" />
+                      <span>Verified Founder</span>
                     </div>
                   </div>
 
-                  <h3 className="about-founder-name">Om Vilas Shinde</h3>
-                  <p className="about-founder-role">Founder & Chief Executive</p>
+                  <h2 className="about-founder-name">Om Vilas Shinde</h2>
+                  <p className="about-founder-role">Founder & Chief Executive Officer</p>
                   <span className="about-founder-loc">
                     <MapPin className="w-3.5 h-3.5 text-emerald-600 inline mr-1" />
-                    Igatpuri / Ghoti, Nashik District
+                    Igatpuri / Ghoti · Nashik District, MH
                   </span>
 
+                  {/* Direct Contact Touchpoints */}
                   <div className="about-founder-touchpoints">
                     <a
-                      href="https://wa.me/919373545169"
+                      href={`mailto:${founderEmail}`}
+                      className="about-founder-link about-link-email"
+                      title="Direct Email to Founder"
+                    >
+                      <Mail className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span className="truncate">{founderEmail}</span>
+                    </a>
+
+                    <a
+                      href={founderPersonalInstagram}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="about-founder-link about-link-wa"
+                      className="about-founder-link about-link-insta-personal"
+                      title="Follow Om Shinde on Instagram"
                     >
-                      <WhatsAppIcon className="w-4 h-4" />
-                      <span>WhatsApp: 9373545169</span>
+                      <InstagramIcon className="w-4 h-4 text-pink-600 shrink-0" />
+                      <span>Instagram: @_omm.46_</span>
+                      <ArrowUpRight className="w-3 h-3 text-pink-400 ml-auto" />
                     </a>
-                    <a href="tel:+919373545169" className="about-founder-link about-link-phone">
-                      <Phone className="w-4 h-4 text-emerald-600" />
-                      <span>Call: +91 9373545169</span>
-                    </a>
+
                     <a
-                      href="https://www.instagram.com/gaavconnect.in/"
+                      href={platformInstagram}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="about-founder-link about-link-insta"
+                      title="Official GaavConnect Instagram Community"
                     >
-                      <InstagramIcon className="w-4 h-4 text-pink-600" />
-                      <span>@gaavconnect.in</span>
+                      <InstagramIcon className="w-4 h-4 text-pink-600 shrink-0" />
+                      <span>Community: @gaavconnect.in</span>
+                      <ArrowUpRight className="w-3 h-3 text-pink-400 ml-auto" />
+                    </a>
+
+                    <a
+                      href={`https://wa.me/919373545169`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="about-founder-link about-link-wa"
+                      title="Direct Founder WhatsApp Line"
+                    >
+                      <WhatsAppIcon className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span>WhatsApp: +91 9373545169</span>
+                    </a>
+
+                    <a href="tel:+919373545169" className="about-founder-link about-link-phone">
+                      <Phone className="w-4 h-4 text-slate-600 shrink-0" />
+                      <span>Phone: +91 9373545169</span>
                     </a>
                   </div>
                 </div>
 
                 {/* Right Vision Narrative */}
                 <div className="about-founder-narrative-col">
-                  <span className="about-section-eyebrow">FOUNDER&apos;S MISSION & VISION</span>
-                  <h2 className="about-founder-heading">
+                  <div className="about-founder-eyebrow-row">
+                    <span className="about-section-eyebrow">FOUNDER&apos;S MISSION & VISION</span>
+                    <span className="about-founder-origin-badge">Proudly Built in Maharashtra</span>
+                  </div>
+
+                  <h3 className="about-founder-heading">
                     &ldquo;Rural & Highway Businesses Deserve World-Class Tech Without Predatory Middlemen.&rdquo;
-                  </h2>
+                  </h3>
 
                   <div className="about-founder-body">
                     <p>
-                      Growing up in Nashik District, I watched corporate aggregator apps take 20% to 30% cuts from hardworking restaurant owners while completely ignoring our vibrant local markets in <strong>Ghoti</strong> and the scenic family dhabas of <strong>Igatpuri</strong>.
+                      Growing up in Nashik District, I witnessed corporate aggregator platforms take 20% to 30% cuts from hardworking family-run restaurants, pharmacies, and hardware merchants, while completely ignoring our vibrant local markets in <strong>Ghoti</strong>, <strong>Igatpuri</strong>, and surrounding villages.
                     </p>
                     <p>
-                      The most authentic misal pav house, the most dependable automotive garage on the Mumbai-Nashik highway, or a serene agro-tourism farmstay near Bhavali Dam shouldn&apos;t remain hidden simply because they are outside metro corporate boundaries.
+                      The most authentic family dhaba on the Mumbai-Nashik highway, an essential 24/7 medical store, a reliable mechanic in Kasara Ghat, or a quality paver block manufacturer shouldn&apos;t remain invisible on Google simply because they operate outside corporate metro boundaries.
                     </p>
                     <p>
-                      I built <strong>GaavConnect</strong> with a transparent principle: give every shop owner, doctor, hotelier, and rural artisan a clean, verified digital home with <strong>0% commission</strong> and <strong>100% direct customer access</strong>.
+                      I built <strong>GaavConnect (गाव कनेक्ट)</strong> with an uncompromising standard: give every genuine business owner a verified, beautifully engineered digital identity with <strong>zero commissions</strong>, <strong>zero middleman fees</strong>, and <strong>100% direct customer phone and WhatsApp access</strong>.
                     </p>
+                  </div>
+
+                  {/* Founder Highlights Box */}
+                  <div className="about-founder-pillars-mini">
+                    <div className="about-founder-mini-item">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                      <div>
+                        <strong>No Hidden Cuts</strong>
+                        <span>Business owners keep 100% of customer payments.</span>
+                      </div>
+                    </div>
+                    <div className="about-founder-mini-item">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                      <div>
+                        <strong>Real Human Verification</strong>
+                        <span>Direct phone and physical checks before listing.</span>
+                      </div>
+                    </div>
+                    <div className="about-founder-mini-item">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                      <div>
+                        <strong>Highway & Rural First</strong>
+                        <span>Empowering locations neglected by metro-only apps.</span>
+                      </div>
+                    </div>
                   </div>
 
                   <div className="about-founder-signature-box">
                     <div>
                       <span className="about-sig-name">Om Vilas Shinde</span>
-                      <span className="about-sig-title">Founder, GaavConnect (gaavconnect.in)</span>
+                      <span className="about-sig-title">Founder & CEO, GaavConnect · gaavconnect.in</span>
+                      <span className="about-sig-contact">omshinde0412@gmail.com · +91 9373545169</span>
                     </div>
-                    <span className="about-sig-tag">Proudly built in Maharashtra ♥</span>
+                    <span className="about-sig-tag">Nashik District, Maharashtra ♥</span>
                   </div>
                 </div>
               </div>
@@ -351,14 +444,69 @@ export default async function AboutPage() {
           </div>
         </section>
 
-        {/* 5. COMPARISON: THE AGGREGATOR TRAP VS GAAVCONNECT */}
+        {/* 5. EDITORIAL STANDARDS & PUBLISHER ETHICS (ADSENSE & TRUST SHIELD) */}
+        <section className="about-ethics-section">
+          <div className="about-container">
+            <div className="about-section-header text-center">
+              <span className="about-section-eyebrow">PUBLISHER TRANSPARENCY & INTEGRITY</span>
+              <h2 className="about-section-title">Our Editorial Standards & Verification Policy</h2>
+              <p className="about-section-subtitle">
+                GaavConnect is built on strict content verification, original local research, and publisher transparency.
+              </p>
+            </div>
+
+            <div className="about-ethics-grid">
+              <div className="about-ethics-card">
+                <div className="about-ethics-icon-box">
+                  <FileCheck2 className="w-5 h-5 text-emerald-700" />
+                </div>
+                <h3 className="about-ethics-title">1. Ground-Truth Verification</h3>
+                <p className="about-ethics-desc">
+                  Every business listing undergoes manual verification. We confirm active phone numbers, physical storefront GPS coordinates, and owner consent before publishing. We do not scrape random data or host ghost listings.
+                </p>
+              </div>
+
+              <div className="about-ethics-card">
+                <div className="about-ethics-icon-box">
+                  <ShieldCheck className="w-5 h-5 text-emerald-700" />
+                </div>
+                <h3 className="about-ethics-title">2. Zero-Plagiarism & Original Content</h3>
+                <p className="about-ethics-desc">
+                  Our town overviews, place guides, and business descriptions are written originally in-house with localized knowledge in English and Marathi (मराठी). We preserve authentic regional trade names, landmarks, and route directions.
+                </p>
+              </div>
+
+              <div className="about-ethics-card">
+                <div className="about-ethics-icon-box">
+                  <Lock className="w-5 h-5 text-emerald-700" />
+                </div>
+                <h3 className="about-ethics-title">3. Privacy & User Data Protection</h3>
+                <p className="about-ethics-desc">
+                  We never sell merchant or user data to third-party telemarketers. Customer-to-business contact happens directly through standard phone calls and WhatsApp without intermediate call recordings or intrusive tracker walls.
+                </p>
+              </div>
+
+              <div className="about-ethics-card">
+                <div className="about-ethics-icon-box">
+                  <Mail className="w-5 h-5 text-emerald-700" />
+                </div>
+                <h3 className="about-ethics-title">4. Corrections & Grievance Mechanism</h3>
+                <p className="about-ethics-desc">
+                  If any business information changes, or if an owner wishes to update or remove details, we process requests within 24–48 hours. Direct editorial inquiries can be emailed to <strong>omshinde0412@gmail.com</strong>.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 6. COMPARISON: THE AGGREGATOR TRAP VS GAAVCONNECT */}
         <section className="about-comparison-section">
           <div className="about-container">
             <div className="about-section-header text-center">
               <span className="about-section-eyebrow">THE LOCAL COMMERCE GAP</span>
               <h2 className="about-section-title">Why Traditional Aggregator Apps Fail Rural Towns</h2>
               <p className="about-section-subtitle">
-                How GaavConnect provides a fair, direct alternative for businesses in Nashik District.
+                How GaavConnect provides a fair, direct, and sustainable alternative for businesses in Nashik District.
               </p>
             </div>
 
@@ -382,7 +530,7 @@ export default async function AboutPage() {
                   </li>
                   <li>
                     <XCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
-                    <span><strong>Customer phone numbers hidden</strong> — businesses cannot build long-term relationships.</span>
+                    <span><strong>Customer phone numbers masked</strong> — businesses cannot build long-term relationships.</span>
                   </li>
                   <li>
                     <XCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
@@ -390,7 +538,7 @@ export default async function AboutPage() {
                   </li>
                   <li>
                     <XCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
-                    <span><strong>High recurring fees</strong> with zero personalized regional support.</span>
+                    <span><strong>High recurring lock-in fees</strong> with zero personalized regional support.</span>
                   </li>
                 </ul>
               </div>
@@ -430,7 +578,7 @@ export default async function AboutPage() {
           </div>
         </section>
 
-        {/* 6. OUR FOUR CORE PILLARS */}
+        {/* 7. OUR FOUR CORE PILLARS */}
         <section className="about-pillars-section">
           <div className="about-container">
             <div className="about-section-header text-center">
@@ -485,7 +633,7 @@ export default async function AboutPage() {
           </div>
         </section>
 
-        {/* 7. REGIONS WE COVER */}
+        {/* 8. REGIONS WE COVER */}
         <section className="about-regions-section">
           <div className="about-container">
             <div className="about-section-header">
@@ -539,7 +687,7 @@ export default async function AboutPage() {
           </div>
         </section>
 
-        {/* 8. INSTAGRAM COMMUNITY SPOTLIGHT CARD */}
+        {/* 9. INSTAGRAM COMMUNITY SPOTLIGHT CARD */}
         <section className="about-instagram-section">
           <div className="about-container">
             <div className="about-instagram-card">
@@ -554,12 +702,12 @@ export default async function AboutPage() {
                     Follow Our Journey Across Nashik District on Instagram
                   </h3>
                   <p className="about-insta-desc">
-                    We regularly feature authentic highway dhabas, misty viewpoints in Igatpuri, hidden rural campsites, and hardworking entrepreneurs. Join over 1,000+ local explorers and help us champion local Maharashtra businesses.
+                    We regularly feature authentic highway dhabas, misty viewpoints in Igatpuri, hidden rural campsites, and hardworking entrepreneurs. Join our local explorers and help us champion local Maharashtra businesses.
                   </p>
                 </div>
                 <div className="about-insta-cta-wrap">
                   <a
-                    href="https://www.instagram.com/gaavconnect.in/"
+                    href={platformInstagram}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="about-insta-btn group"
@@ -574,7 +722,7 @@ export default async function AboutPage() {
           </div>
         </section>
 
-        {/* 9. BOTTOM CONVERSION CTA CARD */}
+        {/* 10. BOTTOM CONVERSION CTA CARD */}
         <section className="about-cta-section">
           <div className="about-container">
             <div className="about-cta-card">
@@ -600,7 +748,7 @@ export default async function AboutPage() {
                 </Link>
 
                 <a
-                  href="https://wa.me/919373545169"
+                  href={`https://wa.me/919373545169`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="about-cta-btn-wa"
