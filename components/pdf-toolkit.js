@@ -7,6 +7,7 @@ import {
   convertImagesToPdf,
   compressPdfFile,
 } from "@/lib/tools/pdf-engine";
+import { PDF_TOOL_GOVT_SPECS, PDF_TOOL_FAQS } from "@/lib/seo/keywords";
 
 const TOOLS = [
   {
@@ -539,7 +540,101 @@ export default function PdfToolkit() {
         </a>
       </section>
 
-      {/* 5. Local Xerox & Stationery Support */}
+      {/* 5. Government Portal Upload Requirements Matrix (SEO Table) */}
+      <section className="safedocs-specs-section" aria-label="Government Exam and Portal Document Limits">
+        <div className="safedocs-section-header">
+          <span className="eyebrow">शासकीय भरती व योजना नियम (GOVT EXAM GUIDELINES)</span>
+          <h2>Maharashtra Government Portal Document Specifications</h2>
+          <p>
+            Official file size limits and accepted document formats for state portal uploads. SafeDocs formats and compresses all your marksheets to meet these requirements.
+          </p>
+        </div>
+
+        <div className="safedocs-table-responsive">
+          <table className="safedocs-specs-table">
+            <thead>
+              <tr>
+                <th>Portal / Examination</th>
+                <th>Required Documents</th>
+                <th>Max Allowed Size</th>
+                <th>SafeDocs Recommended Tool</th>
+              </tr>
+            </thead>
+            <tbody>
+              {PDF_TOOL_GOVT_SPECS.map((spec, i) => (
+                <tr key={i}>
+                  <td>
+                    <strong>{spec.portal}</strong>
+                    <br />
+                    <span style={{ fontSize: "11px", color: "#637166" }}>{spec.portalMr}</span>
+                    <span className="safedocs-portal-badge">{spec.badge}</span>
+                  </td>
+                  <td>{spec.docs}</td>
+                  <td>
+                    <span className="safedocs-size-pill">{spec.maxSize}</span>
+                  </td>
+                  <td>
+                    <strong style={{ color: "#1c3d2e" }}>{spec.solution}</strong>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* 6. How It Works: Step-by-Step Practical Guides */}
+      <section className="safedocs-how-section" aria-label="How SafeDocs Works">
+        <div className="safedocs-section-header">
+          <span className="eyebrow">सोपी पद्धत (HOW IT WORKS)</span>
+          <h2>How to Prepare Your Documents in 3 Simple Steps</h2>
+          <p>Everything runs 100% in your browser. Zero cloud uploads, zero wait times.</p>
+        </div>
+
+        <div className="safedocs-how-grid">
+          <div className="safedocs-how-card">
+            <span className="card-number">1</span>
+            <h3>Select & Reorder Documents</h3>
+            <p>
+              Choose your PDF marksheets or click camera to pick Aadhaar card photos. Arrange them in the exact order required by the application portal.
+            </p>
+          </div>
+
+          <div className="safedocs-how-card">
+            <span className="card-number">2</span>
+            <h3>1-Click Client-Side Processing</h3>
+            <p>
+              Click Merge, Convert, or Compress. SafeDocs automatically adjusts page geometry to standard A4, strips redundant bytes, and compiles locally in device RAM.
+            </p>
+          </div>
+
+          <div className="safedocs-how-card">
+            <span className="card-number">3</span>
+            <h3>Download Instantly Without Limits</h3>
+            <p>
+              Save your optimized, government-ready PDF document directly to your device without watermarks, subscription fees, or daily limits.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. Client-Side Privacy Advantage Showcase */}
+      <section className="safedocs-privacy-showcase" aria-label="100% Client-Side Privacy Guarantee">
+        <span className="promo-eyebrow" style={{ color: "#86efac" }}>१००% सुरक्षित व खाजगी (ZERO SERVER UPLOADS)</span>
+        <h3>Why SafeDocs is Safer than Other Online PDF Websites</h3>
+        <p>
+          Most commercial PDF websites upload your confidential Aadhaar cards, PAN cards, bank passbooks, and school marksheets to foreign third-party cloud servers. GaavConnect SafeDocs processes everything directly inside your phone or computer memory via WebAssembly and HTML5 Canvas. Your sensitive files never leave your device.
+        </p>
+        <div className="safedocs-comparison-chips">
+          <span className="comparison-chip yes">✓ 100% In-Browser Memory</span>
+          <span className="comparison-chip yes">✓ Zero Server File Storage</span>
+          <span className="comparison-chip yes">✓ No Phone Number or Login Required</span>
+          <span className="comparison-chip yes">✓ Unlimited Daily File Usage</span>
+          <span className="comparison-chip yes">✓ No Watermark Added</span>
+        </div>
+      </section>
+
+      {/* 8. Local Xerox & Stationery Support */}
       <section className="safedocs-local-promo">
         <div className="promo-inner">
           <div className="promo-text">
@@ -555,42 +650,24 @@ export default function PdfToolkit() {
         </div>
       </section>
 
-      {/* 6. FAQ Section */}
-      <section className="safedocs-faq-section">
+      {/* 9. Bilingual FAQ Section (Google Featured Snippets) */}
+      <section className="safedocs-faq-section" aria-label="Frequently Asked Questions">
         <div className="faq-heading">
           <span className="eyebrow">नेहमी विचारले जाणारे प्रश्न (FAQ)</span>
           <h2>Frequently Asked Questions</h2>
-          <p>Everything you need to know about GaavConnect SafeDocs security and limits.</p>
+          <p>Everything you need to know about SafeDocs PDF processing, government upload rules, and privacy.</p>
         </div>
 
         <div className="faq-grid">
-          <div className="faq-card">
-            <h4>🔒 Are my Aadhaar cards or personal documents saved on your server?</h4>
-            <p>
-              <strong>No, never!</strong> All file operations, photo scaling, and PDF merging happen 100% inside your mobile phone or computer browser memory using client-side JavaScript. Your sensitive documents never leave your device and are never uploaded to any cloud.
-            </p>
-          </div>
-
-          <div className="faq-card">
-            <h4>🎓 Can I use this for Police Bharti and MPSC exam uploads?</h4>
-            <p>
-              Yes! State government exam portals (like Police Bharti, MPSC, Mahadbt, and Staff Selection Commission) frequently require marksheets and caste certificates combined in one single PDF under 2MB. SafeDocs formats everything to standard A4 specifications ready for portal upload.
-            </p>
-          </div>
-
-          <div className="faq-card">
-            <h4>💰 Is there any payment or watermark like other online tools?</h4>
-            <p>
-              No. GaavConnect SafeDocs is 100% free forever without any daily quotas, subscription popups, or watermarks on your generated documents.
-            </p>
-          </div>
-
-          <div className="faq-card">
-            <h4>📱 Does this work on Android phones and iPhones?</h4>
-            <p>
-              Yes, perfectly. It is optimized for mobile touchscreens, Android Google Chrome, and iOS Safari. You can directly pick photos from your mobile camera or gallery.
-            </p>
-          </div>
+          {PDF_TOOL_FAQS.map((faq, idx) => (
+            <div className="faq-card" key={idx}>
+              <h4>{faq.question}</h4>
+              <p style={{ fontSize: "12px", color: "#1c3d2e", fontWeight: 700, marginBottom: "6px" }}>
+                {faq.questionMr}
+              </p>
+              <p>{faq.answer}</p>
+            </div>
+          ))}
         </div>
       </section>
     </div>

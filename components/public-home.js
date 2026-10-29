@@ -1313,6 +1313,32 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
         </div>
       </section>
 
+      {/* SafeDocs Free PDF Toolkit Feature Callout (Internal SEO Link Equity) */}
+      <section className="home-safedocs-callout" aria-label="Free SafeDocs PDF Toolkit">
+        <div className="home-safedocs-card">
+          <div className="home-safedocs-badge">
+            <span className="badge-glow-dot" />
+            <span>100% PRIVATE &amp; FREE · मोफत डॉक्युमेंट टूल्स</span>
+          </div>
+          <h2 className="home-safedocs-title">
+            Need to Merge Marksheets or Compress PDFs for <em>Govt Exams &amp; Admissions?</em>
+          </h2>
+          <p className="home-safedocs-sub">
+            Use GaavConnect SafeDocs to merge multiple certificates, convert camera photos into clean A4 PDFs, and compress file size under 2MB for Maharashtra Police Bharti, MPSC, and Majhi Ladki Bahin Yojana. Runs 100% in your browser without server uploads.
+          </p>
+          <div className="home-safedocs-actions">
+            <Link href="/tools/pdf" className="home-safedocs-btn-primary">
+              <span>Open Free SafeDocs PDF Toolkit →</span>
+            </Link>
+            <div className="home-safedocs-highlights">
+              <span>✓ 100% Private</span>
+              <span>✓ Zero Server Uploads</span>
+              <span>✓ Police Bharti &amp; MPSC Ready</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* About GaavConnect & Rural Discovery Guide */}
       <section className="home-seo-editorial" aria-label="About GaavConnect and Rural Discovery Network">
         <div className="editorial-header">

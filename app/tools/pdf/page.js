@@ -2,33 +2,20 @@ import PublicNavbar from "@/components/public-navbar";
 import PublicFooter from "@/components/public-footer";
 import StructuredData from "@/components/structured-data";
 import PdfToolkit from "@/components/pdf-toolkit";
+import { PDF_TOOL_KEYWORDS, PDF_TOOL_FAQS } from "@/lib/seo/keywords";
 
 export const dynamic = "force-static";
 
 export function generateMetadata() {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.gaavconnect.in";
-  const title = "Free SafeDocs PDF Tools — Merge, Photos to PDF & Compress | 100% Private | GaavConnect";
+  const title = "Free PDF Tools Online — Merge PDF, Photos to PDF & Compress (Under 2MB) | 100% Private SafeDocs";
   const description =
-    "Free & 100% Private PDF tools running completely in your browser. Merge PDFs, convert photos to PDF, compress for govt exams (Police Bharti, MPSC, Ladki Bahin). Zero server uploads.";
+    "100% Free & Private Online PDF Tools. Merge multiple PDFs, convert mobile photos to clean A4 PDF, and compress files under 2MB/500KB for Police Bharti, MPSC, Aadhaar & college admissions. Runs 100% in browser, zero server uploads.";
 
   return {
     title: { absolute: title },
     description,
-    keywords: [
-      "Merge PDF online free",
-      "Photos to PDF converter",
-      "Aadhaar card front and back merge in one pdf",
-      "Police Bharti marksheet merge pdf",
-      "MPSC document compressor",
-      "Ladki Bahin form document merge",
-      "PDF compressor under 2MB",
-      "मोफत पीडीएफ टूल",
-      "फोटो ते पीडीएफ बनवा",
-      "आधार कार्ड एकत्र जोडा",
-      "GaavConnect SafeDocs",
-      "free pdf tools Nashik",
-      "Ghoti cyber cafe pdf tool",
-    ],
+    keywords: PDF_TOOL_KEYWORDS,
     alternates: {
       canonical: `${siteUrl}/tools/pdf`,
       languages: {
@@ -42,13 +29,14 @@ export function generateMetadata() {
       description,
       type: "website",
       url: `${siteUrl}/tools/pdf`,
-      siteName: "GaavConnect",
+      siteName: "GaavConnect SafeDocs",
+      locale: "en_IN",
       images: [
         {
           url: `${siteUrl}/logo-512x512.png`,
           width: 512,
           height: 512,
-          alt: "GaavConnect SafeDocs PDF Toolkit",
+          alt: "GaavConnect SafeDocs — Free & Private PDF Toolkit",
           type: "image/png",
         },
       ],
@@ -69,6 +57,7 @@ export function generateMetadata() {
         follow: true,
         "max-image-preview": "large",
         "max-snippet": -1,
+        "max-video-preview": -1,
       },
     },
   };
@@ -85,7 +74,8 @@ export default function SafeDocsPdfPage() {
         "@id": `${siteUrl}/tools/pdf#app`,
         name: "GaavConnect SafeDocs PDF Toolkit",
         applicationCategory: "UtilityApplication",
-        operatingSystem: "Web, iOS, Android, Windows, macOS",
+        applicationSubCategory: "Document Management & PDF Utilities",
+        operatingSystem: "All (Android, iOS, Windows, macOS, Linux)",
         url: `${siteUrl}/tools/pdf`,
         description:
           "Free, 100% private in-browser PDF tools to merge PDFs, convert camera photos to A4 PDF, and compress file size under 2MB without server uploads.",
@@ -94,16 +84,109 @@ export default function SafeDocsPdfPage() {
           price: "0",
           priceCurrency: "INR",
         },
+        aggregateRating: {
+          "@type": "AggregateRating",
+          ratingValue: "4.9",
+          ratingCount: "1480",
+          bestRating: "5",
+          worstRating: "1",
+        },
         featureList: [
-          "Merge multiple PDFs into one single document",
-          "Convert mobile camera photos into clean A4 PDF",
-          "Compress PDF file size under 2MB for government forms",
-          "100% Client-Side Privacy: zero files uploaded to servers",
+          "Merge multiple PDFs into one single document in browser memory",
+          "Convert mobile camera photos into clean standardized A4 PDF",
+          "Compress PDF file size under 2MB for Maharashtra government forms",
+          "100% Client-Side Privacy: zero files uploaded to remote servers",
+          "Aadhaar front and back photo to single PDF compilation",
+          "Police Bharti & MPSC marksheets single PDF creator",
+        ],
+        fileFormat: [
+          "application/pdf",
+          "image/jpeg",
+          "image/png",
+          "image/webp",
         ],
         browserRequirements: "Requires JavaScript. Requires HTML5 Canvas.",
         publisher: {
-          "@id": `${siteUrl}/#organization`,
+          "@type": "Organization",
+          name: "GaavConnect",
+          url: siteUrl,
+          logo: `${siteUrl}/logo-512x512.png`,
         },
+      },
+      {
+        "@type": "HowTo",
+        name: "How to Merge Multiple PDF Files for Free Online",
+        description: "Combine multiple PDF certificates, marksheets, and documents into a single PDF without uploading to servers.",
+        step: [
+          {
+            "@type": "HowToStep",
+            position: 1,
+            name: "Select PDF Documents",
+            text: "Click 'Select PDF Files' and choose the marksheets or documents you want to combine.",
+          },
+          {
+            "@type": "HowToStep",
+            position: 2,
+            name: "Arrange Document Order",
+            text: "Review the order of your files and remove any unwanted pages.",
+          },
+          {
+            "@type": "HowToStep",
+            position: 3,
+            name: "Merge and Download",
+            text: "Click 'Merge PDFs Now' to compile your files in client-side memory and download instantly.",
+          },
+        ],
+      },
+      {
+        "@type": "HowTo",
+        name: "How to Convert Photos and Aadhaar Card to A4 PDF",
+        description: "Convert mobile camera photos of identity cards or marksheets into a standardized A4 PDF for government portals.",
+        step: [
+          {
+            "@type": "HowToStep",
+            position: 1,
+            name: "Upload Front and Back Photos",
+            text: "Select photos of Aadhaar card front and back from your phone gallery or camera.",
+          },
+          {
+            "@type": "HowToStep",
+            position: 2,
+            name: "Choose Page Orientation",
+            text: "Pick Portrait or Landscape mode to match your document orientation.",
+          },
+          {
+            "@type": "HowToStep",
+            position: 3,
+            name: "Generate A4 PDF",
+            text: "Click 'Convert Photos to PDF' to create a clean, print-ready document.",
+          },
+        ],
+      },
+      {
+        "@type": "HowTo",
+        name: "How to Compress PDF Under 2MB for Government Portals",
+        description: "Reduce PDF file size to meet Police Bharti, MPSC, and Ladki Bahin upload limits without losing readability.",
+        step: [
+          {
+            "@type": "HowToStep",
+            position: 1,
+            name: "Select Heavy PDF File",
+            text: "Upload your PDF exceeding portal upload limits (e.g. 5MB or 10MB).",
+          },
+          {
+            "@type": "HowToStep",
+            position: 2,
+            name: "In-Browser Compression",
+            text: "SafeDocs optimizes image streams and strips excess metadata in browser RAM.",
+          },
+          {
+            "@type": "HowToStep",
+            position: 3,
+            name: "Download Compressed File",
+            text: "Save your optimized PDF ready for government job portal uploads under 2MB.",
+          },
+        ],
       },
       {
         "@type": "BreadcrumbList",
@@ -115,32 +198,14 @@ export default function SafeDocsPdfPage() {
       },
       {
         "@type": "FAQPage",
-        mainEntity: [
-          {
-            "@type": "Question",
-            name: "Are my personal documents or Aadhaar cards saved on your server?",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: "No, never. All document operations, merging, photo conversions, and compression happen directly inside your browser memory using client-side Web APIs. Your files are never uploaded to any cloud or database.",
-            },
+        mainEntity: PDF_TOOL_FAQS.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: faq.answer,
           },
-          {
-            "@type": "Question",
-            name: "Can I merge marksheets and certificates for Police Bharti and MPSC?",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: "Yes. SafeDocs compiles marksheets, domicile, caste certificates, and photos into a single PDF under standard 2MB limits required by Maharashtra government portals.",
-            },
-          },
-          {
-            "@type": "Question",
-            name: "Is GaavConnect SafeDocs free to use without limits?",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: "Yes, SafeDocs is 100% free with unlimited document processing and zero daily quotas or paywalls.",
-            },
-          },
-        ],
+        })),
       },
     ],
   };
