@@ -57,6 +57,34 @@ export default function PublicNavbar({ activePath = "" }) {
   const [toolsDropdownOpen, setToolsDropdownOpen] = useState(false);
   const [mobileToolsExpanded, setMobileToolsExpanded] = useState(false);
   const toolsDropdownRef = useRef(null);
+  const hoverTimeoutRef = useRef(null);
+
+  const handleMouseEnter = () => {
+    if (hoverTimeoutRef.current) {
+      clearTimeout(hoverTimeoutRef.current);
+      hoverTimeoutRef.current = null;
+    }
+    setToolsDropdownOpen(true);
+  };
+
+  const handleMouseLeave = () => {
+    if (hoverTimeoutRef.current) {
+      clearTimeout(hoverTimeoutRef.current);
+    }
+    // 300ms grace window prevents accidental closing when moving cursor across the gap
+    hoverTimeoutRef.current = setTimeout(() => {
+      setToolsDropdownOpen(false);
+    }, 300);
+  };
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (hoverTimeoutRef.current) {
+        clearTimeout(hoverTimeoutRef.current);
+      }
+    };
+  }, []);
 
   // Close mobile drawer on route change or Escape key
   useEffect(() => {
@@ -85,6 +113,10 @@ export default function PublicNavbar({ activePath = "" }) {
         toolsDropdownRef.current &&
         !toolsDropdownRef.current.contains(event.target)
       ) {
+        if (hoverTimeoutRef.current) {
+          clearTimeout(hoverTimeoutRef.current);
+          hoverTimeoutRef.current = null;
+        }
         setToolsDropdownOpen(false);
       }
     }
@@ -133,12 +165,18 @@ export default function PublicNavbar({ activePath = "" }) {
             <div
               className="navbar-tools-dropdown-wrapper"
               ref={toolsDropdownRef}
-              onMouseEnter={() => setToolsDropdownOpen(true)}
-              onMouseLeave={() => setToolsDropdownOpen(false)}
+              onMouseEnter={handleMouseEnter}
+              onMouseLeave={handleMouseLeave}
             >
               <button
                 type="button"
-                onClick={() => setToolsDropdownOpen((prev) => !prev)}
+                onClick={() => {
+                  if (hoverTimeoutRef.current) {
+                    clearTimeout(hoverTimeoutRef.current);
+                    hoverTimeoutRef.current = null;
+                  }
+                  setToolsDropdownOpen((prev) => !prev);
+                }}
                 className={`navbar-tools-trigger-btn ${toolsDropdownOpen ? "active" : ""}`}
                 aria-expanded={toolsDropdownOpen}
                 aria-haspopup="true"
@@ -154,7 +192,17 @@ export default function PublicNavbar({ activePath = "" }) {
 
               {/* Compact Floating Dropdown Popover */}
               {toolsDropdownOpen && (
-                <ToolsDropdownMenu onClose={() => setToolsDropdownOpen(false)} />
+                <ToolsDropdownMenu
+                  onClose={() => {
+                    if (hoverTimeoutRef.current) {
+                      clearTimeout(hoverTimeoutRef.current);
+                      hoverTimeoutRef.current = null;
+                    }
+                    setToolsDropdownOpen(false);
+                  }}
+                  onMouseEnter={handleMouseEnter}
+                  onMouseLeave={handleMouseLeave}
+                />
               )}
             </div>
 

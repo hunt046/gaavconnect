@@ -72,12 +72,18 @@ const TOOL_GROUPS = [
   },
 ];
 
-export default function ToolsDropdownMenu({ onClose }) {
+export default function ToolsDropdownMenu({
+  onClose,
+  onMouseEnter,
+  onMouseLeave,
+}) {
   return (
     <div
       className="tools-dropdown-popover"
       role="menu"
       aria-label="Free Online Web Tools Menu"
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
     >
       {/* Upward pointing caret arrow (like iLovePDF) */}
       <div className="tools-dropdown-caret" aria-hidden="true" />

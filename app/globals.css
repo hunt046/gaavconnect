@@ -11525,17 +11525,29 @@ input[type="checkbox"].submission-checkbox,
 /* Floating Dropdown Popover (anchored like iLovePDF) */
 .tools-dropdown-popover {
   position: absolute;
-  top: calc(100% + 12px);
+  top: calc(100% + 8px);
   left: 50%;
   transform: translateX(-50%);
-  width: 540px;
+  width: 580px;
   background: #ffffff;
   border-radius: 14px;
   border: 1px solid #e2e8f0;
   box-shadow: 0 20px 48px -10px rgba(15, 23, 42, 0.18), 0 8px 18px -4px rgba(15, 23, 42, 0.08);
   z-index: 1000;
   padding: 16px 16px 12px;
-  animation: toolsDropdownAppear 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: toolsDropdownAppear 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Invisible hover bridge connecting button to popover so cursor never leaves */
+.tools-dropdown-popover::before {
+  content: "";
+  position: absolute;
+  top: -14px;
+  left: -20px;
+  right: -20px;
+  height: 18px;
+  background: transparent;
+  pointer-events: auto;
 }
 
 @keyframes toolsDropdownAppear {
@@ -11638,10 +11650,8 @@ input[type="checkbox"].submission-checkbox,
   font-size: 12.5px;
   font-weight: 750;
   color: #0f172a;
-  line-height: 1.25;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.3;
+  white-space: normal;
   transition: color 0.15s ease;
 }
 
