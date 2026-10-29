@@ -13175,28 +13175,6 @@ input[type="checkbox"].submission-checkbox,
   margin-bottom: 8px;
 }
 
-/* Adsterra Native Banner Container Styling */
-.adsterra-native-wrapper {
-  box-sizing: border-box;
-  background: #ffffff;
-  transition: all 0.2s ease;
-}
-
-.adsterra-native-wrapper iframe,
-.adsterra-native-wrapper img {
-  max-width: 100% !important;
-  height: auto !important;
-  border-radius: 8px;
-}
-
-#container-5f259a6c37bc056d00da04f8e7dd5821 {
-  width: 100%;
-  max-width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  overflow: hidden;
-}
 
 @media (max-width: 900px) {
   .tool-container {

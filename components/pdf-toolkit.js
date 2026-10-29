@@ -10,7 +10,6 @@ import {
 import { PDF_TOOL_GOVT_SPECS, PDF_TOOL_FAQS } from "@/lib/seo/keywords";
 import { downloadFileOnAnyDevice } from "@/lib/device-download";
 import { trackToolUsage as trackToolUsageShared } from "@/lib/tools-tracker";
-import AdsterraNativeBanner from "@/components/ads/adsterra-native-banner";
 
 const TOOLS = [
   {
@@ -522,9 +521,6 @@ export default function PdfToolkit() {
           <span>WhatsApp वर शेअर करा ↗</span>
         </a>
       </section>
-
-      {/* Sponsored Ad Banner */}
-      <AdsterraNativeBanner />
 
       {/* 5. Government Portal Upload Requirements Matrix (SEO Table) */}
       <section className="safedocs-specs-section" aria-label="Government Exam and Portal Document Limits">
