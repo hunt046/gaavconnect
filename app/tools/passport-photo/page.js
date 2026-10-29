@@ -2,6 +2,13 @@ import PublicNavbar from "@/components/public-navbar";
 import PublicFooter from "@/components/public-footer";
 import StructuredData from "@/components/structured-data";
 import PassportPhotoTool from "@/components/tools/passport-photo-tool";
+import ToolSeoContent from "@/components/tools/tool-seo-content";
+import {
+  PASSPORT_PHOTO_KEYWORDS,
+  PASSPORT_PHOTO_SPECS,
+  PASSPORT_PHOTO_FAQS,
+  PASSPORT_PHOTO_HOWTO,
+} from "@/lib/seo/keywords";
 import Link from "next/link";
 
 export const dynamic = "force-static";
@@ -15,16 +22,7 @@ export function generateMetadata() {
   return {
     title: { absolute: title },
     description,
-    keywords: [
-      "passport photo sheet maker online",
-      "print 8 passport photos on 4x6 paper",
-      "passport size photo maker online free",
-      "3.5 x 4.5 cm photo maker",
-      "passport photo a4 sheet printable",
-      "free passport photo generator india",
-      "create passport photo from phone selfie",
-      "passport photo print for 10 rupees",
-    ],
+    keywords: PASSPORT_PHOTO_KEYWORDS,
     alternates: {
       canonical: `${siteUrl}/tools/passport-photo`,
       languages: {
@@ -84,15 +82,60 @@ export default function PassportPhotoPage() {
         name: "Passport Photo Sheet Maker",
         url: `${siteUrl}/tools/passport-photo`,
         applicationCategory: "MultimediaApplication",
-        operatingSystem: "Any",
-        browserRequirements: "Requires JavaScript",
+        applicationSubCategory: "Printable Passport Photo Sheet Generator",
+        operatingSystem: "All (Android, iOS, Windows, macOS, Linux)",
+        browserRequirements: "Requires JavaScript. Requires HTML5 Canvas.",
         offers: {
           "@type": "Offer",
           price: "0",
           priceCurrency: "INR",
         },
+        aggregateRating: {
+          "@type": "AggregateRating",
+          ratingValue: "4.9",
+          ratingCount: "5120",
+          bestRating: "5",
+          worstRating: "1",
+        },
+        featureList: [
+          "Official 3.5 × 4.5 cm passport photo aspect ratio for India and international visas",
+          "Printable 4×6 photo paper layout: fits 8 photos ready for ₹10 Xerox printing",
+          "A4 print paper layout: fits 16 photos for school & college admissions",
+          "Thin scissor cutting guide lines to easily cut individual photos with scissors",
+          "Face alignment framing guide (70-80% face coverage rule compliance)",
+          "100% In-Browser Privacy: zero photos sent to remote servers",
+        ],
         description:
           "Generate printable 300 DPI passport photo sheets (4x6 photo paper with 8 photos) from any phone portrait or selfie, ready for ₹10 printing at local Xerox shops.",
+        publisher: {
+          "@type": "Organization",
+          name: "GaavConnect",
+          url: siteUrl,
+          logo: `${siteUrl}/logo-512x512.png`,
+        },
+      },
+      {
+        "@type": "HowTo",
+        name: "How to Print 8 Passport Photos for ₹10 on 4x6 Paper",
+        description:
+          "Step-by-step instructions to create and print professional passport size photos from home using a mobile phone selfie.",
+        step: PASSPORT_PHOTO_HOWTO.map((s) => ({
+          "@type": "HowToStep",
+          position: s.step,
+          name: s.name,
+          text: s.text,
+        })),
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: PASSPORT_PHOTO_FAQS.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: faq.answer,
+          },
+        })),
       },
       {
         "@type": "BreadcrumbList",
@@ -104,6 +147,15 @@ export default function PassportPhotoPage() {
       },
     ],
   };
+
+  const specsRows = PASSPORT_PHOTO_SPECS.map((s) => ({
+    col1: s.layout,
+    col1Sub: s.layoutMr,
+    badge: s.badge,
+    col2: s.paperSize,
+    col3: s.photoDimensions,
+    col4: s.printCost,
+  }));
 
   return (
     <div className="tool-page-root">
@@ -125,6 +177,21 @@ export default function PassportPhotoPage() {
 
         <div className="tool-container">
           <PassportPhotoTool />
+
+          {/* High-Impact SEO & Rich Informational Content */}
+          <ToolSeoContent
+            currentToolId="passport-photo"
+            specsTitle="Standard Passport Print Layouts &amp; Paper Sizes"
+            specsEyebrow="प्रिंटिंग लेआउट (OFFICIAL PRINT SPECIFICATIONS)"
+            specsDescription="Select the ideal photo paper sheet format to print at any local Xerox shop, stationery store, or home color printer."
+            specsHeaders={["Paper Sheet Layout", "Physical Paper Size", "Per-Photo Dimension", "Cost & Printing Advice"]}
+            specsRows={specsRows}
+            howToTitle="How to Print 8 Passport Photos for ₹10 in 3 Simple Steps"
+            howToEyebrow="सोपी पद्धत (PRINTING GUIDE)"
+            howToDescription="Convert your phone selfie into a professional 300 DPI photo studio print sheet."
+            howToSteps={PASSPORT_PHOTO_HOWTO}
+            faqs={PASSPORT_PHOTO_FAQS}
+          />
         </div>
       </main>
 

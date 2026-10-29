@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { ONLINE_TOOLS } from "@/lib/tools-data";
 import ToolsHubTracker from "@/components/tools/tools-hub-tracker";
+import { TOOLS_HUB_KEYWORDS, TOOLS_HUB_FAQS } from "@/lib/seo/keywords";
 
 const ICON_MAP = {
   UserCheck,
@@ -28,23 +29,14 @@ export const dynamic = "force-static";
 
 export function generateMetadata() {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.gaavconnect.in";
-  const title = "Free Online Web Tools — 100% Client-Side & Private Utilities | GaavConnect";
+  const title = "Free Online Web Tools Suite — Govt Exam Resizer, Target KB Compressor, Passport Photo & PDF | GaavConnect";
   const description =
-    "Explore GaavConnect's suite of 100% free, client-side web tools. Govt exam photo & signature resizer, target KB image compressor, printable passport photo sheet maker, and SafeDocs PDF toolkit. Zero server uploads, maximum privacy.";
+    "Explore GaavConnect's suite of 100% free, client-side web tools. Govt exam photo & signature resizer, target KB image compressor, printable passport photo sheet maker, and SafeDocs PDF toolkit. 100% private, zero server uploads.";
 
   return {
     title: { absolute: title },
     description,
-    keywords: [
-      "free online web tools",
-      "free client side tools",
-      "mpsc photo resizer online",
-      "police bharti signature resize 20kb",
-      "compress image to 50kb online",
-      "passport photo sheet maker 4x6",
-      "free pdf tools no upload",
-      "gaavconnect tools",
-    ],
+    keywords: TOOLS_HUB_KEYWORDS,
     alternates: {
       canonical: `${siteUrl}/tools`,
       languages: {
@@ -105,6 +97,28 @@ export default function ToolsHubPage() {
         url: `${siteUrl}/tools`,
         description:
           "Curated suite of free, client-side web tools including Govt Exam Photo & Signature Resizer, Target KB Compressor, Passport Photo Sheet Maker, and SafeDocs PDF Toolkit.",
+      },
+      {
+        "@type": "ItemList",
+        name: "GaavConnect Free Online Tools",
+        itemListElement: ONLINE_TOOLS.map((tool, idx) => ({
+          "@type": "ListItem",
+          position: idx + 1,
+          name: tool.title,
+          url: `${siteUrl}${tool.href}`,
+          description: tool.tagline,
+        })),
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: TOOLS_HUB_FAQS.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: faq.answer,
+          },
+        })),
       },
       {
         "@type": "BreadcrumbList",
@@ -227,10 +241,35 @@ export default function ToolsHubPage() {
                 </div>
                 <div className="trust-item">
                   <Zap className="w-5 h-5 text-emerald-400 mb-2" />
-                  <strong>Lightning Fast &amp; AdSense Compliant</strong>
-                  <p>No waiting for upload queues. Instant conversions designed with clean, policy-compliant layout standards.</p>
+                  <strong>Lightning Fast &amp; Clean</strong>
+                  <p>No waiting for upload queues. Instant conversions designed with high performance and zero intrusive ads.</p>
                 </div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Bilingual FAQ Section (Google Rich Snippets) */}
+        <section className="tool-container pt-8 pb-14">
+          <div className="safedocs-faq-section" aria-label="Frequently Asked Questions">
+            <div className="faq-heading">
+              <span className="eyebrow">नेहमी विचारले जाणारे प्रश्न (FAQ)</span>
+              <h2>Frequently Asked Questions</h2>
+              <p>Everything you need to know about GaavConnect free web tools and privacy.</p>
+            </div>
+
+            <div className="faq-grid">
+              {TOOLS_HUB_FAQS.map((faq, idx) => (
+                <div className="faq-card" key={idx}>
+                  <h4>{faq.question}</h4>
+                  {faq.questionMr && (
+                    <p style={{ fontSize: "12px", color: "#1c3d2e", fontWeight: 700, marginBottom: "6px" }}>
+                      {faq.questionMr}
+                    </p>
+                  )}
+                  <p>{faq.answer}</p>
+                </div>
+              ))}
             </div>
           </div>
         </section>
