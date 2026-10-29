@@ -14,6 +14,10 @@ import {
   ArrowRight,
   RefreshCw,
 } from "lucide-react";
+import {
+  downloadFileOnAnyDevice,
+  downloadMultipleFiles,
+} from "@/lib/device-download";
 
 const TARGET_PRESETS = [
   { label: "20 KB", kb: 20 },
@@ -160,22 +164,27 @@ export default function ImageCompressorTool() {
     setFilesList([]);
   };
 
-  const downloadSingle = (item) => {
-    const a = document.createElement("a");
-    a.href = item.compressedUrl;
+  const downloadSingle = async (item) => {
+    if (!item?.compressedBlob) return;
     const ext = format === "image/webp" ? "webp" : "jpg";
     const baseName = item.originalFile.name.replace(/\.[^/.]+$/, "");
     const kb = (item.compressedSize / 1024).toFixed(0);
-    a.download = `${baseName}_${kb}kb.${ext}`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    const filename = `${baseName}_${kb}kb.${ext}`;
+    await downloadFileOnAnyDevice(item.compressedBlob, filename);
   };
 
-  const downloadAll = () => {
-    filesList.forEach((item, index) => {
-      setTimeout(() => downloadSingle(item), index * 200);
+  const downloadAll = async () => {
+    if (filesList.length === 0) return;
+    const ext = format === "image/webp" ? "webp" : "jpg";
+    const items = filesList.map((item) => {
+      const baseName = item.originalFile.name.replace(/\.[^/.]+$/, "");
+      const kb = (item.compressedSize / 1024).toFixed(0);
+      return {
+        blob: item.compressedBlob,
+        filename: `${baseName}_${kb}kb.${ext}`,
+      };
     });
+    await downloadMultipleFiles(items);
   };
 
   return (

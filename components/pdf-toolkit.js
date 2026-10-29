@@ -8,6 +8,7 @@ import {
   compressPdfFile,
 } from "@/lib/tools/pdf-engine";
 import { PDF_TOOL_GOVT_SPECS, PDF_TOOL_FAQS } from "@/lib/seo/keywords";
+import { downloadFileOnAnyDevice } from "@/lib/device-download";
 
 const TOOLS = [
   {
@@ -207,16 +208,9 @@ export default function PdfToolkit() {
     }
   }
 
-  function handleDownload() {
+  async function handleDownload() {
     if (!resultBlob) return;
-    const url = URL.createObjectURL(resultBlob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = resultFileName;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    await downloadFileOnAnyDevice(resultBlob, resultFileName);
 
     // Track download event in database
     trackToolUsage({

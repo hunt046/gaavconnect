@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   Zap,
 } from "lucide-react";
+import { downloadFileOnAnyDevice } from "@/lib/device-download";
 
 const PRESETS = [
   {
@@ -227,15 +228,11 @@ export default function PhotoResizerTool() {
     }
   }, [originalImageUrl, selectedPresetId, activeTab, rotation, customMaxKb, customMinKb, customWidth, customHeight]);
 
-  const handleDownload = () => {
+  const handleDownload = async () => {
     if (!processedBlob) return;
-    const a = document.createElement("a");
-    a.href = processedUrl;
     const examName = currentPreset.id.replace(/[^a-z0-9]/gi, "_");
-    a.download = `${examName}_${activeTab}_${processedSizeKb}kb.jpg`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    const filename = `${examName}_${activeTab}_${processedSizeKb}kb.jpg`;
+    await downloadFileOnAnyDevice(processedBlob, filename);
   };
 
   const isSizeValid =

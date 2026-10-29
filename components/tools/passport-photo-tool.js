@@ -16,6 +16,7 @@ import {
   RefreshCw,
   Eye,
 } from "lucide-react";
+import { downloadFileOnAnyDevice } from "@/lib/device-download";
 
 const SHEET_LAYOUTS = [
   {
@@ -87,6 +88,7 @@ export default function PassportPhotoTool() {
 
   // Sheet output state
   const [sheetUrl, setSheetUrl] = useState(null);
+  const [sheetBlob, setSheetBlob] = useState(null);
   const [isGenerating, setIsGenerating] = useState(false);
 
   const fileInputRef = useRef(null);
@@ -215,6 +217,7 @@ export default function PassportPhotoTool() {
         (blob) => {
           if (!blob) return;
           if (sheetUrl) URL.revokeObjectURL(sheetUrl);
+          setSheetBlob(blob);
           const url = URL.createObjectURL(blob);
           setSheetUrl(url);
           setIsGenerating(false);
@@ -234,15 +237,20 @@ export default function PassportPhotoTool() {
     }
   }, [originalImageUrl, selectedLayoutId, bgColorId, showCutBorders, zoom, panX, panY, rotation]);
 
-  const handleDownload = () => {
-    if (!sheetUrl) return;
-    const a = document.createElement("a");
-    a.href = sheetUrl;
+  const handleDownload = async () => {
+    let targetBlob = sheetBlob;
+    if (!targetBlob && sheetUrl) {
+      try {
+        const res = await fetch(sheetUrl);
+        targetBlob = await res.blob();
+      } catch (err) {
+        console.warn("Could not fetch blob from sheetUrl:", err);
+      }
+    }
+    if (!targetBlob) return;
     const layoutTag = activeLayout.id.replace(/[^a-z0-9]/gi, "_");
-    a.download = `passport_photos_${layoutTag}_300dpi.jpg`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    const filename = `passport_photos_${layoutTag}_300dpi.jpg`;
+    await downloadFileOnAnyDevice(targetBlob, filename);
   };
 
   const handleDirectPrint = () => {
