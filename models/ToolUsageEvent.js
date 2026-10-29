@@ -22,9 +22,9 @@ const toolUsageEventSchema = new Schema(
         },
         toolType: {
             type: String,
-            enum: ["merge", "img2pdf", "compress", "all"],
             default: "all",
             index: true,
+            maxlength: 50,
         },
         fileCount: {
             type: Number,

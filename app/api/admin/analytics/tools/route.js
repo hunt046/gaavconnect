@@ -8,6 +8,63 @@ import { getOrSetCache, CACHE_TTL } from "@/lib/cache/redis";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
+export const TOOLS_METADATA = {
+    all: {
+        id: "all",
+        name: "All Free Online Tools Suite",
+        shortTitle: "All Tools",
+        icon: "⚡",
+        tagline: "Comprehensive suite-wide metrics across all 4 free online tools",
+        href: "/tools",
+        color: "#059669",
+    },
+    "photo-resizer": {
+        id: "photo-resizer",
+        name: "Govt Exam Photo & Signature Resizer",
+        shortTitle: "Photo & Sign Resizer",
+        icon: "🪪",
+        tagline: "MPSC, Police Bharti, SSC, UPSC & NEET (<50KB / <20KB)",
+        href: "/tools/photo-resizer",
+        color: "#059669",
+    },
+    "image-compressor": {
+        id: "image-compressor",
+        name: "Target KB Image Compressor",
+        shortTitle: "Target KB Compressor",
+        icon: "🗜️",
+        tagline: "Compress JPG, PNG & WebP to exact 20KB, 50KB, 100KB, or 200KB",
+        href: "/tools/image-compressor",
+        color: "#2563eb",
+    },
+    "passport-photo": {
+        id: "passport-photo",
+        name: "Passport Photo Sheet Maker",
+        shortTitle: "Passport Photo Maker",
+        icon: "📸",
+        tagline: "Printable 4×6 (8 photos) & A4 (16 photos) sheet maker",
+        href: "/tools/passport-photo",
+        color: "#d97706",
+    },
+    pdf: {
+        id: "pdf",
+        name: "SafeDocs PDF Toolkit",
+        shortTitle: "SafeDocs PDF",
+        icon: "📄",
+        tagline: "Merge PDFs, phone photos to A4 PDF & compress under 2MB",
+        href: "/tools/pdf",
+        color: "#047857",
+    },
+    "tools-hub": {
+        id: "tools-hub",
+        name: "Online Tools Directory Hub",
+        shortTitle: "Tools Directory",
+        icon: "🧰",
+        tagline: "Free utilities landing page and tools navigation drawer",
+        href: "/tools",
+        color: "#6366f1",
+    },
+};
+
 function getDateRangeFilter(range = "7d") {
     const now = new Date();
     let days = 7;
@@ -34,7 +91,7 @@ export async function GET(request) {
     try {
         const { searchParams } = new URL(request.url);
         const range = searchParams.get("range") || "7d";
-        const toolId = searchParams.get("toolId") || "pdf";
+        const toolId = searchParams.get("toolId") || "all";
 
         const cacheKey = `admin:analytics:tools:${toolId}:${range}`;
 
@@ -43,8 +100,11 @@ export async function GET(request) {
 
             const { startDate } = getDateRangeFilter(range);
 
-            // Query daily metrics within range
-            const query = { toolId };
+            // 1. Build Query for Daily Metrics
+            const query = {};
+            if (toolId !== "all") {
+                query.toolId = toolId;
+            }
             if (range !== "all") {
                 query.date = { $gte: startDate };
             }
@@ -54,17 +114,11 @@ export async function GET(request) {
                 .lean()
                 .exec();
 
-            // Calculate aggregate totals
+            // Aggregated KPI Totals
             let totalViews = 0;
             let totalOperations = 0;
             let totalDownloads = 0;
             let totalBytesSaved = 0;
-
-            const byTool = {
-                merge: { count: 0, fileCount: 0, downloads: 0 },
-                img2pdf: { count: 0, fileCount: 0, downloads: 0 },
-                compress: { count: 0, fileCount: 0, bytesSaved: 0, downloads: 0 },
-            };
 
             const devices = {
                 mobile: 0,
@@ -73,29 +127,136 @@ export async function GET(request) {
                 unknown: 0,
             };
 
-            const trends = [];
+            // Daily trend aggregation map: { date => { views, operations, downloads } }
+            const trendsMap = new Map();
+
+            // Dynamic per-tool breakdown map
+            const toolAggMap = {
+                "photo-resizer": {
+                    id: "photo-resizer",
+                    name: "Govt Exam Photo & Signature Resizer",
+                    shortTitle: "Photo & Sign Resizer",
+                    icon: "🪪",
+                    views: 0,
+                    operations: 0,
+                    downloads: 0,
+                    bytesSaved: 0,
+                    features: {},
+                },
+                "image-compressor": {
+                    id: "image-compressor",
+                    name: "Target KB Image Compressor",
+                    shortTitle: "Target KB Compressor",
+                    icon: "🗜️",
+                    views: 0,
+                    operations: 0,
+                    downloads: 0,
+                    bytesSaved: 0,
+                    features: {},
+                },
+                "passport-photo": {
+                    id: "passport-photo",
+                    name: "Passport Photo Sheet Maker",
+                    shortTitle: "Passport Photo Maker",
+                    icon: "📸",
+                    views: 0,
+                    operations: 0,
+                    downloads: 0,
+                    bytesSaved: 0,
+                    features: {},
+                },
+                pdf: {
+                    id: "pdf",
+                    name: "SafeDocs PDF Toolkit",
+                    shortTitle: "SafeDocs PDF",
+                    icon: "📄",
+                    views: 0,
+                    operations: 0,
+                    downloads: 0,
+                    bytesSaved: 0,
+                    features: {},
+                },
+                "tools-hub": {
+                    id: "tools-hub",
+                    name: "Online Tools Directory Hub",
+                    shortTitle: "Tools Directory",
+                    icon: "🧰",
+                    views: 0,
+                    operations: 0,
+                    downloads: 0,
+                    bytesSaved: 0,
+                    features: {},
+                },
+            };
+
+            // Feature / sub-operation breakdown for specific tool views
+            const operationsBreakdown = {};
 
             for (const rec of dailyRecords) {
-                totalViews += Number(rec.pageViews || 0);
-                totalOperations += Number(rec.totalOperations || 0);
-                totalDownloads += Number(rec.totalDownloads || 0);
-                totalBytesSaved += Number(rec.totalBytesSaved || 0);
+                const recToolId = rec.toolId || "pdf";
+                const views = Number(rec.pageViews || 0);
+                const ops = Number(rec.totalOperations || 0);
+                const dl = Number(rec.totalDownloads || 0);
+                const saved = Number(rec.totalBytesSaved || 0);
 
-                // Merge
-                byTool.merge.count += Number(rec.operations?.merge?.count || 0);
-                byTool.merge.fileCount += Number(rec.operations?.merge?.fileCount || 0);
-                byTool.merge.downloads += Number(rec.operations?.merge?.downloads || 0);
+                totalViews += views;
+                totalOperations += ops;
+                totalDownloads += dl;
+                totalBytesSaved += saved;
 
-                // Img2pdf
-                byTool.img2pdf.count += Number(rec.operations?.img2pdf?.count || 0);
-                byTool.img2pdf.fileCount += Number(rec.operations?.img2pdf?.fileCount || 0);
-                byTool.img2pdf.downloads += Number(rec.operations?.img2pdf?.downloads || 0);
+                // Update per-tool summary
+                if (!toolAggMap[recToolId]) {
+                    toolAggMap[recToolId] = {
+                        id: recToolId,
+                        name: rec.toolName || recToolId,
+                        shortTitle: recToolId,
+                        icon: "🛠️",
+                        views: 0,
+                        operations: 0,
+                        downloads: 0,
+                        bytesSaved: 0,
+                        features: {},
+                    };
+                }
+                toolAggMap[recToolId].views += views;
+                toolAggMap[recToolId].operations += ops;
+                toolAggMap[recToolId].downloads += dl;
+                toolAggMap[recToolId].bytesSaved += saved;
 
-                // Compress
-                byTool.compress.count += Number(rec.operations?.compress?.count || 0);
-                byTool.compress.fileCount += Number(rec.operations?.compress?.fileCount || 0);
-                byTool.compress.bytesSaved += Number(rec.operations?.compress?.bytesSaved || 0);
-                byTool.compress.downloads += Number(rec.operations?.compress?.downloads || 0);
+                // Merge dynamic sub-operations
+                if (rec.operations && typeof rec.operations === "object") {
+                    for (const [opKey, opVal] of Object.entries(rec.operations)) {
+                        if (!opVal || typeof opVal !== "object") continue;
+
+                        // Add to toolAggMap features
+                        if (!toolAggMap[recToolId].features[opKey]) {
+                            toolAggMap[recToolId].features[opKey] = {
+                                count: 0,
+                                fileCount: 0,
+                                downloads: 0,
+                                bytesSaved: 0,
+                            };
+                        }
+                        toolAggMap[recToolId].features[opKey].count += Number(opVal.count || 0);
+                        toolAggMap[recToolId].features[opKey].fileCount += Number(opVal.fileCount || 0);
+                        toolAggMap[recToolId].features[opKey].downloads += Number(opVal.downloads || 0);
+                        toolAggMap[recToolId].features[opKey].bytesSaved += Number(opVal.bytesSaved || 0);
+
+                        // If single tool selected, populate operationsBreakdown
+                        if (!operationsBreakdown[opKey]) {
+                            operationsBreakdown[opKey] = {
+                                count: 0,
+                                fileCount: 0,
+                                downloads: 0,
+                                bytesSaved: 0,
+                            };
+                        }
+                        operationsBreakdown[opKey].count += Number(opVal.count || 0);
+                        operationsBreakdown[opKey].fileCount += Number(opVal.fileCount || 0);
+                        operationsBreakdown[opKey].downloads += Number(opVal.downloads || 0);
+                        operationsBreakdown[opKey].bytesSaved += Number(opVal.bytesSaved || 0);
+                    }
+                }
 
                 // Devices
                 devices.mobile += Number(rec.devices?.mobile || 0);
@@ -103,33 +264,56 @@ export async function GET(request) {
                 devices.tablet += Number(rec.devices?.tablet || 0);
                 devices.unknown += Number(rec.devices?.unknown || 0);
 
-                trends.push({
-                    date: rec.date,
-                    views: Number(rec.pageViews || 0),
-                    operations: Number(rec.totalOperations || 0),
-                    downloads: Number(rec.totalDownloads || 0),
-                });
+                // Daily trends
+                const dateKey = rec.date;
+                if (!trendsMap.has(dateKey)) {
+                    trendsMap.set(dateKey, {
+                        date: dateKey,
+                        views: 0,
+                        operations: 0,
+                        downloads: 0,
+                    });
+                }
+                const dayTrend = trendsMap.get(dateKey);
+                dayTrend.views += views;
+                dayTrend.operations += ops;
+                dayTrend.downloads += dl;
             }
 
-            // Fetch recent 20 live events
-            const recentEvents = await ToolUsageEvent.find({ toolId })
+            const trends = Array.from(trendsMap.values()).sort((a, b) =>
+                a.date.localeCompare(b.date)
+            );
+
+            // 2. Fetch Recent Live Events
+            const eventQuery = {};
+            if (toolId !== "all") {
+                eventQuery.toolId = toolId;
+            }
+
+            const recentEvents = await ToolUsageEvent.find(eventQuery)
                 .sort({ timestamp: -1 })
-                .limit(20)
+                .limit(25)
                 .lean()
                 .exec();
 
-            const formattedRecent = recentEvents.map((evt) => ({
-                id: String(evt._id),
-                action: evt.action,
-                toolType: evt.toolType,
-                fileCount: evt.fileCount,
-                inputBytes: evt.inputBytes,
-                outputBytes: evt.outputBytes,
-                savedBytes: evt.savedBytes,
-                deviceType: evt.deviceType,
-                timestamp: evt.timestamp,
-            }));
+            const formattedRecent = recentEvents.map((evt) => {
+                const meta = TOOLS_METADATA[evt.toolId] || {};
+                return {
+                    id: String(evt._id),
+                    toolId: evt.toolId,
+                    toolName: meta.shortTitle || meta.name || evt.toolId,
+                    action: evt.action,
+                    toolType: evt.toolType,
+                    fileCount: evt.fileCount,
+                    inputBytes: evt.inputBytes,
+                    outputBytes: evt.outputBytes,
+                    savedBytes: evt.savedBytes,
+                    deviceType: evt.deviceType,
+                    timestamp: evt.timestamp,
+                };
+            });
 
+            // Device Percentages
             const totalDev = devices.mobile + devices.desktop + devices.tablet + devices.unknown;
             const devicePercentages = {
                 mobile: totalDev > 0 ? Math.round((devices.mobile / totalDev) * 100) : 0,
@@ -137,13 +321,32 @@ export async function GET(request) {
                 tablet: totalDev > 0 ? Math.round((devices.tablet / totalDev) * 100) : 0,
             };
 
+            // Conversion rate
             const conversionRate = totalOperations > 0
                 ? Math.round((totalDownloads / totalOperations) * 100)
                 : 0;
 
+            // Per-tool comparative list with conversion rates
+            const byToolList = Object.values(toolAggMap).map((t) => ({
+                ...t,
+                conversionRate: t.operations > 0
+                    ? `${Math.round((t.downloads / t.operations) * 100)}%`
+                    : "0%",
+            }));
+
+            // Backward compatibility for SafeDocs PDF tab if existing UI checks byTool
+            const byToolCompat = {
+                merge: operationsBreakdown.merge || { count: 0, fileCount: 0, downloads: 0 },
+                img2pdf: operationsBreakdown.img2pdf || { count: 0, fileCount: 0, downloads: 0 },
+                compress: operationsBreakdown.compress || { count: 0, fileCount: 0, bytesSaved: 0, downloads: 0 },
+            };
+
+            const currentMeta = TOOLS_METADATA[toolId] || TOOLS_METADATA.all;
+
             return {
                 range,
                 toolId,
+                currentMeta,
                 summary: {
                     totalViews,
                     totalOperations,
@@ -151,7 +354,9 @@ export async function GET(request) {
                     totalBytesSaved,
                     conversionRate: `${conversionRate}%`,
                 },
-                byTool,
+                byTool: byToolCompat,
+                byToolList,
+                operationsBreakdown,
                 devices,
                 devicePercentages,
                 trends,

@@ -9,10 +9,18 @@ import { parseUserAgent } from "@/lib/analytics/user-agent";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
+const TOOL_NAMES = {
+    "photo-resizer": "Govt Exam Photo & Signature Resizer",
+    "image-compressor": "Target KB Image Compressor",
+    "passport-photo": "Passport Photo Sheet Maker",
+    pdf: "SafeDocs PDF Toolkit",
+    "tools-hub": "Online Tools Directory",
+};
+
 const toolTrackSchema = z.object({
     toolId: z.string().max(50).default("pdf"),
     action: z.enum(["view", "operation", "download"]),
-    toolType: z.enum(["merge", "img2pdf", "compress", "all"]).default("all"),
+    toolType: z.string().max(50).default("all"),
     fileCount: z.number().int().min(0).max(100).default(1),
     inputBytes: z.number().min(0).default(0),
     outputBytes: z.number().min(0).default(0),
@@ -59,6 +67,7 @@ export async function POST(request) {
         const { deviceType } = parseUserAgent(userAgent);
         const visitorHash = hashRateLimitKey("tool-visitor", `${clientIp}|${userAgent.slice(0, 100)}`);
         const today = getTodayDateString();
+        const toolName = TOOL_NAMES[data.toolId] || "Online Tool";
 
         await connectDB();
 
@@ -75,12 +84,14 @@ export async function POST(request) {
             if (deviceType && deviceType !== "unknown") {
                 incFields[`devices.${deviceType}`] = 1;
             }
+            if (data.savedBytes > 0) {
+                incFields.totalBytesSaved = data.savedBytes;
+            }
             if (data.toolType && data.toolType !== "all") {
                 incFields[`operations.${data.toolType}.count`] = 1;
                 incFields[`operations.${data.toolType}.fileCount`] = data.fileCount || 1;
-                if (data.toolType === "compress" && data.savedBytes > 0) {
-                    incFields.totalBytesSaved = data.savedBytes;
-                    incFields[`operations.compress.bytesSaved`] = data.savedBytes;
+                if (data.savedBytes > 0) {
+                    incFields[`operations.${data.toolType}.bytesSaved`] = data.savedBytes;
                 }
             }
         } else if (data.action === "download") {
@@ -91,7 +102,7 @@ export async function POST(request) {
         }
 
         const updateDoc = {
-            $set: { updatedAt: new Date() },
+            $set: { updatedAt: new Date(), toolName },
         };
         if (Object.keys(incFields).length > 0) {
             updateDoc.$inc = incFields;

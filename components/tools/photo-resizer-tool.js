@@ -15,6 +15,7 @@ import {
   Zap,
 } from "lucide-react";
 import { downloadFileOnAnyDevice } from "@/lib/device-download";
+import { trackToolUsage } from "@/lib/tools-tracker";
 
 const PRESETS = [
   {
@@ -94,6 +95,14 @@ export default function PhotoResizerTool() {
 
   const fileInputRef = useRef(null);
   const canvasRef = useRef(null);
+  const hasTrackedMount = useRef(false);
+
+  useEffect(() => {
+    if (!hasTrackedMount.current) {
+      hasTrackedMount.current = true;
+      trackToolUsage({ toolId: "photo-resizer", action: "view", toolType: "all" });
+    }
+  }, []);
 
   const currentPreset = PRESETS.find((p) => p.id === selectedPresetId) || PRESETS[0];
   const targetConfig =
@@ -213,13 +222,24 @@ export default function PhotoResizerTool() {
         setProcessedSizeKb((bestSize / 1024).toFixed(1));
         setProcessedWidth(targetW);
         setProcessedHeight(targetH);
+
+        // Anonymous production tracking: operation completed
+        trackToolUsage({
+          toolId: "photo-resizer",
+          action: "operation",
+          toolType: activeTab,
+          fileCount: 1,
+          inputBytes: originalFileSize,
+          outputBytes: bestSize,
+          savedBytes: Math.max(0, originalFileSize - bestSize),
+        });
       }
     } catch (err) {
       console.error("Compression error:", err);
     } finally {
       setIsProcessing(false);
     }
-  }, [originalImageUrl, targetConfig, rotation, processedUrl]);
+  }, [originalImageUrl, targetConfig, rotation, processedUrl, activeTab, originalFileSize]);
 
   // Re-run compression whenever config, tab, or rotation changes
   useEffect(() => {
@@ -232,12 +252,30 @@ export default function PhotoResizerTool() {
     if (!processedBlob) return;
     const examName = currentPreset.id.replace(/[^a-z0-9]/gi, "_");
     const filename = `${examName}_${activeTab}_${processedSizeKb}kb.jpg`;
+
+    // Anonymous production tracking: download saved
+    trackToolUsage({
+      toolId: "photo-resizer",
+      action: "download",
+      toolType: activeTab,
+      outputBytes: processedBlob.size,
+    });
+
     await downloadFileOnAnyDevice(processedBlob, filename);
   };
 
   const isSizeValid =
     processedSizeKb >= (targetConfig.minKb || 0) &&
     processedSizeKb <= targetConfig.maxKb;
+
+  const handleTabChange = (newTab) => {
+    setActiveTab(newTab);
+    trackToolUsage({
+      toolId: "photo-resizer",
+      action: "view",
+      toolType: newTab,
+    });
+  };
 
   return (
     <div className="resizer-tool-wrapper">
@@ -257,7 +295,7 @@ export default function PhotoResizerTool() {
           <button
             type="button"
             className={`resizer-type-tab ${activeTab === "photo" ? "active" : ""}`}
-            onClick={() => setActiveTab("photo")}
+            onClick={() => handleTabChange("photo")}
             role="tab"
             aria-selected={activeTab === "photo"}
           >
@@ -268,7 +306,7 @@ export default function PhotoResizerTool() {
           <button
             type="button"
             className={`resizer-type-tab ${activeTab === "sign" ? "active" : ""}`}
-            onClick={() => setActiveTab("sign")}
+            onClick={() => handleTabChange("sign")}
             role="tab"
             aria-selected={activeTab === "sign"}
           >

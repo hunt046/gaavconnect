@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import {
   Upload,
   Download,
@@ -18,6 +18,7 @@ import {
   downloadFileOnAnyDevice,
   downloadMultipleFiles,
 } from "@/lib/device-download";
+import { trackToolUsage } from "@/lib/tools-tracker";
 
 const TARGET_PRESETS = [
   { label: "20 KB", kb: 20 },
@@ -35,6 +36,14 @@ export default function ImageCompressorTool() {
   const [isProcessing, setIsProcessing] = useState(false);
 
   const fileInputRef = useRef(null);
+  const hasTrackedMount = useRef(false);
+
+  useEffect(() => {
+    if (!hasTrackedMount.current) {
+      hasTrackedMount.current = true;
+      trackToolUsage({ toolId: "image-compressor", action: "view", toolType: "all" });
+    }
+  }, []);
 
   // Compress single image to target KB via binary search
   const compressToTargetKb = async (file, targetKilobytes, outputFormat) => {
@@ -126,6 +135,22 @@ export default function ImageCompressorTool() {
 
     setFilesList((prev) => [...prev, ...results]);
     setIsProcessing(false);
+
+    if (results.length > 0) {
+      const totalInputBytes = results.reduce((acc, r) => acc + (r.originalSize || 0), 0);
+      const totalOutputBytes = results.reduce((acc, r) => acc + (r.compressedSize || 0), 0);
+      const totalSavedBytes = Math.max(0, totalInputBytes - totalOutputBytes);
+
+      trackToolUsage({
+        toolId: "image-compressor",
+        action: "operation",
+        toolType: "compress",
+        fileCount: results.length,
+        inputBytes: totalInputBytes,
+        outputBytes: totalOutputBytes,
+        savedBytes: totalSavedBytes,
+      });
+    }
   };
 
   const handleRecompressAll = async (newTargetKb, newFormat) => {
@@ -144,6 +169,22 @@ export default function ImageCompressorTool() {
 
     setFilesList(recompressed);
     setIsProcessing(false);
+
+    if (recompressed.length > 0) {
+      const totalInputBytes = recompressed.reduce((acc, r) => acc + (r.originalSize || 0), 0);
+      const totalOutputBytes = recompressed.reduce((acc, r) => acc + (r.compressedSize || 0), 0);
+      const totalSavedBytes = Math.max(0, totalInputBytes - totalOutputBytes);
+
+      trackToolUsage({
+        toolId: "image-compressor",
+        action: "operation",
+        toolType: "compress",
+        fileCount: recompressed.length,
+        inputBytes: totalInputBytes,
+        outputBytes: totalOutputBytes,
+        savedBytes: totalSavedBytes,
+      });
+    }
   };
 
   const handleRemove = (index) => {
@@ -170,6 +211,15 @@ export default function ImageCompressorTool() {
     const baseName = item.originalFile.name.replace(/\.[^/.]+$/, "");
     const kb = (item.compressedSize / 1024).toFixed(0);
     const filename = `${baseName}_${kb}kb.${ext}`;
+
+    trackToolUsage({
+      toolId: "image-compressor",
+      action: "download",
+      toolType: "compress",
+      fileCount: 1,
+      outputBytes: item.compressedSize,
+    });
+
     await downloadFileOnAnyDevice(item.compressedBlob, filename);
   };
 
@@ -184,6 +234,16 @@ export default function ImageCompressorTool() {
         filename: `${baseName}_${kb}kb.${ext}`,
       };
     });
+
+    const totalOut = filesList.reduce((acc, r) => acc + (r.compressedSize || 0), 0);
+    trackToolUsage({
+      toolId: "image-compressor",
+      action: "download",
+      toolType: "compress",
+      fileCount: filesList.length,
+      outputBytes: totalOut,
+    });
+
     await downloadMultipleFiles(items);
   };
 

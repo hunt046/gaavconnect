@@ -15,6 +15,7 @@ import {
   Cpu,
 } from "lucide-react";
 import { ONLINE_TOOLS } from "@/lib/tools-data";
+import ToolsHubTracker from "@/components/tools/tools-hub-tracker";
 
 const ICON_MAP = {
   UserCheck,
@@ -117,6 +118,7 @@ export default function ToolsHubPage() {
 
   return (
     <div className="tool-page-root">
+      <ToolsHubTracker />
       <StructuredData data={structuredData} />
       <PublicNavbar />
 

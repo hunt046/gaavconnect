@@ -931,9 +931,9 @@ export default function AnalyticsClient({ user }) {
                             : "border-transparent text-slate-500 hover:text-slate-800"
                     }`}
                 >
-                    <span>🛠️ Tools Usage</span>
+                    <span>🛠️ Tools Analytics</span>
                     <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
-                        SafeDocs PDF
+                        4 Tools Suite
                     </span>
                 </button>
             </div>

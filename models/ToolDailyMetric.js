@@ -50,22 +50,8 @@ const toolDailyMetricSchema = new Schema(
             min: 0,
         },
         operations: {
-            merge: {
-                count: { type: Number, default: 0, min: 0 },
-                fileCount: { type: Number, default: 0, min: 0 },
-                downloads: { type: Number, default: 0, min: 0 },
-            },
-            img2pdf: {
-                count: { type: Number, default: 0, min: 0 },
-                fileCount: { type: Number, default: 0, min: 0 },
-                downloads: { type: Number, default: 0, min: 0 },
-            },
-            compress: {
-                count: { type: Number, default: 0, min: 0 },
-                fileCount: { type: Number, default: 0, min: 0 },
-                bytesSaved: { type: Number, default: 0, min: 0 },
-                downloads: { type: Number, default: 0, min: 0 },
-            },
+            type: Schema.Types.Mixed,
+            default: () => ({}),
         },
         devices: {
             mobile: { type: Number, default: 0, min: 0 },

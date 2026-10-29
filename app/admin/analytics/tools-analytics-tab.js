@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
 
 function formatNumber(num) {
     if (num === null || num === undefined) return "0";
@@ -28,24 +29,69 @@ function formatDateTime(isoString) {
     }).format(d);
 }
 
+const TOOLS_MENU = [
+    {
+        id: "all",
+        label: "All Tools Suite",
+        icon: "⚡",
+        badge: "Aggregated",
+        color: "emerald",
+    },
+    {
+        id: "photo-resizer",
+        label: "Photo & Sign Resizer",
+        icon: "🪪",
+        badge: "Govt Exams",
+        color: "emerald",
+        href: "/tools/photo-resizer",
+    },
+    {
+        id: "image-compressor",
+        label: "Target KB Compressor",
+        icon: "🗜️",
+        badge: "Images",
+        color: "blue",
+        href: "/tools/image-compressor",
+    },
+    {
+        id: "passport-photo",
+        label: "Passport Photo Maker",
+        icon: "📸",
+        badge: "Print / 4x6",
+        color: "amber",
+        href: "/tools/passport-photo",
+    },
+    {
+        id: "pdf",
+        label: "SafeDocs PDF",
+        icon: "📄",
+        badge: "Documents",
+        color: "violet",
+        href: "/tools/pdf",
+    },
+];
+
 export default function ToolsAnalyticsTab() {
+    const [selectedTool, setSelectedTool] = useState("all");
     const [range, setRange] = useState("7d");
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [lastUpdated, setLastUpdated] = useState("");
 
-    const fetchData = useCallback(async (selectedRange) => {
-        const r = selectedRange || range;
+    const fetchData = useCallback(async (currentTool, currentRange) => {
+        const t = currentTool || selectedTool;
+        const r = currentRange || range;
         setLoading(true);
         setError("");
         try {
-            const res = await fetch(`/api/admin/analytics/tools?range=${r}&toolId=pdf`, {
-                cache: "no-store",
-            });
+            const res = await fetch(
+                `/api/admin/analytics/tools?range=${r}&toolId=${t}`,
+                { cache: "no-store" }
+            );
             const json = await res.json();
             const payload = json.data || json;
-            if (json.success && (payload.summary || payload.byTool || json.data)) {
+            if (json.success && (payload.summary || payload.byToolList || json.data)) {
                 setData(payload);
                 setLastUpdated(new Date().toLocaleTimeString("en-IN"));
             } else {
@@ -56,15 +102,20 @@ export default function ToolsAnalyticsTab() {
         } finally {
             setLoading(false);
         }
-    }, [range]);
+    }, [selectedTool, range]);
 
     useEffect(() => {
-        fetchData(range);
-    }, [fetchData, range]);
+        fetchData(selectedTool, range);
+    }, [fetchData, selectedTool, range]);
+
+    const handleToolChange = (toolId) => {
+        setSelectedTool(toolId);
+        fetchData(toolId, range);
+    };
 
     const handleRangeChange = (newRange) => {
         setRange(newRange);
-        fetchData(newRange);
+        fetchData(selectedTool, newRange);
     };
 
     const summary = data?.summary || {
@@ -75,54 +126,63 @@ export default function ToolsAnalyticsTab() {
         conversionRate: "0%",
     };
 
-    const byTool = data?.byTool || {
-        merge: { count: 0, fileCount: 0, downloads: 0 },
-        img2pdf: { count: 0, fileCount: 0, downloads: 0 },
-        compress: { count: 0, fileCount: 0, bytesSaved: 0, downloads: 0 },
-    };
-
+    const currentMeta = data?.currentMeta || {};
+    const byToolList = data?.byToolList || [];
+    const operationsBreakdown = data?.operationsBreakdown || {};
     const devices = data?.devices || { mobile: 0, desktop: 0, tablet: 0 };
     const devicePercentages = data?.devicePercentages || { mobile: 0, desktop: 0, tablet: 0 };
     const trends = data?.trends || [];
     const recentActivity = data?.recentActivity || [];
 
-    const maxTrendVal = Math.max(
-        1,
-        ...trends.map((t) => Math.max(t.views, t.operations, t.downloads))
-    );
-
     return (
         <div className="space-y-8 animate-in fade-in duration-200">
-            {/* Top Bar: Subheader & Range Filters */}
-            <div className="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <div className="flex items-center gap-2">
-                        <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-100 text-xs text-emerald-800 font-bold">
-                            PDF
-                        </span>
-                        <h2 className="text-base font-bold text-slate-900">
-                            SafeDocs Document Toolkit Analytics
-                        </h2>
-                    </div>
-                    <p className="mt-1 text-xs text-slate-500">
-                        Lightweight database counters tracking tool visits, processed documents &amp; downloads without server uploads.
-                    </p>
+            {/* Tool Selection Tabs Bar */}
+            <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-wrap items-center gap-1.5">
+                    {TOOLS_MENU.map((item) => {
+                        const isSelected = selectedTool === item.id;
+                        return (
+                            <button
+                                key={item.id}
+                                type="button"
+                                onClick={() => handleToolChange(item.id)}
+                                className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+                                    isSelected
+                                        ? "bg-emerald-600 text-white shadow-sm ring-1 ring-emerald-600"
+                                        : "bg-slate-50 text-slate-700 hover:bg-slate-100 hover:text-slate-900 border border-slate-200/60"
+                                }`}
+                            >
+                                <span className="text-sm">{item.icon}</span>
+                                <span>{item.label}</span>
+                                <span
+                                    className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${
+                                        isSelected
+                                            ? "bg-white/20 text-white"
+                                            : "bg-slate-200/70 text-slate-600"
+                                    }`}
+                                >
+                                    {item.badge}
+                                </span>
+                            </button>
+                        );
+                    })}
                 </div>
 
-                <div className="flex items-center gap-2">
+                {/* Range Filters & Refresh */}
+                <div className="flex items-center gap-2 self-end sm:self-auto">
                     <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 text-xs">
                         {[
                             { id: "24h", label: "24h" },
-                            { id: "7d", label: "7 Days" },
-                            { id: "30d", label: "30 Days" },
-                            { id: "90d", label: "90 Days" },
+                            { id: "7d", label: "7D" },
+                            { id: "30d", label: "30D" },
+                            { id: "90d", label: "90D" },
                             { id: "all", label: "All Time" },
                         ].map((p) => (
                             <button
                                 key={p.id}
                                 type="button"
                                 onClick={() => handleRangeChange(p.id)}
-                                className={`rounded-lg px-3 py-1.5 font-semibold transition ${
+                                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                                     range === p.id
                                         ? "bg-white text-emerald-800 shadow-sm ring-1 ring-slate-200"
                                         : "text-slate-600 hover:text-slate-900"
@@ -135,7 +195,7 @@ export default function ToolsAnalyticsTab() {
 
                     <button
                         type="button"
-                        onClick={() => fetchData(range)}
+                        onClick={() => fetchData(selectedTool, range)}
                         disabled={loading}
                         className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 disabled:opacity-50"
                         title="Refresh data"
@@ -163,9 +223,40 @@ export default function ToolsAnalyticsTab() {
                 </div>
             )}
 
+            {/* Subheader Banner */}
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <div className="flex items-center gap-2">
+                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-100 text-sm">
+                                {currentMeta.icon || "⚡"}
+                            </span>
+                            <h2 className="text-base font-bold text-slate-900">
+                                {currentMeta.name || "Online Tools Analytics"}
+                            </h2>
+                        </div>
+                        <p className="mt-1 text-xs text-slate-500">
+                            {currentMeta.tagline ||
+                                "100% privacy-preserved browser processing telemetry with zero server uploads."}
+                        </p>
+                    </div>
+
+                    {currentMeta.href && (
+                        <Link
+                            href={currentMeta.href}
+                            target="_blank"
+                            className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100"
+                        >
+                            <span>Open Live Tool</span>
+                            <span>↗</span>
+                        </Link>
+                    )}
+                </div>
+            </div>
+
             {/* 4 High-Impact KPI Stat Cards */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {/* 1. Tool Page Views */}
+                {/* 1. Page Views */}
                 <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
                     <div className="flex items-center justify-between">
                         <span className="text-xs font-semibold text-slate-500">Tool Page Views</span>
@@ -182,14 +273,14 @@ export default function ToolsAnalyticsTab() {
                         </span>
                     </div>
                     <p className="mt-1 text-[11px] text-slate-500">
-                        Visits to <code className="text-slate-700">/tools/pdf</code> in {range}
+                        {selectedTool === "all" ? "Total visits across all tools" : `Visits to ${selectedTool}`} in {range}
                     </p>
                 </div>
 
                 {/* 2. Total Operations */}
                 <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
                     <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-slate-500">Documents Processed</span>
+                        <span className="text-xs font-semibold text-slate-500">Actions Processed</span>
                         <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
                             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -202,14 +293,14 @@ export default function ToolsAnalyticsTab() {
                         </span>
                     </div>
                     <p className="mt-1 text-[11px] text-slate-500">
-                        Merges, photos to A4 &amp; compressions
+                        Resizes, compressions &amp; sheet renders
                     </p>
                 </div>
 
                 {/* 3. Total Downloads */}
                 <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
                     <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-slate-500">PDF Downloads</span>
+                        <span className="text-xs font-semibold text-slate-500">File Downloads</span>
                         <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
                             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -245,7 +336,7 @@ export default function ToolsAnalyticsTab() {
                         </span>
                     </div>
                     <p className="mt-1 text-[11px] text-slate-500">
-                        Via Police Bharti &amp; MPSC compressor
+                        Via Target KB &amp; PDF compressors
                     </p>
                 </div>
             </div>
@@ -256,15 +347,15 @@ export default function ToolsAnalyticsTab() {
                     <div>
                         <h3 className="text-sm font-bold text-slate-900">Tool Activity Over Time</h3>
                         <p className="mt-0.5 text-xs text-slate-500">
-                            Daily distribution of visits, operations, and PDF downloads
+                            Daily distribution of visits, operations, and file downloads ({range})
                         </p>
                     </div>
                     <div className="flex items-center gap-4 text-xs font-semibold">
                         <span className="flex items-center gap-1.5 text-blue-600">
-                            <span className="h-2.5 w-2.5 rounded-full bg-blue-500" /> Page Views
+                            <span className="h-2.5 w-2.5 rounded-full bg-blue-500" /> Views
                         </span>
                         <span className="flex items-center gap-1.5 text-emerald-600">
-                            <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /> Operations
+                            <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /> Processed
                         </span>
                         <span className="flex items-center gap-1.5 text-violet-600">
                             <span className="h-2.5 w-2.5 rounded-full bg-violet-500" /> Downloads
@@ -273,11 +364,11 @@ export default function ToolsAnalyticsTab() {
                 </div>
 
                 {trends.length === 0 ? (
-                    <div className="mt-6 flex h-48 flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/50 p-6 text-center">
+                    <div className="mt-6 flex h-44 flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/50 p-6 text-center">
                         <span className="text-2xl">📊</span>
                         <p className="mt-2 text-xs font-semibold text-slate-700">No usage recorded in this period</p>
                         <p className="mt-1 text-[11px] text-slate-500">
-                            When users visit /tools/pdf or execute merges and compressions, daily bars will appear here.
+                            When users visit tools or execute tasks, daily activity bars will appear here.
                         </p>
                     </div>
                 ) : (
@@ -310,116 +401,290 @@ export default function ToolsAnalyticsTab() {
                 )}
             </div>
 
-            {/* Tool-by-Tool Breakdown (3 Core Tools) */}
-            <div>
-                <h3 className="mb-4 text-sm font-bold text-slate-900">Breakdown by SafeDocs Tool</h3>
-                <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-                    {/* Tool 1: Merge PDFs */}
-                    <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+            {/* IF ALL TOOLS SELECTED: Comparative Breakdown of All 4 Tools */}
+            {selectedTool === "all" ? (
+                <div>
+                    <div className="mb-4 flex items-center justify-between">
                         <div>
-                            <div className="flex items-center justify-between">
-                                <span className="text-2xl">📑</span>
-                                <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-blue-700">
-                                    Admissions &amp; Bharti
-                                </span>
-                            </div>
-                            <h4 className="mt-3 text-sm font-bold text-slate-900">Merge PDFs (PDF एकत्र जोडा)</h4>
-                            <p className="mt-1 text-xs text-slate-500">
-                                Combines marksheets, certificates &amp; domicile pages.
+                            <h3 className="text-sm font-bold text-slate-900">Comparative Performance by Tool</h3>
+                            <p className="text-xs text-slate-500">
+                                Overview of each free tool's popularity, operations throughput &amp; user conversion
                             </p>
-
-                            <div className="mt-4 space-y-2 border-t border-slate-100 pt-3 text-xs">
-                                <div className="flex justify-between text-slate-600">
-                                    <span>Times Executed:</span>
-                                    <strong className="font-bold text-slate-900">{formatNumber(byTool.merge.count)}</strong>
-                                </div>
-                                <div className="flex justify-between text-slate-600">
-                                    <span>Files Combined:</span>
-                                    <strong className="font-bold text-slate-900">{formatNumber(byTool.merge.fileCount)}</strong>
-                                </div>
-                                <div className="flex justify-between text-slate-600">
-                                    <span>Result Downloads:</span>
-                                    <strong className="font-bold text-emerald-700">{formatNumber(byTool.merge.downloads)}</strong>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="mt-4 rounded-xl bg-slate-50 p-2 text-center text-[11px] font-semibold text-slate-500">
-                            100% In-Browser pdf-lib
                         </div>
                     </div>
 
-                    {/* Tool 2: Photos to PDF */}
-                    <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-                        <div>
-                            <div className="flex items-center justify-between">
-                                <span className="text-2xl">📸</span>
-                                <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
-                                    Aadhaar &amp; Camera Scans
-                                </span>
-                            </div>
-                            <h4 className="mt-3 text-sm font-bold text-slate-900">Photos to PDF (फोटो ते PDF)</h4>
-                            <p className="mt-1 text-xs text-slate-500">
-                                Formats phone camera photos into clean A4 PDF pages.
-                            </p>
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+                        {byToolList
+                            .filter((t) => t.id !== "tools-hub")
+                            .map((tool) => (
+                                <div
+                                    key={tool.id}
+                                    className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition hover:shadow-md"
+                                >
+                                    <div>
+                                        <div className="flex items-center justify-between">
+                                            <span className="text-2xl">{tool.icon}</span>
+                                            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                                                {tool.conversionRate} Complete
+                                            </span>
+                                        </div>
+                                        <h4 className="mt-3 text-sm font-bold text-slate-900">{tool.shortTitle}</h4>
+                                        <p className="mt-1 text-xs text-slate-500 line-clamp-2">{tool.name}</p>
 
-                            <div className="mt-4 space-y-2 border-t border-slate-100 pt-3 text-xs">
-                                <div className="flex justify-between text-slate-600">
-                                    <span>Times Executed:</span>
-                                    <strong className="font-bold text-slate-900">{formatNumber(byTool.img2pdf.count)}</strong>
-                                </div>
-                                <div className="flex justify-between text-slate-600">
-                                    <span>Photos Converted:</span>
-                                    <strong className="font-bold text-slate-900">{formatNumber(byTool.img2pdf.fileCount)}</strong>
-                                </div>
-                                <div className="flex justify-between text-slate-600">
-                                    <span>Result Downloads:</span>
-                                    <strong className="font-bold text-emerald-700">{formatNumber(byTool.img2pdf.downloads)}</strong>
-                                </div>
-                            </div>
-                        </div>
+                                        <div className="mt-4 space-y-2 border-t border-slate-100 pt-3 text-xs">
+                                            <div className="flex justify-between text-slate-600">
+                                                <span>Visits:</span>
+                                                <strong className="font-bold text-slate-900">{formatNumber(tool.views)}</strong>
+                                            </div>
+                                            <div className="flex justify-between text-slate-600">
+                                                <span>Processed:</span>
+                                                <strong className="font-bold text-slate-900">{formatNumber(tool.operations)}</strong>
+                                            </div>
+                                            <div className="flex justify-between text-slate-600">
+                                                <span>Downloads:</span>
+                                                <strong className="font-bold text-emerald-700">{formatNumber(tool.downloads)}</strong>
+                                            </div>
+                                            {tool.bytesSaved > 0 && (
+                                                <div className="flex justify-between text-slate-600">
+                                                    <span>Storage Saved:</span>
+                                                    <strong className="font-bold text-amber-700">{formatBytes(tool.bytesSaved)}</strong>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
 
-                        <div className="mt-4 rounded-xl bg-slate-50 p-2 text-center text-[11px] font-semibold text-slate-500">
-                            Portrait / Landscape A4
-                        </div>
-                    </div>
-
-                    {/* Tool 3: Compress PDF */}
-                    <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-                        <div>
-                            <div className="flex items-center justify-between">
-                                <span className="text-2xl">🗜️</span>
-                                <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700">
-                                    Under 2MB Limits
-                                </span>
-                            </div>
-                            <h4 className="mt-3 text-sm font-bold text-slate-900">Compress PDF (साइज कमी करा)</h4>
-                            <p className="mt-1 text-xs text-slate-500">
-                                Downscales large PDFs for govt portals (MPSC, Ladki Bahin).
-                            </p>
-
-                            <div className="mt-4 space-y-2 border-t border-slate-100 pt-3 text-xs">
-                                <div className="flex justify-between text-slate-600">
-                                    <span>Times Executed:</span>
-                                    <strong className="font-bold text-slate-900">{formatNumber(byTool.compress.count)}</strong>
+                                    <button
+                                        type="button"
+                                        onClick={() => handleToolChange(tool.id)}
+                                        className="mt-4 w-full rounded-xl bg-slate-50 py-2 text-center text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 transition"
+                                    >
+                                        Inspect Analytics →
+                                    </button>
                                 </div>
-                                <div className="flex justify-between text-slate-600">
-                                    <span>Bandwidth Saved:</span>
-                                    <strong className="font-bold text-amber-700">{formatBytes(byTool.compress.bytesSaved)}</strong>
-                                </div>
-                                <div className="flex justify-between text-slate-600">
-                                    <span>Result Downloads:</span>
-                                    <strong className="font-bold text-emerald-700">{formatNumber(byTool.compress.downloads)}</strong>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="mt-4 rounded-xl bg-slate-50 p-2 text-center text-[11px] font-semibold text-slate-500">
-                            Zero Quality Artifacts
-                        </div>
+                            ))}
                     </div>
                 </div>
-            </div>
+            ) : (
+                /* IF INDIVIDUAL TOOL SELECTED: Sub-Feature / Preset Breakdown */
+                <div>
+                    <h3 className="mb-4 text-sm font-bold text-slate-900">
+                        {currentMeta.shortTitle} — Feature Breakdown
+                    </h3>
+
+                    {selectedTool === "photo-resizer" && (
+                        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                            {/* Photo Resizer Breakdown */}
+                            <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+                                <div className="flex items-center justify-between">
+                                    <span className="text-2xl">👤</span>
+                                    <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-blue-700">
+                                        MPSC / Police Bharti / SSC
+                                    </span>
+                                </div>
+                                <h4 className="mt-3 text-sm font-bold text-slate-900">Passport Photo Resizing (&lt; 50 KB)</h4>
+                                <p className="mt-1 text-xs text-slate-500">
+                                    Official dimensions and automatic target compression for candidate photos.
+                                </p>
+                                <div className="mt-4 space-y-2 border-t border-slate-100 pt-3 text-xs">
+                                    <div className="flex justify-between text-slate-600">
+                                        <span>Photos Processed:</span>
+                                        <strong className="font-bold text-slate-900">
+                                            {formatNumber(operationsBreakdown.photo?.count || 0)}
+                                        </strong>
+                                    </div>
+                                    <div className="flex justify-between text-slate-600">
+                                        <span>Photos Saved:</span>
+                                        <strong className="font-bold text-emerald-700">
+                                            {formatNumber(operationsBreakdown.photo?.downloads || 0)}
+                                        </strong>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Signature Resizer Breakdown */}
+                            <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+                                <div className="flex items-center justify-between">
+                                    <span className="text-2xl">✍️</span>
+                                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
+                                        Strict &lt; 20 KB Limit
+                                    </span>
+                                </div>
+                                <h4 className="mt-3 text-sm font-bold text-slate-900">Signature Resizing (&lt; 20 KB)</h4>
+                                <p className="mt-1 text-xs text-slate-500">
+                                    Sharp, high-contrast signature cropping tailored for online application portals.
+                                </p>
+                                <div className="mt-4 space-y-2 border-t border-slate-100 pt-3 text-xs">
+                                    <div className="flex justify-between text-slate-600">
+                                        <span>Signatures Processed:</span>
+                                        <strong className="font-bold text-slate-900">
+                                            {formatNumber(operationsBreakdown.sign?.count || 0)}
+                                        </strong>
+                                    </div>
+                                    <div className="flex justify-between text-slate-600">
+                                        <span>Signatures Saved:</span>
+                                        <strong className="font-bold text-emerald-700">
+                                            {formatNumber(operationsBreakdown.sign?.downloads || 0)}
+                                        </strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {selectedTool === "image-compressor" && (
+                        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+                            <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+                                <span className="text-2xl">🗜️</span>
+                                <h4 className="mt-3 text-sm font-bold text-slate-900">Batch &amp; Single Compressions</h4>
+                                <p className="mt-1 text-xs text-slate-500">
+                                    Total compressions to 20KB, 50KB, 100KB, or custom target sizes.
+                                </p>
+                                <div className="mt-4 space-y-2 border-t border-slate-100 pt-3 text-xs">
+                                    <div className="flex justify-between text-slate-600">
+                                        <span>Images Compressed:</span>
+                                        <strong className="font-bold text-slate-900">
+                                            {formatNumber(operationsBreakdown.compress?.fileCount || operationsBreakdown.compress?.count || 0)}
+                                        </strong>
+                                    </div>
+                                    <div className="flex justify-between text-slate-600">
+                                        <span>Files Downloaded:</span>
+                                        <strong className="font-bold text-emerald-700">
+                                            {formatNumber(operationsBreakdown.compress?.downloads || 0)}
+                                        </strong>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+                                <span className="text-2xl">⚡</span>
+                                <h4 className="mt-3 text-sm font-bold text-slate-900">Total Bandwidth Saved</h4>
+                                <p className="mt-1 text-xs text-slate-500">
+                                    Storage freed from large smartphone images before uploading to govt portals.
+                                </p>
+                                <div className="mt-4 space-y-2 border-t border-slate-100 pt-3 text-xs">
+                                    <div className="flex justify-between text-slate-600">
+                                        <span>Data Saved:</span>
+                                        <strong className="font-bold text-amber-700">
+                                            {formatBytes(summary.totalBytesSaved)}
+                                        </strong>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+                                <span className="text-2xl">🔒</span>
+                                <h4 className="mt-3 text-sm font-bold text-slate-900">100% Client-Side Private</h4>
+                                <p className="mt-1 text-xs text-slate-500">
+                                    Canvas binary search runs locally in the user's browser with zero server uploads.
+                                </p>
+                                <div className="mt-4 rounded-xl bg-emerald-50 p-2 text-center text-[11px] font-bold text-emerald-800">
+                                    Zero Server RAM or Disk Overhead
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {selectedTool === "passport-photo" && (
+                        <div className="grid grid-cols-1 gap-5 md:grid-cols-4">
+                            {[
+                                { id: "4x6-8", label: "4×6 Paper (8 Photos)", icon: "🖼️", desc: "Standard ₹10 print paper layout" },
+                                { id: "4x6-6", label: "4×6 Paper (6 Photos)", icon: "✂️", desc: "Extra spacing for manual cutting" },
+                                { id: "a4-16", label: "A4 Sheet (16 Photos)", icon: "📄", desc: "Bulk admissions standard print" },
+                                { id: "single", label: "Single 3.5×4.5 cm", icon: "👤", desc: "High-res digital portal upload" },
+                            ].map((layout) => {
+                                const op = operationsBreakdown[layout.id] || { count: 0, downloads: 0 };
+                                return (
+                                    <div key={layout.id} className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+                                        <span className="text-2xl">{layout.icon}</span>
+                                        <h4 className="mt-3 text-sm font-bold text-slate-900">{layout.label}</h4>
+                                        <p className="mt-1 text-[11px] text-slate-500">{layout.desc}</p>
+                                        <div className="mt-4 space-y-2 border-t border-slate-100 pt-3 text-xs">
+                                            <div className="flex justify-between text-slate-600">
+                                                <span>Sheets Generated:</span>
+                                                <strong className="font-bold text-slate-900">{formatNumber(op.count)}</strong>
+                                            </div>
+                                            <div className="flex justify-between text-slate-600">
+                                                <span>Downloads:</span>
+                                                <strong className="font-bold text-emerald-700">{formatNumber(op.downloads)}</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
+
+                    {selectedTool === "pdf" && (
+                        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+                            <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+                                <span className="text-2xl">📑</span>
+                                <h4 className="mt-3 text-sm font-bold text-slate-900">Merge PDFs</h4>
+                                <p className="mt-1 text-xs text-slate-500">
+                                    Combines marksheets, certificates &amp; domicile pages.
+                                </p>
+                                <div className="mt-4 space-y-2 border-t border-slate-100 pt-3 text-xs">
+                                    <div className="flex justify-between text-slate-600">
+                                        <span>Times Executed:</span>
+                                        <strong className="font-bold text-slate-900">
+                                            {formatNumber(operationsBreakdown.merge?.count || 0)}
+                                        </strong>
+                                    </div>
+                                    <div className="flex justify-between text-slate-600">
+                                        <span>Downloads:</span>
+                                        <strong className="font-bold text-emerald-700">
+                                            {formatNumber(operationsBreakdown.merge?.downloads || 0)}
+                                        </strong>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+                                <span className="text-2xl">📸</span>
+                                <h4 className="mt-3 text-sm font-bold text-slate-900">Photos to PDF</h4>
+                                <p className="mt-1 text-xs text-slate-500">
+                                    Formats camera photos into clean A4 PDF pages.
+                                </p>
+                                <div className="mt-4 space-y-2 border-t border-slate-100 pt-3 text-xs">
+                                    <div className="flex justify-between text-slate-600">
+                                        <span>Times Executed:</span>
+                                        <strong className="font-bold text-slate-900">
+                                            {formatNumber(operationsBreakdown.img2pdf?.count || 0)}
+                                        </strong>
+                                    </div>
+                                    <div className="flex justify-between text-slate-600">
+                                        <span>Downloads:</span>
+                                        <strong className="font-bold text-emerald-700">
+                                            {formatNumber(operationsBreakdown.img2pdf?.downloads || 0)}
+                                        </strong>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+                                <span className="text-2xl">🗜️</span>
+                                <h4 className="mt-3 text-sm font-bold text-slate-900">Compress PDF</h4>
+                                <p className="mt-1 text-xs text-slate-500">
+                                    Downscales PDFs for govt portals (MPSC, Ladki Bahin).
+                                </p>
+                                <div className="mt-4 space-y-2 border-t border-slate-100 pt-3 text-xs">
+                                    <div className="flex justify-between text-slate-600">
+                                        <span>Times Executed:</span>
+                                        <strong className="font-bold text-slate-900">
+                                            {formatNumber(operationsBreakdown.compress?.count || 0)}
+                                        </strong>
+                                    </div>
+                                    <div className="flex justify-between text-slate-600">
+                                        <span>Storage Saved:</span>
+                                        <strong className="font-bold text-amber-700">
+                                            {formatBytes(operationsBreakdown.compress?.bytesSaved || 0)}
+                                        </strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            )}
 
             {/* Device Usage Distribution */}
             <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
@@ -492,9 +757,11 @@ export default function ToolsAnalyticsTab() {
             <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h3 className="text-sm font-bold text-slate-900">Real-Time Tool Activity (Latest 20 Events)</h3>
+                        <h3 className="text-sm font-bold text-slate-900">
+                            Real-Time Tool Activity (Latest 25 Events)
+                        </h3>
                         <p className="mt-0.5 text-xs text-slate-500">
-                            Recent anonymized document processing actions (auto-expires in 90 days)
+                            Recent anonymized processing actions (auto-expires in 90 days)
                         </p>
                     </div>
                     {lastUpdated && (
@@ -506,7 +773,7 @@ export default function ToolsAnalyticsTab() {
 
                 {recentActivity.length === 0 ? (
                     <div className="mt-5 rounded-xl border border-dashed border-slate-200 p-8 text-center text-xs text-slate-500">
-                        No recent activity recorded yet. As visitors use the SafeDocs tools, actions will stream here live.
+                        No recent activity recorded yet. As visitors use online tools, actions will stream here live.
                     </div>
                 ) : (
                     <div className="mt-5 overflow-x-auto">
@@ -516,6 +783,7 @@ export default function ToolsAnalyticsTab() {
                                     <th className="pb-3 pl-2">Time</th>
                                     <th className="pb-3">Action</th>
                                     <th className="pb-3">Tool</th>
+                                    <th className="pb-3">Feature / Preset</th>
                                     <th className="pb-3">Files / Size</th>
                                     <th className="pb-3">Device</th>
                                     <th className="pb-3 pr-2 text-right">Privacy Status</th>
@@ -545,13 +813,28 @@ export default function ToolsAnalyticsTab() {
                                             </span>
                                         </td>
                                         <td className="py-2.5 font-semibold text-slate-900 whitespace-nowrap">
-                                            {evt.toolType === "merge"
-                                                ? "📑 Merge PDFs"
+                                            {evt.toolName || evt.toolId}
+                                        </td>
+                                        <td className="py-2.5 font-medium text-slate-600 whitespace-nowrap">
+                                            {evt.toolType === "photo"
+                                                ? "👤 Passport Photo"
+                                                : evt.toolType === "sign"
+                                                ? "✍️ Signature"
+                                                : evt.toolType === "compress"
+                                                ? "🗜️ Compression"
+                                                : evt.toolType === "4x6-8"
+                                                ? "4×6 (8 Photos)"
+                                                : evt.toolType === "4x6-6"
+                                                ? "4×6 (6 Photos)"
+                                                : evt.toolType === "a4-16"
+                                                ? "A4 (16 Photos)"
+                                                : evt.toolType === "single"
+                                                ? "Single Photo"
+                                                : evt.toolType === "merge"
+                                                ? "📑 Merge PDF"
                                                 : evt.toolType === "img2pdf"
                                                 ? "📸 Photos to PDF"
-                                                : evt.toolType === "compress"
-                                                ? "🗜️ Compress PDF"
-                                                : "SafeDocs Suite"}
+                                                : "—"}
                                         </td>
                                         <td className="py-2.5 text-slate-500 whitespace-nowrap">
                                             {evt.fileCount ? `${evt.fileCount} file(s)` : "—"}

@@ -17,6 +17,7 @@ import {
   Eye,
 } from "lucide-react";
 import { downloadFileOnAnyDevice } from "@/lib/device-download";
+import { trackToolUsage } from "@/lib/tools-tracker";
 
 const SHEET_LAYOUTS = [
   {
@@ -93,6 +94,14 @@ export default function PassportPhotoTool() {
 
   const fileInputRef = useRef(null);
   const previewCanvasRef = useRef(null);
+  const hasTrackedMount = useRef(false);
+
+  useEffect(() => {
+    if (!hasTrackedMount.current) {
+      hasTrackedMount.current = true;
+      trackToolUsage({ toolId: "passport-photo", action: "view", toolType: "all" });
+    }
+  }, []);
 
   const activeLayout =
     SHEET_LAYOUTS.find((l) => l.id === selectedLayoutId) || SHEET_LAYOUTS[0];
@@ -221,6 +230,15 @@ export default function PassportPhotoTool() {
           const url = URL.createObjectURL(blob);
           setSheetUrl(url);
           setIsGenerating(false);
+
+          // Anonymous production tracking: operation completed
+          trackToolUsage({
+            toolId: "passport-photo",
+            action: "operation",
+            toolType: activeLayout.id,
+            fileCount: 1,
+            outputBytes: blob.size,
+          });
         },
         "image/jpeg",
         0.96
@@ -250,6 +268,15 @@ export default function PassportPhotoTool() {
     if (!targetBlob) return;
     const layoutTag = activeLayout.id.replace(/[^a-z0-9]/gi, "_");
     const filename = `passport_photos_${layoutTag}_300dpi.jpg`;
+
+    // Anonymous production tracking: download saved
+    trackToolUsage({
+      toolId: "passport-photo",
+      action: "download",
+      toolType: activeLayout.id,
+      outputBytes: targetBlob.size,
+    });
+
     await downloadFileOnAnyDevice(targetBlob, filename);
   };
 
@@ -297,7 +324,14 @@ export default function PassportPhotoTool() {
               <button
                 type="button"
                 key={layout.id}
-                onClick={() => setSelectedLayoutId(layout.id)}
+                onClick={() => {
+                  setSelectedLayoutId(layout.id);
+                  trackToolUsage({
+                    toolId: "passport-photo",
+                    action: "view",
+                    toolType: layout.id,
+                  });
+                }}
                 className={`passport-layout-btn ${isSelected ? "selected" : ""}`}
               >
                 <div className="layout-btn-top">

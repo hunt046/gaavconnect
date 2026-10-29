@@ -9,6 +9,7 @@ import {
 } from "@/lib/tools/pdf-engine";
 import { PDF_TOOL_GOVT_SPECS, PDF_TOOL_FAQS } from "@/lib/seo/keywords";
 import { downloadFileOnAnyDevice } from "@/lib/device-download";
+import { trackToolUsage as trackToolUsageShared } from "@/lib/tools-tracker";
 
 const TOOLS = [
   {
@@ -62,23 +63,10 @@ function formatBytes(bytes) {
 }
 
 function trackToolUsage(payload) {
-  try {
-    if (typeof window === "undefined") return;
-    const body = JSON.stringify({
-      toolId: "pdf",
-      ...payload,
-    });
-    if (typeof navigator !== "undefined" && navigator.sendBeacon) {
-      const blob = new Blob([body], { type: "application/json" });
-      if (navigator.sendBeacon("/api/tools/track", blob)) return;
-    }
-    fetch("/api/tools/track", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body,
-      keepalive: true,
-    }).catch(() => {});
-  } catch {}
+  trackToolUsageShared({
+    toolId: "pdf",
+    ...payload,
+  });
 }
 
 export default function PdfToolkit() {
