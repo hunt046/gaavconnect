@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useEffect } from "react";
-import { Phone, Sparkles } from "lucide-react";
-import ToolsDrawer from "@/components/tools-drawer";
+import { useState, useEffect, useRef } from "react";
+import { Phone, Sparkles, ChevronDown } from "lucide-react";
+import ToolsDropdownMenu from "@/components/tools-dropdown";
 
 function InstagramIcon({ className = "w-4 h-4", ...props }) {
   return (
@@ -54,12 +54,17 @@ const NAV_LINKS = [
 
 export default function PublicNavbar({ activePath = "" }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [toolsDrawerOpen, setToolsDrawerOpen] = useState(false);
+  const [toolsDropdownOpen, setToolsDropdownOpen] = useState(false);
+  const [mobileToolsExpanded, setMobileToolsExpanded] = useState(false);
+  const toolsDropdownRef = useRef(null);
 
   // Close mobile drawer on route change or Escape key
   useEffect(() => {
     function handleKeyDown(e) {
-      if (e.key === "Escape") setMenuOpen(false);
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        setToolsDropdownOpen(false);
+      }
     }
     if (menuOpen) {
       document.body.style.overflow = "hidden";
@@ -72,6 +77,25 @@ export default function PublicNavbar({ activePath = "" }) {
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [menuOpen]);
+
+  // Close tools dropdown on outside click
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (
+        toolsDropdownRef.current &&
+        !toolsDropdownRef.current.contains(event.target)
+      ) {
+        setToolsDropdownOpen(false);
+      }
+    }
+
+    if (toolsDropdownOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [toolsDropdownOpen]);
 
   return (
     <>
@@ -105,17 +129,34 @@ export default function PublicNavbar({ activePath = "" }) {
               </Link>
             ))}
 
-            {/* Free Web Tools Flyout Button */}
-            <button
-              type="button"
-              onClick={() => setToolsDrawerOpen(true)}
-              className="navbar-tools-trigger-btn"
-              title="Open Free Online Web Tools Drawer"
+            {/* Free Web Tools Dropdown Trigger (iLovePDF Style) */}
+            <div
+              className="navbar-tools-dropdown-wrapper"
+              ref={toolsDropdownRef}
+              onMouseEnter={() => setToolsDropdownOpen(true)}
+              onMouseLeave={() => setToolsDropdownOpen(false)}
             >
-              <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Tools</span>
-              <span className="navbar-tools-pill">4 FREE</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => setToolsDropdownOpen((prev) => !prev)}
+                className={`navbar-tools-trigger-btn ${toolsDropdownOpen ? "active" : ""}`}
+                aria-expanded={toolsDropdownOpen}
+                aria-haspopup="true"
+                title="Free Online Web Tools"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+                <span>Tools</span>
+                <span className="navbar-tools-pill">4 FREE</span>
+                <ChevronDown
+                  className={`navbar-tools-chevron ${toolsDropdownOpen ? "open" : ""}`}
+                />
+              </button>
+
+              {/* Compact Floating Dropdown Popover */}
+              {toolsDropdownOpen && (
+                <ToolsDropdownMenu onClose={() => setToolsDropdownOpen(false)} />
+              )}
+            </div>
 
             {NAV_LINKS.slice(6).map((link) => (
               <Link
@@ -290,21 +331,83 @@ export default function PublicNavbar({ activePath = "" }) {
               <span className="item-arrow">→</span>
             </Link>
 
-            <button
-              type="button"
-              onClick={() => {
-                setMenuOpen(false);
-                setToolsDrawerOpen(true);
-              }}
-              className="mobile-nav-item mobile-nav-tools"
-            >
-              <span className="item-icon">⚡</span>
-              <span className="item-text">
-                <strong>Free Online Web Tools</strong>
-                <small>MPSC resizer, Target KB, Passport & PDF</small>
-              </span>
-              <span className="mobile-tools-badge">4 FREE</span>
-            </button>
+            <div className="mobile-tools-accordion-wrapper">
+              <button
+                type="button"
+                onClick={() => setMobileToolsExpanded((prev) => !prev)}
+                className={`mobile-nav-item mobile-nav-tools ${mobileToolsExpanded ? "expanded" : ""}`}
+                aria-expanded={mobileToolsExpanded}
+              >
+                <span className="item-icon">⚡</span>
+                <span className="item-text">
+                  <strong>Free Online Web Tools</strong>
+                  <small>MPSC resizer, Target KB, Passport & PDF</small>
+                </span>
+                <span className="mobile-tools-badge">4 FREE</span>
+                <ChevronDown
+                  className={`mobile-tools-chevron ${mobileToolsExpanded ? "open" : ""}`}
+                />
+              </button>
+
+              {mobileToolsExpanded && (
+                <div className="mobile-tools-sublist">
+                  <Link
+                    href="/tools/photo-resizer"
+                    onClick={() => setMenuOpen(false)}
+                    className="mobile-tools-subitem"
+                  >
+                    <span className="mobile-tools-subitem-icon">📸</span>
+                    <div className="mobile-tools-subitem-text">
+                      <strong>Photo & Signature Resizer</strong>
+                      <small>MPSC, Police Bharti, SSC (&lt;50KB / &lt;20KB)</small>
+                    </div>
+                  </Link>
+                  <Link
+                    href="/tools/passport-photo"
+                    onClick={() => setMenuOpen(false)}
+                    className="mobile-tools-subitem"
+                  >
+                    <span className="mobile-tools-subitem-icon">🪪</span>
+                    <div className="mobile-tools-subitem-text">
+                      <strong>Passport Photo Sheet Maker</strong>
+                      <small>4x6 & A4 Print Sheet (8 & 16 Photos)</small>
+                    </div>
+                  </Link>
+                  <Link
+                    href="/tools/image-compressor"
+                    onClick={() => setMenuOpen(false)}
+                    className="mobile-tools-subitem"
+                  >
+                    <span className="mobile-tools-subitem-icon">🗜️</span>
+                    <div className="mobile-tools-subitem-text">
+                      <strong>Target KB Image Compressor</strong>
+                      <small>Exact 20KB, 50KB, 100KB, or slider</small>
+                    </div>
+                  </Link>
+                  <Link
+                    href="/tools/pdf"
+                    onClick={() => setMenuOpen(false)}
+                    className="mobile-tools-subitem"
+                  >
+                    <span className="mobile-tools-subitem-icon">📄</span>
+                    <div className="mobile-tools-subitem-text">
+                      <strong>SafeDocs PDF Toolkit</strong>
+                      <small>Merge, Photos to PDF & Compress</small>
+                    </div>
+                  </Link>
+                  <Link
+                    href="/tools"
+                    onClick={() => setMenuOpen(false)}
+                    className="mobile-tools-subitem mobile-tools-hub-link"
+                  >
+                    <span className="mobile-tools-subitem-icon">⚡</span>
+                    <div className="mobile-tools-subitem-text">
+                      <strong className="text-emerald-700">Explore All Tools Hub (4) →</strong>
+                    </div>
+                  </Link>
+                </div>
+              )}
+            </div>
 
             <Link
               href="/about"
@@ -392,12 +495,6 @@ export default function PublicNavbar({ activePath = "" }) {
           <span>Every business. Every location. Connected.</span>
         </div>
       </aside>
-
-      {/* Slide-Over Free Web Tools Drawer */}
-      <ToolsDrawer
-        isOpen={toolsDrawerOpen}
-        onClose={() => setToolsDrawerOpen(false)}
-      />
     </>
   );
 }
