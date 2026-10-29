@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { formatTime12 } from "@/components/opening-hours-picker";
 import { openBusinessWhatsAppShare, copyBusinessShareText, getBusinessWhatsAppUrl } from "@/lib/business/whatsapp-share";
+import { toDomainImageUrl } from "@/lib/cloudinary/url";
 
 const WEEK_DAYS = [
   ["monday", "Monday"],
@@ -74,7 +75,7 @@ export default function BusinessDetailView({ item, title, description, relatedBu
   // Separate Cover Photo and Gallery Photos
   const coverPhoto = item?.coverImage?.url
     ? {
-        url: item.coverImage.url,
+        url: toDomainImageUrl(item.coverImage.url),
         alt: getCleanImageAlt(item.coverImage.alt, `${title} - Storefront & Premises in ${locationLabel}, Nashik`),
         isCover: true,
       }
@@ -85,7 +86,7 @@ export default function BusinessDetailView({ item, title, description, relatedBu
     item.images.forEach((img, idx) => {
       if (img?.url && (!item.coverImage?.url || img.url !== item.coverImage.url)) {
         galleryPhotos.push({
-          url: img.url,
+          url: toDomainImageUrl(img.url),
           alt: getCleanImageAlt(img.alt, `${title} - Business Photo ${idx + 1} in ${locationLabel}`),
           isCover: false,
           galleryIndex: idx,
@@ -101,7 +102,7 @@ export default function BusinessDetailView({ item, title, description, relatedBu
 
   const logoPhoto = item?.logo?.url
     ? {
-        url: item.logo.url,
+        url: toDomainImageUrl(item.logo.url),
         alt: getCleanImageAlt(item.logo.alt, `${title} - Official Verified Logo`),
         isLogo: true,
       }
@@ -254,20 +255,20 @@ export default function BusinessDetailView({ item, title, description, relatedBu
                 className="biz-brand-logo-frame"
                 title={`${title} - Official Brand Logo (Click to view full size)`}
                 onClick={() => {
-                  const lIdx = allPhotos.findIndex((p) => p.url === item.logo.url);
+                  const lIdx = allPhotos.findIndex((p) => p.url === toDomainImageUrl(item.logo.url));
                   if (lIdx !== -1) setLightboxIndex(lIdx);
                 }}
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
-                    const lIdx = allPhotos.findIndex((p) => p.url === item.logo.url);
+                    const lIdx = allPhotos.findIndex((p) => p.url === toDomainImageUrl(item.logo.url));
                     if (lIdx !== -1) setLightboxIndex(lIdx);
                   }
                 }}
               >
                 <img
-                  src={item.logo.url}
+                  src={toDomainImageUrl(item.logo.url)}
                   alt={getCleanImageAlt(item.logo.alt, `${title} - Official Verified Logo`)}
                   className="biz-brand-logo-img"
                   loading="eager"
@@ -1074,7 +1075,7 @@ export default function BusinessDetailView({ item, title, description, relatedBu
                 <Link href={`/businesses/${rel.slug}`} className="biz-related-card-link">
                   <div className="biz-related-card-top">
                     {rel.logo?.url ? (
-                      <img src={rel.logo.url} alt={rel.name} className="biz-related-card-logo" />
+                      <img src={toDomainImageUrl(rel.logo.url)} alt={rel.name} className="biz-related-card-logo" />
                     ) : (
                       <div className="biz-related-card-logo-fallback">
                         {(rel.name || "G").charAt(0).toUpperCase()}

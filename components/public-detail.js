@@ -8,6 +8,7 @@ import BusinessDetailView, { isGoogleMapsUrl, getCleanImageAlt } from "@/compone
 import { formatTime12 } from "@/components/opening-hours-picker";
 import { openBusinessWhatsAppShare, getBusinessWhatsAppUrl } from "@/lib/business/whatsapp-share";
 import LocationAreaGuideCard from "@/components/location-area-guide";
+import { toDomainImageUrl } from "@/lib/cloudinary/url";
 
 const FALLBACK_GRADIENTS = [
   "linear-gradient(135deg, #edf5eb 0%, #dceadc 100%)",
@@ -42,7 +43,8 @@ function getTodayHours(openingHours) {
 }
 
 function imageOf(item) {
-  return item?.coverImage?.url || item?.images?.[0]?.url || "";
+  const raw = item?.coverImage?.url || item?.images?.[0]?.url || "";
+  return toDomainImageUrl(raw);
 }
 
 const WEEK_DAYS = [
@@ -274,7 +276,7 @@ function Card({ item }) {
           <div className="saas-card-logo-fallback">
             <div className="saas-card-logo-badge">
               <img
-                src={item.logo.url}
+                src={toDomainImageUrl(item.logo.url)}
                 alt={getCleanImageAlt(item.logo.alt, `${item.name} logo`)}
                 loading="lazy"
                 decoding="async"
@@ -720,7 +722,7 @@ export default function PublicDetail({ kind, slug, initialItem = null, initialDa
               {isBusiness && item.logo?.url && (
                 <div style={{ display: "flex", alignItems: "center", gap: "14px", marginBottom: "16px" }}>
                   <img
-                    src={item.logo.url}
+                    src={toDomainImageUrl(item.logo.url)}
                     alt={item.logo.alt || `${title} logo`}
                     style={{
                       width: "60px",

@@ -4,6 +4,7 @@ import Category from "@/models/Category";
 import Location from "@/models/Location";
 import ContentItem from "@/models/ContentItem";
 import { SEOSettings, SEOTemplate } from "@/models/SEOConfig";
+import { toDomainImageUrl } from "@/lib/cloudinary/url";
 
 export const dynamic = "force-dynamic";
 
@@ -65,7 +66,7 @@ export default async function sitemap() {
       for (const item of locations) {
         const locImages = [item.coverImage?.url, `${base}/logo-512x512.png`].filter(
           (u) => typeof u === "string" && /^https?:\/\//i.test(u)
-        );
+        ).map((u) => toDomainImageUrl(u, base));
         dynamicEntries.push({
           url: `${base}/locations/${item.slug}`,
           lastModified: item.updatedAt || now,
@@ -80,7 +81,7 @@ export default async function sitemap() {
       for (const item of categories) {
         const catImages = [item.icon?.url, item.coverImage?.url].filter(
           (u) => typeof u === "string" && /^https?:\/\//i.test(u)
-        );
+        ).map((u) => toDomainImageUrl(u, base));
         dynamicEntries.push({
           url: `${base}/categories/${item.slug}`,
           lastModified: item.updatedAt || now,
@@ -98,7 +99,8 @@ export default async function sitemap() {
           item.coverImage?.url,
           item.logo?.url,
           ...(Array.isArray(item.images) ? item.images.map((img) => img?.url) : []),
-        ].filter((u) => typeof u === "string" && /^https?:\/\//i.test(u));
+        ].filter((u) => typeof u === "string" && /^https?:\/\//i.test(u))
+        .map((u) => toDomainImageUrl(u, base));
         const itemImages = [...new Set(rawPhotos)];
 
         dynamicEntries.push({
@@ -115,7 +117,7 @@ export default async function sitemap() {
       const segment = item.kind === "guide" ? "guides" : item.kind === "place" ? "places" : "events";
       const contentImages = [item.coverImage?.url].filter(
         (u) => typeof u === "string" && /^https?:\/\//i.test(u)
-      );
+      ).map((u) => toDomainImageUrl(u, base));
       dynamicEntries.push({
         url: `${base}/${segment}/${item.slug}`,
         lastModified: item.updatedAt || now,
