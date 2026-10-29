@@ -17,6 +17,7 @@ import {
 import { ONLINE_TOOLS } from "@/lib/tools-data";
 import ToolsHubTracker from "@/components/tools/tools-hub-tracker";
 import { TOOLS_HUB_KEYWORDS, TOOLS_HUB_FAQS } from "@/lib/seo/keywords";
+import AdsterraNativeBanner from "@/components/ads/adsterra-native-banner";
 
 const ICON_MAP = {
   UserCheck,
@@ -213,6 +214,11 @@ export default function ToolsHubPage() {
             </div>
           </div>
         </section>
+
+        {/* Sponsored Native Banner */}
+        <div className="tool-container">
+          <AdsterraNativeBanner />
+        </div>
 
         {/* Privacy & Architecture Guarantees */}
         <section className="tools-hub-trust-section">

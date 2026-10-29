@@ -3,6 +3,7 @@ import PublicFooter from "@/components/public-footer";
 import StructuredData from "@/components/structured-data";
 import ImageCompressorTool from "@/components/tools/image-compressor-tool";
 import ToolSeoContent from "@/components/tools/tool-seo-content";
+import AdsterraNativeBanner from "@/components/ads/adsterra-native-banner";
 import {
   IMAGE_COMPRESSOR_KEYWORDS,
   IMAGE_COMPRESSOR_SPECS,
@@ -176,6 +177,9 @@ export default function ImageCompressorPage() {
 
         <div className="tool-container">
           <ImageCompressorTool />
+
+          {/* Sponsored Ad Banner */}
+          <AdsterraNativeBanner />
 
           {/* High-Impact SEO & Rich Informational Content */}
           <ToolSeoContent

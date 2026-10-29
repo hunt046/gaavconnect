@@ -3,6 +3,7 @@ import PublicFooter from "@/components/public-footer";
 import StructuredData from "@/components/structured-data";
 import PassportPhotoTool from "@/components/tools/passport-photo-tool";
 import ToolSeoContent from "@/components/tools/tool-seo-content";
+import AdsterraNativeBanner from "@/components/ads/adsterra-native-banner";
 import {
   PASSPORT_PHOTO_KEYWORDS,
   PASSPORT_PHOTO_SPECS,
@@ -177,6 +178,9 @@ export default function PassportPhotoPage() {
 
         <div className="tool-container">
           <PassportPhotoTool />
+
+          {/* Sponsored Ad Banner */}
+          <AdsterraNativeBanner />
 
           {/* High-Impact SEO & Rich Informational Content */}
           <ToolSeoContent

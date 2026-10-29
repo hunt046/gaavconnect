@@ -3,6 +3,7 @@ import PublicFooter from "@/components/public-footer";
 import StructuredData from "@/components/structured-data";
 import PhotoResizerTool from "@/components/tools/photo-resizer-tool";
 import ToolSeoContent from "@/components/tools/tool-seo-content";
+import AdsterraNativeBanner from "@/components/ads/adsterra-native-banner";
 import {
   PHOTO_RESIZER_KEYWORDS,
   PHOTO_RESIZER_SPECS,
@@ -177,6 +178,9 @@ export default function PhotoResizerPage() {
 
         <div className="tool-container">
           <PhotoResizerTool />
+
+          {/* Sponsored Ad Banner */}
+          <AdsterraNativeBanner />
 
           {/* High-Impact SEO & Rich Informational Content */}
           <ToolSeoContent
