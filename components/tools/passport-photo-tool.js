@@ -68,11 +68,12 @@ const SHEET_LAYOUTS = [
 ];
 
 const BG_COLORS = [
-  { id: "original", label: "Original Photo Background", value: null },
-  { id: "white", label: "Studio Clean White", value: "#ffffff" },
-  { id: "blue", label: "Official Light Blue", value: "#dbeafe" },
-  { id: "gray", label: "Neutral Studio Gray", value: "#f1f5f9" },
+  { id: "original", label: "Original Background", shortLabel: "Original", value: null },
+  { id: "white", label: "Studio Clean White", shortLabel: "White", value: "#ffffff" },
+  { id: "blue", label: "Official Light Blue", shortLabel: "Light Blue", value: "#dbeafe" },
+  { id: "gray", label: "Neutral Studio Gray", shortLabel: "Studio Gray", value: "#f1f5f9" },
 ];
+
 
 export default function PassportPhotoTool() {
   const [originalFile, setOriginalFile] = useState(null);
@@ -503,7 +504,15 @@ export default function PassportPhotoTool() {
                         className={`bg-pick-btn ${bgColorId === bg.id ? "active" : ""}`}
                         title={bg.label}
                       >
-                        {bg.label}
+                        <span
+                          className="bg-pick-dot"
+                          style={{
+                            backgroundColor: bg.value || "#94a3b8",
+                            border: bg.id === "white" ? "1px solid #cbd5e1" : "none",
+                          }}
+                        />
+                        <span className="hidden sm:inline">{bg.label}</span>
+                        <span className="sm:hidden">{bg.shortLabel}</span>
                       </button>
                     ))}
                   </div>

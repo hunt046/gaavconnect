@@ -28,6 +28,9 @@ export default function ToolSeoContent({
           </div>
 
           <div className="safedocs-table-responsive">
+            <div className="safedocs-table-scroll-hint sm:hidden">
+              👈 आडवे स्क्रोल करा (Swipe horizontally to view full table) 👉
+            </div>
             <table className="safedocs-specs-table">
               <thead>
                 <tr>
