@@ -578,33 +578,73 @@ export default function IdCardCombinerTool() {
 
   return (
     <div className="w-full max-w-5xl mx-auto space-y-8">
-      {/* Privacy & Trust Banner */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-emerald-50/80 border border-emerald-200 rounded-2xl text-emerald-950 text-xs sm:text-sm shadow-xs">
-        <div className="flex items-center gap-2.5">
-          <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0" />
-          <span>
-            <strong>100% Client-Side Privacy:</strong> Your Aadhaar number and ID photos are processed entirely inside your browser. No files are ever uploaded or saved on any server.
-          </span>
+      {/* 1. HERO HEADER CARD (Consistent with GaavConnect Design System) */}
+      <div className="tool-header-card relative overflow-hidden">
+        {/* Subtle decorative ambient glow */}
+        <div className="absolute top-0 right-0 w-80 h-80 bg-gradient-to-br from-emerald-100/60 via-teal-50/30 to-transparent rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
+
+        <div className="relative z-10">
+          <div className="flex flex-wrap items-center gap-2 mb-3">
+            <div className="tool-header-pill">
+              <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+              <span>100% PRIVATE &amp; FREE · ZERO SERVER UPLOADS</span>
+            </div>
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200/80 px-2.5 py-1 rounded-full">
+              ⚡ ₹5 XEROX PRINT READY
+            </span>
+          </div>
+
+          <h1 className="tool-main-title text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
+            Aadhaar &amp; ID Card Front &amp; Back 1-Page Combiner
+          </h1>
+
+          <p className="tool-main-desc text-sm sm:text-base text-slate-600 max-w-3xl leading-relaxed">
+            Combine Front and Back photos of your <strong>Aadhaar Card, PAN Card, Voter ID, or Driving License</strong> onto a single A4 page. Perfect for <strong>₹5 Xerox prints</strong>, college admissions, and government portal KYC (MahaDBT, MPSC, UPSC &amp; Police Bharti).
+          </p>
+
+          {/* Quick Feature Badges Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-5 pt-4 border-t border-slate-100">
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200/70 rounded-xl px-3 py-2">
+              <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>Zero Server Uploads</span>
+            </div>
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200/70 rounded-xl px-3 py-2">
+              <FileText className="w-4 h-4 text-blue-600 shrink-0" />
+              <span>Standard A4 Sheet</span>
+            </div>
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200/70 rounded-xl px-3 py-2">
+              <Printer className="w-4 h-4 text-purple-600 shrink-0" />
+              <span>B&amp;W Xerox Filter</span>
+            </div>
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200/70 rounded-xl px-3 py-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>&lt; 200 KB / 500 KB</span>
+            </div>
+          </div>
         </div>
-        <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 bg-emerald-100/80 px-2.5 py-1 rounded-full text-xs">
-          <Zap className="w-3.5 h-3.5" /> Zero Uploads
-        </span>
       </div>
 
       {/* Main Dual Upload Cards Container */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 relative">
         {/* FRONT CARD SLOT */}
-        <div className="flex flex-col bg-white border border-slate-200 rounded-2xl p-5 shadow-xs transition-all hover:border-slate-300">
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs">
+        <div className="flex flex-col bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-xs hover:border-emerald-300 hover:shadow-sm transition-all">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2.5">
+              <span className="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
                 1
               </span>
-              <h3 className="font-semibold text-slate-800 text-base">Front Side (पुढची बाजू)</h3>
+              <div>
+                <h3 className="font-bold text-slate-900 text-base leading-tight">Front Side (पुढची बाजू)</h3>
+                <span className="text-[11px] text-slate-500 font-medium">Aadhaar / PAN / ID Photo</span>
+              </div>
             </div>
-            {frontImgUrl && (
-              <span className="text-xs text-emerald-600 font-medium flex items-center gap-1">
-                <CheckCircle2 className="w-3.5 h-3.5" /> Ready
+            {frontImgUrl ? (
+              <span className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 font-semibold px-2.5 py-1 rounded-full flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Ready
+              </span>
+            ) : (
+              <span className="text-xs text-slate-500 bg-slate-100 font-medium px-2 py-0.5 rounded-md">
+                Step 1
               </span>
             )}
           </div>
@@ -618,22 +658,27 @@ export default function IdCardCombinerTool() {
                 e.preventDefault();
                 if (e.dataTransfer.files?.[0]) handleFrontFile(e.dataTransfer.files[0]);
               }}
-              className="flex-1 min-h-[190px] border-2 border-dashed border-slate-300 rounded-xl flex flex-col items-center justify-center p-6 text-center cursor-pointer hover:border-emerald-500 hover:bg-emerald-50/30 transition-all group"
+              className="flex-1 min-h-[200px] border-2 border-dashed border-slate-300 rounded-xl flex flex-col items-center justify-center p-6 text-center cursor-pointer hover:border-emerald-500 hover:bg-emerald-50/20 active:scale-[0.99] transition-all group"
             >
-              <div className="w-12 h-12 rounded-full bg-emerald-100/70 flex items-center justify-center text-emerald-700 mb-3 group-hover:scale-110 transition-transform">
-                <Upload className="w-6 h-6" />
+              <div className="w-14 h-14 rounded-2xl bg-emerald-100/70 flex items-center justify-center text-emerald-700 mb-3 group-hover:scale-110 group-hover:bg-emerald-100 transition-all shadow-xs">
+                <Upload className="w-7 h-7" />
               </div>
-              <p className="font-medium text-slate-800 text-sm">Upload Front Photo</p>
-              <p className="text-xs text-slate-500 mt-1">Tap to browse or take photo (JPG, PNG)</p>
+              <p className="font-semibold text-slate-900 text-sm sm:text-base">Upload Front Photo</p>
+              <p className="text-xs text-slate-500 mt-1 max-w-[220px]">
+                Take a photo or choose from gallery (JPG, PNG, WebP)
+              </p>
+              <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-3 py-1 rounded-lg group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                Select Photo / Camera
+              </span>
             </div>
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center bg-slate-50 rounded-xl p-3 border border-slate-100">
-              <div className="relative max-h-[190px] w-full flex items-center justify-center overflow-hidden rounded-lg">
+            <div className="flex-1 flex flex-col items-center justify-center bg-slate-50/80 rounded-xl p-4 border border-slate-100 min-h-[200px]">
+              <div className="relative max-h-[200px] w-full flex items-center justify-center overflow-hidden rounded-lg">
                 <img
                   src={frontImgUrl}
                   alt="Aadhaar Front Preview"
                   style={{ transform: `rotate(${frontRot}deg)` }}
-                  className="max-h-[180px] w-auto object-contain rounded-md shadow-xs transition-transform duration-200"
+                  className="max-h-[190px] w-auto object-contain rounded-md shadow-sm transition-transform duration-200 border border-slate-200"
                 />
               </div>
             </div>
@@ -650,34 +695,36 @@ export default function IdCardCombinerTool() {
           />
 
           {/* Action Bar for Front */}
-          <div className="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-slate-100">
-            <div className="flex items-center gap-1">
+          <div className="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-100">
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 disabled={!frontImgUrl}
                 onClick={() => setFrontRot((prev) => (prev - 90 + 360) % 360)}
-                title="Rotate 90° Counter-Clockwise"
-                className="p-2 rounded-lg text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                title="Rotate 90° Left"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none transition-colors"
               >
-                <RotateCcw className="w-4 h-4" />
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Rotate Left</span>
               </button>
               <button
                 type="button"
                 disabled={!frontImgUrl}
                 onClick={() => setFrontRot((prev) => (prev + 90) % 360)}
-                title="Rotate 90° Clockwise"
-                className="p-2 rounded-lg text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                title="Rotate 90° Right"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none transition-colors"
               >
-                <RotateCw className="w-4 h-4" />
+                <RotateCw className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Rotate Right</span>
               </button>
             </div>
             {frontImgUrl && (
               <button
                 type="button"
                 onClick={() => frontInputRef.current?.click()}
-                className="text-xs text-slate-600 hover:text-emerald-700 font-medium px-2.5 py-1 rounded-md hover:bg-slate-100 transition-colors"
+                className="text-xs text-emerald-700 hover:text-emerald-800 font-semibold px-2.5 py-1.5 rounded-lg hover:bg-emerald-50 transition-colors"
               >
-                Replace Photo
+                Change Photo
               </button>
             )}
           </div>
@@ -690,25 +737,32 @@ export default function IdCardCombinerTool() {
               type="button"
               onClick={handleSwap}
               title="Swap Front and Back Photos"
-              className="w-10 h-10 rounded-full bg-white border border-slate-300 shadow-md flex items-center justify-center text-slate-700 hover:text-emerald-600 hover:border-emerald-500 hover:scale-105 active:scale-95 transition-all"
+              className="w-12 h-12 rounded-full bg-white border-2 border-emerald-500 text-emerald-700 shadow-lg flex items-center justify-center hover:bg-emerald-50 hover:scale-110 active:scale-95 transition-all"
             >
-              <ArrowLeftRight className="w-4 h-4" />
+              <ArrowLeftRight className="w-5 h-5" />
             </button>
           </div>
         )}
 
         {/* BACK CARD SLOT */}
-        <div className="flex flex-col bg-white border border-slate-200 rounded-2xl p-5 shadow-xs transition-all hover:border-slate-300">
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs">
+        <div className="flex flex-col bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-xs hover:border-emerald-300 hover:shadow-sm transition-all">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2.5">
+              <span className="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
                 2
               </span>
-              <h3 className="font-semibold text-slate-800 text-base">Back Side (मागची बाजू)</h3>
+              <div>
+                <h3 className="font-bold text-slate-900 text-base leading-tight">Back Side (मागची बाजू)</h3>
+                <span className="text-[11px] text-slate-500 font-medium">Address &amp; QR Code Side</span>
+              </div>
             </div>
-            {backImgUrl && (
-              <span className="text-xs text-emerald-600 font-medium flex items-center gap-1">
-                <CheckCircle2 className="w-3.5 h-3.5" /> Ready
+            {backImgUrl ? (
+              <span className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 font-semibold px-2.5 py-1 rounded-full flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Ready
+              </span>
+            ) : (
+              <span className="text-xs text-slate-500 bg-slate-100 font-medium px-2 py-0.5 rounded-md">
+                Step 2
               </span>
             )}
           </div>
@@ -722,22 +776,27 @@ export default function IdCardCombinerTool() {
                 e.preventDefault();
                 if (e.dataTransfer.files?.[0]) handleBackFile(e.dataTransfer.files[0]);
               }}
-              className="flex-1 min-h-[190px] border-2 border-dashed border-slate-300 rounded-xl flex flex-col items-center justify-center p-6 text-center cursor-pointer hover:border-emerald-500 hover:bg-emerald-50/30 transition-all group"
+              className="flex-1 min-h-[200px] border-2 border-dashed border-slate-300 rounded-xl flex flex-col items-center justify-center p-6 text-center cursor-pointer hover:border-emerald-500 hover:bg-emerald-50/20 active:scale-[0.99] transition-all group"
             >
-              <div className="w-12 h-12 rounded-full bg-emerald-100/70 flex items-center justify-center text-emerald-700 mb-3 group-hover:scale-110 transition-transform">
-                <Upload className="w-6 h-6" />
+              <div className="w-14 h-14 rounded-2xl bg-emerald-100/70 flex items-center justify-center text-emerald-700 mb-3 group-hover:scale-110 group-hover:bg-emerald-100 transition-all shadow-xs">
+                <Upload className="w-7 h-7" />
               </div>
-              <p className="font-medium text-slate-800 text-sm">Upload Back Photo</p>
-              <p className="text-xs text-slate-500 mt-1">Tap to browse or take photo (JPG, PNG)</p>
+              <p className="font-semibold text-slate-900 text-sm sm:text-base">Upload Back Photo</p>
+              <p className="text-xs text-slate-500 mt-1 max-w-[220px]">
+                Take a photo or choose from gallery (JPG, PNG, WebP)
+              </p>
+              <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-3 py-1 rounded-lg group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                Select Photo / Camera
+              </span>
             </div>
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center bg-slate-50 rounded-xl p-3 border border-slate-100">
-              <div className="relative max-h-[190px] w-full flex items-center justify-center overflow-hidden rounded-lg">
+            <div className="flex-1 flex flex-col items-center justify-center bg-slate-50/80 rounded-xl p-4 border border-slate-100 min-h-[200px]">
+              <div className="relative max-h-[200px] w-full flex items-center justify-center overflow-hidden rounded-lg">
                 <img
                   src={backImgUrl}
                   alt="Aadhaar Back Preview"
                   style={{ transform: `rotate(${backRot}deg)` }}
-                  className="max-h-[180px] w-auto object-contain rounded-md shadow-xs transition-transform duration-200"
+                  className="max-h-[190px] w-auto object-contain rounded-md shadow-sm transition-transform duration-200 border border-slate-200"
                 />
               </div>
             </div>
@@ -754,34 +813,36 @@ export default function IdCardCombinerTool() {
           />
 
           {/* Action Bar for Back */}
-          <div className="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-slate-100">
-            <div className="flex items-center gap-1">
+          <div className="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-100">
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 disabled={!backImgUrl}
                 onClick={() => setBackRot((prev) => (prev - 90 + 360) % 360)}
-                title="Rotate 90° Counter-Clockwise"
-                className="p-2 rounded-lg text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                title="Rotate 90° Left"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none transition-colors"
               >
-                <RotateCcw className="w-4 h-4" />
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Rotate Left</span>
               </button>
               <button
                 type="button"
                 disabled={!backImgUrl}
                 onClick={() => setBackRot((prev) => (prev + 90) % 360)}
-                title="Rotate 90° Clockwise"
-                className="p-2 rounded-lg text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                title="Rotate 90° Right"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none transition-colors"
               >
-                <RotateCw className="w-4 h-4" />
+                <RotateCw className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Rotate Right</span>
               </button>
             </div>
             {backImgUrl && (
               <button
                 type="button"
                 onClick={() => backInputRef.current?.click()}
-                className="text-xs text-slate-600 hover:text-emerald-700 font-medium px-2.5 py-1 rounded-md hover:bg-slate-100 transition-colors"
+                className="text-xs text-emerald-700 hover:text-emerald-800 font-semibold px-2.5 py-1.5 rounded-lg hover:bg-emerald-50 transition-colors"
               >
-                Replace Photo
+                Change Photo
               </button>
             )}
           </div>
@@ -790,22 +851,22 @@ export default function IdCardCombinerTool() {
 
       {/* Mobile Swap Button */}
       {hasAnyUpload && (
-        <div className="flex md:hidden justify-center -my-3">
+        <div className="flex md:hidden justify-center -my-2">
           <button
             type="button"
             onClick={handleSwap}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-300 rounded-full text-xs font-semibold text-slate-700 shadow-sm"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-50 border border-emerald-300 rounded-full text-xs font-bold text-emerald-800 shadow-sm active:scale-95 transition-all"
           >
-            <ArrowLeftRight className="w-3.5 h-3.5" /> Swap Front & Back
+            <ArrowLeftRight className="w-4 h-4 text-emerald-600" /> Swap Front &amp; Back
           </button>
         </div>
       )}
 
       {/* CONTROLS SECTION: Layouts & Filters */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-6">
+      <div className="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-xs space-y-6">
         {/* Layout Selection */}
         <div>
-          <label className="block text-sm font-semibold text-slate-800 mb-3">
+          <label className="block text-sm font-bold text-slate-900 mb-3">
             Choose Output Layout (लेआउट निवडा)
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -816,21 +877,25 @@ export default function IdCardCombinerTool() {
                   key={layout.id}
                   type="button"
                   onClick={() => setSelectedLayoutId(layout.id)}
-                  className={`text-left p-3.5 rounded-xl border transition-all relative ${
+                  className={`text-left p-4 rounded-xl border-2 transition-all relative ${
                     isSelected
-                      ? "border-emerald-600 bg-emerald-50/40 ring-1 ring-emerald-600"
+                      ? "border-emerald-600 bg-emerald-50/50 shadow-xs ring-1 ring-emerald-600/30"
                       : "border-slate-200 hover:border-slate-300 bg-white"
                   }`}
                 >
-                  {layout.badge && (
-                    <span
-                      className={`absolute top-2 right-2 text-[10px] font-bold text-white px-2 py-0.5 rounded-full ${layout.badgeColor}`}
-                    >
-                      {layout.badge}
-                    </span>
-                  )}
-                  <h4 className="font-semibold text-slate-900 text-sm pr-12">{layout.name}</h4>
-                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">{layout.desc}</p>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span className="font-bold text-slate-900 text-sm">{layout.name}</span>
+                    {isSelected ? (
+                      <span className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                      </span>
+                    ) : layout.badge ? (
+                      <span className={`text-[10px] font-bold text-white px-2 py-0.5 rounded-full ${layout.badgeColor}`}>
+                        {layout.badge}
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="text-xs text-slate-500 leading-relaxed">{layout.desc}</p>
                 </button>
               );
             })}

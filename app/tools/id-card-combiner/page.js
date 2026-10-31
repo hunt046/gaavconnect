@@ -170,39 +170,17 @@ export default function IdCardCombinerPage() {
               <span className="tool-crumb-sep">/</span>
               <Link href="/tools" className="tool-crumb-link">Online Tools</Link>
               <span className="tool-crumb-sep">/</span>
-              <span className="tool-crumb-current" aria-current="page">Aadhaar & ID Card Combiner</span>
+              <span className="tool-crumb-current" aria-current="page">Aadhaar &amp; ID Card Combiner</span>
             </nav>
           </div>
         </div>
 
-        <section className="tool-hero-section">
-          <div className="tool-container">
-            <div className="tool-hero-badge-wrap">
-              <span className="tool-hero-badge">
-                <span className="tool-badge-dot" />
-                आधार कार्ड एका पानावर जोडा — 100% PRIVATE &amp; FREE
-              </span>
-            </div>
-
-            <h1 className="tool-hero-title">
-              Aadhaar &amp; ID Card Front &amp; Back 1-Page Combiner
-            </h1>
-            <p className="tool-hero-subtitle">
-              Combine Front and Back photos of your <strong>Aadhaar Card, PAN Card, Voter ID, or Driving License</strong> onto a single A4 page. Perfect for <strong>₹5 Xerox prints</strong> and government portal KYC (MahaDBT, MPSC, UPSC &amp; Police Bharti). Zero server uploads.
-            </p>
-          </div>
-        </section>
-
-        <section className="tool-workspace-section">
-          <div className="tool-container">
-            <IdCardCombinerTool />
-          </div>
-        </section>
-
         <div className="tool-container">
+          <IdCardCombinerTool />
+
           <ToolSeoContent
             currentToolId="id-card-combiner"
-            specsTitle="Standard Indian Identity Cards & Portal Upload Specifications"
+            specsTitle="Standard Indian Identity Cards &amp; Portal Upload Specifications"
             specsEyebrow="शासकीय कागदपत्र निकष (OFFICIAL ID SPECS)"
             specsDescription="Indian government portals (MahaDBT, MPSC, Sarathi, Bank KYC) require both sides of your identity card on a single page within specific file limits."
             specsHeaders={["Identity Document", "Standard Dimensions", "Portal File Cap", "Recommended Sheet Layout"]}
