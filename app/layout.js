@@ -81,6 +81,7 @@ export async function generateMetadata() {
       "geo.placename": "Nashik, Igatpuri, Ghoti, Maharashtra, India",
       "geo.position": "19.9975;73.7898",
       "ICBM": "19.9975, 73.7898",
+      monetag: "ebccf2a2b85ebcc9ad9012aca22183e4",
     },
   };
 }
@@ -124,6 +125,7 @@ export default async function RootLayout({ children }) {
   return (
     <html lang="en-IN">
       <head>
+        <meta name="monetag" content="ebccf2a2b85ebcc9ad9012aca22183e4" />
         <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
         <link rel="sitemap" type="application/xml" title="Image Sitemap" href="/sitemap-images.xml" />
         <script
