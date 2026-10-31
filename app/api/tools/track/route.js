@@ -14,6 +14,8 @@ const TOOL_NAMES = {
     "image-compressor": "Target KB Image Compressor",
     "passport-photo": "Passport Photo Sheet Maker",
     pdf: "SafeDocs PDF Toolkit",
+    "speed-test": "Wi-Fi & 5G Internet Speed Test",
+    "id-card-combiner": "Aadhaar & ID Card Front & Back Combiner",
     "tools-hub": "Online Tools Directory",
 };
 

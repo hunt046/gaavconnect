@@ -21,6 +21,10 @@ import {
   SPEED_TEST_SPECS,
   SPEED_TEST_FAQS,
   SPEED_TEST_HOWTO,
+  ID_CARD_COMBINER_KEYWORDS,
+  ID_CARD_COMBINER_SPECS,
+  ID_CARD_COMBINER_FAQS,
+  ID_CARD_COMBINER_HOWTO,
 } from "../lib/seo/keywords.js";
 import { ONLINE_TOOLS } from "../lib/tools-data.js";
 
@@ -30,6 +34,7 @@ test("Tools SEO: keywords arrays are defined with rich high-intent terms", () =>
   assert.ok(PASSPORT_PHOTO_KEYWORDS.length >= 15, "Passport Photo should have 15+ keywords");
   assert.ok(PDF_TOOL_KEYWORDS.length >= 20, "PDF Toolkit should have 20+ keywords");
   assert.ok(SPEED_TEST_KEYWORDS.length >= 20, "Speed Test should have 20+ keywords");
+  assert.ok(ID_CARD_COMBINER_KEYWORDS.length >= 20, "ID Card Combiner should have 20+ keywords");
   assert.ok(TOOLS_HUB_KEYWORDS.length >= 10, "Tools Hub should have 10+ keywords");
 
   // Check high-priority exam keywords
@@ -37,6 +42,7 @@ test("Tools SEO: keywords arrays are defined with rich high-intent terms", () =>
   assert.ok(PHOTO_RESIZER_KEYWORDS.includes("police bharti signature resize 20kb"));
   assert.ok(IMAGE_COMPRESSOR_KEYWORDS.includes("compress image to 50kb"));
   assert.ok(PASSPORT_PHOTO_KEYWORDS.includes("print 8 passport photos on 4x6 paper"));
+  assert.ok(ID_CARD_COMBINER_KEYWORDS.includes("aadhaar card front and back combiner online"));
 });
 
 test("Tools SEO: specs tables are defined for all tools", () => {
@@ -44,6 +50,7 @@ test("Tools SEO: specs tables are defined for all tools", () => {
   assert.ok(IMAGE_COMPRESSOR_SPECS.length >= 4, "Image Compressor should have 4+ target size specs");
   assert.ok(PASSPORT_PHOTO_SPECS.length >= 3, "Passport Photo should have 3+ layout specs");
   assert.ok(SPEED_TEST_SPECS.length >= 4, "Speed Test should have 4+ specs");
+  assert.ok(ID_CARD_COMBINER_SPECS.length >= 4, "ID Card Combiner should have 4+ specs");
 
   const policeBharti = PHOTO_RESIZER_SPECS.find((s) => s.exam.includes("Police Bharti"));
   assert.ok(policeBharti, "Police Bharti spec must be defined");
@@ -57,6 +64,7 @@ test("Tools SEO: bilingual FAQs are defined with English and Marathi content for
   assert.ok(PASSPORT_PHOTO_FAQS.length >= 4, "Passport Photo should have 4+ FAQs");
   assert.ok(PDF_TOOL_FAQS.length >= 5, "PDF Toolkit should have 5+ FAQs");
   assert.ok(SPEED_TEST_FAQS.length >= 4, "Speed Test should have 4+ FAQs");
+  assert.ok(ID_CARD_COMBINER_FAQS.length >= 4, "ID Card Combiner should have 4+ FAQs");
   assert.ok(TOOLS_HUB_FAQS.length >= 3, "Tools Hub should have 3+ FAQs");
 
   // Verify bilingual completeness
@@ -73,6 +81,7 @@ test("Tools SEO: step-by-step HowTo guides are defined for all tools", () => {
   assert.equal(IMAGE_COMPRESSOR_HOWTO.length, 3, "Image compressor should have 3 steps");
   assert.equal(PASSPORT_PHOTO_HOWTO.length, 3, "Passport photo maker should have 3 steps");
   assert.equal(SPEED_TEST_HOWTO.length, 3, "Speed test should have 3 steps");
+  assert.equal(ID_CARD_COMBINER_HOWTO.length, 3, "ID card combiner should have 3 steps");
 
   for (const step of PHOTO_RESIZER_HOWTO) {
     assert.ok(step.step >= 1 && step.step <= 3);
@@ -81,8 +90,8 @@ test("Tools SEO: step-by-step HowTo guides are defined for all tools", () => {
 });
 
 test("Tools SEO: all online tools in registry have matching routes", () => {
-  assert.equal(ONLINE_TOOLS.length, 5, "Should have 5 active tools");
-  const expectedIds = ["photo-resizer", "image-compressor", "passport-photo", "pdf", "speed-test"];
+  assert.equal(ONLINE_TOOLS.length, 6, "Should have 6 active tools");
+  const expectedIds = ["photo-resizer", "image-compressor", "passport-photo", "pdf", "speed-test", "id-card-combiner"];
   for (const id of expectedIds) {
     const found = ONLINE_TOOLS.find((t) => t.id === id);
     assert.ok(found, `Tool with ID ${id} must exist in ONLINE_TOOLS`);

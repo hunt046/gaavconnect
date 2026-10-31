@@ -14,6 +14,7 @@ import {
   Lock,
   Cpu,
   Wifi,
+  CreditCard,
 } from "lucide-react";
 import { ONLINE_TOOLS } from "@/lib/tools-data";
 import ToolsHubTracker from "@/components/tools/tools-hub-tracker";
@@ -25,15 +26,16 @@ const ICON_MAP = {
   Printer,
   FileText,
   Wifi,
+  CreditCard,
 };
 
 export const dynamic = "force-static";
 
 export function generateMetadata() {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.gaavconnect.in";
-  const title = "Free Online Web Tools Suite — Govt Exam Resizer, Target KB Compressor, Passport Photo & PDF | GaavConnect";
+  const title = "Free Online Web Tools Suite — Govt Exam Resizer, Aadhaar Combiner, Speed Test & PDF | GaavConnect";
   const description =
-    "Explore GaavConnect's suite of 100% free, client-side web tools. Govt exam photo & signature resizer, target KB image compressor, printable passport photo sheet maker, and SafeDocs PDF toolkit. 100% private, zero server uploads.";
+    "Explore GaavConnect's suite of 100% free, client-side web tools. Govt exam photo resizer, Aadhaar & ID card combiner, 5G speed test, target KB compressor, passport photo maker, and SafeDocs PDF toolkit. 100% private, zero server uploads.";
 
   return {
     title: { absolute: title },

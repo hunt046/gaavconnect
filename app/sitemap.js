@@ -49,6 +49,7 @@ export default async function sitemap() {
       { url: `${base}/tools/passport-photo`, lastModified: now, changeFrequency: "daily", priority: 0.95, images: brandLogoImage },
       { url: `${base}/tools/pdf`, lastModified: now, changeFrequency: "daily", priority: 0.95, images: brandLogoImage },
       { url: `${base}/tools/speed-test`, lastModified: now, changeFrequency: "daily", priority: 0.95, images: brandLogoImage },
+      { url: `${base}/tools/id-card-combiner`, lastModified: now, changeFrequency: "daily", priority: 0.95, images: brandLogoImage },
       { url: `${base}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.7, images: brandLogoImage },
       { url: `${base}/contact`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
       { url: `${base}/how-it-works`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
