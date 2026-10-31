@@ -655,6 +655,13 @@ export default function PdfToolkit() {
           ))}
         </div>
       </section>
+
+      {/* 10. Official Legal & Non-Affiliation Disclaimer */}
+      <aside className="safedocs-disclaimer-box" aria-label="Official Non-Affiliation Disclaimer">
+        <p className="safedocs-disclaimer-text">
+          <strong>अस्वीकरण / Non-Affiliation Disclaimer:</strong> GaavConnect (गाव कनेक्ट) is an independent local utility platform and business directory. This website and its online document formatting utilities are <strong>not affiliated, endorsed by, authorized, or associated</strong> with UIDAI, MahaDBT, MPSC, UPSC, MoRTH, or any Indian government department or authority. All trademarks, registered logos, and document names remain the exclusive property of their respective official issuers. All PDF operations run 100% locally in your client browser memory; no personal files, identity numbers, or documents are ever uploaded, transmitted, or stored on our servers.
+        </p>
+      </aside>
     </div>
   );
 }

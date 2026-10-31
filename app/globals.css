@@ -18351,6 +18351,26 @@ button {
   line-height: 1.55;
 }
 
+/* 6b. Official Non-Affiliation Disclaimer */
+.safedocs-disclaimer-box {
+  background: #fbfbfa;
+  border: 1px dashed var(--line, #dbe2dc);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-top: 24px;
+}
+
+.safedocs-disclaimer-text {
+  font-size: 12px;
+  color: #637166;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.safedocs-disclaimer-text strong {
+  color: #1a2820;
+}
+
 /* 7. Government Portal Specifications Matrix (SEO Snippet Table) */
 .safedocs-specs-section {
   background: #ffffff;

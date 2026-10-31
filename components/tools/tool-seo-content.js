@@ -181,6 +181,13 @@ export default function ToolSeoContent({
           </div>
         </section>
       )}
+
+      {/* 7. Official Legal & Non-Affiliation Disclaimer */}
+      <aside className="safedocs-disclaimer-box" aria-label="Official Non-Affiliation Disclaimer">
+        <p className="safedocs-disclaimer-text">
+          <strong>अस्वीकरण / Non-Affiliation Disclaimer:</strong> GaavConnect (गाव कनेक्ट) is an independent local utility platform and business directory. This website and its online document formatting utilities are <strong>not affiliated, endorsed by, authorized, or associated</strong> with UIDAI (Unique Identification Authority of India), MahaDBT, MPSC, UPSC, MoRTH (Parivahan), or any Indian government department or authority. All trademarks, registered logos, and document names (such as Aadhaar, PAN Card, Voter ID, Driving License) remain the exclusive property of their respective official issuers. All tools operate 100% locally in your client browser memory; no personal identity numbers, photos, or documents are ever uploaded, transmitted, or stored on our servers.
+        </p>
+      </aside>
     </div>
   );
 }
