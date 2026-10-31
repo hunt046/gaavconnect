@@ -25,6 +25,15 @@ import {
   ID_CARD_COMBINER_SPECS,
   ID_CARD_COMBINER_FAQS,
   ID_CARD_COMBINER_HOWTO,
+  MERGE_PDF_KEYWORDS,
+  MERGE_PDF_HOWTO,
+  MERGE_PDF_FAQS,
+  COMPRESS_PDF_KEYWORDS,
+  COMPRESS_PDF_HOWTO,
+  COMPRESS_PDF_FAQS,
+  JPG_TO_PDF_KEYWORDS,
+  JPG_TO_PDF_HOWTO,
+  JPG_TO_PDF_FAQS,
 } from "../lib/seo/keywords.js";
 import { ONLINE_TOOLS } from "../lib/tools-data.js";
 
@@ -36,6 +45,9 @@ test("Tools SEO: keywords arrays are defined with rich high-intent terms", () =>
   assert.ok(SPEED_TEST_KEYWORDS.length >= 20, "Speed Test should have 20+ keywords");
   assert.ok(ID_CARD_COMBINER_KEYWORDS.length >= 20, "ID Card Combiner should have 20+ keywords");
   assert.ok(TOOLS_HUB_KEYWORDS.length >= 10, "Tools Hub should have 10+ keywords");
+  assert.ok(MERGE_PDF_KEYWORDS.length >= 15, "Merge PDF should have 15+ keywords");
+  assert.ok(COMPRESS_PDF_KEYWORDS.length >= 15, "Compress PDF should have 15+ keywords");
+  assert.ok(JPG_TO_PDF_KEYWORDS.length >= 10, "JPG to PDF should have 10+ keywords");
 
   // Check high-priority exam keywords
   assert.ok(PHOTO_RESIZER_KEYWORDS.includes("mpsc photo resizer"));
@@ -43,6 +55,8 @@ test("Tools SEO: keywords arrays are defined with rich high-intent terms", () =>
   assert.ok(IMAGE_COMPRESSOR_KEYWORDS.includes("compress image to 50kb"));
   assert.ok(PASSPORT_PHOTO_KEYWORDS.includes("print 8 passport photos on 4x6 paper"));
   assert.ok(ID_CARD_COMBINER_KEYWORDS.includes("aadhaar card front and back combiner online"));
+  assert.ok(MERGE_PDF_KEYWORDS.includes("merge pdf"));
+  assert.ok(COMPRESS_PDF_KEYWORDS.includes("compress pdf under 2mb"));
 });
 
 test("Tools SEO: specs tables are defined for all tools", () => {
@@ -66,6 +80,9 @@ test("Tools SEO: bilingual FAQs are defined with English and Marathi content for
   assert.ok(SPEED_TEST_FAQS.length >= 4, "Speed Test should have 4+ FAQs");
   assert.ok(ID_CARD_COMBINER_FAQS.length >= 4, "ID Card Combiner should have 4+ FAQs");
   assert.ok(TOOLS_HUB_FAQS.length >= 3, "Tools Hub should have 3+ FAQs");
+  assert.ok(MERGE_PDF_FAQS.length >= 3, "Merge PDF should have 3+ FAQs");
+  assert.ok(COMPRESS_PDF_FAQS.length >= 3, "Compress PDF should have 3+ FAQs");
+  assert.ok(JPG_TO_PDF_FAQS.length >= 2, "JPG to PDF should have 2+ FAQs");
 
   // Verify bilingual completeness
   for (const faq of [...PHOTO_RESIZER_FAQS, ...SPEED_TEST_FAQS]) {
@@ -82,6 +99,9 @@ test("Tools SEO: step-by-step HowTo guides are defined for all tools", () => {
   assert.equal(PASSPORT_PHOTO_HOWTO.length, 3, "Passport photo maker should have 3 steps");
   assert.equal(SPEED_TEST_HOWTO.length, 3, "Speed test should have 3 steps");
   assert.equal(ID_CARD_COMBINER_HOWTO.length, 3, "ID card combiner should have 3 steps");
+  assert.equal(MERGE_PDF_HOWTO.length, 3, "Merge PDF should have 3 steps");
+  assert.equal(COMPRESS_PDF_HOWTO.length, 3, "Compress PDF should have 3 steps");
+  assert.equal(JPG_TO_PDF_HOWTO.length, 3, "JPG to PDF should have 3 steps");
 
   for (const step of PHOTO_RESIZER_HOWTO) {
     assert.ok(step.step >= 1 && step.step <= 3);

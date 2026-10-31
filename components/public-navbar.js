@@ -184,7 +184,7 @@ export default function PublicNavbar({ activePath = "" }) {
               >
                 <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
                 <span>Tools</span>
-                <span className="navbar-tools-pill">4 FREE</span>
+                <span className="navbar-tools-pill">6+ FREE</span>
                 <ChevronDown
                   className={`navbar-tools-chevron ${toolsDropdownOpen ? "open" : ""}`}
                 />
@@ -219,6 +219,16 @@ export default function PublicNavbar({ activePath = "" }) {
 
           {/* Actions: CTA & Hamburger */}
           <div className="navbar-actions">
+            <Link
+              href="/tools"
+              className="navbar-mobile-tools-pill sm:hidden"
+              title="Free Online Tools"
+            >
+              <span className="pill-bolt">⚡</span>
+              <span>Tools</span>
+              <span className="pill-free-tag">FREE</span>
+            </Link>
+
             <Link href="/add-business" className="navbar-cta-btn">
               <span className="navbar-cta-full">List your business</span>
               <span className="navbar-cta-short">List business</span>
@@ -389,9 +399,9 @@ export default function PublicNavbar({ activePath = "" }) {
                 <span className="item-icon">⚡</span>
                 <span className="item-text">
                   <strong>Free Online Web Tools</strong>
-                  <small>MPSC resizer, Target KB, Passport & PDF</small>
+                  <small>Aadhaar, Merge PDF, Photo Resizer & Speed</small>
                 </span>
-                <span className="mobile-tools-badge">4 FREE</span>
+                <span className="mobile-tools-badge">6+ FREE</span>
                 <ChevronDown
                   className={`mobile-tools-chevron ${mobileToolsExpanded ? "open" : ""}`}
                 />
@@ -399,6 +409,28 @@ export default function PublicNavbar({ activePath = "" }) {
 
               {mobileToolsExpanded && (
                 <div className="mobile-tools-sublist">
+                  <Link
+                    href="/tools/id-card-combiner"
+                    onClick={() => setMenuOpen(false)}
+                    className="mobile-tools-subitem"
+                  >
+                    <span className="mobile-tools-subitem-icon">🪪</span>
+                    <div className="mobile-tools-subitem-text">
+                      <strong>Aadhaar Front & Back Combiner</strong>
+                      <small>Merge ID cards on single A4 sheet (Viral)</small>
+                    </div>
+                  </Link>
+                  <Link
+                    href="/tools/merge-pdf"
+                    onClick={() => setMenuOpen(false)}
+                    className="mobile-tools-subitem"
+                  >
+                    <span className="mobile-tools-subitem-icon">📑</span>
+                    <div className="mobile-tools-subitem-text">
+                      <strong>Merge PDF Files Online</strong>
+                      <small>Combine marksheets & certificates (100% Free)</small>
+                    </div>
+                  </Link>
                   <Link
                     href="/tools/photo-resizer"
                     onClick={() => setMenuOpen(false)}
@@ -411,14 +443,14 @@ export default function PublicNavbar({ activePath = "" }) {
                     </div>
                   </Link>
                   <Link
-                    href="/tools/passport-photo"
+                    href="/tools/compress-pdf"
                     onClick={() => setMenuOpen(false)}
                     className="mobile-tools-subitem"
                   >
-                    <span className="mobile-tools-subitem-icon">🪪</span>
+                    <span className="mobile-tools-subitem-icon">🗜️</span>
                     <div className="mobile-tools-subitem-text">
-                      <strong>Passport Photo Sheet Maker</strong>
-                      <small>4x6 & A4 Print Sheet (8 & 16 Photos)</small>
+                      <strong>Compress PDF Online</strong>
+                      <small>Under 2MB / 500KB for portal forms</small>
                     </div>
                   </Link>
                   <Link
@@ -426,21 +458,32 @@ export default function PublicNavbar({ activePath = "" }) {
                     onClick={() => setMenuOpen(false)}
                     className="mobile-tools-subitem"
                   >
-                    <span className="mobile-tools-subitem-icon">🗜️</span>
+                    <span className="mobile-tools-subitem-icon">🖼️</span>
                     <div className="mobile-tools-subitem-text">
                       <strong>Target KB Image Compressor</strong>
                       <small>Exact 20KB, 50KB, 100KB, or slider</small>
                     </div>
                   </Link>
                   <Link
-                    href="/tools/pdf"
+                    href="/tools/passport-photo"
                     onClick={() => setMenuOpen(false)}
                     className="mobile-tools-subitem"
                   >
-                    <span className="mobile-tools-subitem-icon">📄</span>
+                    <span className="mobile-tools-subitem-icon">🖨️</span>
                     <div className="mobile-tools-subitem-text">
-                      <strong>SafeDocs PDF Toolkit</strong>
-                      <small>Merge, Photos to PDF & Compress</small>
+                      <strong>Passport Photo Sheet Maker</strong>
+                      <small>4x6 & A4 Print Sheet (8 & 16 Photos)</small>
+                    </div>
+                  </Link>
+                  <Link
+                    href="/tools/speed-test"
+                    onClick={() => setMenuOpen(false)}
+                    className="mobile-tools-subitem"
+                  >
+                    <span className="mobile-tools-subitem-icon">📶</span>
+                    <div className="mobile-tools-subitem-text">
+                      <strong>5G Internet Speed Test</strong>
+                      <small>Real-time Mbps, Ping & Jitter</small>
                     </div>
                   </Link>
                   <Link
@@ -450,7 +493,7 @@ export default function PublicNavbar({ activePath = "" }) {
                   >
                     <span className="mobile-tools-subitem-icon">⚡</span>
                     <div className="mobile-tools-subitem-text">
-                      <strong className="text-emerald-700">Explore All Tools Hub (4) →</strong>
+                      <strong className="text-emerald-700">Explore All Tools Hub (6+) →</strong>
                     </div>
                   </Link>
                 </div>

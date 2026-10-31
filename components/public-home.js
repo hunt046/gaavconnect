@@ -922,6 +922,113 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
         </div>
       </section>
 
+      {/* Featured Free Online Tools Showcase (High-Intent SEO & Direct Discovery) */}
+      <section className="content-section home-tools-section" id="free-tools">
+        <div className="home-tools-header">
+          <div>
+            <span style={{ color: "#059669", fontWeight: 700, fontSize: "11px", letterSpacing: "0.06em", display: "block", marginBottom: "4px" }}>
+              १००% मोफत व खाजगी (ZERO SERVER UPLOADS)
+            </span>
+            <h2 className="home-tools-title">
+              Popular Online Tools — Fast, Private &amp; Free
+            </h2>
+            <p className="home-tools-desc">
+              Format Aadhaar &amp; ID cards, merge PDFs, resize photos for MPSC/Police Bharti, compress files, and test 5G speeds without cyber café fees.
+            </p>
+          </div>
+          <Link href="/tools" className="home-tools-view-all">
+            <span>Explore All Tools (6+)</span>
+            <span aria-hidden="true">→</span>
+          </Link>
+        </div>
+
+        <div className="home-tools-grid">
+          <Link href="/tools/id-card-combiner" className="home-tool-card group">
+            <div className="home-tool-card-top">
+              <span className="home-tool-icon-wrap" style={{ background: "#f5f3ff", color: "#7c3aed" }}>
+                🪪
+              </span>
+              <span className="home-tool-badge" style={{ background: "#f5f3ff", color: "#7c3aed" }}>
+                VIRAL
+              </span>
+            </div>
+            <strong className="home-tool-name group-hover:text-emerald-700">Aadhaar Front &amp; Back Combiner</strong>
+            <p className="home-tool-tagline">Merge ID cards onto a single A4 page for ₹5 Xerox prints &amp; portal KYC.</p>
+            <span className="home-tool-link-action">Use Tool Free →</span>
+          </Link>
+
+          <Link href="/tools/merge-pdf" className="home-tool-card group">
+            <div className="home-tool-card-top">
+              <span className="home-tool-icon-wrap" style={{ background: "#ecfdf5", color: "#059669" }}>
+                📑
+              </span>
+              <span className="home-tool-badge" style={{ background: "#ecfdf5", color: "#059669" }}>
+                TOP
+              </span>
+            </div>
+            <strong className="home-tool-name group-hover:text-emerald-700">Merge PDF Files Online</strong>
+            <p className="home-tool-tagline">Combine multiple marksheets, certificates, and documents into 1 clean PDF.</p>
+            <span className="home-tool-link-action">Use Tool Free →</span>
+          </Link>
+
+          <Link href="/tools/photo-resizer" className="home-tool-card group">
+            <div className="home-tool-card-top">
+              <span className="home-tool-icon-wrap" style={{ background: "#ecfdf5", color: "#047857" }}>
+                📸
+              </span>
+              <span className="home-tool-badge" style={{ background: "#ecfdf5", color: "#047857" }}>
+                POPULAR
+              </span>
+            </div>
+            <strong className="home-tool-name group-hover:text-emerald-700">Govt Exam Photo &amp; Sign Resizer</strong>
+            <p className="home-tool-tagline">MPSC, Police Bharti, SSC &amp; UPSC candidate photo (&lt;50KB) and sign (&lt;20KB).</p>
+            <span className="home-tool-link-action">Use Tool Free →</span>
+          </Link>
+
+          <Link href="/tools/compress-pdf" className="home-tool-card group">
+            <div className="home-tool-card-top">
+              <span className="home-tool-icon-wrap" style={{ background: "#eff6ff", color: "#2563eb" }}>
+                🗜️
+              </span>
+              <span className="home-tool-badge" style={{ background: "#eff6ff", color: "#2563eb" }}>
+                FAST
+              </span>
+            </div>
+            <strong className="home-tool-name group-hover:text-emerald-700">Compress PDF Online</strong>
+            <p className="home-tool-tagline">Reduce PDF size under 2MB or 500KB for government recruitments &amp; portals.</p>
+            <span className="home-tool-link-action">Use Tool Free →</span>
+          </Link>
+
+          <Link href="/tools/passport-photo" className="home-tool-card group">
+            <div className="home-tool-card-top">
+              <span className="home-tool-icon-wrap" style={{ background: "#fffbeb", color: "#d97706" }}>
+                🖨️
+              </span>
+              <span className="home-tool-badge" style={{ background: "#fffbeb", color: "#d97706" }}>
+                NEW
+              </span>
+            </div>
+            <strong className="home-tool-name group-hover:text-emerald-700">Passport Photo Sheet Maker</strong>
+            <p className="home-tool-tagline">Generate 4x6 (8 photos) &amp; A4 (16 photos) print-ready sheets with scissor lines.</p>
+            <span className="home-tool-link-action">Use Tool Free →</span>
+          </Link>
+
+          <Link href="/tools/speed-test" className="home-tool-card group">
+            <div className="home-tool-card-top">
+              <span className="home-tool-icon-wrap" style={{ background: "#f0f9ff", color: "#0284c7" }}>
+                📶
+              </span>
+              <span className="home-tool-badge" style={{ background: "#f0f9ff", color: "#0284c7" }}>
+                LIVE
+              </span>
+            </div>
+            <strong className="home-tool-name group-hover:text-emerald-700">5G Internet Speed Test</strong>
+            <p className="home-tool-tagline">Test real-time Download, Upload, Ping &amp; Jitter on Jio 5G, Airtel &amp; Fiber Wi-Fi.</p>
+            <span className="home-tool-link-action">Use Tool Free →</span>
+          </Link>
+        </div>
+      </section>
+
       {/* Listings Section (Using the Premium SaaS Cards - Right at the top for instant discovery) */}
       <section className="content-section listings-section" id="places">
         <SectionHeading

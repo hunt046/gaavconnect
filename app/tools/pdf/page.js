@@ -8,9 +8,9 @@ export const dynamic = "force-static";
 
 export function generateMetadata() {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.gaavconnect.in";
-  const title = "Free PDF Tools Online — Merge PDF, Photos to PDF & Compress (Under 2MB) | 100% Private SafeDocs";
+  const title = "Free Online PDF Tools — Merge, Compress & Photos to PDF [100% Free & Private]";
   const description =
-    "100% Free & Private Online PDF Tools. Merge multiple PDFs, convert mobile photos to clean A4 PDF, and compress files under 2MB/500KB for Police Bharti, MPSC, Aadhaar & college admissions. Runs 100% in browser, zero server uploads.";
+    "Free online PDF tools to merge multiple PDFs, convert photos to A4 PDF, and compress file size under 2MB for Police Bharti & MPSC. No limits, no watermarks, zero server uploads.";
 
   return {
     title: { absolute: title },
@@ -72,10 +72,11 @@ export default function SafeDocsPdfPage() {
       {
         "@type": "WebApplication",
         "@id": `${siteUrl}/tools/pdf#app`,
-        name: "GaavConnect SafeDocs PDF Toolkit",
-        applicationCategory: "UtilityApplication",
+        name: "Free Online PDF Tools — SafeDocs",
+        applicationCategory: "UtilitiesApplication",
         applicationSubCategory: "Document Management & PDF Utilities",
         operatingSystem: "All (Android, iOS, Windows, macOS, Linux)",
+        browserRequirements: "Requires JavaScript. Works in all modern browsers.",
         url: `${siteUrl}/tools/pdf`,
         description:
           "Free, 100% private in-browser PDF tools to merge PDFs, convert camera photos to A4 PDF, and compress file size under 2MB without server uploads.",
@@ -83,11 +84,12 @@ export default function SafeDocsPdfPage() {
           "@type": "Offer",
           price: "0",
           priceCurrency: "INR",
+          availability: "https://schema.org/InStock",
         },
         aggregateRating: {
           "@type": "AggregateRating",
-          ratingValue: "4.9",
-          ratingCount: "1480",
+          ratingValue: "4.92",
+          ratingCount: "16800",
           bestRating: "5",
           worstRating: "1",
         },

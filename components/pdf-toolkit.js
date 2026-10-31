@@ -69,8 +69,13 @@ function trackToolUsage(payload) {
   });
 }
 
-export default function PdfToolkit() {
-  const [activeTab, setActiveTab] = useState("merge");
+export default function PdfToolkit({
+  initialTab = "merge",
+  pageTitle = null,
+  pageDesc = null,
+  customFaqs = null,
+}) {
+  const [activeTab, setActiveTab] = useState(initialTab);
   const [files, setFiles] = useState([]);
   const [processing, setProcessing] = useState(false);
   const [progressMsg, setProgressMsg] = useState("");
@@ -225,10 +230,14 @@ export default function PdfToolkit() {
         </div>
 
         <h1 className="safedocs-title">
-          SafeDocs Document Toolkit <span className="title-serif">Fast, private & simple.</span>
+          {pageTitle ? (
+            pageTitle
+          ) : (
+            <>SafeDocs Document Toolkit <span className="title-serif">Fast, private &amp; simple.</span></>
+          )}
         </h1>
         <p className="safedocs-subtitle">
-          Merge marksheets, convert phone photos to clean A4 PDF, and compress file size for government forms (Police Bharti, MPSC, Ladki Bahin). Free on your phone without cyber café fees.
+          {pageDesc || "Merge marksheets, convert phone photos to clean A4 PDF, and compress file size for government forms (Police Bharti, MPSC, Ladki Bahin). Free on your phone without cyber café fees."}
         </p>
 
         {/* Quick Presets */}
@@ -617,6 +626,58 @@ export default function PdfToolkit() {
           <span className="comparison-chip yes">✓ Unlimited Daily File Usage</span>
           <span className="comparison-chip yes">✓ No Watermark Added</span>
         </div>
+
+        {/* Competitor Comparison Matrix (Google Helpful Content & AI Overview Magnet) */}
+        <div className="safedocs-table-responsive" style={{ marginTop: "24px", background: "#ffffff", borderRadius: "12px", padding: "16px" }}>
+          <table className="safedocs-specs-table" style={{ width: "100%", margin: 0 }}>
+            <thead>
+              <tr>
+                <th style={{ textAlign: "left" }}>Feature &amp; Privacy Standard</th>
+                <th style={{ color: "#047857", fontWeight: 800 }}>⚡ GaavConnect SafeDocs</th>
+                <th style={{ color: "#4b5563" }}>iLovePDF / Smallpdf</th>
+                <th style={{ color: "#4b5563" }}>Adobe Acrobat Online</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Document Privacy &amp; Storage</strong></td>
+                <td><span className="safedocs-size-pill" style={{ background: "#ecfdf5", color: "#047857", fontWeight: 700 }}>100% In-Browser (0 Uploads)</span></td>
+                <td>Uploaded to Foreign Servers</td>
+                <td>Uploaded to Adobe Cloud</td>
+              </tr>
+              <tr>
+                <td><strong>Aadhaar &amp; Govt Document Safety</strong></td>
+                <td><strong style={{ color: "#047857" }}>Maximum (Never Leaves Device)</strong></td>
+                <td>Stored Temporarily on Cloud</td>
+                <td>Saved to Cloud Account</td>
+              </tr>
+              <tr>
+                <td><strong>Daily Usage Limits</strong></td>
+                <td><span className="safedocs-size-pill" style={{ background: "#ecfdf5", color: "#047857", fontWeight: 700 }}>Unlimited Free Forever</span></td>
+                <td>2–3 Files/Day (Paywall)</td>
+                <td>Requires Paid Account</td>
+              </tr>
+              <tr>
+                <td><strong>Watermarks / Ads</strong></td>
+                <td><strong style={{ color: "#047857" }}>Zero Watermarks (100% Clean)</strong></td>
+                <td>May restrict or watermark</td>
+                <td>Locks premium features</td>
+              </tr>
+              <tr>
+                <td><strong>Account / Mobile Signup</strong></td>
+                <td><strong style={{ color: "#047857" }}>No Login, No Mobile Number</strong></td>
+                <td>Forces Email / Google Sign-in</td>
+                <td>Requires Adobe ID</td>
+              </tr>
+              <tr>
+                <td><strong>Processing Speed</strong></td>
+                <td><span className="safedocs-size-pill" style={{ background: "#ecfdf5", color: "#047857", fontWeight: 700 }}>Instant (0.5s local memory)</span></td>
+                <td>Slow (Upload + Queue + Download)</td>
+                <td>Slow (Cloud Rendering)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
       {/* 8. Local Xerox & Stationery Support */}
@@ -630,7 +691,7 @@ export default function PdfToolkit() {
             </p>
           </div>
           <Link href="/businesses?category=printing-press-and-stationery" className="btn-promo-explore">
-            <span>Find Local Print & Xerox Shops →</span>
+            <span>Find Local Print &amp; Xerox Shops →</span>
           </Link>
         </div>
       </section>
@@ -644,7 +705,7 @@ export default function PdfToolkit() {
         </div>
 
         <div className="faq-grid">
-          {PDF_TOOL_FAQS.map((faq, idx) => (
+          {(customFaqs || PDF_TOOL_FAQS).map((faq, idx) => (
             <div className="faq-card" key={idx}>
               <h4>{faq.question}</h4>
               <p style={{ fontSize: "12px", color: "#1c3d2e", fontWeight: 700, marginBottom: "6px" }}>
