@@ -7,7 +7,7 @@ test("Online Tools registry contains production-ready metadata", () => {
   assert.ok(ONLINE_TOOLS.length >= 4, "Must contain at least 4 active tools");
 
   const ids = new Set();
-  const validCategorySlugs = new Set(["students", "documents", "print"]);
+  const validCategorySlugs = new Set(["students", "documents", "print", "utilities"]);
 
   for (const tool of ONLINE_TOOLS) {
     // Unique ID
@@ -36,4 +36,5 @@ test("Tool categories match expected filters", () => {
   assert.ok(catIds.includes("students"), "Categories include 'students'");
   assert.ok(catIds.includes("documents"), "Categories include 'documents'");
   assert.ok(catIds.includes("print"), "Categories include 'print'");
+  assert.ok(catIds.includes("utilities"), "Categories include 'utilities'");
 });

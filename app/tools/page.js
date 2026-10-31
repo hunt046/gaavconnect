@@ -13,6 +13,7 @@ import {
   Zap,
   Lock,
   Cpu,
+  Wifi,
 } from "lucide-react";
 import { ONLINE_TOOLS } from "@/lib/tools-data";
 import ToolsHubTracker from "@/components/tools/tools-hub-tracker";
@@ -23,6 +24,7 @@ const ICON_MAP = {
   Minimize2,
   Printer,
   FileText,
+  Wifi,
 };
 
 export const dynamic = "force-static";
