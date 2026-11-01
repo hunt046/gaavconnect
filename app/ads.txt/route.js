@@ -1,11 +1,17 @@
+export const dynamic = "force-static";
+
 export async function GET() {
-  return new Response(null, {
-    status: 301,
+  const content = [
+    "# Google AdSense Publisher Record for GaavConnect",
+    "google.com, pub-7778964423995383, DIRECT, f08c47fec0942fa0",
+    "",
+  ].join("\n");
+
+  return new Response(content, {
+    status: 200,
     headers: {
-      Location:
-        "https://adstxt-ssp.pubfuture.com/site/6ae37645be5c0e003f88d352/www.gaavconnect.in/ads.txt",
+      "Content-Type": "text/plain; charset=utf-8",
       "Cache-Control": "public, max-age=3600, s-maxage=86400",
     },
   });
 }
-
