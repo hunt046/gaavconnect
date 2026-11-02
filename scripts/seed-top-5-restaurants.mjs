@@ -460,8 +460,13 @@ Amenities include a dedicated family dining room with privacy partitions, quick-
 ];
 
 async function seedTop5Restaurants() {
-  const devUri = process.env.MONGODB_URI.replace("/SEO-Om?", "/SEO-Om-dev?");
-  const prodUri = process.env.MONGODB_URI;
+  const baseUri = process.env.MONGODB_URI;
+  if (!baseUri) {
+    throw new Error("MONGODB_URI missing in .env.local");
+  }
+
+  const devUri = baseUri.replace(/\/[^/?]+(\?|$)/, "/SEO-Om-dev$1");
+  const prodUri = baseUri.replace(/\/[^/?]+(\?|$)/, "/SEO-Om$1");
 
   const targets = [
     { name: "DEV", uri: devUri },
@@ -583,3 +588,4 @@ seedTop5Restaurants().catch((err) => {
   console.error("Seed error:", err);
   process.exit(1);
 });
+
