@@ -20,6 +20,7 @@ import {
   Check,
 } from "lucide-react";
 import { trackToolUsage } from "@/lib/tools-tracker";
+import { SponsoredProductsShelf } from "@/components/sponsored-product-card";
 
 // Speed threshold benchmarks
 function getQualityAssessment(downloadMbps, uploadMbps, pingMs) {
@@ -576,6 +577,15 @@ export default function SpeedTestTool() {
           </div>
         </div>
       </div>
+
+      {/* Recommended WiFi & Network Boosters */}
+      <SponsoredProductsShelf
+        placement="tools"
+        limit={2}
+        variant="compact"
+        title="Recommended High-Speed WiFi & Networking Gear"
+        subtitle="Boost your home & office speeds with top-rated Dual-Band routers and Cat6 gigabit cables."
+      />
     </div>
   );
 }

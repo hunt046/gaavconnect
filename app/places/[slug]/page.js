@@ -11,6 +11,7 @@ import RichMarkdownRenderer from "@/components/rich-markdown-renderer";
 import { buildEntityMetadata, getEntityStructuredData } from "@/lib/seo/public-metadata";
 import { findLandmarkBySlug } from "@/lib/data/town-guides";
 import { toDomainImageUrl } from "@/lib/cloudinary/url";
+import { SponsoredProductsShelf } from "@/components/sponsored-product-card";
 
 export const dynamic = "force-dynamic";
 
@@ -369,6 +370,14 @@ export default async function PlaceDetailPage({ params }) {
                 </div>
               </aside>
             </div>
+
+            {/* Highway & Road Trip Essentials */}
+            <SponsoredProductsShelf
+              placement="travel"
+              limit={3}
+              title="Essential Road Trip & Highway Gear"
+              subtitle="Top-rated chargers, dash cameras and travel utility gear for Maharashtra expressways."
+            />
           </div>
         </main>
 

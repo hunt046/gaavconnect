@@ -24,6 +24,7 @@ import {
 import { PDFDocument } from "pdf-lib";
 import { downloadFileOnAnyDevice } from "@/lib/device-download";
 import { trackToolUsage } from "@/lib/tools-tracker";
+import { SponsoredProductsShelf } from "@/components/sponsored-product-card";
 
 // Available Layout Presets
 const CARD_LAYOUTS = [
@@ -1070,6 +1071,15 @@ export default function IdCardCombinerTool() {
           </div>
         </div>
       )}
+
+      {/* Recommended Lamination & Document Protection Gear */}
+      <SponsoredProductsShelf
+        placement="tools"
+        limit={2}
+        variant="compact"
+        title="Recommended Card Lamination & Supplies"
+        subtitle="Durable thermal lamination pouches and cutters for Aadhaar, PAN & Voter ID cards."
+      />
     </div>
   );
 }
