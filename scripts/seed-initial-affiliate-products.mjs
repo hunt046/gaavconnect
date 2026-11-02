@@ -75,6 +75,24 @@ const INITIAL_PRODUCTS = [
     category: "Office & Printing",
     status: "active",
     priority: 9
+  },
+  {
+    title: "Polycrom Korean A4 Lamination Pouches (50 Sheets, 80 Microns)",
+    tagline: "Crystal-clear waterproof thermal lamination for Aadhaar & ID cards",
+    description: "High-grade 80 micron Korean raw material lamination film (225mm x 310mm). Tear-proof, bubble-free, and waterproof protection for certificates, ID cards, and official documents.",
+    price: 475,
+    originalPrice: 799,
+    badge: "Amazon's Choice",
+    affiliateUrl: "https://www.amazon.in/dp/B08CVSW1YL?tag=gaavconnect-21",
+    image: {
+      url: "https://m.media-amazon.com/images/I/81RpHOFI5tL._SL1500_.jpg",
+      alt: "Polycrom Korean A4 Size Lamination Pouch 50 Sheets",
+      publicId: ""
+    },
+    placement: "tools",
+    category: "Office & Printing",
+    status: "active",
+    priority: 10
   }
 ];
 
