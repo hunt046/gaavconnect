@@ -229,9 +229,14 @@ export default function PublicNavbar({ activePath = "" }) {
               <span className="pill-free-tag">FREE</span>
             </Link>
 
-            <Link href="/add-business" className="navbar-cta-btn">
+            <Link
+              href="/add-business"
+              className="navbar-cta-btn"
+              title="List your business free on GaavConnect"
+            >
               <span className="navbar-cta-full">List your business</span>
               <span className="navbar-cta-short">List business</span>
+              <span className="navbar-cta-compact">+ List</span>
               <span className="navbar-arrow" aria-hidden="true">↗</span>
             </Link>
 

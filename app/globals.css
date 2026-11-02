@@ -122,6 +122,7 @@ button { cursor: pointer; }
   display: flex;
   align-items: center;
   gap: 12px;
+  flex-shrink: 0;
 }
 
 .navbar-cta-btn {
@@ -138,6 +139,7 @@ button { cursor: pointer; }
   box-shadow: 0 2px 8px rgba(38, 79, 60, 0.18);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   white-space: nowrap;
+  flex-shrink: 0;
 }
 .navbar-cta-btn:hover {
   background: var(--green-dark);
@@ -169,6 +171,7 @@ button { cursor: pointer; }
   box-shadow: 0 1px 3px rgba(5, 150, 105, 0.08);
   transition: all 0.15s ease;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 .navbar-mobile-tools-pill:hover,
 .navbar-mobile-tools-pill:active {
@@ -196,14 +199,15 @@ button { cursor: pointer; }
   justify-content: center;
   align-items: center;
   gap: 5px;
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 9px;
   background: #fff;
   cursor: pointer;
   transition: all 0.2s ease;
+  flex-shrink: 0 !important;
 }
 .navbar-hamburger:hover {
   border-color: #ccd6c5;
@@ -228,6 +232,9 @@ button { cursor: pointer; }
 }
 
 .navbar-cta-short {
+  display: none;
+}
+.navbar-cta-compact {
   display: none;
 }
 .navbar-cta-full {
@@ -268,21 +275,36 @@ button { cursor: pointer; }
 
 @media (max-width: 640px) {
   .navbar-container {
-    height: 60px;
-    padding: 0 16px;
+    height: 58px;
+    padding: 0 14px;
     gap: 8px;
+  }
+  .navbar-brand {
+    flex-shrink: 0;
   }
   .navbar-brand-img {
-    width: 140px;
+    width: 124px;
+    max-width: 124px;
+    height: auto;
   }
   .navbar-actions {
-    gap: 8px;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .navbar-mobile-tools-pill {
+    min-height: 32px;
+    padding: 0 8px;
+    font-size: 11px;
+    gap: 4px;
+    flex-shrink: 0;
   }
   .navbar-cta-btn {
-    min-height: 36px;
-    padding: 0 11px;
+    min-height: 34px;
+    padding: 0 10px;
     font-size: 11px;
     border-radius: 8px;
+    gap: 4px;
+    flex-shrink: 0;
   }
   .navbar-cta-full {
     display: none;
@@ -290,15 +312,21 @@ button { cursor: pointer; }
   .navbar-cta-short {
     display: inline;
   }
+  .navbar-cta-compact {
+    display: none;
+  }
   .navbar-hamburger {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    flex-shrink: 0 !important;
   }
 }
 
 @media (max-width: 380px) {
   .navbar-brand-img {
-    width: 125px;
+    width: 112px;
+    max-width: 112px;
   }
   .navbar-cta-btn {
     padding: 0 8px;
@@ -14109,24 +14137,62 @@ button {
 @media (max-width: 480px) {
   /* Gutter tightening for small screens */
   .navbar-container {
-    height: 58px !important;
-    padding: 0 12px !important;
+    height: 56px !important;
+    padding: 0 10px !important;
     gap: 6px !important;
   }
+  .navbar-brand {
+    flex-shrink: 0 !important;
+  }
   .navbar-brand-img {
-    width: 130px !important;
-    max-width: 40vw !important;
+    width: 114px !important;
+    max-width: 114px !important;
+    height: auto !important;
+  }
+  .navbar-actions {
+    gap: 5px !important;
+    flex-shrink: 0 !important;
+  }
+  .navbar-mobile-tools-pill {
+    min-height: 30px !important;
+    padding: 0 7px !important;
+    font-size: 10.5px !important;
+    gap: 3px !important;
+    flex-shrink: 0 !important;
+  }
+  .navbar-mobile-tools-pill .pill-free-tag {
+    display: none !important;
   }
   .navbar-cta-btn {
-    min-height: 34px !important;
-    padding: 0 9px !important;
+    min-height: 30px !important;
+    padding: 0 8px !important;
     font-size: 10.5px !important;
     border-radius: 7px !important;
-    gap: 4px !important;
+    gap: 3px !important;
+    flex-shrink: 0 !important;
+  }
+  .navbar-cta-full {
+    display: none !important;
+  }
+  .navbar-cta-short {
+    display: none !important;
+  }
+  .navbar-cta-compact {
+    display: inline !important;
+  }
+  .navbar-arrow {
+    display: none !important;
   }
   .navbar-hamburger {
-    width: 38px !important;
-    height: 38px !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+    border-radius: 8px !important;
+    flex-shrink: 0 !important;
+  }
+  .hamburger-line {
+    width: 18px !important;
   }
 
   /* Announcement Bar */
@@ -14340,16 +14406,33 @@ button {
    ========================================================================== */
 @media (max-width: 360px) {
   .navbar-container {
-    padding: 0 8px !important;
+    padding: 0 7px !important;
     gap: 4px !important;
   }
   .navbar-brand-img {
-    width: 112px !important;
+    width: 98px !important;
+    max-width: 98px !important;
+  }
+  .navbar-actions {
+    gap: 4px !important;
+    flex-shrink: 0 !important;
+  }
+  .navbar-mobile-tools-pill {
+    min-height: 28px !important;
+    padding: 0 5px !important;
+    font-size: 10px !important;
+    gap: 2px !important;
+    flex-shrink: 0 !important;
+  }
+  .navbar-mobile-tools-pill .pill-bolt {
+    font-size: 10px !important;
   }
   .navbar-cta-btn {
     padding: 0 6px !important;
     font-size: 9.5px !important;
-    min-height: 32px !important;
+    min-height: 28px !important;
+    border-radius: 6px !important;
+    flex-shrink: 0 !important;
   }
   .navbar-arrow {
     display: none !important;
@@ -14357,6 +14440,13 @@ button {
   .navbar-hamburger {
     width: 34px !important;
     height: 34px !important;
+    min-width: 34px !important;
+    min-height: 34px !important;
+    border-radius: 7px !important;
+    flex-shrink: 0 !important;
+  }
+  .hamburger-line {
+    width: 16px !important;
   }
   .home-hero-heading,
   .directory-hero-title,
