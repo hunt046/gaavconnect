@@ -81,6 +81,18 @@ export async function GET() {
     xml += `      <image:caption>GaavConnect mobile application icon</image:caption>\n`;
     xml += `      <image:geo_location>Nashik, Maharashtra, India</image:geo_location>\n`;
     xml += `    </image:image>\n`;
+
+    // Featured business cover images rendered directly on homepage
+    const featuredBiz = businesses.filter((b) => b.category && b.location && b.coverImage?.url).slice(0, 8);
+    for (const fb of featuredBiz) {
+      xml += `    <image:image>\n`;
+      xml += `      <image:loc>${xmlEscape(toDomainImageUrl(fb.coverImage.url, base))}</image:loc>\n`;
+      xml += `      <image:title>${xmlEscape(fb.name + " — Verified Local Business in " + (fb.location?.name || "Maharashtra"))}</image:title>\n`;
+      xml += `      <image:caption>${xmlEscape(cleanCaption(fb.coverImage.alt, fb.name + " on GaavConnect Local Platform"))}</image:caption>\n`;
+      xml += `      <image:geo_location>${xmlEscape((fb.location?.name || "Nashik") + ", Maharashtra, India")}</image:geo_location>\n`;
+      xml += `      <image:license>${xmlEscape(base)}/terms</image:license>\n`;
+      xml += `    </image:image>\n`;
+    }
     xml += `  </url>\n`;
 
     // 2. Verified Businesses (Cover, Logo & Gallery)

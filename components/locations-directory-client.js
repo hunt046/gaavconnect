@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, useMemo } from "react";
+import { toDomainImageUrl } from "@/lib/cloudinary/url";
 import {
   Search,
   X,
@@ -225,7 +226,7 @@ export default function LocationsDirectoryClient({ initialLocations = [] }) {
         "Local Stores & Food",
         "Essential Services",
       ];
-      const coverImageUrl = item.coverImage?.url || "";
+      const coverImageUrl = toDomainImageUrl(item.coverImage?.url || "");
 
       return {
         ...item,

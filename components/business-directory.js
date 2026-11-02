@@ -7,6 +7,7 @@ import PublicFooter from "@/components/public-footer";
 import { formatTime12 } from "@/components/opening-hours-picker";
 import { openBusinessWhatsAppShare, getBusinessWhatsAppUrl } from "@/lib/business/whatsapp-share";
 import { getCleanImageAlt } from "@/components/business-detail-view";
+import { toDomainImageUrl } from "@/lib/cloudinary/url";
 import { useEffect, useMemo, useState } from "react";
 
 function getTodayHours(openingHours) {
@@ -153,7 +154,8 @@ function DirectoryIcon({ name, size = 18 }) {
 }
 
 function imageFor(item) {
-  return item?.coverImage?.url || item?.images?.[0]?.url || "";
+  const raw = item?.coverImage?.url || item?.images?.[0]?.url || "";
+  return toDomainImageUrl(raw);
 }
 
 export default function BusinessDirectory() {
@@ -582,7 +584,7 @@ export default function BusinessDirectory() {
                         <div className="saas-card-logo-fallback">
                           <div className="saas-card-logo-badge">
                             <img
-                              src={item.logo.url}
+                              src={toDomainImageUrl(item.logo.url)}
                               alt={getCleanImageAlt(item.logo.alt, `${item.name} logo`)}
                               className="saas-card-logo-center"
                             />

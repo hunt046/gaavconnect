@@ -6,6 +6,7 @@ import PublicNavbar from "@/components/public-navbar";
 import PublicFooter from "@/components/public-footer";
 import StructuredData from "@/components/structured-data";
 import { getStaticPageMetadata, getStaticPageStructuredData } from "@/lib/seo/static-pages";
+import { toDomainImageUrl } from "@/lib/cloudinary/url";
 
 export const dynamic = "force-dynamic";
 
@@ -110,7 +111,7 @@ export default async function GuidesPage() {
                   <div className="h-48 bg-slate-800 relative overflow-hidden">
                     {guide.coverImage?.url ? (
                       <img
-                        src={guide.coverImage.url}
+                        src={toDomainImageUrl(guide.coverImage.url)}
                         alt={guide.coverImage.alt || guide.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                         loading="lazy"

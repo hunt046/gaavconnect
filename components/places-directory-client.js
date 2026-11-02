@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import { Search, X, MapPin, Compass, Mountain, Sparkles, ArrowRight } from "lucide-react";
+import { toDomainImageUrl } from "@/lib/cloudinary/url";
 
 const PLACE_BADGES = {
   "kalsubai-peak-trek": { tag: "Highest Peak in MH", color: "bg-amber-500/10 text-amber-800 border-amber-300" },
@@ -149,7 +150,7 @@ export default function PlacesDirectoryClient({ places = [] }) {
                 <div className="h-52 bg-slate-900 relative overflow-hidden">
                   {place.coverImage?.url ? (
                     <img
-                      src={place.coverImage.url}
+                      src={toDomainImageUrl(place.coverImage.url)}
                       alt={place.coverImage.alt || place.title}
                       loading="lazy"
                       className="w-full h-full object-cover group-hover:scale-105 transition duration-500"

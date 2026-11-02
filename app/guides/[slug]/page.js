@@ -9,6 +9,7 @@ import StructuredData from "@/components/structured-data";
 import PlaceShareButton from "@/components/place-share-button";
 import RichMarkdownRenderer from "@/components/rich-markdown-renderer";
 import { buildEntityMetadata, getEntityStructuredData } from "@/lib/seo/public-metadata";
+import { toDomainImageUrl } from "@/lib/cloudinary/url";
 
 export const dynamic = "force-dynamic";
 
@@ -248,7 +249,7 @@ export default async function GuideDetailPage({ params }) {
             <div className="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden shadow-md border border-slate-200/80 bg-slate-950 aspect-[16/10] sm:aspect-[21/9] max-h-[460px]">
               {guide.coverImage?.url ? (
                 <img
-                  src={guide.coverImage.url}
+                  src={toDomainImageUrl(guide.coverImage.url)}
                   alt={guide.coverImage.alt || guide.title}
                   className="w-full h-full object-cover block"
                 />

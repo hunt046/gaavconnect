@@ -32,9 +32,14 @@ export default async function sitemap() {
     const noIndexTypes = new Set(noIndexTemplates.map((item) => item.entityType));
     const now = new Date();
     const brandLogoImage = [`${base}/logo-512x512.png`];
+    const featuredBizImages = businesses
+      .filter((b) => b.category && b.location && b.coverImage?.url)
+      .slice(0, 8)
+      .map((b) => toDomainImageUrl(b.coverImage.url, base));
+    const homepageImages = [...new Set([...brandLogoImage, ...featuredBizImages])];
 
     const staticEntries = [
-      { url: base, lastModified: now, changeFrequency: "daily", priority: 1.0, images: brandLogoImage },
+      { url: base, lastModified: now, changeFrequency: "daily", priority: 1.0, images: homepageImages },
       { url: `${base}/businesses`, lastModified: now, changeFrequency: "daily", priority: 0.95, images: brandLogoImage },
       { url: `${base}/locations`, lastModified: now, changeFrequency: "daily", priority: 0.9, images: brandLogoImage },
       { url: `${base}/categories`, lastModified: now, changeFrequency: "daily", priority: 0.9, images: brandLogoImage },

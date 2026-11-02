@@ -9,6 +9,7 @@ import { formatTime12 } from "@/components/opening-hours-picker";
 import { openBusinessWhatsAppShare, getBusinessWhatsAppUrl } from "@/lib/business/whatsapp-share";
 import { POPULAR_SEARCH_TAGS, HOMEPAGE_FAQS, isBrandQuery } from "@/lib/seo/keywords";
 import { getCleanImageAlt } from "@/components/business-detail-view";
+import { toDomainImageUrl } from "@/lib/cloudinary/url";
 import { useCallback, useMemo, useState } from "react";
 
 function getTodayHours(openingHours) {
@@ -202,7 +203,8 @@ function resolveCategoryIcon(iconName) {
 }
 
 function imageOf(item) {
-  return item?.coverImage?.url || item?.images?.[0]?.url || "";
+  const raw = item?.coverImage?.url || item?.images?.[0]?.url || "";
+  return toDomainImageUrl(raw);
 }
 
 function BusinessCard({ item, index }) {
@@ -268,7 +270,7 @@ function BusinessCard({ item, index }) {
           <div className="saas-card-logo-fallback">
             <div className="saas-card-logo-badge">
               <img
-                src={item.logo.url}
+                src={toDomainImageUrl(item.logo.url)}
                 alt={getCleanImageAlt(item.logo.alt, `${item.name} logo`)}
                 className="saas-card-logo-center"
               />

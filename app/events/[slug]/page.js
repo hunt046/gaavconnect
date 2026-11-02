@@ -8,6 +8,7 @@ import PublicNavbar from "@/components/public-navbar";
 import PublicFooter from "@/components/public-footer";
 import StructuredData from "@/components/structured-data";
 import { buildEntityMetadata, getEntityStructuredData } from "@/lib/seo/public-metadata";
+import { toDomainImageUrl } from "@/lib/cloudinary/url";
 
 export const dynamic = "force-dynamic";
 
@@ -88,7 +89,7 @@ export default async function EventDetailPage({ params }) {
           {eventItem.coverImage?.url ? (
             <div className="relative w-full overflow-hidden aspect-[16/10] sm:aspect-[21/9] max-h-[460px] bg-slate-950">
               <img
-                src={eventItem.coverImage.url}
+                src={toDomainImageUrl(eventItem.coverImage.url)}
                 alt={eventItem.coverImage.alt || eventItem.title}
                 className="w-full h-full object-cover block"
               />

@@ -6,6 +6,7 @@ import PublicNavbar from "@/components/public-navbar";
 import PublicFooter from "@/components/public-footer";
 import StructuredData from "@/components/structured-data";
 import { getStaticPageMetadata, getStaticPageStructuredData } from "@/lib/seo/static-pages";
+import { toDomainImageUrl } from "@/lib/cloudinary/url";
 
 export const dynamic = "force-dynamic";
 
@@ -84,7 +85,7 @@ export default async function EventsPage() {
                     <div className="h-48 bg-slate-800 relative overflow-hidden">
                       {item.coverImage?.url ? (
                         <img
-                          src={item.coverImage.url}
+                          src={toDomainImageUrl(item.coverImage.url)}
                           alt={item.coverImage.alt || item.title}
                           className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                         />
