@@ -127,6 +127,10 @@ export default async function RootLayout({ children }) {
     <html lang="en-IN">
       <head>
         <meta name="monetag" content="ebccf2a2b85ebcc9ad9012aca22183e4" />
+        <link rel="dns-prefetch" href="https://nap5k.com" />
+        <link rel="dns-prefetch" href="https://n6wxm.com" />
+        <link rel="preconnect" href="https://nap5k.com" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://n6wxm.com" crossOrigin="anonymous" />
         <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
         <link rel="sitemap" type="application/xml" title="Image Sitemap" href="/sitemap-images.xml" />
         <script
@@ -148,7 +152,13 @@ export default async function RootLayout({ children }) {
         {/* Monetag In-Page Push Native Banner (Zone: 12158006) — Safe non-intrusive ad format */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(s){s.dataset.zone='12158006',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')));`,
+            __html: `try{if(typeof window!=="undefined"&&!window.location.pathname.startsWith("/admin")){(function(s){s.dataset.zone="12158006",s.src="https://nap5k.com/tag.min.js"})([document.documentElement,document.body].filter(Boolean).pop().appendChild(document.createElement("script")))}}catch(e){}`,
+          }}
+        />
+        {/* Monetag Vignette Banner (Zone: 12173648) — High-CPM transition banner */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(typeof window!=="undefined"&&!window.location.pathname.startsWith("/admin")){(function(s){s.dataset.zone="12173648",s.src="https://n6wxm.com/vignette.min.js"})([document.documentElement,document.body].filter(Boolean).pop().appendChild(document.createElement("script")))}}catch(e){}`,
           }}
         />
         {/* Infolinks script temporarily paused during Google AdSense review verification */}
