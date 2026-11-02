@@ -19,6 +19,7 @@ import {
 import { ONLINE_TOOLS } from "@/lib/tools-data";
 import ToolsHubTracker from "@/components/tools/tools-hub-tracker";
 import { TOOLS_HUB_KEYWORDS, TOOLS_HUB_FAQS } from "@/lib/seo/keywords";
+import { SponsoredProductsShelf } from "@/components/sponsored-product-card";
 
 const ICON_MAP = {
   UserCheck,
@@ -251,6 +252,16 @@ export default function ToolsHubPage() {
               </div>
             </div>
           </div>
+        </section>
+
+        {/* Recommended Office, Print & Tech Gear (Amazon Affiliate) */}
+        <section className="tool-container pb-4">
+          <SponsoredProductsShelf
+            placement="tools"
+            limit={3}
+            title="Essential Office, Printing & Tech Gear"
+            subtitle="Top-rated photo papers, lamination pouches, and accessories recommended for cyber cafes and home desks."
+          />
         </section>
 
         {/* Bilingual FAQ Section (Google Rich Snippets) */}
