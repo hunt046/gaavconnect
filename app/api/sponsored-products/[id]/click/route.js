@@ -18,3 +18,4 @@ export async function POST(request, { params }) {
         return apiSuccess({ clicked: false });
     }
 }
+

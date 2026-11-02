@@ -696,3 +696,4 @@ export default function ProductsClient({ user }) {
         </div>
     );
 }
+

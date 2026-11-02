@@ -124,7 +124,7 @@ export default async function RootLayout({ children }) {
   };
 
   return (
-    <html lang="en-IN">
+    <html lang="en-IN" suppressHydrationWarning>
       <head>
         <meta name="monetag" content="ebccf2a2b85ebcc9ad9012aca22183e4" />
         <link rel="dns-prefetch" href="https://nap5k.com" />
@@ -137,7 +137,7 @@ export default async function RootLayout({ children }) {
           crossOrigin="anonymous"
         />
       </head>
-      <body>
+      <body suppressHydrationWarning>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(rootStructuredData).replace(/</g, "\\u003c") }}
@@ -150,7 +150,7 @@ export default async function RootLayout({ children }) {
         {/* Monetag In-Page Push Native Banner (Zone: 12158006) — Safe non-intrusive ad format */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(typeof window!=="undefined"&&!window.location.pathname.startsWith("/admin")){(function(s){s.dataset.zone="12158006",s.src="https://nap5k.com/tag.min.js"})([document.documentElement,document.body].filter(Boolean).pop().appendChild(document.createElement("script")))}}catch(e){}`,
+            __html: `try{if(typeof window!=="undefined"&&!window.location.pathname.startsWith("/admin")){var initM=function(){if(!document.getElementById("monetag-tag-script")){var s=document.createElement("script");s.id="monetag-tag-script";s.dataset.zone="12158006";s.src="https://nap5k.com/tag.min.js";(document.body||document.documentElement).appendChild(s);}};if(document.readyState==="complete"){initM();}else{window.addEventListener("load",initM);}}}catch(e){}`,
           }}
         />
         {/* Monetag Vignette Banner (Zone: 12173648) temporarily paused during Google AdSense review verification */}

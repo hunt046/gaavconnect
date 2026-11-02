@@ -15,3 +15,4 @@ export default async function AdminProductsPage() {
 
     return <ProductsClient user={user} />;
 }
+

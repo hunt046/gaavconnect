@@ -112,3 +112,4 @@ const schema = new Schema(
 schema.index({ status: 1, placement: 1, priority: -1, createdAt: -1 });
 
 export default mongoose.models.AffiliateProduct || mongoose.model("AffiliateProduct", schema);
+

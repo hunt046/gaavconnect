@@ -16,3 +16,4 @@ export async function GET(request) {
         return apiError("Unable to fetch recommendations", 500);
     }
 }
+

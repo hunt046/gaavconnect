@@ -88,3 +88,4 @@ test("Affiliate product update schema allows partial fields", () => {
 test("Cloudinary upload purposes includes affiliate-product with correct folder", () => {
     assert.equal(UPLOAD_PURPOSES["affiliate-product"], "seo-product/products");
 });
+
