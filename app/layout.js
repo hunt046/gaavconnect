@@ -145,14 +145,12 @@ export default async function RootLayout({ children }) {
           <AnalyticsTracker />
         </Suspense>
         <CookieConsent />
-        {/* Monetag In-Page Push Native Banner (Zone: 12158006) temporarily paused during Google AdSense review */}
-        {/*
+        {/* Monetag In-Page Push Native Banner (Zone: 12158006) — Safe non-intrusive ad format */}
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(s){s.dataset.zone='12158006',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')));`,
           }}
         />
-        */}
         {/* Infolinks script temporarily paused during Google AdSense review verification */}
         {/*
         <script
