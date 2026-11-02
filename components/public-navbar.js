@@ -454,6 +454,17 @@ export default function PublicNavbar({ activePath = "" }) {
                     </div>
                   </Link>
                   <Link
+                    href="/tools/jpg-to-pdf"
+                    onClick={() => setMenuOpen(false)}
+                    className="mobile-tools-subitem"
+                  >
+                    <span className="mobile-tools-subitem-icon">📄</span>
+                    <div className="mobile-tools-subitem-text">
+                      <strong>JPG to PDF Converter</strong>
+                      <small>Photos to clean A4 PDF documents</small>
+                    </div>
+                  </Link>
+                  <Link
                     href="/tools/image-compressor"
                     onClick={() => setMenuOpen(false)}
                     className="mobile-tools-subitem"

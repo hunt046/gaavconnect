@@ -96,6 +96,18 @@ const TOOL_GROUPS = [
         iconBg: "#eff6ff",
       },
       {
+        id: "jpg-to-pdf",
+        title: "JPG to PDF Converter",
+        subtitle: "Photos to clean standardized A4 PDF",
+        href: "/tools/jpg-to-pdf",
+        icon: FileText,
+        badge: "HOT",
+        badgeColor: "#d97706",
+        badgeBg: "#fffbeb",
+        iconColor: "#d97706",
+        iconBg: "#fffbeb",
+      },
+      {
         id: "image-compressor",
         title: "Target KB Image Compressor",
         subtitle: "Exact 20KB, 50KB, 100KB, or slider",
