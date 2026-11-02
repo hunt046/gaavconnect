@@ -12,9 +12,9 @@ export default function ForBusinessesPage() {
       <StructuredData data={structuredData} />
       <PublicInfoPage
         eyebrow="FOR LOCAL BUSINESS OWNERS & PARTNERS"
-        title="Grow Your Reach Across Nashik District"
+        title="Grow Your Reach Across Maharashtra"
         highlight="on Google & Highway Maps."
-        description="Connect your shop, dhaba, farmstay, garage, or service directly with thousands of highway travelers and local customers searching every day across Ghoti, Igatpuri, and Nashik."
+        description="Connect your shop, dhaba, farmstay, garage, or service directly with thousands of highway travelers and local customers searching every day across Nashik, Pune, Mumbai, Thane, and Maharashtra."
         breadcrumbs={[{ label: "For businesses" }]}
         sections={[
           {
@@ -48,8 +48,8 @@ export default function ForBusinessesPage() {
             ],
           },
           {
-            title: "Supported Business Categories Across Nashik District",
-            body: "GaavConnect is built for authentic local establishments across Ghoti, Igatpuri, Nashik City, Trimbakeshwar, and Sinnar.",
+            title: "Supported Business Categories Across Maharashtra",
+            body: "GaavConnect is built for authentic local establishments across Nashik, Pune, Mumbai, Thane, Ghoti, and Igatpuri.",
             points: [
               "🍽️ Highway Dhabas & Family Restaurants",
               "🏡 Farmstays, Agro-Tourism, Villas & Resorts",
@@ -73,7 +73,7 @@ export default function ForBusinessesPage() {
         cta={{
           eyebrow: "GET DISCOVERED TODAY",
           title: "Put your business on the local map.",
-          description: "Join verified local businesses across Nashik district. Share your details for review in under 2 minutes.",
+          description: "Join verified local businesses across Maharashtra. Share your details for review in under 2 minutes.",
           href: "/add-business",
           label: "List your business free",
         }}

@@ -602,7 +602,7 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
         <span className="announcement-dot" />
         <span>Your neighbourhood, better discovered</span>
         <span className="announcement-separator">·</span>
-        <span>Starting in Nashik district</span>
+        <span>Connecting Maharashtra · From Sahyadris to every town</span>
         <span className="announcement-right">
           गाव कनेक्ट · Made for the places we call home <span aria-hidden="true">✦</span>
         </span>
@@ -617,17 +617,17 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
             <span className="badge-glow-dot" />
             <span>GAAVCONNECT · गाव कनेक्ट · GAV CONNECT</span>
             <span className="badge-sep">·</span>
-            <span>NASHIK DISTRICT</span>
+            <span>MAHARASHTRA LOCAL DISCOVERY</span>
           </div>
 
           <h1 className="home-hero-heading">
-            Discover Local Businesses in Nashik District.
+            Discover Local Businesses in Maharashtra.
             <br />
-            <em>Ghoti, Igatpuri &amp; Beyond.</em>
+            <em>Nashik, Pune, Mumbai &amp; Beyond.</em>
           </h1>
 
           <p className="home-hero-subtext">
-            Explore verified highway dhabas, local farmstays, electronics stores, healthcare, and essential everyday services across Ghoti, Igatpuri, Nashik City, and NH-160 highway on GaavConnect (गाव कनेक्ट / Gav Connect).
+            Explore verified highway dhabas, local farmstays, electronics stores, healthcare, and essential everyday services across Nashik, Pune, Mumbai, Thane, and rural Maharashtra on GaavConnect (गाव कनेक्ट / Gav Connect).
           </p>
 
           {/* Integrated Clean SaaS Search Bar */}
@@ -679,7 +679,7 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
                         : null
                     )
                   }
-                  placeholder="Search a town or village (e.g. Ghoti)"
+                  placeholder="Search any town, city or village (e.g. Pune, Nashik, Ghoti)"
                 />
               </div>
             </div>
@@ -834,7 +834,7 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
 
           {/* Hero Lifetime Social Proof Pill */}
           {metrics.isVisible && (
-            <div className="home-hero-metrics-pill" title="Verified lifetime reach across Nashik District">
+            <div className="home-hero-metrics-pill" title="Verified lifetime reach across Maharashtra">
               <span className="live-pulse-dot" aria-hidden="true" />
               <span className="metrics-pill-highlight">
                 {Number(metrics.lifetimeViews).toLocaleString()}+
@@ -1196,10 +1196,10 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
             <div className="impact-showcase-header">
               <div className="impact-live-pill">
                 <span className="live-pulse-dot" aria-hidden="true" />
-                <span>LIVE COMMUNITY REACH · NASHIK DISTRICT</span>
+                <span>LIVE COMMUNITY REACH · MAHARASHTRA</span>
               </div>
               <h2 className="impact-showcase-title">
-                Trusted by <em>Thousands</em> Across Ghoti, Igatpuri &amp; Nashik
+                Trusted by <em>Thousands</em> Across Maharashtra &amp; Highway Corridors
               </h2>
               <p className="impact-showcase-sub">
                 Real-time platform activity connecting locals, travelers, and commuters with verified neighborhood businesses and everyday services.
@@ -1229,7 +1229,7 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
                 </div>
                 <div className="impact-stat-label">Local Searches Conducted</div>
                 <p className="impact-stat-desc">
-                  Direct discovery queries across Ghoti, Igatpuri, Sinnar &amp; Nashik
+                  Direct discovery queries across Nashik, Pune, Mumbai, Ghoti, Igatpuri &amp; beyond
                 </p>
               </div>
 
@@ -1328,9 +1328,9 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
             <span className="story-showcase-badge">
               <HomeIcon name="heart" size={16} /> Made with local care
             </span>
-            <h3>Empowering Rural Commerce</h3>
+            <h3>Empowering Rural &amp; Regional Commerce</h3>
             <p>
-              Direct contact, verified hours, and zero commissions. Helping local business owners in Ghoti, Igatpuri, and Nashik connect directly with customers.
+              Direct contact, verified hours, and zero commissions. Helping local business owners across Nashik, Pune, Mumbai, Ghoti, and Igatpuri connect directly with customers.
             </p>
             <div className="story-perks-list">
               <div>✓ SEO & Google crawlable profiles</div>
@@ -1346,9 +1346,9 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
         <div className="home-instagram-card">
           <div className="home-instagram-left">
             <span className="insta-badge-pill">📸 OFFICIAL INSTAGRAM · @gaavconnect.in</span>
-            <h2>Discover Nashik, Ghoti &amp; Igatpuri on Instagram</h2>
+            <h2>Discover Authentic Maharashtra on Instagram</h2>
             <p>
-              Follow <strong>@gaavconnect.in</strong> for daily reels of hidden camping spots, authentic NH-160 highway dhabas, lake view farmstays, and featured entrepreneurs across Nashik district.
+              Follow <strong>@gaavconnect.in</strong> for daily reels of hidden camping spots, authentic highway dhabas, lake view farmstays, and featured entrepreneurs across Maharashtra.
             </p>
             <div className="home-instagram-meta">
               <span>Founded by <strong>Om Vilas Shinde</strong></span>
@@ -1375,14 +1375,14 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
       </section>
 
       {/* Popular Local Searches & Keyword Hub */}
-      <section className="home-keyword-hub" aria-label="Popular Local Searches in Nashik District">
+      <section className="home-keyword-hub" aria-label="Popular Local Searches across Maharashtra">
         <div className="keyword-hub-header">
           <span className="keyword-hub-badge">
             <HomeIcon name="spark" size={13} />
             <span>TRENDING SEARCHES · लोकप्रिय स्थानिक शोध</span>
           </span>
           <h2 className="keyword-hub-title">
-            Popular Searches across Ghoti, Igatpuri &amp; Nashik
+            Popular Searches across Maharashtra &amp; Highway Corridors
           </h2>
           <p className="keyword-hub-sub">
             Instant 1-click discovery for verified local businesses, dhabas, farmstays, and essential services on GaavConnect (गाव कनेक्ट).
@@ -1456,7 +1456,7 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
             Connecting Rural Enterprises with <em>Maharashtra &amp; Highway Travelers</em>
           </h2>
           <p className="editorial-lead">
-            GaavConnect (also searched as <strong>गाव कनेक्ट</strong>, <strong>Gav Connect</strong>, or <strong>Gaav Connect</strong>) is Nashik district&apos;s verified hyper-local directory and business discovery platform. Built by <strong>Om Vilas Shinde</strong>, the platform empowers small town shops, highway dhaba owners, and rural services across Ghoti, Igatpuri, and Nashik to be easily discovered on Google and our direct local network.
+            GaavConnect (also searched as <strong>गाव कनेक्ट</strong>, <strong>Gav Connect</strong>, or <strong>Gaav Connect</strong>) is Maharashtra&apos;s verified hyper-local directory and business discovery platform. Built by <strong>Om Vilas Shinde</strong>, the platform empowers small town shops, highway dhaba owners, and rural services across Nashik, Pune, Mumbai, Thane, Ghoti, and Igatpuri to be easily discovered on Google and our direct local network.
           </p>
         </div>
 
@@ -1501,7 +1501,7 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
             Frequently Asked Questions about <em>GaavConnect</em>
           </h2>
           <p className="faq-sub">
-            Learn more about searching, registering businesses, and connecting with local owners across Nashik District in English and Marathi.
+            Learn more about searching, registering businesses, and connecting with local owners across Maharashtra in English and Marathi.
           </p>
         </div>
 

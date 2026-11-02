@@ -8,10 +8,10 @@ import { HOMEPAGE_KEYWORDS } from "@/lib/seo/keywords";
 export async function generateMetadata() {
   const settings = await getGlobalSeoSettings();
   const siteUrl = settings.siteUrl || "https://www.gaavconnect.in";
-  const title = settings.defaultTitle || "GaavConnect (गाव कनेक्ट) — Local Businesses & Places in Nashik District (Ghoti, Igatpuri)";
+  const title = settings.defaultTitle || "GaavConnect (गाव कनेक्ट) — Local Businesses, Places & Free Tools across Maharashtra";
   const description =
     settings.defaultDescription ||
-    "Discover verified local businesses, highway dhabas, farmstays, shops, healthcare, and trusted services across Ghoti, Igatpuri, Nashik City, and rural Maharashtra with GaavConnect (गाव कनेक्ट / Gav Connect).";
+    "Discover verified local businesses, highway dhabas, farmstays, shops, healthcare, and free public utilities across Nashik, Pune, Mumbai, Thane, and all of Maharashtra with GaavConnect (गाव कनेक्ट).";
   const image = settings.defaultImage || `${siteUrl}/logo-512x512.png`;
   const allowIndex = settings.robotsIndex !== false;
 
@@ -39,7 +39,7 @@ export async function generateMetadata() {
       description,
       url: siteUrl,
       locale: "en_IN",
-      images: [{ url: image, width: 512, height: 512, alt: "GaavConnect (गाव कनेक्ट) — Local Business Discovery in Nashik District", type: "image/png" }],
+      images: [{ url: image, width: 512, height: 512, alt: "GaavConnect (गाव कनेक्ट) — Local Business Discovery across Maharashtra", type: "image/png" }],
     },
     twitter: {
       card: "summary_large_image",
@@ -78,7 +78,7 @@ export async function generateMetadata() {
     },
     other: {
       "geo.region": "IN-MH",
-      "geo.placename": "Nashik, Igatpuri, Ghoti, Maharashtra, India",
+      "geo.placename": "Maharashtra, Nashik, Pune, Mumbai, Igatpuri, Ghoti, India",
       "geo.position": "19.9975;73.7898",
       "ICBM": "19.9975, 73.7898",
       monetag: "ebccf2a2b85ebcc9ad9012aca22183e4",
@@ -103,9 +103,10 @@ export default async function RootLayout({ children }) {
       "Gaav Connect",
       "Gaaavconnect",
       "GaavConnect India",
+      "GaavConnect Maharashtra",
       "GaavConnect Nashik",
     ],
-    disambiguatingDescription: "Official website for GaavConnect (गाव कनेक्ट) — Maharashtra's premier hyper-local business discovery platform in Nashik District (Ghoti, Igatpuri). Independent directory, not a vehicle booking or transport service.",
+    disambiguatingDescription: "Official website for GaavConnect (गाव कनेक्ट) — Maharashtra's premier hyper-local business discovery platform and digital utility suite connecting Nashik, Pune, Mumbai, Thane, and rural towns. Independent directory, not a vehicle booking or transport service.",
     url: siteUrl,
     description: settings.defaultDescription,
     inLanguage: ["en-IN", "mr-IN"],

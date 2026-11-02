@@ -9,19 +9,19 @@ function useIsClient() {
 
 const PHASES = [
     {
-        tag: "SAHYADRI FOOTHILLS",
-        title: "Discovering Ghoti & Igatpuri…",
-        sub: "Highway dhabas, local farmstays & everyday essentials",
+        tag: "आपला महाराष्ट्र • LOCAL ROOTS",
+        title: "Connecting Every Corner of Maharashtra…",
+        sub: "From Sahyadri ghats & highway dhabas to Pune, Mumbai & beyond",
     },
     {
-        tag: "NH-160 HIGHWAY CORRIDOR",
-        title: "Connecting Nashik District…",
-        sub: "Verified local shops, services & authentic places",
+        tag: "HYPER-LOCAL DIRECTORY & UTILITIES",
+        title: "Verified Businesses, Stays & Free Public Tools…",
+        sub: "Direct contacts, 0% commission & trusted local services",
     },
     {
-        tag: "WELCOME TO GAAVCONNECT",
-        title: "Every local corner. In one place.",
-        sub: "Small places. Big part of life.",
+        tag: "WELCOME TO GAAVCONNECT • गाव कनेक्ट",
+        title: "Maharashtra’s Own Local Platform.",
+        sub: "Every village, town & city. In one place.",
     },
 ];
 

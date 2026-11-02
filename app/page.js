@@ -13,10 +13,10 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   const settings = await getGlobalSeoSettings();
   const siteUrl = settings.siteUrl || "https://www.gaavconnect.in";
-  const title = settings.defaultTitle || "GaavConnect (गाव कनेक्ट) — Local Businesses, Shops & Dhabas in Nashik District (Ghoti, Igatpuri)";
+  const title = settings.defaultTitle || "GaavConnect (गाव कनेक्ट) — Local Businesses, Places & Free Tools across Maharashtra";
   const description =
     settings.defaultDescription ||
-    "GaavConnect (गाव कनेक्ट / Gav Connect, @gaavconnect.in) is Nashik district's premier local discovery platform. Find verified shops, highway dhabas on NH-160, farmstays in Igatpuri, electronics stores in Ghoti, doctors, agro centers & rural services.";
+    "Discover verified local businesses, highway dhabas, farmstays, shops, healthcare, and free public utilities across Nashik, Pune, Mumbai, Thane, and all of Maharashtra with GaavConnect (गाव कनेक्ट).";
   const image = settings.defaultImage || `${siteUrl}/logo-512x512.png`;
 
   return {
@@ -50,7 +50,7 @@ export async function generateMetadata() {
       siteName: settings.siteName || "GaavConnect",
       locale: "en_IN",
       url: siteUrl,
-      images: [{ url: image, width: 512, height: 512, alt: "GaavConnect (गाव कनेक्ट) — Local Discovery in Nashik District", type: "image/png" }],
+      images: [{ url: image, width: 512, height: 512, alt: "GaavConnect (गाव कनेक्ट) — Local Discovery across Maharashtra", type: "image/png" }],
     },
     twitter: {
       card: "summary_large_image",
@@ -134,9 +134,10 @@ export default async function Home() {
           "Gaav Connect",
           "Gaaavconnect",
           "GaavConnect India",
+          "GaavConnect Maharashtra",
           "GaavConnect Nashik",
         ],
-        disambiguatingDescription: "Official website for GaavConnect (गाव कनेक्ट) — Maharashtra's premier hyper-local business discovery platform in Nashik District (Ghoti, Igatpuri). Independent directory, not a vehicle booking or transport service.",
+        disambiguatingDescription: "Official website for GaavConnect (गाव कनेक्ट) — Maharashtra's premier hyper-local business discovery platform and digital utility suite connecting Nashik, Pune, Mumbai, Thane, and rural towns. Independent directory, not a vehicle booking or transport service.",
         url: siteUrl,
         description: settings.defaultDescription,
         inLanguage: ["en-IN", "mr-IN"],
@@ -150,8 +151,8 @@ export default async function Home() {
         "@type": "Organization",
         "@id": `${siteUrl}/#organization`,
         name: settings.organizationName || "GaavConnect",
-        alternateName: ["गाव कनेक्ट", "Gav Connect", "Gaav Connect", "GaavConnect India", "GaavConnect Nashik"],
-        disambiguatingDescription: "GaavConnect is Maharashtra's hyper-local discovery platform for verified businesses, shops, and services in Nashik District, founded by Om Vilas Shinde. It is not affiliated with vehicle booking or transport services.",
+        alternateName: ["गाव कनेक्ट", "Gav Connect", "Gaav Connect", "GaavConnect India", "GaavConnect Maharashtra", "GaavConnect Nashik"],
+        disambiguatingDescription: "GaavConnect is Maharashtra's hyper-local discovery platform for verified businesses, shops, and digital utilities across Nashik, Pune, Mumbai, Thane, and rural Maharashtra, founded by Om Vilas Shinde. It is not affiliated with vehicle booking or transport services.",
         url: siteUrl,
         logo: {
           "@type": "ImageObject",
@@ -188,7 +189,7 @@ export default async function Home() {
         isPartOf: { "@id": `${siteUrl}/#website` },
         about: {
           "@type": "Place",
-          name: "Nashik District",
+          name: "Maharashtra",
           address: {
             "@type": "PostalAddress",
             addressRegion: "Maharashtra",
@@ -196,8 +197,8 @@ export default async function Home() {
           },
           geo: {
             "@type": "GeoCoordinates",
-            latitude: 19.9975,
-            longitude: 73.7898,
+            latitude: 19.7515,
+            longitude: 75.7139,
           },
         },
       },

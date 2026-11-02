@@ -139,7 +139,7 @@ export default function PublicNavbar({ activePath = "" }) {
               <source type="image/svg+xml" srcSet="/gaavconnect-logo.svg" />
               <img
                 src="/logo-512x512.png"
-                alt="GaavConnect — Local Business Discovery in Nashik District"
+                alt="GaavConnect — Local Business Discovery across Maharashtra"
                 className="navbar-brand-img"
                 width="210"
                 height="58"
@@ -274,7 +274,7 @@ export default function PublicNavbar({ activePath = "" }) {
               <source type="image/svg+xml" srcSet="/gaavconnect-logo.svg" />
               <img
                 src="/logo-512x512.png"
-                alt="GaavConnect — Local Business Discovery in Nashik District"
+                alt="GaavConnect — Local Business Discovery across Maharashtra"
                 width="180"
                 height="50"
                 loading="lazy"
@@ -294,7 +294,7 @@ export default function PublicNavbar({ activePath = "" }) {
 
         <div className="mobile-drawer-body">
           <div className="mobile-drawer-badge">
-            <span className="badge-dot" /> Nashik • Ghoti • Igatpuri
+            <span className="badge-dot" /> Maharashtra • Nashik • Pune • Mumbai
           </div>
 
           <nav className="mobile-drawer-links" aria-label="Mobile navigation links">
@@ -345,7 +345,7 @@ export default function PublicNavbar({ activePath = "" }) {
               <span className="item-icon">⌖</span>
               <span className="item-text">
                 <strong>Locations</strong>
-                <small>Ghoti, Igatpuri, Nashik & villages</small>
+                <small>Nashik, Pune, Mumbai, Thane &amp; towns</small>
               </span>
               <span className="item-arrow">→</span>
             </Link>
@@ -578,7 +578,7 @@ export default function PublicNavbar({ activePath = "" }) {
                 </a>
               </div>
             </div>
-            <p className="mobile-cta-note">Empowering local businesses across Ghoti, Igatpuri & Nashik District.</p>
+            <p className="mobile-cta-note">Empowering local businesses across Nashik, Pune, Mumbai &amp; Maharashtra.</p>
           </div>
         </div>
 

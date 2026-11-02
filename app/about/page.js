@@ -152,7 +152,7 @@ export default async function AboutPage() {
         "@id": "https://www.gaavconnect.in/about#page",
         name: "About GaavConnect — Founded by Om Vilas Shinde",
         description:
-          "GaavConnect is the dedicated local discovery platform for Nashik District, founded by Om Vilas Shinde to empower local businesses, dhabas, farmstays, and rural shops across Ghoti, Igatpuri, and Nashik.",
+          "GaavConnect is Maharashtra's premier local discovery platform and digital utility suite, founded by Om Vilas Shinde to empower local businesses, dhabas, farmstays, and essential services across Nashik, Pune, Mumbai, Thane, and rural towns.",
         url: "https://www.gaavconnect.in/about",
         mainEntity: {
           "@type": "Person",
@@ -217,17 +217,17 @@ export default async function AboutPage() {
                 </span>
                 <span className="about-geo-pill">
                   <MapPin className="w-3.5 h-3.5 text-emerald-600" />
-                  Nashik District · Maharashtra
+                  Maharashtra · Nashik District & Beyond
                 </span>
               </div>
 
               <h1 className="about-hero-title">
-                Good Local Businesses in Nashik Deserve to Be{" "}
+                Good Local Businesses in Maharashtra Deserve to Be{" "}
                 <span className="about-title-highlight">Discovered.</span>
               </h1>
 
               <p className="about-hero-lead">
-                Founded by <strong>Om Vilas Shinde</strong>, GaavConnect (गाव कनेक्ट) is the dedicated regional search and discovery directory built to connect grassroots rural enterprises, highway family dhabas, essential clinics, and tourist farmstays across <strong>Ghoti</strong>, <strong>Igatpuri</strong>, and rural Maharashtra directly with customers — with <strong>0% commission</strong> and <strong>100% direct access</strong>.
+                Founded by <strong>Om Vilas Shinde</strong>, GaavConnect (गाव कनेक्ट) is the dedicated regional search and discovery directory built to connect grassroots rural enterprises, highway family dhabas, essential clinics, tourist farmstays, and local businesses across <strong>Nashik</strong>, <strong>Pune</strong>, <strong>Mumbai</strong>, <strong>Thane</strong>, and across Maharashtra directly with customers — with <strong>0% commission</strong> and <strong>100% direct access</strong>.
               </p>
 
               {/* Action Buttons */}

@@ -77,7 +77,7 @@ export default function PublicFooter({ className = "" }) {
               </h3>
 
               <p className="saas-founder-desc">
-                Connect directly with the founder. 0% commission, no call centres, and direct local support for shop owners, highway dhabas, farmstays & services across <strong>Ghoti</strong>, <strong>Igatpuri</strong> & <strong>Nashik District</strong>.
+                Connect directly with the founder. 0% commission, no call centres, and direct local support for shop owners, highway dhabas, farmstays & services across <strong>Nashik</strong>, <strong>Pune</strong>, <strong>Mumbai</strong> & <strong>across Maharashtra</strong>.
               </p>
             </div>
 
@@ -129,7 +129,7 @@ export default function PublicFooter({ className = "" }) {
                 <source type="image/svg+xml" srcSet="/gaavconnect-logo.svg" />
                 <img
                   src="/logo-512x512.png"
-                  alt="GaavConnect — Local Discovery in Nashik District"
+                  alt="GaavConnect — Local Discovery across Maharashtra"
                   width="240"
                   height="65"
                   className="saas-footer-logo-img"
@@ -140,14 +140,14 @@ export default function PublicFooter({ className = "" }) {
             </Link>
 
             <p className="saas-footer-brand-copy">
-              GaavConnect (<strong>gaavconnect.in</strong>) is the dedicated local discovery platform for Nashik District — connecting people to verified businesses, highway dhabas, farmstays, and essential services across Ghoti, Igatpuri, and rural Maharashtra.
+              GaavConnect (<strong>gaavconnect.in</strong>) is the dedicated local discovery platform and digital utility suite for Maharashtra — connecting people to verified businesses, highway dhabas, farmstays, and essential services across Nashik, Pune, Mumbai, Thane, and rural towns.
             </p>
 
             {/* Region & Verification Badges */}
             <div className="saas-footer-pill-row">
               <span className="saas-footer-pill">
                 <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                <span>Nashik District · MH</span>
+                <span>Maharashtra · MH</span>
               </span>
               <span className="saas-footer-pill">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
@@ -212,7 +212,7 @@ export default function PublicFooter({ className = "" }) {
 
           {/* Navigation Column 1: Discover */}
           <div className="saas-footer-nav-col">
-            <h4 className="saas-footer-heading">Discover Nashik</h4>
+            <h4 className="saas-footer-heading">Discover Maharashtra</h4>
             <ul className="saas-footer-link-list">
               <li>
                 <Link href="/businesses" className="saas-footer-link">
@@ -221,7 +221,7 @@ export default function PublicFooter({ className = "" }) {
               </li>
               <li>
                 <Link href="/locations" className="saas-footer-link">
-                  Ghoti, Igatpuri & Towns
+                  Nashik, Pune, Mumbai &amp; Towns
                 </Link>
               </li>
               <li>
@@ -346,9 +346,9 @@ export default function PublicFooter({ className = "" }) {
                 <span className="saas-spotlight-badge">LOCAL SPOTLIGHT</span>
                 <span className="saas-spotlight-spark">✦</span>
               </div>
-              <h5 className="saas-spotlight-title">Grow Your Reach in Nashik</h5>
+              <h5 className="saas-spotlight-title">Grow Your Reach Across Maharashtra</h5>
               <p className="saas-spotlight-copy">
-                Reach thousands of daily travelers, Mumbai-Nashik highway commuters, and local shoppers looking for spots in Ghoti and Igatpuri.
+                Reach thousands of daily travelers, highway commuters, and local shoppers looking for businesses across Maharashtra.
               </p>
               <Link href="/promote" className="saas-spotlight-cta group">
                 <span>Feature Your Business</span>
@@ -374,7 +374,7 @@ export default function PublicFooter({ className = "" }) {
             <span className="saas-bottom-dot">·</span>
             <span className="saas-footer-geo-text">
               <MapPin className="w-3 h-3 text-slate-400" />
-              <span>Nashik · Ghoti · Igatpuri · MH</span>
+              <span>Maharashtra · Nashik · Pune · Mumbai</span>
             </span>
             <span className="saas-bottom-heart" aria-label="made with love in Maharashtra">
               <Heart className="w-3 h-3 text-rose-500 fill-rose-500" />

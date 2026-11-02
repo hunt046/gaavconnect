@@ -29,7 +29,7 @@ export default function HowItWorksPage() {
           },
           {
             title: "Browse by location",
-            body: "Location pages help you focus your discovery on a specific area across Ghoti, Igatpuri, Sinnar, Trimbakeshwar, or Nashik City.",
+            body: "Location pages help you focus your discovery on a specific area across Nashik, Pune, Mumbai, Thane, Ghoti, Igatpuri, or rural Maharashtra.",
             link: { href: "/locations", label: "Explore locations" },
           },
           {
