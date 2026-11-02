@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ONLINE_TOOLS } from "@/lib/tools-data";
+import { SponsoredProductsShelf } from "@/components/sponsored-product-card";
 
 export default function ToolSeoContent({
   currentToolId,
@@ -157,7 +158,15 @@ export default function ToolSeoContent({
         </div>
       </section>
 
-      {/* 6. Bilingual FAQ Section (Google Featured Snippets) */}
+      {/* 6. Sponsored Supplies & Accessories (Amazon Associate) */}
+      <SponsoredProductsShelf
+        placement="tools"
+        limit={3}
+        title="Recommended Office, Print & Document Supplies"
+        subtitle="Top-rated photo papers, lamination pouches, and accessories for home, studio & cyber cafe."
+      />
+
+      {/* 7. Bilingual FAQ Section (Google Featured Snippets) */}
       {faqs.length > 0 && (
         <section className="safedocs-faq-section" aria-label="Frequently Asked Questions">
           <div className="faq-heading">

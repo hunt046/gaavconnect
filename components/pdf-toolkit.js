@@ -10,6 +10,7 @@ import {
 import { PDF_TOOL_GOVT_SPECS, PDF_TOOL_FAQS } from "@/lib/seo/keywords";
 import { downloadFileOnAnyDevice } from "@/lib/device-download";
 import { trackToolUsage as trackToolUsageShared } from "@/lib/tools-tracker";
+import { SponsoredProductsShelf } from "@/components/sponsored-product-card";
 
 const TOOLS = [
   {
@@ -696,7 +697,15 @@ export default function PdfToolkit({
         </div>
       </section>
 
-      {/* 9. Bilingual FAQ Section (Google Featured Snippets) */}
+      {/* 9. Sponsored Supplies & Accessories (Amazon Associate) */}
+      <SponsoredProductsShelf
+        placement="tools"
+        limit={3}
+        title="Recommended Office, Print & Document Supplies"
+        subtitle="Top-rated photo papers, lamination pouches, and accessories for home, studio & cyber cafe."
+      />
+
+      {/* 10. Bilingual FAQ Section (Google Featured Snippets) */}
       <section className="safedocs-faq-section" aria-label="Frequently Asked Questions">
         <div className="faq-heading">
           <span className="eyebrow">नेहमी विचारले जाणारे प्रश्न (FAQ)</span>

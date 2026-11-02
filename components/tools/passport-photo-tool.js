@@ -18,7 +18,6 @@ import {
 } from "lucide-react";
 import { downloadFileOnAnyDevice } from "@/lib/device-download";
 import { trackToolUsage } from "@/lib/tools-tracker";
-import { SponsoredProductsShelf } from "@/components/sponsored-product-card";
 
 const SHEET_LAYOUTS = [
   {
@@ -607,15 +606,6 @@ export default function PassportPhotoTool() {
           </div>
         </div>
       </div>
-
-      {/* Recommended Photo Paper & Studio Supplies */}
-      <SponsoredProductsShelf
-        placement="tools"
-        limit={2}
-        variant="compact"
-        title="Recommended Photo Paper & Studio Supplies"
-        subtitle="Top-rated glossy 4×6 photo papers compatible with all home & studio inkjet printers."
-      />
     </div>
   );
 }
