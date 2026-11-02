@@ -164,8 +164,9 @@ export function SponsoredProductsShelf({
             try {
                 const res = await fetch(`/api/sponsored-products?placement=${encodeURIComponent(placement)}&limit=${limit}`);
                 const data = await res.json();
-                if (isMounted && data.success && Array.isArray(data.data?.products)) {
-                    setProducts(data.data.products);
+                const productList = data.products || data.data?.products || (Array.isArray(data) ? data : []);
+                if (isMounted && data.success && Array.isArray(productList)) {
+                    setProducts(productList);
                 }
             } catch (err) {
                 console.error("[SPONSORED SHELF FETCH ERROR]", err);

@@ -72,8 +72,10 @@ export default function ProductsClient({ user }) {
             const res = await fetch(`/api/admin/products?${params.toString()}`);
             const data = await res.json();
             if (data.success) {
-                setProducts(data.data.items || []);
-                setStats(data.data.stats || { totalActive: 0, totalPaused: 0, totalClicks: 0 });
+                const items = data.items || data.data?.items || [];
+                const stats = data.stats || data.data?.stats || { totalActive: 0, totalPaused: 0, totalClicks: 0 };
+                setProducts(items);
+                setStats(stats);
             } else {
                 showToast(data.message || "Failed to load products", "error");
             }

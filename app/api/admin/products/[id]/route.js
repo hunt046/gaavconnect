@@ -53,7 +53,7 @@ export async function PUT(request, { params }) {
         Object.assign(existing, parsed, { updatedBy: auth.user?._id || null });
         await existing.save();
 
-        return apiSuccess({ product: existing }, "Product updated successfully");
+        return apiSuccess({ product: existing, message: "Product updated successfully" });
     } catch (error) {
         if (error instanceof z.ZodError) {
             return apiError(error.errors[0]?.message || "Invalid input data", 400);
@@ -86,7 +86,7 @@ export async function DELETE(request, { params }) {
 
         await AffiliateProduct.findByIdAndDelete(id);
 
-        return apiSuccess({ deletedId: id }, "Product deleted successfully from database");
+        return apiSuccess({ deletedId: id, message: "Product deleted successfully from database" });
     } catch (error) {
         console.error("[ADMIN PRODUCT DELETE]", error);
         return apiError(error.message || "Failed to delete product", 500);
