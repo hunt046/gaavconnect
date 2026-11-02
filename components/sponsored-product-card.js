@@ -6,6 +6,8 @@ import Image from "next/image";
 export function SponsoredProductCard({ product, variant = "standard" }) {
     if (!product || !product.affiliateUrl) return null;
 
+    const [imgError, setImgError] = useState(false);
+
     const discountPercent = product.originalPrice && product.originalPrice > product.price
         ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
         : null;
@@ -27,14 +29,19 @@ export function SponsoredProductCard({ product, variant = "standard" }) {
     if (variant === "compact") {
         return (
             <div className="relative group flex items-center gap-3.5 p-3 rounded-xl bg-white border border-emerald-100 hover:border-emerald-300 shadow-xs hover:shadow-md transition-all duration-200">
-                {product.image?.url && (
+                {product.image?.url && !imgError ? (
                     <div className="relative w-16 h-16 shrink-0 rounded-lg overflow-hidden bg-slate-50 border border-slate-100">
                         <img
                             src={product.image.url}
                             alt={product.image.alt || product.title}
                             className="w-full h-full object-contain p-1 group-hover:scale-105 transition-transform duration-200"
                             loading="lazy"
+                            onError={() => setImgError(true)}
                         />
+                    </div>
+                ) : (
+                    <div className="w-16 h-16 shrink-0 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center text-xl">
+                        🛒
                     </div>
                 )}
                 <div className="flex-1 min-w-0">
@@ -87,13 +94,14 @@ export function SponsoredProductCard({ product, variant = "standard" }) {
                 </div>
 
                 {/* Product Image */}
-                {product.image?.url ? (
+                {product.image?.url && !imgError ? (
                     <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-slate-50 border border-slate-100 flex items-center justify-center p-3 mb-3">
                         <img
                             src={product.image.url}
                             alt={product.image.alt || product.title}
                             className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
                             loading="lazy"
+                            onError={() => setImgError(true)}
                         />
                     </div>
                 ) : (
