@@ -81,7 +81,6 @@ export async function generateMetadata() {
       "geo.placename": "Maharashtra, Nashik, Pune, Mumbai, Igatpuri, Ghoti, India",
       "geo.position": "19.9975;73.7898",
       "ICBM": "19.9975, 73.7898",
-      monetag: "ebccf2a2b85ebcc9ad9012aca22183e4",
     },
   };
 }
@@ -126,9 +125,6 @@ export default async function RootLayout({ children }) {
   return (
     <html lang="en-IN" suppressHydrationWarning>
       <head>
-        <meta name="monetag" content="ebccf2a2b85ebcc9ad9012aca22183e4" />
-        <link rel="dns-prefetch" href="https://nap5k.com" />
-        <link rel="preconnect" href="https://nap5k.com" crossOrigin="anonymous" />
         <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
         <link rel="sitemap" type="application/xml" title="Image Sitemap" href="/sitemap-images.xml" />
         <script
@@ -147,34 +143,6 @@ export default async function RootLayout({ children }) {
           <AnalyticsTracker />
         </Suspense>
         <CookieConsent />
-        {/* Monetag In-Page Push Native Banner (Zone: 12158006) — Safe non-intrusive ad format */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{if(typeof window!=="undefined"&&!window.location.pathname.startsWith("/admin")){var initM=function(){if(!document.getElementById("monetag-tag-script")){var s=document.createElement("script");s.id="monetag-tag-script";s.dataset.zone="12158006";s.src="https://nap5k.com/tag.min.js";(document.body||document.documentElement).appendChild(s);}};if(document.readyState==="complete"){initM();}else{window.addEventListener("load",initM);}}}catch(e){}`,
-          }}
-        />
-        {/* Monetag Vignette Banner (Zone: 12173648) temporarily paused during Google AdSense review verification */}
-        {/*
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{if(typeof window!=="undefined"&&!window.location.pathname.startsWith("/admin")){(function(s){s.dataset.zone="12173648",s.src="https://n6wxm.com/vignette.min.js"})([document.documentElement,document.body].filter(Boolean).pop().appendChild(document.createElement("script")))}}catch(e){}`,
-          }}
-        />
-        */}
-        {/* Infolinks script temporarily paused during Google AdSense review verification */}
-        {/*
-        <script
-          type="text/javascript"
-          dangerouslySetInnerHTML={{
-            __html: "var infolinks_pid = 3448569; var infolinks_wsid = 0;",
-          }}
-        />
-        <script
-          type="text/javascript"
-          src="https://resources.infolinks.com/js/infolinks_main.js"
-          async
-        />
-        */}
       </body>
     </html>
   );
