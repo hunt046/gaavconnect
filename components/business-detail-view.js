@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 import { formatTime12 } from "@/components/opening-hours-picker";
 import { openBusinessWhatsAppShare, copyBusinessShareText, getBusinessWhatsAppUrl } from "@/lib/business/whatsapp-share";
 import { toDomainImageUrl } from "@/lib/cloudinary/url";
+import { getBusinessFaqs } from "@/lib/seo/business-faqs";
 
 const WEEK_DAYS = [
   ["monday", "Monday"],
@@ -780,62 +781,17 @@ export default function BusinessDetailView({ item, title, description, relatedBu
             <h3 className="biz-section-title">FAQs about {title}</h3>
 
             <div className="biz-faq-list">
-              <details className="biz-faq-item" open>
-                <summary className="biz-faq-question">
-                  <span>How do I contact {title} in {item.location?.name || "Ghoti"}?</span>
-                  <span className="biz-faq-arrow" aria-hidden="true">▼</span>
-                </summary>
-                <div className="biz-faq-answer">
-                  <p>
-                    You can contact {title} directly by calling{" "}
-                    <strong>{item.contact?.phone || "the listed number"}</strong> or sending a message on WhatsApp. GaavConnect connects you directly to local business owners without any broker or middleman commissions.
-                  </p>
-                </div>
-              </details>
-
-              <details className="biz-faq-item">
-                <summary className="biz-faq-question">
-                  <span>Where is {title} located?</span>
-                  <span className="biz-faq-arrow" aria-hidden="true">▼</span>
-                </summary>
-                <div className="biz-faq-answer">
-                  <p>
-                    {title} is located at{" "}
-                    <strong>{formattedAddress || `${item.location?.name || "Ghoti"}, Nashik District, Maharashtra`}</strong>.
-                    You can click the <em>Get Directions</em> button above to open turn-by-turn navigation in Google Maps.
-                  </p>
-                </div>
-              </details>
-
-              <details className="biz-faq-item">
-                <summary className="biz-faq-question">
-                  <span>What products or services does {title} provide?</span>
-                  <span className="biz-faq-arrow" aria-hidden="true">▼</span>
-                </summary>
-                <div className="biz-faq-answer">
-                  <p>
-                    {title} specializes in{" "}
-                    <strong>
-                      {Array.isArray(item.services) && item.services.length > 0
-                        ? item.services.join(", ")
-                        : item.category?.name || "local products and services"}
-                    </strong>{" "}
-                    serving {item.location?.name || "Ghoti"}, Igatpuri taluka, and the Nashik rural region.
-                  </p>
-                </div>
-              </details>
-
-              <details className="biz-faq-item">
-                <summary className="biz-faq-question">
-                  <span>Is {title} verified on GaavConnect?</span>
-                  <span className="biz-faq-arrow" aria-hidden="true">▼</span>
-                </summary>
-                <div className="biz-faq-answer">
-                  <p>
-                    Yes, {title} is an officially listed and verified business on the GaavConnect local search directory (गाव कनेक्ट). All details including phone numbers, physical address, and photos are verified for authenticity.
-                  </p>
-                </div>
-              </details>
+              {getBusinessFaqs(item).map((faq, fIdx) => (
+                <details key={fIdx} className="biz-faq-item" open={fIdx === 0}>
+                  <summary className="biz-faq-question">
+                    <span>{faq.question}</span>
+                    <span className="biz-faq-arrow" aria-hidden="true">▼</span>
+                  </summary>
+                  <div className="biz-faq-answer">
+                    <p>{faq.answer}</p>
+                  </div>
+                </details>
+              ))}
             </div>
           </article>
         </div>
