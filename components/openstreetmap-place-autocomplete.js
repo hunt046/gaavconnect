@@ -2,6 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 
+// Client-side instant query cache
+const clientGeoCache = new Map();
+const MAX_CLIENT_CACHE = 100;
+
 export default function OpenStreetMapPlaceAutocomplete({
   value = "", onChange, onSelect,
   placeholder = "Search a town, village or address",
@@ -34,22 +38,37 @@ export default function OpenStreetMapPlaceAutocomplete({
       selectionMade.current = false;
       return;
     }
-    if (query.length < 3) {
+    if (query.length < 2) {
       setSuggestions([]);
       setError("");
+      setLoading(false);
+      return;
+    }
+
+    const qLower = query.toLowerCase();
+    // Instant 0ms response from client memory cache
+    if (clientGeoCache.has(qLower)) {
+      setSuggestions(clientGeoCache.get(qLower));
+      setOpen(true);
+      setLoading(false);
       return;
     }
 
     const controller = new AbortController();
+    setLoading(true);
+    setError("");
+
     const timer = setTimeout(async () => {
-      setLoading(true);
-      setError("");
       try {
         const params = new URLSearchParams({ q: query });
         const response = await fetch("/api/places/autocomplete?" + params.toString(), { signal: controller.signal });
         const result = await response.json();
         if (!response.ok || !result.success) throw new Error(result.message || "Location suggestions are unavailable.");
-        setSuggestions(result.suggestions || []);
+        const items = result.suggestions || [];
+        if (clientGeoCache.size < MAX_CLIENT_CACHE) {
+          clientGeoCache.set(qLower, items);
+        }
+        setSuggestions(items);
         setOpen(true);
       } catch (err) {
         if (err.name !== "AbortError") {
@@ -59,7 +78,7 @@ export default function OpenStreetMapPlaceAutocomplete({
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }
-    }, 350);
+    }, 150); // Fast 150ms debounce for snappy responsiveness
 
     return () => { clearTimeout(timer); controller.abort(); };
   }, [input]);
@@ -85,31 +104,73 @@ export default function OpenStreetMapPlaceAutocomplete({
       {label && <label className="location-autocomplete-label" htmlFor={inputId}>{label}</label>}
       <div className="location-autocomplete-input-wrap">
         <span className="location-autocomplete-pin" aria-hidden="true">⌖</span>
-        <input id={inputId} value={input} autoComplete="off" placeholder={placeholder}
-          onFocus={() => { if (suggestions.length) setOpen(true); }}
+        <input
+          id={inputId}
+          value={input}
+          autoComplete="off"
+          placeholder={placeholder}
+          onFocus={() => { if (suggestions.length || loading) setOpen(true); }}
           onChange={(event) => {
             const next = event.target.value;
             selectionMade.current = false;
             setInput(next);
             onChange?.(next);
             setOpen(true);
-            if (next.trim().length < 3) { setSuggestions([]); setLoading(false); setError(""); }
+            if (next.trim().length < 2) { setSuggestions([]); setLoading(false); setError(""); }
             if (!next.trim()) onSelect?.(null);
           }}
-          aria-autocomplete="list" aria-expanded={open && suggestions.length > 0}
-          aria-controls={inputId + "-suggestions"} role="combobox" />
-        {loading && <span className="location-autocomplete-spinner" aria-label="Searching OpenStreetMap locations" />}
-        {input && <button className="location-autocomplete-clear" type="button" aria-label="Clear location" onClick={() => {
-          setInput(""); onChange?.(""); onSelect?.(null); setSuggestions([]); setError(""); setOpen(false);
-        }}>×</button>}
+          aria-autocomplete="list"
+          aria-expanded={open && (suggestions.length > 0 || loading)}
+          aria-controls={inputId + "-suggestions"}
+          role="combobox"
+        />
+        {loading && (
+          <span className="location-autocomplete-spinner" aria-label="Searching locations" title="Searching locations…" />
+        )}
+        {input && !loading && (
+          <button
+            className="location-autocomplete-clear"
+            type="button"
+            aria-label="Clear location"
+            onClick={() => {
+              setInput(""); onChange?.(""); onSelect?.(null); setSuggestions([]); setError(""); setOpen(false);
+            }}
+          >
+            ×
+          </button>
+        )}
       </div>
-      {open && suggestions.length > 0 && <div className="location-autocomplete-suggestions" id={inputId + "-suggestions"} role="listbox">
-        {suggestions.map((suggestion) => <button type="button" role="option" aria-selected="false" className="location-autocomplete-suggestion" key={suggestion.placeId} onClick={() => choose(suggestion)}>
-          <span className="location-autocomplete-result-pin" aria-hidden="true">⌖</span>
-          <span><strong>{suggestion.mainText}</strong>{suggestion.secondaryText && <small>{suggestion.secondaryText}</small>}</span>
-        </button>)}
-        <div className="location-autocomplete-attribution">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a></div>
-      </div>}
+
+      {open && (loading || suggestions.length > 0) && (
+        <div className="location-autocomplete-suggestions" id={inputId + "-suggestions"} role="listbox">
+          {loading && suggestions.length === 0 && (
+            <div className="location-autocomplete-live-loader" role="status">
+              <span className="location-live-spin" aria-hidden="true" />
+              <span>Searching locations across Nashik & Maharashtra…</span>
+            </div>
+          )}
+          {suggestions.map((suggestion) => (
+            <button
+              type="button"
+              role="option"
+              aria-selected="false"
+              className="location-autocomplete-suggestion"
+              key={suggestion.placeId}
+              onClick={() => choose(suggestion)}
+            >
+              <span className="location-autocomplete-result-pin" aria-hidden="true">⌖</span>
+              <span>
+                <strong>{suggestion.mainText}</strong>
+                {suggestion.secondaryText && <small>{suggestion.secondaryText}</small>}
+              </span>
+            </button>
+          ))}
+          <div className="location-autocomplete-attribution">
+            © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> & GaavConnect Verified
+          </div>
+        </div>
+      )}
+
       {error && <p className="location-autocomplete-error" role="status">{error}</p>}
     </div>
   );

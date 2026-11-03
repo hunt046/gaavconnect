@@ -633,10 +633,11 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
           </p>
 
           {/* Integrated Clean SaaS Search Bar */}
-          <form className="home-clean-search-bar" onSubmit={handleSearch} role="search">
+          <form className={`home-clean-search-bar ${loading ? "is-loading" : ""}`} onSubmit={handleSearch} role="search">
+            {loading && <div className="saas-search-widget-loader" aria-hidden="true" />}
             <div className="clean-search-field field-what">
-              <span className="clean-field-icon" aria-hidden="true">
-                <HomeIcon name="search" size={18} />
+              <span className={`clean-field-icon ${loading ? "is-searching" : ""}`} aria-hidden="true">
+                {loading ? <span className="saas-search-spinner" /> : <HomeIcon name="search" size={18} />}
               </span>
               <div className="clean-field-input-wrap">
                 <label htmlFor="home-clean-query">WHAT ARE YOU LOOKING FOR?</label>
@@ -708,10 +709,20 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
               </div>
             </div>
 
-            <button className="clean-search-submit" type="submit" aria-label="Search local places">
-              <HomeIcon name="search" size={17} />
-              <span className="clean-submit-desktop">Find places</span>
-              <span className="clean-submit-mobile">Search Places ↗</span>
+            <button className="clean-search-submit" type="submit" aria-label="Search local places" disabled={loading}>
+              {loading ? (
+                <>
+                  <span className="saas-btn-spinner" />
+                  <span className="clean-submit-desktop">Searching…</span>
+                  <span className="clean-submit-mobile">Searching…</span>
+                </>
+              ) : (
+                <>
+                  <HomeIcon name="search" size={17} />
+                  <span className="clean-submit-desktop">Find places</span>
+                  <span className="clean-submit-mobile">Search Places ↗</span>
+                </>
+              )}
             </button>
           </form>
 

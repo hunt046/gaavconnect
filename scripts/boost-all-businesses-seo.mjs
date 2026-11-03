@@ -266,3 +266,4 @@ boostAllBusinessesSeo().catch((err) => {
   console.error("SEO Boost failed:", err);
   process.exit(1);
 });
+

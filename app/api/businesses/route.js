@@ -51,6 +51,30 @@ async function resolveActiveReference(Model, value, label) {
     return { filter: record._id, error: null };
 }
 
+// In-memory caching for active category & location IDs to avoid 2 DB roundtrips on every search
+let cachedActiveRefs = null;
+let cachedActiveRefsAt = 0;
+const ACTIVE_REFS_TTL = 60000; // 60 seconds
+
+async function getCachedActiveRefs() {
+    const now = Date.now();
+    if (cachedActiveRefs && (now - cachedActiveRefsAt) < ACTIVE_REFS_TTL) {
+        return cachedActiveRefs;
+    }
+    const [activeCategoryIds, activeLocationIds] = await Promise.all([
+        Category.find({ status: "active" }).distinct("_id").exec(),
+        Location.find({ status: "active" }).distinct("_id").exec(),
+    ]);
+    cachedActiveRefs = { activeCategoryIds, activeLocationIds };
+    cachedActiveRefsAt = now;
+    return cachedActiveRefs;
+}
+
+// In-memory query cache for instant sub-millisecond search responses
+const memorySearchCache = new Map();
+const MEMORY_SEARCH_TTL = 45000; // 45 seconds
+const MAX_SEARCH_CACHE_SIZE = 250;
+
 /**
  * GET /api/businesses
  *
@@ -108,7 +132,7 @@ export async function GET(request) {
             return apiError("Invalid businessType filter.", 400);
         }
 
-        const cacheKey = `biz:list:${createQueryHash({
+        const queryHash = createQueryHash({
             page,
             limit,
             q,
@@ -116,18 +140,32 @@ export async function GET(request) {
             category: categoryValue,
             location: locationValue,
             locationText,
-        })}`;
+        });
 
+        // 1. Check ultra-fast in-memory cache (< 0.5ms)
+        if (memorySearchCache.has(queryHash)) {
+            const entry = memorySearchCache.get(queryHash);
+            if (Date.now() - entry.timestamp < MEMORY_SEARCH_TTL) {
+                return apiSuccess(entry.data, 200, { "X-Cache": "MEM-HIT" });
+            }
+            memorySearchCache.delete(queryHash);
+        }
+
+        const cacheKey = `biz:list:${queryHash}`;
         const cached = await getCache(cacheKey);
         if (cached) {
+            if (memorySearchCache.size < MAX_SEARCH_CACHE_SIZE) {
+                memorySearchCache.set(queryHash, { data: cached, timestamp: Date.now() });
+            }
             return apiSuccess(cached, 200, { "X-Cache": "HIT" });
         }
 
         await connectDB();
 
-        const [categoryResult, locationResult] = await Promise.all([
+        const [categoryResult, locationResult, activeRefs] = await Promise.all([
             resolveActiveReference(Category, categoryValue, "category"),
             resolveActiveReference(Location, locationValue, "location"),
+            getCachedActiveRefs(),
         ]);
 
         if (categoryResult.error) return categoryResult.error;
@@ -138,18 +176,12 @@ export async function GET(request) {
             "seo.noIndex": { $ne: true },
         };
 
-        // Filter inactive references before pagination so totals match results.
-        const [activeCategoryIds, activeLocationIds] = await Promise.all([
-            Category.find({ status: "active" }).distinct("_id").exec(),
-            Location.find({ status: "active" }).distinct("_id").exec(),
-        ]);
-
         filter.category = categoryResult.filter
             ? categoryResult.filter
-            : { $in: activeCategoryIds };
+            : { $in: activeRefs.activeCategoryIds };
         filter.location = locationResult.filter
             ? locationResult.filter
-            : { $in: activeLocationIds };
+            : { $in: activeRefs.activeLocationIds };
         if (businessType) filter.businessType = businessType;
 
         const searchGroups = [];
@@ -304,6 +336,9 @@ export async function GET(request) {
             },
         };
 
+        if (memorySearchCache.size < MAX_SEARCH_CACHE_SIZE) {
+            memorySearchCache.set(queryHash, { data: responseData, timestamp: Date.now() });
+        }
         setCache(cacheKey, responseData, CACHE_TTL.STANDARD).catch(() => {});
 
         return apiSuccess(responseData, 200, { "X-Cache": "MISS" });

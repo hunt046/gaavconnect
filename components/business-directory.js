@@ -8,7 +8,7 @@ import { formatTime12 } from "@/components/opening-hours-picker";
 import { openBusinessWhatsAppShare, getBusinessWhatsAppUrl } from "@/lib/business/whatsapp-share";
 import { getCleanImageAlt } from "@/components/business-detail-view";
 import { toDomainImageUrl } from "@/lib/cloudinary/url";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 function getTodayHours(openingHours) {
   if (!openingHours) return null;
@@ -169,6 +169,7 @@ export default function BusinessDirectory() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const clientDirectoryCache = useRef(new Map());
 
   // Load available categories for filter dropdown
   useEffect(() => {
@@ -184,13 +185,25 @@ export default function BusinessDirectory() {
     };
   }, []);
 
-  // Fetch directory listings with debouncing
+  // Fetch directory listings with client cache and fast debouncing
   useEffect(() => {
     let active = true;
     const controller = new AbortController();
-    const timer = setTimeout(async () => {
-      setLoading(true);
+    const cacheKey = `${query.trim()}|${selectedPlace?.searchText || location.trim()}|${category}|${type}|${page}`;
+
+    // Instant 0ms response from client memory cache on repeat queries or backspaces
+    if (clientDirectoryCache.current.has(cacheKey)) {
+      const cached = clientDirectoryCache.current.get(cacheKey);
+      setData(cached);
+      setLoading(false);
       setError("");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+
+    const timer = setTimeout(async () => {
       const params = new URLSearchParams({ page: String(page), limit: "12" });
       if (query.trim()) params.set("q", query.trim());
       if (location.trim()) params.set("locationText", selectedPlace?.searchText || location.trim());
@@ -202,7 +215,12 @@ export default function BusinessDirectory() {
         const result = await response.json();
         if (!response.ok || !result.success) throw new Error(result.message || "Unable to load local listings.");
         if (active) {
-          setData({ items: result.items || [], pagination: result.pagination || null });
+          const freshData = { items: result.items || [], pagination: result.pagination || null };
+          if (clientDirectoryCache.current.size > 150) {
+            clientDirectoryCache.current.clear();
+          }
+          clientDirectoryCache.current.set(cacheKey, freshData);
+          setData(freshData);
           if (query.trim() && typeof window !== "undefined") {
             window.dispatchEvent(
               new CustomEvent("gaavconnect:analytics", {
@@ -224,7 +242,7 @@ export default function BusinessDirectory() {
       } finally {
         if (active) setLoading(false);
       }
-    }, 180);
+    }, 120);
 
     return () => {
       active = false;
@@ -286,11 +304,12 @@ export default function BusinessDirectory() {
           </p>
 
           {/* Unified SaaS Floating Search Bar */}
-          <form className="saas-search-widget" onSubmit={handleSearchSubmit} role="search">
+          <form className={`saas-search-widget ${loading ? "is-loading" : ""}`} onSubmit={handleSearchSubmit} role="search">
+            {loading && <div className="saas-search-widget-loader" aria-hidden="true" />}
             {/* Field 1: Keyword */}
             <div className="saas-search-field field-keyword">
-              <span className="saas-field-icon" aria-hidden="true">
-                <DirectoryIcon name="search" size={20} />
+              <span className={`saas-field-icon ${loading ? "is-searching" : ""}`} aria-hidden="true">
+                {loading ? <span className="saas-search-spinner" /> : <DirectoryIcon name="search" size={20} />}
               </span>
               <div className="saas-field-inner">
                 <label htmlFor="saas-search-query">WHAT ARE YOU LOOKING FOR?</label>
@@ -375,9 +394,22 @@ export default function BusinessDirectory() {
             </div>
 
             {/* Search Submit Action */}
-            <button type="submit" className="saas-search-btn" aria-label="Search places">
-              <DirectoryIcon name="search" size={18} />
-              <span>Search</span>
+            <button
+              type="submit"
+              className={`saas-search-btn ${loading ? "is-loading" : ""}`}
+              aria-label="Search places"
+            >
+              {loading ? (
+                <>
+                  <span className="saas-btn-spinner" />
+                  <span>Searching…</span>
+                </>
+              ) : (
+                <>
+                  <DirectoryIcon name="search" size={18} />
+                  <span>Search</span>
+                </>
+              )}
             </button>
           </form>
 
@@ -413,8 +445,8 @@ export default function BusinessDirectory() {
         <div className="directory-toolbar-saas">
           <div className="toolbar-left">
             <span className="results-badge-indicator">
-              <span className="pulse-dot" />
-              <strong>{data.pagination?.total ?? data.items.length}</strong> places found
+              <span className={`pulse-dot ${loading ? "is-pulsing" : ""}`} />
+              <strong>{loading ? "Searching" : (data.pagination?.total ?? data.items.length)}</strong> {loading ? "…" : "places found"}
             </span>
 
             {hasActiveFilters && (
