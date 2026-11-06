@@ -219,6 +219,32 @@ export default function ToolsHubPage() {
           </div>
         </section>
 
+        {/* Zapiya Career Spotlight Banner */}
+        <section className="tool-container pb-10">
+          <div className="rounded-3xl border border-indigo-200/40 bg-gradient-to-br from-indigo-900 via-slate-900 to-indigo-950 p-7 sm:p-10 text-white shadow-xl shadow-indigo-950/20 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="space-y-2 max-w-xl">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-xs font-bold uppercase tracking-wider">
+                ⚡ Sister Product by Om Vilas Shinde
+              </span>
+              <h3 className="text-2xl sm:text-3xl font-bold tracking-tight">
+                Zapiya – 100% Free ATS Resume Builder
+              </h3>
+              <p className="text-slate-300 text-sm leading-relaxed">
+                Applying for IT, engineering, software, or private jobs? Build single-column Harvard &amp; tech ATS resumes with instant vector PDF download. Zero paywalls, no signup, and zero watermarks forever.
+              </p>
+            </div>
+            <a
+              href="https://www.zapiya.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-6 py-3.5 bg-indigo-500 hover:bg-indigo-600 text-white font-bold text-sm rounded-2xl shadow-lg shadow-indigo-500/30 transition-all hover:scale-105 shrink-0"
+            >
+              <span>Build ATS Resume Free</span>
+              <ArrowRight className="w-4 h-4" />
+            </a>
+          </div>
+        </section>
+
         {/* Privacy & Architecture Guarantees */}
         <section className="tools-hub-trust-section">
           <div className="tool-container">

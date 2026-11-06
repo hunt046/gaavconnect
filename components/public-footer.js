@@ -249,6 +249,17 @@ export default function PublicFooter({ className = "" }) {
                   SafeDocs PDF Tools ⚡
                 </Link>
               </li>
+              <li>
+                <a
+                  href="https://www.zapiya.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="saas-footer-link"
+                  style={{ color: "#4f46e5", fontWeight: 600 }}
+                >
+                  📄 Zapiya ATS Resume (Free ↗)
+                </a>
+              </li>
             </ul>
           </div>
 

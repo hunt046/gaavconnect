@@ -1039,6 +1039,26 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
             <p className="home-tool-tagline">Test real-time Download, Upload, Ping &amp; Jitter on Jio 5G, Airtel &amp; Fiber Wi-Fi.</p>
             <span className="home-tool-link-action">Use Tool Free →</span>
           </Link>
+
+          <a
+            href="https://www.zapiya.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="home-tool-card group"
+            style={{ borderColor: "#c7d2fe" }}
+          >
+            <div className="home-tool-card-top">
+              <span className="home-tool-icon-wrap" style={{ background: "#eef2ff", color: "#4f46e5" }}>
+                📄
+              </span>
+              <span className="home-tool-badge" style={{ background: "#eef2ff", color: "#4f46e5" }}>
+                100% FREE ATS
+              </span>
+            </div>
+            <strong className="home-tool-name group-hover:text-indigo-600">Zapiya ATS Resume Builder</strong>
+            <p className="home-tool-tagline">Build Harvard &amp; tech standard resumes. No login, zero watermark &amp; instant vector PDF.</p>
+            <span className="home-tool-link-action" style={{ color: "#4f46e5", fontWeight: 700 }}>Build Resume Free ↗</span>
+          </a>
         </div>
       </section>
 
