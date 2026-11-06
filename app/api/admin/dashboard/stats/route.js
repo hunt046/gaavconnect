@@ -5,6 +5,7 @@ import Location from "@/models/Location";
 import ContentItem from "@/models/ContentItem";
 import BusinessSubmission from "@/models/BusinessSubmission";
 import ToolDailyMetric from "@/models/ToolDailyMetric";
+import ZapiyaDailyMetric from "@/models/ZapiyaDailyMetric";
 import { requireAdmin } from "@/lib/api/require-admin";
 import { apiError, apiSuccess } from "@/lib/api/response";
 import { getOrSetCache, delCache, CACHE_TTL } from "@/lib/cache/redis";
@@ -59,6 +60,8 @@ export async function GET(request) {
                     locationBreakdown,
                     trafficTrendsRaw,
                     platformMetricsData,
+                    zapiyaAgg,
+                    zapiyaRecent,
                 ] = await Promise.all([
                     Business.countDocuments({}),
                     Business.countDocuments({ status: "published" }),
@@ -154,12 +157,33 @@ export async function GET(request) {
                         }
                     })(),
                     getPlatformMetrics().catch(() => null),
+                    ZapiyaDailyMetric.aggregate([
+                        {
+                            $group: {
+                                _id: null,
+                                totalViews: { $sum: "$pageViews" },
+                                totalDownloads: { $sum: "$pdfDownloads" },
+                                totalEdits: { $sum: "$edits" },
+                            },
+                        },
+                    ]).catch(() => []),
+                    ZapiyaDailyMetric.find({})
+                        .sort({ date: -1 })
+                        .limit(7)
+                        .lean()
+                        .catch(() => []),
                 ]);
 
                 const toolStats = toolAgg[0] || {
                     totalViews: 0,
                     totalOperations: 0,
                     totalDownloads: 0,
+                };
+
+                const zapiyaSummary = zapiyaAgg[0] || {
+                    totalViews: 0,
+                    totalDownloads: 0,
+                    totalEdits: 0,
                 };
 
                 // Continuous 7-day timeline generation
@@ -229,6 +253,12 @@ export async function GET(request) {
                             totalOperations: toolStats.totalOperations || 0,
                             totalDownloads: toolStats.totalDownloads || 0,
                         },
+                        zapiya: {
+                            totalViews: zapiyaSummary.totalViews || 0,
+                            totalDownloads: zapiyaSummary.totalDownloads || 0,
+                            totalEdits: zapiyaSummary.totalEdits || 0,
+                            recent: Array.isArray(zapiyaRecent) ? zapiyaRecent.reverse() : [],
+                        },
                     },
                     recentBusinesses,
                     categoryBreakdown: Array.isArray(categoryBreakdown) ? categoryBreakdown : [],
@@ -238,6 +268,12 @@ export async function GET(request) {
                         lifetimeViews: platformMetricsData?.lifetimeViews || 12500,
                         lifetimeSearches: platformMetricsData?.lifetimeSearches || 4200,
                         lifetimeInquiries: platformMetricsData?.lifetimeInquiries || 850,
+                    },
+                    zapiyaStats: {
+                        totalViews: zapiyaSummary.totalViews || 0,
+                        totalDownloads: zapiyaSummary.totalDownloads || 0,
+                        totalEdits: zapiyaSummary.totalEdits || 0,
+                        recent: Array.isArray(zapiyaRecent) ? zapiyaRecent : [],
                     },
                 };
             }

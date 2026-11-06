@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import PageHeader from "../components/page-header";
 import ToolsAnalyticsTab from "./tools-analytics-tab";
+import ZapiyaAnalyticsTab from "./zapiya-analytics-tab";
 
 function formatNumber(num) {
     if (num === null || num === undefined) return "0";
@@ -604,6 +605,8 @@ export default function AnalyticsClient({ user }) {
                     const params = new URLSearchParams(window.location.search);
                     if (params.get("tab") === "tools") {
                         setActiveTab("tools");
+                    } else if (params.get("tab") === "zapiya") {
+                        setActiveTab("zapiya");
                     }
                 }
             }
@@ -934,6 +937,20 @@ export default function AnalyticsClient({ user }) {
                     <span>🛠️ Tools Analytics</span>
                     <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
                         4 Tools Suite
+                    </span>
+                </button>
+                <button
+                    type="button"
+                    onClick={() => setActiveTab("zapiya")}
+                    className={`flex items-center gap-2 border-b-2 px-5 py-3 text-xs font-bold transition ${
+                        activeTab === "zapiya"
+                            ? "border-indigo-600 text-indigo-700"
+                            : "border-transparent text-slate-500 hover:text-slate-800"
+                    }`}
+                >
+                    <span>⚡ Zapiya ATS Resume</span>
+                    <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-semibold text-indigo-800">
+                        zapiya.com
                     </span>
                 </button>
             </div>
@@ -2464,6 +2481,9 @@ export default function AnalyticsClient({ user }) {
 
             {/* TAB 7: TOOLS USAGE (SAFEDOCS PDF TOOLKIT) */}
             {activeTab === "tools" && <ToolsAnalyticsTab />}
+
+            {/* TAB 8: ZAPIYA ATS RESUME BUILDER (zapiya.com) */}
+            {activeTab === "zapiya" && <ZapiyaAnalyticsTab />}
 
             {/* Merchant Performance Snapshot & WhatsApp Share Modal */}
             {merchantReportModal.isOpen && (

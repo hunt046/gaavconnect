@@ -20,6 +20,7 @@ const initialStats = {
     events: { total: 0, published: 0 },
     submissions: { pending: 0 },
     tools: { totalViews: 0, totalOperations: 0, totalDownloads: 0 },
+    zapiya: { totalViews: 0, totalDownloads: 0, totalEdits: 0, recent: [] },
 };
 
 function formatDate(value) {
@@ -950,6 +951,10 @@ export default function DashboardClient({ user }) {
                     ...(responseData.stats?.submissions || {}),
                 },
                 tools: { ...initialStats.tools, ...(responseData.stats?.tools || {}) },
+                zapiya: {
+                    ...initialStats.zapiya,
+                    ...(responseData.stats?.zapiya || responseData.zapiyaStats || {}),
+                },
             });
 
             setBusinesses(
@@ -1075,6 +1080,16 @@ export default function DashboardClient({ user }) {
             badge: "10 Free Tools",
             sparkline: [2, 4, 7, 8, 10, 11, 14],
             href: "/admin/analytics?tab=tools",
+        },
+        {
+            title: "Zapiya Resume Builder",
+            value: stats.zapiya?.totalDownloads || 0,
+            description: `${stats.zapiya?.totalViews || 0} visits · ${stats.zapiya?.totalDownloads || 0} PDFs generated`,
+            icon: "spark",
+            tone: "violet",
+            badge: "zapiya.com Live",
+            sparkline: [2, 5, 8, 12, 17, 24, 30],
+            href: "/admin/analytics?tab=zapiya",
         },
         {
             title: "Pending Submissions",
@@ -1412,6 +1427,90 @@ export default function DashboardClient({ user }) {
                         )}
                     </section>
 
+                    {/* Multi-Product Engine: Zapiya ATS Resume Builder (zapiya.com) */}
+                    <section className="mt-8 rounded-3xl border border-indigo-200/80 bg-gradient-to-br from-indigo-950 via-slate-900 to-violet-950 p-6 text-white shadow-2xl shadow-indigo-950/20 sm:p-7">
+                        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                            <div className="flex items-center gap-3.5">
+                                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-500/20 text-indigo-400 ring-1 ring-indigo-500/30">
+                                    <span className="text-2xl">📄</span>
+                                </div>
+                                <div>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <h2 className="text-base font-extrabold text-white">
+                                            Zapiya ATS Resume Builder (zapiya.com)
+                                        </h2>
+                                        <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-300 ring-1 ring-indigo-500/40">
+                                            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+                                            Telemetry Ingestion Active
+                                        </span>
+                                    </div>
+                                    <p className="mt-0.5 text-xs text-slate-300">
+                                        Live candidate traffic, in-browser builder activity, and vector PDF exports from zapiya.com.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2">
+                                <Link
+                                    href="/admin/analytics?tab=zapiya"
+                                    className="rounded-xl bg-slate-800/90 px-3.5 py-2 text-xs font-semibold text-slate-200 ring-1 ring-slate-700/80 transition hover:bg-slate-700 hover:text-white"
+                                >
+                                    Detailed Analytics →
+                                </Link>
+                                <a
+                                    href="https://www.zapiya.com"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-indigo-500/20 transition hover:from-indigo-400 hover:to-violet-500"
+                                >
+                                    Open zapiya.com ↗
+                                </a>
+                            </div>
+                        </div>
+
+                        <div className="mt-6 grid grid-cols-2 gap-3 border-t border-slate-800/80 pt-5 sm:grid-cols-4">
+                            <div className="rounded-2xl bg-slate-800/40 p-3.5 ring-1 ring-slate-700/40">
+                                <span className="text-[11px] font-semibold text-slate-400">
+                                    Vector PDFs Exported
+                                </span>
+                                <p className="mt-1 text-xl font-black text-emerald-400">
+                                    {stats.zapiya?.totalDownloads || 0} PDFs
+                                </p>
+                                <span className="text-[10px] text-slate-500">Zero paywall downloads</span>
+                            </div>
+
+                            <div className="rounded-2xl bg-slate-800/40 p-3.5 ring-1 ring-slate-700/40">
+                                <span className="text-[11px] font-semibold text-slate-400">
+                                    Candidate Visits
+                                </span>
+                                <p className="mt-1 text-xl font-black text-indigo-300">
+                                    {stats.zapiya?.totalViews || 0} views
+                                </p>
+                                <span className="text-[10px] text-slate-500">zapiya.com traffic</span>
+                            </div>
+
+                            <div className="rounded-2xl bg-slate-800/40 p-3.5 ring-1 ring-slate-700/40">
+                                <span className="text-[11px] font-semibold text-slate-400">
+                                    In-Browser Edits
+                                </span>
+                                <p className="mt-1 text-xl font-black text-violet-300">
+                                    {stats.zapiya?.totalEdits || 0} edits
+                                </p>
+                                <span className="text-[10px] text-slate-500">Client-side builder</span>
+                            </div>
+
+                            <div className="rounded-2xl bg-slate-800/40 p-3.5 ring-1 ring-slate-700/40">
+                                <span className="text-[11px] font-semibold text-slate-400">
+                                    ATS Templates
+                                </span>
+                                <p className="mt-1 text-xl font-black text-amber-300">
+                                    3 Standards
+                                </p>
+                                <span className="text-[10px] text-slate-500">Harvard &amp; Tech</span>
+                            </div>
+                        </div>
+                    </section>
+
                     {/* Recently Added Businesses Table */}
                     <div className="mt-8">
                         <RecentBusinesses
@@ -1505,6 +1604,14 @@ export default function DashboardClient({ user }) {
                             >
                                 ⚡ SafeDocs PDF Toolkit (10 Tools)
                             </Link>
+                            <a
+                                href="https://www.zapiya.com"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="rounded-xl border border-indigo-200 bg-indigo-50/70 px-4 py-2.5 text-xs font-bold text-indigo-800 shadow-sm transition hover:bg-indigo-100"
+                            >
+                                📄 Zapiya ATS Resume (zapiya.com ↗)
+                            </a>
                         </div>
                     </section>
                 </>
