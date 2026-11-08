@@ -502,6 +502,20 @@ export default function PublicNavbar({ activePath = "" }) {
                       <small>Real-time Mbps, Ping & Jitter</small>
                     </div>
                   </Link>
+                  <a
+                    href="https://www.zapiya.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setMenuOpen(false)}
+                    className="mobile-tools-subitem"
+                    style={{ borderLeft: "3px solid #6366f1" }}
+                  >
+                    <span className="mobile-tools-subitem-icon">📄</span>
+                    <div className="mobile-tools-subitem-text">
+                      <strong style={{ color: "#4f46e5" }}>Zapiya Free ATS Resume Builder ↗</strong>
+                      <small>Harvard format · 100% Free · 1-Click PDF</small>
+                    </div>
+                  </a>
                   <Link
                     href="/tools"
                     onClick={() => setMenuOpen(false)}

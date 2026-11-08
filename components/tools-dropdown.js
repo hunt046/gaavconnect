@@ -131,6 +131,19 @@ const TOOL_GROUPS = [
         iconColor: "#047857",
         iconBg: "#ecfdf5",
       },
+      {
+        id: "zapiya-resume",
+        title: "Zapiya ATS Resume Builder",
+        subtitle: "Harvard standard, zero paywall ↗",
+        href: "https://www.zapiya.com",
+        external: true,
+        icon: Sparkles,
+        badge: "HOT",
+        badgeColor: "#4f46e5",
+        badgeBg: "#eef2ff",
+        iconColor: "#4f46e5",
+        iconBg: "#eef2ff",
+      },
     ],
   },
 ];
@@ -167,6 +180,8 @@ export default function ToolsDropdownMenu({
                     key={tool.id}
                     href={tool.href}
                     onClick={onClose}
+                    target={tool.external ? "_blank" : undefined}
+                    rel={tool.external ? "noopener noreferrer" : undefined}
                     className="tools-dropdown-item group"
                     role="menuitem"
                   >

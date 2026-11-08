@@ -1479,6 +1479,41 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
         </div>
       </section>
 
+      {/* Zapiya Free ATS Resume Builder Feature Callout (Ecosystem Link Equity) */}
+      <section className="home-zapiya-callout" aria-label="Free Zapiya ATS Resume Builder">
+        <div className="home-zapiya-card">
+          <div className="home-zapiya-badge">
+            <span className="home-zapiya-pulse-dot" />
+            <span>100% FREE ATS RESUME BUILDER · मोफत रेझ्युमे टूल</span>
+          </div>
+          <h2 className="home-zapiya-title">
+            Preparing for <em>IT Jobs, Placements, or MNC Interviews?</em>
+          </h2>
+          <p className="home-zapiya-sub">
+            Build recruiter-approved Harvard single-column resumes with universal Times New Roman typography on <strong>Zapiya</strong>. Engineered by <strong>Om Vilas Shinde</strong> to pass automated Workday, Greenhouse, and Taleo filters with a 99%+ score. Zero paywalls, no signup required, and instant 1-click PDF download.
+          </p>
+          <div className="home-zapiya-actions">
+            <a
+              href="https://www.zapiya.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="home-zapiya-btn-primary"
+            >
+              <span>Build Free ATS Resume on Zapiya.com →</span>
+            </a>
+            <div className="home-zapiya-highlights">
+              <span>✓ 100% Free Forever</span>
+              <span>✓ Zero Signup or Login</span>
+              <span>✓ Harvard ATS Standard</span>
+              <span>✓ Instant 1-Click PDF</span>
+            </div>
+          </div>
+          <div className="home-zapiya-attribution">
+            <span>✦ A Free Career Initiative by <strong>Om Vilas Shinde</strong> · Founder of GaavConnect &amp; Zapiya</span>
+          </div>
+        </div>
+      </section>
+
       {/* About GaavConnect & Rural Discovery Guide */}
       <section className="home-seo-editorial" aria-label="About GaavConnect and Rural Discovery Network">
         <div className="editorial-header">
