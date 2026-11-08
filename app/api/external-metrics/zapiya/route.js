@@ -170,11 +170,49 @@ export async function GET(request) {
 
         const summary = totals[0] || { totalViews: 0, totalDownloads: 0, totalEdits: 0 };
 
+        // Fetch all metric records to compile lifetime breakdowns (referrers, devices, pages, templates)
+        const allMetrics = await ZapiyaDailyMetric.find({}).lean().exec();
+
+        const breakdown = {
+            devices: { desktop: 0, mobile: 0, tablet: 0 },
+            referrers: {},
+            pages: {},
+            templates: {},
+        };
+
+        for (const doc of allMetrics) {
+            if (doc.devices) {
+                breakdown.devices.desktop += (doc.devices.desktop || 0);
+                breakdown.devices.mobile += (doc.devices.mobile || 0);
+                breakdown.devices.tablet += (doc.devices.tablet || 0);
+            }
+            if (doc.referrers) {
+                for (const [key, val] of Object.entries(doc.referrers)) {
+                    const count = typeof val === "number" ? val : 0;
+                    breakdown.referrers[key] = (breakdown.referrers[key] || 0) + count;
+                }
+            }
+            if (doc.pages) {
+                for (const [key, val] of Object.entries(doc.pages)) {
+                    const count = typeof val === "number" ? val : 0;
+                    breakdown.pages[key] = (breakdown.pages[key] || 0) + count;
+                }
+            }
+            if (doc.templates) {
+                for (const [key, val] of Object.entries(doc.templates)) {
+                    if (key === "unknown") continue;
+                    const count = typeof val === "number" ? val : 0;
+                    breakdown.templates[key] = (breakdown.templates[key] || 0) + count;
+                }
+            }
+        }
+
         return NextResponse.json(
             {
                 success: true,
                 product: "Zapiya ATS Resume Builder",
                 totals: summary,
+                breakdown,
                 recent: recent.reverse(),
             },
             { status: 200, headers: corsHeaders }
