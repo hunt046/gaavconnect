@@ -109,7 +109,7 @@ export default async function PublicEntityPage({ params }) {
     console.error("[CATEGORY SSR FETCH]", err.message);
   }
 
-  if (!initialData) {
+  if (!initialData || initialData.businessPagination?.total === 0) {
     notFound();
   }
 

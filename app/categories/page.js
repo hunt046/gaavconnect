@@ -80,12 +80,15 @@ export default async function CategoriesPage() {
       ]),
     ]);
 
-    categories = JSON.parse(JSON.stringify(cats));
     counts.forEach((c) => {
       if (c._id) {
         countMap[c._id.toString()] = c.count;
       }
     });
+
+    // Only surface categories with published businesses to comply with AdSense quality policies
+    const populated = cats.filter((c) => (countMap[c._id.toString()] || 0) > 0);
+    categories = JSON.parse(JSON.stringify(populated));
   } catch (error) {
     console.error("[CATEGORY DIRECTORY]", error.message);
   }

@@ -98,10 +98,15 @@ export default async function Home() {
         }
         return item;
       });
+
+    // Only surface locations that have active listings to guarantee high user value
+    const activeLocationIds = new Set(businesses.map((b) => b.location?._id?.toString()).filter(Boolean));
+    const visibleLocations = locations.filter((l) => activeLocationIds.has(l._id.toString()));
+
     initialData = {
       businesses: visibleBusinesses,
       categories,
-      locations,
+      locations: visibleLocations.length > 0 ? visibleLocations : locations,
       pagination: { page: 1, limit: 24, total: visibleBusinesses.length, totalPages: visibleBusinesses.length ? 1 : 0 },
     };
     initialData = JSON.parse(JSON.stringify(initialData));

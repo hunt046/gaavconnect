@@ -74,10 +74,15 @@ export default async function sitemap() {
       { url: `${base}/guides/business-discovery-basics`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     ];
 
+    // Track populated categories and locations to prevent submitting thin or empty pages to search engines
+    const populatedLocationIds = new Set(businesses.map((b) => b.location?._id?.toString()).filter(Boolean));
+    const populatedCategoryIds = new Set(businesses.map((b) => b.category?._id?.toString()).filter(Boolean));
+
     const dynamicEntries = [];
 
     if (!noIndexTypes.has("location")) {
       for (const item of locations) {
+        if (!populatedLocationIds.has(item._id.toString())) continue;
         const locImages = [item.coverImage?.url, `${base}/logo-512x512.png`].filter(
           (u) => typeof u === "string" && /^https?:\/\//i.test(u)
         ).map((u) => toDomainImageUrl(u, base));
@@ -93,6 +98,7 @@ export default async function sitemap() {
 
     if (!noIndexTypes.has("category")) {
       for (const item of categories) {
+        if (!populatedCategoryIds.has(item._id.toString())) continue;
         const catImages = [item.icon?.url, item.coverImage?.url].filter(
           (u) => typeof u === "string" && /^https?:\/\//i.test(u)
         ).map((u) => toDomainImageUrl(u, base));

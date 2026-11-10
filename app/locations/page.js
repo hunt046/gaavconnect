@@ -72,14 +72,27 @@ export default async function LocationsPage() {
 
   try {
     await connectDB();
-    const rawLocations = await Location.find({ status: "active", "seo.noIndex": { $ne: true } })
-      .select("name slug description type coverImage sortOrder address seo coordinates")
-      .sort({ sortOrder: 1, name: 1 })
-      .limit(100)
-      .lean()
-      .exec();
+    const [rawLocations, counts] = await Promise.all([
+      Location.find({ status: "active", "seo.noIndex": { $ne: true } })
+        .select("name slug description type coverImage sortOrder address seo coordinates")
+        .sort({ sortOrder: 1, name: 1 })
+        .limit(100)
+        .lean()
+        .exec(),
+      Business.aggregate([
+        { $match: { status: "published", "seo.noIndex": { $ne: true } } },
+        { $group: { _id: "$location", count: { $sum: 1 } } },
+      ]),
+    ]);
 
-    locations = JSON.parse(JSON.stringify(rawLocations));
+    const countMap = {};
+    counts.forEach((c) => {
+      if (c._id) countMap[c._id.toString()] = c.count;
+    });
+
+    // Only surface locations that have active, published listings to prevent empty crawl pages
+    const populated = rawLocations.filter((l) => (countMap[l._id.toString()] || 0) > 0);
+    locations = JSON.parse(JSON.stringify(populated));
   } catch (error) {
     console.error("[LOCATION DIRECTORY]", error.message);
   }
