@@ -97,11 +97,24 @@ export async function POST(request) {
         const today = getTodayDateString();
 
         const userAgent = request.headers.get("user-agent") || "";
+        const origin = request.headers.get("origin") || "";
+        const cleanRef = extractReferrerDomain(referrer);
+
+        // Server-side filter: drop automated test suites, headless browsers, bots, and localhost dev sessions
+        const isBotOrTestAgent = /HeadlessChrome|Playwright|Puppeteer|Selenium|Cypress|Lighthouse|bot|crawler|spider|curl|wget|node-fetch/i.test(userAgent);
+        const isLocalTraffic = origin.includes("localhost") || cleanRef.includes("localhost") || cleanRef.includes("127.0.0.1");
+
+        if (isBotOrTestAgent || isLocalTraffic) {
+            return NextResponse.json(
+                { success: true, filtered: true, reason: isBotOrTestAgent ? "automated_test_agent" : "localhost_dev" },
+                { status: 200, headers: corsHeaders }
+            );
+        }
+
         const { deviceType } = parseUserAgent(userAgent);
         const deviceKey = ["mobile", "tablet", "desktop"].includes(deviceType) ? deviceType : "unknown";
 
         const cleanPath = sanitizeKey(path || "/");
-        const cleanRef = extractReferrerDomain(referrer);
         const cleanTemplate = sanitizeKey(templateId);
 
         await connectDB();
