@@ -42,7 +42,41 @@ const trackSchema = z.object({
     referrer: z.string().max(500).optional().default(""),
     timezone: z.string().max(100).optional().default(""),
     language: z.string().max(20).optional().default(""),
+    isDev: z.boolean().optional().default(false),
 });
+
+// Known developer IPs & subnets to strictly filter from production metrics
+const DEVELOPER_IPS = new Set([
+    "103.137.154.202", // Primary developer workstation & network (Nashik, Intech Online)
+    "127.0.0.1",
+    "::1",
+]);
+
+function getClientIp(request) {
+    const headers = request?.headers;
+    if (!headers) return "";
+    const forwardedFor = headers.get("x-forwarded-for");
+    if (forwardedFor) {
+        const first = forwardedFor.split(",")[0]?.trim();
+        if (first) return first;
+    }
+    const realIp = headers.get("x-real-ip");
+    if (realIp) return realIp.trim();
+    const cfIp = headers.get("cf-connecting-ip");
+    if (cfIp) return cfIp.trim();
+    return "";
+}
+
+function isDeveloperIp(ip) {
+    if (!ip) return false;
+    if (DEVELOPER_IPS.has(ip)) return true;
+    const envIps = process.env.ZAPIYA_DEV_IPS ? process.env.ZAPIYA_DEV_IPS.split(",").map(s => s.trim()) : [];
+    if (envIps.includes(ip)) return true;
+    if (ip.startsWith("192.168.") || ip.startsWith("10.") || ip.startsWith("172.16.") || ip.startsWith("127.")) {
+        return true;
+    }
+    return false;
+}
 
 function getTodayDateString() {
     return new Intl.DateTimeFormat("en-CA", {
@@ -157,13 +191,26 @@ export async function POST(request) {
         const origin = request.headers.get("origin") || "";
         const cleanRef = extractReferrerDomain(referrer);
 
-        // Server-side filter: drop automated test suites, headless browsers, bots, and localhost dev sessions
+        // Server-side filter: drop automated test suites, headless browsers, bots, localhost dev sessions, and developer IPs
+        const clientIp = getClientIp(request);
+        const isDevIp = isDeveloperIp(clientIp);
         const isBotOrTestAgent = /HeadlessChrome|Playwright|Puppeteer|Selenium|Cypress|Lighthouse|bot|crawler|spider|curl|wget|node-fetch/i.test(userAgent);
         const isLocalTraffic = origin.includes("localhost") || cleanRef.includes("localhost") || cleanRef.includes("127.0.0.1");
+        const isDevFlag = parseResult.data.isDev || request.headers.get("x-zapiya-dev") === "true";
 
-        if (isBotOrTestAgent || isLocalTraffic) {
+        if (isBotOrTestAgent || isLocalTraffic || isDevIp || isDevFlag) {
             return NextResponse.json(
-                { success: true, filtered: true, reason: isBotOrTestAgent ? "automated_test_agent" : "localhost_dev" },
+                {
+                    success: true,
+                    filtered: true,
+                    reason: isDevIp
+                        ? "developer_ip"
+                        : isBotOrTestAgent
+                        ? "automated_test_agent"
+                        : isDevFlag
+                        ? "dev_flag"
+                        : "localhost_dev",
+                },
                 { status: 200, headers: corsHeaders }
             );
         }

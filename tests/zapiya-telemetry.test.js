@@ -101,6 +101,30 @@ test("Zapiya Telemetry API: GET returns breakdown with locations and countries k
     assert.ok(typeof json.breakdown.countries === "object", "breakdown.countries should be an object");
 });
 
+test("Zapiya Telemetry API: POST filters out developer workstation IP", async () => {
+    const request = new Request("https://www.gaavconnect.in/api/external-metrics/zapiya", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            origin: "https://www.zapiya.com",
+            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "x-forwarded-for": "103.137.154.202, 141.101.69.50",
+            "x-vercel-ip-city": "Nashik",
+            "x-vercel-ip-country": "IN",
+        },
+        body: JSON.stringify({
+            action: "view",
+            path: "/builder/classic-ats",
+        }),
+    });
+
+    const response = await POST(request);
+    assert.equal(response.status, 200);
+    const json = await response.json();
+    assert.equal(json.filtered, true);
+    assert.equal(json.reason, "developer_ip");
+});
+
 test("Zapiya Telemetry API: POST records edge geolocation headers for authentic external visitors", async () => {
     const request = new Request("https://www.gaavconnect.in/api/external-metrics/zapiya", {
         method: "POST",
@@ -108,6 +132,7 @@ test("Zapiya Telemetry API: POST records edge geolocation headers for authentic 
             "Content-Type": "application/json",
             origin: "https://www.zapiya.com",
             "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1",
+            "x-forwarded-for": "203.0.113.195",
             "x-vercel-ip-city": "Pune",
             "x-vercel-ip-country-region": "MH",
             "x-vercel-ip-country": "IN",
