@@ -1,6 +1,13 @@
-import test from "node:test";
+import test, { after } from "node:test";
 import assert from "node:assert/strict";
+import mongoose from "mongoose";
 import { OPTIONS, GET, POST } from "../app/api/external-metrics/zapiya/route.js";
+
+after(async () => {
+    if (mongoose.connection?.readyState !== 0) {
+        await mongoose.disconnect();
+    }
+});
 
 test("Zapiya Telemetry API: OPTIONS returns 204 with permissive CORS headers", async () => {
     const request = new Request("http://localhost:3000/api/external-metrics/zapiya", {
@@ -78,4 +85,43 @@ test("Zapiya Telemetry API: OPTIONS supports localhost dev testing", async () =>
         response.headers.get("access-control-allow-origin"),
         "http://localhost:3001"
     );
+});
+
+test("Zapiya Telemetry API: GET returns breakdown with locations and countries keys", async () => {
+    const request = new Request("http://localhost:3000/api/external-metrics/zapiya", {
+        method: "GET",
+    });
+
+    const response = await GET(request);
+    assert.equal(response.status, 200);
+    const json = await response.json();
+    assert.equal(json.success, true);
+    assert.ok(json.breakdown, "breakdown should exist");
+    assert.ok(typeof json.breakdown.locations === "object", "breakdown.locations should be an object");
+    assert.ok(typeof json.breakdown.countries === "object", "breakdown.countries should be an object");
+});
+
+test("Zapiya Telemetry API: POST records edge geolocation headers for authentic external visitors", async () => {
+    const request = new Request("https://www.gaavconnect.in/api/external-metrics/zapiya", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            origin: "https://www.zapiya.com",
+            "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1",
+            "x-vercel-ip-city": "Pune",
+            "x-vercel-ip-country-region": "MH",
+            "x-vercel-ip-country": "IN",
+        },
+        body: JSON.stringify({
+            action: "view",
+            path: "/builder/classic-ats",
+            referrer: "https://www.google.com/",
+        }),
+    });
+
+    const response = await POST(request);
+    assert.equal(response.status, 200);
+    const json = await response.json();
+    assert.equal(json.success, true);
+    assert.equal(json.recorded, "view");
 });

@@ -52,6 +52,14 @@ const zapiyaDailyMetricSchema = new Schema(
             type: Schema.Types.Mixed,
             default: () => ({}),
         },
+        locations: {
+            type: Schema.Types.Mixed,
+            default: () => ({}),
+        },
+        countries: {
+            type: Schema.Types.Mixed,
+            default: () => ({}),
+        },
         updatedAt: {
             type: Date,
             default: Date.now,

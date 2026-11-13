@@ -40,6 +40,8 @@ const trackSchema = z.object({
     templateId: z.string().max(100).optional().default(""),
     sessionId: z.string().max(64).optional().default(""),
     referrer: z.string().max(500).optional().default(""),
+    timezone: z.string().max(100).optional().default(""),
+    language: z.string().max(20).optional().default(""),
 });
 
 function getTodayDateString() {
@@ -55,6 +57,61 @@ function sanitizeKey(str) {
     if (!str || typeof str !== "string") return "unknown";
     // Replace dots and dollar signs (illegal in MongoDB field keys)
     return str.replace(/[.$]/g, "_").slice(0, 80);
+}
+
+function sanitizeGeoKey(str) {
+    if (!str || typeof str !== "string") return "";
+    try {
+        const decoded = decodeURIComponent(str);
+        return decoded.trim().replace(/[.$/\\]/g, "_").slice(0, 80);
+    } catch {
+        return str.trim().replace(/[.$/\\]/g, "_").slice(0, 80);
+    }
+}
+
+function extractGeoLocation(request, body = {}) {
+    const headers = request?.headers;
+
+    let rawCity = headers?.get?.("x-vercel-ip-city") || headers?.get?.("cf-ipcity") || "";
+    let rawRegion = headers?.get?.("x-vercel-ip-country-region") || headers?.get?.("cf-region-code") || "";
+    let rawCountry = headers?.get?.("x-vercel-ip-country") || headers?.get?.("cf-ipcountry") || "";
+    const rawTz = headers?.get?.("x-vercel-ip-timezone") || body?.timezone || "";
+
+    let city = sanitizeGeoKey(rawCity);
+    let region = sanitizeGeoKey(rawRegion).toUpperCase();
+    let country = sanitizeGeoKey(rawCountry).toUpperCase();
+
+    // Fallback using timezone if country is missing
+    if (!country && rawTz) {
+        const tz = String(rawTz).toLowerCase();
+        if (tz.includes("kolkata") || tz.includes("calcutta") || tz.includes("asia/ko")) {
+            country = "IN";
+            if (!city) city = "India";
+        } else if (tz.startsWith("america/")) {
+            country = "US";
+        } else if (tz.startsWith("europe/london")) {
+            country = "GB";
+        }
+    }
+
+    if (!country) country = "Unknown";
+
+    let locationKey = "Unknown";
+    if (city && city !== "Unknown") {
+        const parts = [city];
+        if (region) parts.push(region);
+        if (country && country !== "Unknown") parts.push(country);
+        locationKey = parts.join(", ");
+    } else if (country && country !== "Unknown") {
+        locationKey = country;
+    }
+
+    return {
+        city: city || "Unknown",
+        region,
+        country: sanitizeKey(country),
+        location: sanitizeKey(locationKey),
+    };
 }
 
 function extractReferrerDomain(referrer) {
@@ -117,6 +174,9 @@ export async function POST(request) {
         const cleanPath = sanitizeKey(path || "/");
         const cleanTemplate = sanitizeKey(templateId);
 
+        // Extract edge-resolved geolocation
+        const geo = extractGeoLocation(request, parseResult.data);
+
         await connectDB();
 
         const incFields = {
@@ -132,6 +192,12 @@ export async function POST(request) {
         }
         if (cleanRef) {
             incFields[`referrers.${cleanRef}`] = 1;
+        }
+        if (geo.location && geo.location !== "unknown") {
+            incFields[`locations.${geo.location}`] = 1;
+        }
+        if (geo.country && geo.country !== "unknown") {
+            incFields[`countries.${geo.country}`] = 1;
         }
 
         await ZapiyaDailyMetric.updateOne(
@@ -183,7 +249,7 @@ export async function GET(request) {
 
         const summary = totals[0] || { totalViews: 0, totalDownloads: 0, totalEdits: 0 };
 
-        // Fetch all metric records to compile lifetime breakdowns (referrers, devices, pages, templates)
+        // Fetch all metric records to compile lifetime breakdowns (referrers, devices, pages, templates, locations, countries)
         const allMetrics = await ZapiyaDailyMetric.find({}).lean().exec();
 
         const breakdown = {
@@ -191,6 +257,8 @@ export async function GET(request) {
             referrers: {},
             pages: {},
             templates: {},
+            locations: {},
+            countries: {},
         };
 
         for (const doc of allMetrics) {
@@ -216,6 +284,20 @@ export async function GET(request) {
                     if (key === "unknown") continue;
                     const count = typeof val === "number" ? val : 0;
                     breakdown.templates[key] = (breakdown.templates[key] || 0) + count;
+                }
+            }
+            if (doc.locations) {
+                for (const [key, val] of Object.entries(doc.locations)) {
+                    if (key === "unknown") continue;
+                    const count = typeof val === "number" ? val : 0;
+                    breakdown.locations[key] = (breakdown.locations[key] || 0) + count;
+                }
+            }
+            if (doc.countries) {
+                for (const [key, val] of Object.entries(doc.countries)) {
+                    if (key === "unknown") continue;
+                    const count = typeof val === "number" ? val : 0;
+                    breakdown.countries[key] = (breakdown.countries[key] || 0) + count;
                 }
             }
         }

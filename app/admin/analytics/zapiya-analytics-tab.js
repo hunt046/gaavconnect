@@ -214,12 +214,154 @@ function humanizePage(path) {
     };
 }
 
+const COUNTRY_NAMES = {
+    IN: "India",
+    US: "United States",
+    GB: "United Kingdom",
+    CA: "Canada",
+    AU: "Australia",
+    DE: "Germany",
+    FR: "France",
+    SG: "Singapore",
+    AE: "United Arab Emirates",
+    SA: "Saudi Arabia",
+    NL: "Netherlands",
+    JP: "Japan",
+    BR: "Brazil",
+    ID: "Indonesia",
+    PH: "Philippines",
+    PK: "Pakistan",
+    BD: "Bangladesh",
+    NP: "Nepal",
+    LK: "Sri Lanka",
+    MY: "Malaysia",
+    NZ: "New Zealand",
+    IE: "Ireland",
+    ZA: "South Africa",
+    NG: "Nigeria",
+    KE: "Kenya",
+};
+
+const REGION_NAMES = {
+    // Indian States
+    MH: "Maharashtra",
+    DL: "Delhi",
+    KA: "Karnataka",
+    TN: "Tamil Nadu",
+    UP: "Uttar Pradesh",
+    TS: "Telangana",
+    TG: "Telangana",
+    GJ: "Gujarat",
+    WB: "West Bengal",
+    RJ: "Rajasthan",
+    HR: "Haryana",
+    MP: "Madhya Pradesh",
+    KL: "Kerala",
+    PB: "Punjab",
+    AP: "Andhra Pradesh",
+    BR: "Bihar",
+    OR: "Odisha",
+    OD: "Odisha",
+    // US States
+    CA: "California",
+    NY: "New York",
+    TX: "Texas",
+    WA: "Washington",
+    FL: "Florida",
+    IL: "Illinois",
+    MA: "Massachusetts",
+    VA: "Virginia",
+    NC: "North Carolina",
+    NJ: "New Jersey",
+    GA: "Georgia",
+};
+
+function getCountryFlag(countryCode) {
+    if (!countryCode || typeof countryCode !== "string") return "🌐";
+    const code = countryCode.trim().toUpperCase();
+    if (code.length !== 2 || code === "XX" || code === "UN") return "🌐";
+    try {
+        const firstChar = code.charCodeAt(0) + 127397;
+        const secondChar = code.charCodeAt(1) + 127397;
+        return String.fromCodePoint(firstChar, secondChar);
+    } catch {
+        return "🌐";
+    }
+}
+
+function getCountryName(code) {
+    if (!code || typeof code !== "string") return "Unknown";
+    const upper = code.trim().toUpperCase();
+    return COUNTRY_NAMES[upper] || upper;
+}
+
+function humanizeLocation(rawKey) {
+    if (!rawKey || rawKey === "unknown" || rawKey === "Unknown") {
+        return {
+            city: "Direct / Unknown",
+            region: "",
+            country: "Unknown",
+            countryName: "Global",
+            flag: "🌐",
+            formatted: "Direct / Unknown",
+        };
+    }
+
+    const parts = rawKey.split(",").map((s) => s.trim());
+    if (parts.length >= 3) {
+        const city = parts[0];
+        const regionCode = parts[1];
+        const countryCode = parts[2];
+        const flag = getCountryFlag(countryCode);
+        const countryName = getCountryName(countryCode);
+        const regionName = REGION_NAMES[regionCode] || regionCode;
+
+        return {
+            city,
+            region: regionName,
+            country: countryCode,
+            countryName,
+            flag,
+            formatted: `${city}, ${regionName}, ${countryName}`,
+        };
+    }
+
+    if (parts.length === 2) {
+        const city = parts[0];
+        const countryCode = parts[1];
+        const flag = getCountryFlag(countryCode);
+        const countryName = getCountryName(countryCode);
+
+        return {
+            city,
+            region: "",
+            country: countryCode,
+            countryName,
+            flag,
+            formatted: `${city}, ${countryName}`,
+        };
+    }
+
+    const code = rawKey.length === 2 ? rawKey : "";
+    const flag = code ? getCountryFlag(code) : "📍";
+    const countryName = code ? getCountryName(code) : rawKey;
+
+    return {
+        city: countryName,
+        region: "",
+        country: code || "Unknown",
+        countryName,
+        flag,
+        formatted: countryName,
+    };
+}
+
 export default function ZapiyaAnalyticsTab() {
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
     const [data, setData] = useState({
         totals: { totalViews: 0, totalDownloads: 0, totalEdits: 0 },
-        breakdown: { devices: {}, referrers: {}, pages: {}, templates: {} },
+        breakdown: { devices: {}, referrers: {}, pages: {}, templates: {}, locations: {}, countries: {} },
         recent: [],
     });
     const [error, setError] = useState("");
@@ -333,6 +475,46 @@ export default function ZapiyaAnalyticsTab() {
     const totalPageViews = useMemo(() => {
         return sortedPages.reduce((sum, p) => sum + p.count, 0) || totals.totalViews || 1;
     }, [sortedPages, totals.totalViews]);
+
+    // Derived countries sorted by candidate count
+    const sortedCountries = useMemo(() => {
+        const countries = breakdown?.countries || {};
+        const entries = Object.entries(countries).map(([code, count]) => {
+            const flag = getCountryFlag(code);
+            const name = getCountryName(code);
+            return {
+                code,
+                name,
+                flag,
+                count: Number(count) || 0,
+            };
+        });
+        entries.sort((a, b) => b.count - a.count);
+        return entries;
+    }, [breakdown?.countries]);
+
+    const totalCountryHits = useMemo(() => {
+        return sortedCountries.reduce((sum, c) => sum + c.count, 0) || 1;
+    }, [sortedCountries]);
+
+    // Derived locations (cities) sorted by candidate count
+    const sortedLocations = useMemo(() => {
+        const locs = breakdown?.locations || {};
+        const entries = Object.entries(locs).map(([rawKey, count]) => {
+            const meta = humanizeLocation(rawKey);
+            return {
+                rawKey,
+                count: Number(count) || 0,
+                ...meta,
+            };
+        });
+        entries.sort((a, b) => b.count - a.count);
+        return entries;
+    }, [breakdown?.locations]);
+
+    const totalLocationHits = useMemo(() => {
+        return sortedLocations.reduce((sum, l) => sum + l.count, 0) || 1;
+    }, [sortedLocations]);
 
     // Build 7-day trend chart points
     const maxVal = Math.max(
@@ -729,7 +911,154 @@ export default function ZapiyaAnalyticsTab() {
                 </div>
             </div>
 
-            {/* SECTION 2: TOP RESUME TEMPLATES & POPULAR PAGES */}
+            {/* SECTION 2: CANDIDATE GEOGRAPHIC DISTRIBUTION & GLOBAL REACH */}
+            <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm shadow-slate-900/[0.02]">
+                <div className="flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <div className="flex items-center gap-2">
+                            <span className="text-base">🌍</span>
+                            <h3 className="text-sm font-bold text-slate-900">
+                                Candidate Geographic Distribution (Live Locations)
+                            </h3>
+                        </div>
+                        <p className="mt-0.5 text-xs text-slate-500">
+                            Real-time city, state, & country origin of candidates building resumes on Zapiya, extracted via edge headers
+                        </p>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                        <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700 ring-1 ring-indigo-200">
+                            {sortedCountries.length} {sortedCountries.length === 1 ? "Country" : "Countries"}
+                        </span>
+                        <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200">
+                            {sortedLocations.length} {sortedLocations.length === 1 ? "City / Cluster" : "Cities / Clusters"}
+                        </span>
+                    </div>
+                </div>
+
+                {loading ? (
+                    <div className="flex h-48 items-center justify-center">
+                        <div className="h-7 w-7 animate-spin rounded-full border-2 border-slate-200 border-t-indigo-600" />
+                    </div>
+                ) : sortedLocations.length === 0 && sortedCountries.length === 0 ? (
+                    <div className="py-12 text-center">
+                        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-2xl">
+                            📍
+                        </div>
+                        <p className="mt-3 text-sm font-semibold text-slate-800">
+                            Awaiting First Geographic Edge Pings
+                        </p>
+                        <p className="mx-auto mt-1 max-w-md text-xs text-slate-500">
+                            As external candidates visit <span className="font-semibold text-indigo-600">zapiya.com</span>, their cities and countries are resolved via Vercel edge headers (0ms latency, zero IP persistence) and will populate here in real time.
+                        </p>
+                    </div>
+                ) : (
+                    <div className="mt-5 space-y-6">
+                        {/* Top Country Badges Ribbon */}
+                        {sortedCountries.length > 0 && (
+                            <div>
+                                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                                    Country Breakdown
+                                </span>
+                                <div className="mt-2.5 flex flex-wrap gap-2.5">
+                                    {sortedCountries.map((c) => {
+                                        const pct = Math.round((c.count / totalCountryHits) * 100);
+                                        return (
+                                            <div
+                                                key={c.code}
+                                                className="inline-flex items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2 text-xs transition hover:border-slate-300"
+                                            >
+                                                <span className="text-base leading-none" role="img" aria-label={c.name}>
+                                                    {c.flag}
+                                                </span>
+                                                <span className="font-bold text-slate-800">
+                                                    {c.name}
+                                                </span>
+                                                <span className="rounded-md bg-white px-1.5 py-0.5 text-[10px] font-extrabold text-indigo-600 shadow-sm ring-1 ring-slate-200/60">
+                                                    {formatNumber(c.count)} ({pct}%)
+                                                </span>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Top Cities Grid / Progress List */}
+                        <div>
+                            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                                Top Candidate Cities & Regions
+                            </span>
+                            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                                {sortedLocations.map((loc) => {
+                                    const pct = Math.round((loc.count / totalLocationHits) * 100);
+                                    return (
+                                        <div
+                                            key={loc.rawKey}
+                                            className="rounded-2xl border border-slate-100 bg-slate-50/60 p-3.5 transition hover:border-slate-200"
+                                        >
+                                            <div className="flex items-center justify-between gap-3">
+                                                <div className="flex items-center gap-2.5 min-w-0">
+                                                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-base shadow-sm ring-1 ring-slate-100">
+                                                        {loc.flag}
+                                                    </span>
+                                                    <div className="min-w-0">
+                                                        <div className="flex items-center gap-1.5">
+                                                            <span className="truncate text-xs font-bold text-slate-900">
+                                                                {loc.city}
+                                                            </span>
+                                                            {loc.region && (
+                                                                <span className="rounded bg-slate-200/70 px-1.5 py-0.5 text-[9px] font-semibold text-slate-700">
+                                                                    {loc.region}
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                        <p className="text-[11px] text-slate-500 truncate">
+                                                            {loc.countryName}
+                                                        </p>
+                                                    </div>
+                                                </div>
+
+                                                <div className="text-right shrink-0">
+                                                    <span className="text-xs font-black text-slate-900">
+                                                        {formatNumber(loc.count)}
+                                                    </span>
+                                                    <span className="ml-1 text-[11px] font-semibold text-indigo-600">
+                                                        ({pct}%)
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            {/* Progress Bar */}
+                                            <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/70">
+                                                <div
+                                                    className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-500"
+                                                    style={{ width: `${Math.max(4, pct)}%` }}
+                                                />
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        {/* Privacy & Compliance Footer Notice */}
+                        <div className="flex flex-col gap-2 rounded-2xl border border-indigo-100 bg-indigo-50/40 p-3.5 text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="flex items-center gap-2">
+                                <span className="text-indigo-600">🛡️</span>
+                                <span>
+                                    <strong className="text-slate-900">Edge Geolocation Privacy:</strong> Resolved automatically from Vercel edge proxy headers (<code className="rounded bg-white px-1.5 py-0.5 text-[11px] text-indigo-700 ring-1 ring-indigo-200">x-vercel-ip-city</code>).
+                                </span>
+                            </div>
+                            <span className="text-[11px] font-medium text-slate-500">
+                                Raw candidate IP addresses are never saved to MongoDB.
+                            </span>
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            {/* SECTION 3: TOP RESUME TEMPLATES & POPULAR PAGES */}
             <div className="grid gap-6 lg:grid-cols-2">
                 {/* Top Converting Resume Templates */}
                 <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm shadow-slate-900/[0.02]">
