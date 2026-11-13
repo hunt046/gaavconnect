@@ -142,7 +142,6 @@ export default async function AboutPage() {
   const founderPersonalInstagram = "https://www.instagram.com/_omm.46_?obrf=MWN4Y3RtNXFmcTN5eQ%3D%3D&utm_source=qr";
   const platformInstagram = "https://www.instagram.com/gaavconnect.in/";
   const founderEmail = "omshinde0412@gmail.com";
-  const founderPhone = "+919373545169";
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -233,22 +232,23 @@ export default async function AboutPage() {
               {/* Action Buttons */}
               <div className="about-hero-actions">
                 <a
-                  href={`https://wa.me/919373545169`}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={`mailto:${founderEmail}`}
                   className="about-btn-primary"
+                  title="Direct founder email correspondence"
                 >
-                  <WhatsAppIcon className="w-4 h-4" />
-                  <span>Chat with Founder (+91 9373545169)</span>
+                  <Mail className="w-4 h-4 text-white" />
+                  <span>Email Founder ({founderEmail})</span>
                 </a>
 
                 <a
-                  href={`mailto:${founderEmail}`}
+                  href={platformInstagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="about-btn-secondary"
-                  title="Direct founder email correspondence"
+                  title="Official Instagram @gaavconnect.in"
                 >
-                  <Mail className="w-4 h-4 text-emerald-600" />
-                  <span>{founderEmail}</span>
+                  <InstagramIcon className="w-4 h-4 text-pink-500" />
+                  <span>@gaavconnect.in</span>
                 </a>
 
                 <a
@@ -364,21 +364,6 @@ export default async function AboutPage() {
                       <ArrowUpRight className="w-3 h-3 text-pink-400 ml-auto" />
                     </a>
 
-                    <a
-                      href={`https://wa.me/919373545169`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="about-founder-link about-link-wa"
-                      title="Direct Founder WhatsApp Line"
-                    >
-                      <WhatsAppIcon className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>WhatsApp: +91 9373545169</span>
-                    </a>
-
-                    <a href="tel:+919373545169" className="about-founder-link about-link-phone">
-                      <Phone className="w-4 h-4 text-slate-600 shrink-0" />
-                      <span>Phone: +91 9373545169</span>
-                    </a>
                   </div>
                 </div>
 
@@ -434,7 +419,7 @@ export default async function AboutPage() {
                     <div>
                       <span className="about-sig-name">Om Vilas Shinde</span>
                       <span className="about-sig-title">Founder & CEO, GaavConnect · gaavconnect.in</span>
-                      <span className="about-sig-contact">omshinde0412@gmail.com · +91 9373545169</span>
+                      <span className="about-sig-contact">omshinde0412@gmail.com · Instagram: @gaavconnect.in</span>
                     </div>
                     <span className="about-sig-tag">Nashik District, Maharashtra ♥</span>
                   </div>
@@ -748,13 +733,12 @@ export default async function AboutPage() {
                 </Link>
 
                 <a
-                  href={`https://wa.me/919373545169`}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={`mailto:${founderEmail}`}
                   className="about-cta-btn-wa"
+                  title="Email Founder directly"
                 >
-                  <WhatsAppIcon className="w-4 h-4" />
-                  <span>WhatsApp Om (+91 9373545169)</span>
+                  <Mail className="w-4 h-4 text-emerald-400" />
+                  <span>Email Founder ({founderEmail})</span>
                 </a>
               </div>
             </div>

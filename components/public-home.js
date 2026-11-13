@@ -1386,10 +1386,10 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
             <div className="home-instagram-meta">
               <span>Founded by <strong>Om Vilas Shinde</strong></span>
               <span className="meta-dot">·</span>
-              <span>Helpline: <a href="tel:+919373545169" className="text-white hover:underline"><strong>+91 9373545169</strong></a></span>
+              <span>Contact: <a href="mailto:omshinde0412@gmail.com" className="text-white hover:underline"><strong>omshinde0412@gmail.com</strong></a></span>
               <span className="meta-dot">·</span>
-              <a href="https://wa.me/919373545169" target="_blank" rel="noopener noreferrer" className="text-emerald-300 hover:underline">
-                WhatsApp Direct
+              <a href="https://www.instagram.com/gaavconnect.in/" target="_blank" rel="noopener noreferrer" className="text-pink-300 hover:underline">
+                @gaavconnect.in
               </a>
             </div>
           </div>

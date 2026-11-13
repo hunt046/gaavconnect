@@ -35,7 +35,7 @@ export default function SafetyPage() {
           },
           {
             title: "Flag information that appears wrong",
-            body: "If a listing looks misleading, outdated or inappropriate, record its public URL and the specific concern and reach out directly to founder Om Vilas Shinde (+91 9373545169).",
+            body: "If a listing looks misleading, outdated or inappropriate, record its public URL and the specific concern and reach out directly to founder Om Vilas Shinde via email (omshinde0412@gmail.com) or Instagram (@gaavconnect.in).",
             link: { href: "/contact", label: "Find contact guidance" },
           },
         ]}

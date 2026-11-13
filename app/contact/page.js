@@ -62,8 +62,6 @@ function WhatsAppIcon({ className = "w-4 h-4", ...props }) {
 
 export default function ContactPage() {
   const founderName = "Om Vilas Shinde";
-  const founderPhone = "+919373545169";
-  const founderPhoneFormatted = "+91 9373545169";
   const founderEmail = "omshinde0412@gmail.com";
   const founderPersonalInstagram =
     "https://www.instagram.com/_omm.46_?obrf=MWN4Y3RtNXFmcTN5eQ%3D%3D&utm_source=qr";
@@ -75,9 +73,9 @@ export default function ContactPage() {
       {
         "@type": "ContactPage",
         "@id": "https://www.gaavconnect.in/contact#page",
-        name: "Contact GaavConnect — Founder Helpline & Verified Support",
+        name: "Contact GaavConnect — Verified Support & Founder Desk",
         description:
-          "Connect directly with GaavConnect founder Om Vilas Shinde for free business listings, advertising, and verified local commerce support in Nashik, Ghoti, and Igatpuri. Call/WhatsApp: +91 9373545169.",
+          "Connect directly with GaavConnect founder Om Vilas Shinde for free business listings, advertising, and verified local commerce support in Nashik, Ghoti, and Igatpuri. Email: omshinde0412@gmail.com or Instagram: @gaavconnect.in.",
         url: "https://www.gaavconnect.in/contact",
         mainEntity: {
           "@type": "Organization",
@@ -87,7 +85,6 @@ export default function ContactPage() {
           contactPoint: [
             {
               "@type": "ContactPoint",
-              telephone: founderPhone,
               email: founderEmail,
               contactType: "customer support",
               areaServed: "IN",
@@ -168,32 +165,24 @@ export default function ContactPage() {
               {/* Fast Action Buttons */}
               <div className="contact-hero-actions">
                 <a
-                  href={`https://wa.me/919373545169`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="contact-btn-wa-hero group"
-                  title="Direct WhatsApp chat with founder"
-                >
-                  <WhatsAppIcon className="w-4 h-4 text-white group-hover:scale-110 transition-transform" />
-                  <span>Chat on WhatsApp (+91 9373545169)</span>
-                </a>
-
-                <a
-                  href={`tel:${founderPhone}`}
-                  className="contact-btn-call-hero"
-                  title="Direct phone call to founder"
-                >
-                  <Phone className="w-4 h-4 text-emerald-600" />
-                  <span>Call {founderPhoneFormatted}</span>
-                </a>
-
-                <a
                   href={`mailto:${founderEmail}`}
                   className="contact-btn-email-hero"
                   title="Direct founder email correspondence"
                 >
                   <Mail className="w-4 h-4 text-emerald-600" />
-                  <span>{founderEmail}</span>
+                  <span>Email: {founderEmail}</span>
+                </a>
+
+                <a
+                  href={platformInstagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="contact-btn-insta-hero"
+                  title="GaavConnect Official Instagram"
+                >
+                  <InstagramIcon className="w-4 h-4 text-pink-500" />
+                  <span>@gaavconnect.in</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
                 </a>
 
                 <a
@@ -201,10 +190,10 @@ export default function ContactPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="contact-btn-insta-hero"
-                  title="Founder Instagram profile"
+                  title="Founder Personal Instagram"
                 >
                   <InstagramIcon className="w-4 h-4 text-pink-500" />
-                  <span>@_omm.46_</span>
+                  <span>Founder: @_omm.46_</span>
                   <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
                 </a>
               </div>
@@ -213,9 +202,9 @@ export default function ContactPage() {
             {/* Quick Response Commitments */}
             <div className="contact-metrics-grid">
               <div className="contact-metric-item">
-                <span className="contact-metric-val">&lt; 15 min</span>
-                <span className="contact-metric-label">WhatsApp Response</span>
-                <span className="contact-metric-sub">Fast, direct human replies</span>
+                <span className="contact-metric-val">&lt; 2 hrs</span>
+                <span className="contact-metric-label">Email &amp; IG Response</span>
+                <span className="contact-metric-sub">Direct founder attention</span>
               </div>
               <div className="contact-metric-item">
                 <span className="contact-metric-val">100% Free</span>
@@ -367,32 +356,23 @@ export default function ContactPage() {
 
                   <div className="contact-founder-direct-links">
                     <a
-                      href={`https://wa.me/919373545169`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="contact-founder-link contact-flink-wa"
-                    >
-                      <WhatsAppIcon className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>WhatsApp: {founderPhoneFormatted}</span>
-                      <ArrowUpRight className="w-3.5 h-3.5 ml-auto text-emerald-500" />
-                    </a>
-
-                    <a
-                      href={`tel:${founderPhone}`}
-                      className="contact-founder-link contact-flink-call"
-                    >
-                      <Phone className="w-4 h-4 text-slate-600 shrink-0" />
-                      <span>Direct Line: {founderPhoneFormatted}</span>
-                      <ArrowUpRight className="w-3.5 h-3.5 ml-auto text-slate-400" />
-                    </a>
-
-                    <a
                       href={`mailto:${founderEmail}`}
                       className="contact-founder-link contact-flink-email"
                     >
                       <Mail className="w-4 h-4 text-emerald-600 shrink-0" />
                       <span className="truncate">{founderEmail}</span>
                       <ArrowUpRight className="w-3.5 h-3.5 ml-auto text-emerald-500" />
+                    </a>
+
+                    <a
+                      href={platformInstagram}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="contact-founder-link contact-flink-insta"
+                    >
+                      <InstagramIcon className="w-4 h-4 text-pink-600 shrink-0" />
+                      <span>Platform IG: @gaavconnect.in</span>
+                      <ArrowUpRight className="w-3.5 h-3.5 ml-auto text-pink-500" />
                     </a>
 
                     <a
@@ -489,7 +469,7 @@ export default function ContactPage() {
                   <h4>Can I update my phone number, opening hours, or shop photos later?</h4>
                 </div>
                 <p className="contact-faq-a">
-                  Yes. Simply send us a message on WhatsApp (+91 9373545169) or email omshinde0412@gmail.com with your business link and requested changes. We update verified records within 24 hours.
+                  Yes. Simply send us an email at omshinde0412@gmail.com or DM us on Instagram (@gaavconnect.in) with your business link and requested changes. We update verified records within 24 hours.
                 </p>
               </div>
 

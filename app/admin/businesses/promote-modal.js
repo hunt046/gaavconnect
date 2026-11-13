@@ -109,7 +109,7 @@ export default function PromoteBusinessModal({ business, isOpen, onClose, onSucc
                 businessName: business.name,
                 contactName: business.contact?.name || business.name,
                 email: business.contact?.email || "owner@gaavconnect.in",
-                phone: business.contact?.phone || "9373545169",
+                phone: business.contact?.phone || "",
                 whatsapp: business.contact?.whatsapp || business.contact?.phone || "",
                 plan,
                 status,

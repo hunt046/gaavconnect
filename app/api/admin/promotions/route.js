@@ -233,8 +233,8 @@ export async function POST(request) {
 
         const contactName = (data.contactName || businessDoc?.name || "Business Owner").trim();
         const email = (data.email || businessDoc?.contact?.email || "owner@gaavconnect.in").trim().toLowerCase();
-        const phone = (data.phone || businessDoc?.contact?.phone || "9373545169").trim();
-        const whatsapp = (data.whatsapp || businessDoc?.contact?.whatsapp || phone).trim();
+        const phone = (data.phone || businessDoc?.contact?.phone || "").trim();
+        const whatsapp = (data.whatsapp || businessDoc?.contact?.whatsapp || phone || "").trim();
         const headline = (data.promotionalHeadline || businessDoc?.sponsoredTagline || businessDoc?.tagline || "").trim();
 
         const catId = data.targetCategory || businessDoc?.category?._id || businessDoc?.category || null;
@@ -267,7 +267,7 @@ export async function POST(request) {
             businessName: bName,
             contactName: contactName || "Owner",
             email: email || "owner@gaavconnect.in",
-            phone: phone || "9373545169",
+            phone: phone || "",
             whatsapp,
             plan,
             promotionalHeadline: headline,

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
-import { Phone, Sparkles, ChevronDown } from "lucide-react";
+import { Mail, Sparkles, ChevronDown } from "lucide-react";
 import ToolsDropdownMenu from "@/components/tools-dropdown";
 
 function InstagramIcon({ className = "w-4 h-4", ...props }) {
@@ -585,18 +585,13 @@ export default function PublicNavbar({ activePath = "" }) {
               + List your business for free ↗
             </Link>
             <div className="mobile-drawer-founder-contact">
-              <span className="mobile-founder-label">Founder: Om Vilas Shinde · Direct Helpline:</span>
+              <span className="mobile-founder-label">Founder: Om Vilas Shinde · Contact:</span>
               <div className="mobile-founder-actions">
                 <a
-                  href="https://wa.me/919373545169"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mobile-founder-wa"
+                  href="mailto:omshinde0412@gmail.com"
+                  className="mobile-founder-call"
                 >
-                  <WhatsAppIcon className="w-3.5 h-3.5 inline mr-1 text-white" /> WhatsApp
-                </a>
-                <a href="tel:+919373545169" className="mobile-founder-call">
-                  <Phone className="w-3.5 h-3.5 inline mr-1 text-slate-700" /> Call
+                  <Mail className="w-3.5 h-3.5 inline mr-1 text-emerald-600" /> Email
                 </a>
                 <a
                   href="https://www.instagram.com/gaavconnect.in/"

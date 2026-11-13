@@ -52,7 +52,7 @@ async function createPitchDeck() {
   function drawFooter(pageNumber, totalPages = 4) {
     doc.rect(36, pageHeight - 34, contentWidth, 1).fill("#cbd5e1");
     doc.fillColor(colors.lightSlate).fontSize(7.5).font("Helvetica").text(
-      "GaavConnect · Nashik District Hyperlocal Directory · Founded by Om Vilas Shinde (+91 9373545169)",
+      "GaavConnect · Nashik District Hyperlocal Directory · Founded by Om Vilas Shinde · omshinde0412@gmail.com",
       36,
       pageHeight - 26,
       { width: 400 }
@@ -322,7 +322,7 @@ async function createPitchDeck() {
   doc.fillColor(colors.dark).fontSize(8.5).font("Helvetica").text(
     "🌐 Website:  https://www.gaavconnect.in\n" +
     "📝 Free Listing Link:  https://www.gaavconnect.in/add-business\n" +
-    "📞 Founder Helpline & WhatsApp:  +91 9373545169\n" +
+    "✉️ Official Email:  omshinde0412@gmail.com\n" +
     "📸 Official Instagram:  @gaavconnect.in",
     46,
     y + 26

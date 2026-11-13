@@ -27,7 +27,7 @@ export default function AccessibilityPage() {
           },
           {
             title: "If you encounter a barrier",
-            body: "If a control is difficult to use, content is unreadable, or a page does not work with your device or assistive technology, please reach out directly to founder Om Vilas Shinde (+91 9373545169).",
+            body: "If a control is difficult to use, content is unreadable, or a page does not work with your device or assistive technology, please reach out directly to founder Om Vilas Shinde via email (omshinde0412@gmail.com) or Instagram (@gaavconnect.in).",
             link: { href: "/contact", label: "Contact guidance" },
           },
           {

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {
-  Phone,
+  Mail,
   MapPin,
   Sparkles,
   ArrowUpRight,
@@ -84,14 +84,12 @@ export default function PublicFooter({ className = "" }) {
             {/* Right Action Buttons */}
             <div className="saas-footer-founder-btn-group">
               <a
-                href="https://wa.me/919373545169"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="saas-btn-whatsapp group"
-                title="Direct WhatsApp with Founder Om Vilas Shinde"
+                href="mailto:omshinde0412@gmail.com"
+                className="saas-btn-call group"
+                title="Email Founder Om Vilas Shinde directly"
               >
-                <WhatsAppIcon className="w-4 h-4 shrink-0" />
-                <span>WhatsApp (+91 9373545169)</span>
+                <Mail className="w-4 h-4 text-emerald-400 shrink-0" />
+                <span>Email: omshinde0412@gmail.com</span>
               </a>
 
               <a
@@ -102,17 +100,8 @@ export default function PublicFooter({ className = "" }) {
                 title="Official Instagram @gaavconnect.in"
               >
                 <InstagramIcon className="w-4 h-4 text-pink-400 shrink-0 group-hover:scale-110 transition-transform" />
-                <span>@gaavconnect.in</span>
+                <span>Instagram: @gaavconnect.in</span>
                 <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
-              </a>
-
-              <a
-                href="tel:+919373545169"
-                className="saas-btn-call group"
-                title="Call Founder directly"
-              >
-                <Phone className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>Call Helpline</span>
               </a>
             </div>
           </div>
@@ -169,22 +158,12 @@ export default function PublicFooter({ className = "" }) {
                 <InstagramIcon className="w-4 h-4" />
               </a>
               <a
-                href="https://wa.me/919373545169"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="saas-social-icon-btn saas-social-wa"
-                title="Chat on WhatsApp (+91 9373545169)"
-                aria-label="WhatsApp"
-              >
-                <WhatsAppIcon className="w-4 h-4" />
-              </a>
-              <a
-                href="tel:+919373545169"
+                href="mailto:omshinde0412@gmail.com"
                 className="saas-social-icon-btn saas-social-call"
-                title="Call Founder Helpline"
-                aria-label="Call"
+                title="Email Founder directly"
+                aria-label="Email"
               >
-                <Phone className="w-4 h-4" />
+                <Mail className="w-4 h-4" />
               </a>
               <a
                 href="https://www.gaavconnect.in"

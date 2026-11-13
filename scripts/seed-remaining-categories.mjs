@@ -44,7 +44,7 @@ const remaining = [
     businessType: "service",
     category: catMap["beauty-salons-spa"],
     location: igatpuriLoc._id,
-    contact: { phone: "+919373545169", whatsapp: "9373545169", website: "https://www.gaavconnect.in", preferredMethod: "whatsapp" },
+    contact: { phone: "", whatsapp: "", website: "https://www.gaavconnect.in", preferredMethod: "whatsapp" },
     address: { line1: "Shop 3, Market Yard Road", line2: "Near Municipal Council", area: "Station Road", city: "Igatpuri", district: "Nashik", taluka: "Igatpuri", state: "Maharashtra", country: "India", postalCode: "422403", formatted: "Shop 3, Market Yard Road, Near Municipal Council, Igatpuri, Nashik 422403" },
     coordinates: { latitude: 19.694, longitude: 73.561 },
     serviceAreas: ["Igatpuri", "Ghoti"],
@@ -72,7 +72,7 @@ const remaining = [
     businessType: "professional_service",
     category: catMap["finance-banking-insurance"],
     location: ghotiLoc._id,
-    contact: { phone: "+919373545169", whatsapp: "9373545169", website: "https://www.gaavconnect.in", preferredMethod: "phone" },
+    contact: { phone: "", whatsapp: "", website: "https://www.gaavconnect.in", preferredMethod: "phone" },
     address: { line1: "1st Floor, Shriram Arcade", line2: "Main Road", area: "Main Road", city: "Ghoti", district: "Nashik", taluka: "Igatpuri", state: "Maharashtra", country: "India", postalCode: "422402", formatted: "1st Floor, Shriram Arcade, Main Road, Ghoti, Nashik 422402" },
     coordinates: { latitude: 19.7288, longitude: 73.6338 },
     serviceAreas: ["Ghoti", "Igatpuri", "Nashik"],
@@ -100,7 +100,7 @@ const remaining = [
     businessType: "service",
     category: catMap["religious-pooja-services"],
     location: nashikLoc._id,
-    contact: { phone: "+919373545169", whatsapp: "9373545169", website: "https://www.gaavconnect.in", preferredMethod: "phone" },
+    contact: { phone: "", whatsapp: "", website: "https://www.gaavconnect.in", preferredMethod: "phone" },
     address: { line1: "Trimbakeshwar Highway Road", line2: "Near Ganga Ghat", area: "Panchavati", city: "Nashik", district: "Nashik", taluka: "Nashik", state: "Maharashtra", country: "India", postalCode: "422003", formatted: "Trimbakeshwar Highway Road, Panchavati, Nashik 422003" },
     coordinates: { latitude: 20.003, longitude: 73.795 },
     serviceAreas: ["Nashik", "Trimbakeshwar", "Igatpuri", "Ghoti"],
@@ -128,7 +128,7 @@ const remaining = [
     businessType: "healthcare",
     category: catMap["pet-veterinary-services"],
     location: ghotiLoc._id,
-    contact: { phone: "+919373545169", whatsapp: "9373545169", website: "https://www.gaavconnect.in", preferredMethod: "phone" },
+    contact: { phone: "", whatsapp: "", website: "https://www.gaavconnect.in", preferredMethod: "phone" },
     address: { line1: "Opposite APMC Sub-Yard", line2: "Station Road", area: "Station Road", city: "Ghoti", district: "Nashik", taluka: "Igatpuri", state: "Maharashtra", country: "India", postalCode: "422402", formatted: "Opposite APMC Sub-Yard, Station Road, Ghoti, Nashik 422402" },
     coordinates: { latitude: 19.728, longitude: 73.633 },
     serviceAreas: ["Ghoti", "Igatpuri", "Rural Dairy Clusters"],
@@ -156,7 +156,7 @@ const remaining = [
     businessType: "service",
     category: catMap["logistics-transporters"],
     location: ghotiLoc._id,
-    contact: { phone: "+919373545169", whatsapp: "9373545169", website: "https://www.gaavconnect.in", preferredMethod: "phone" },
+    contact: { phone: "", whatsapp: "", website: "https://www.gaavconnect.in", preferredMethod: "phone" },
     address: { line1: "Mumbai-Nashik Highway Crossing", line2: "Near Ghoti Toll Naka", area: "Highway Junction", city: "Ghoti", district: "Nashik", taluka: "Igatpuri", state: "Maharashtra", country: "India", postalCode: "422402", formatted: "Mumbai-Nashik Highway Crossing, Near Ghoti Toll Naka, Ghoti, Nashik 422402" },
     coordinates: { latitude: 19.731, longitude: 73.636 },
     serviceAreas: ["Ghoti", "Igatpuri", "Nashik", "Mumbai", "Thane", "Kalyan", "Pune"],
@@ -183,3 +183,4 @@ for (const biz of remaining) {
 
 console.log("🎉 All 22 categories are now 100% POPULATED!");
 process.exit(0);
+

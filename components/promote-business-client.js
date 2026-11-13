@@ -93,7 +93,7 @@ const OFFER_INSPIRATIONS = [
 const FAQS = [
   {
     q: "How soon does my sponsored ad go live after submitting?",
-    a: "Our local team verifies your submission within 2 to 4 hours. You can also reach founder Om Vilas Shinde directly on WhatsApp or Call (+91 9373545169) for same-day instant launch.",
+    a: "Our local team verifies your submission within 2 to 4 hours. You can also reach founder Om Vilas Shinde directly via email (omshinde0412@gmail.com) or Instagram (@gaavconnect.in) for same-day instant launch.",
   },
   {
     q: "Will my business also be featured on Instagram?",
@@ -319,11 +319,11 @@ export default function PromoteBusinessClient() {
                   ⚡ <strong>Need urgent same-day activation?</strong> Reach founder Om Shinde directly:
                 </p>
                 <div className="founder-direct-actions">
-                  <a href="https://wa.me/919373545169" target="_blank" rel="noopener noreferrer" className="founder-wa-pill">
-                    💬 WhatsApp +91 9373545169
+                  <a href="mailto:omshinde0412@gmail.com" className="founder-wa-pill">
+                    ✉️ Email omshinde0412@gmail.com
                   </a>
-                  <a href="tel:+919373545169" className="founder-call-pill">
-                    📞 Call +91 9373545169
+                  <a href="https://www.instagram.com/gaavconnect.in/" target="_blank" rel="noopener noreferrer" className="founder-call-pill">
+                    📸 Instagram @gaavconnect.in
                   </a>
                 </div>
               </div>
@@ -961,14 +961,14 @@ export default function PromoteBusinessClient() {
               <span>FOUNDER DIRECT ASSISTANCE</span>
             </div>
             <h3>Need help choosing the right plan?</h3>
-            <p>Connect directly with founder Om Shinde on WhatsApp or phone call for fast custom campaign setups, immediate reviews, or plan questions.</p>
+            <p>Connect directly with founder Om Shinde via email or Instagram for fast custom campaign setups, immediate reviews, or plan questions.</p>
           </div>
           <div className="support-actions">
-            <a href="https://wa.me/919373545169" target="_blank" rel="noopener noreferrer" className="support-wa-btn">
-              <span>💬 WhatsApp Founder (+91 9373545169)</span>
+            <a href="mailto:omshinde0412@gmail.com" className="support-wa-btn">
+              <span>✉️ Email Founder (omshinde0412@gmail.com)</span>
             </a>
-            <a href="tel:+919373545169" className="support-call-btn">
-              <span>📞 Call +91 9373545169</span>
+            <a href="https://www.instagram.com/gaavconnect.in/" target="_blank" rel="noopener noreferrer" className="support-call-btn">
+              <span>📸 Instagram @gaavconnect.in</span>
             </a>
             <Link href="/contact" className="support-contact-btn">
               <span>Contact Page ↗</span>

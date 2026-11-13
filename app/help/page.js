@@ -34,8 +34,8 @@ export default function HelpPage() {
           },
           {
             title: "How do I contact the founder or customer care?",
-            body: "You can speak directly with founder Om Vilas Shinde by phone or WhatsApp at +91 9373545169 for fast listing approvals, corrections, or advertising questions.",
-            link: { href: "https://wa.me/919373545169", label: "WhatsApp Helpline: +91 9373545169" },
+            body: "You can reach founder Om Vilas Shinde directly via email at omshinde0412@gmail.com or via Instagram (@gaavconnect.in) for fast listing approvals, corrections, or advertising questions.",
+            link: { href: "mailto:omshinde0412@gmail.com", label: "Email Support: omshinde0412@gmail.com" },
           },
           {
             title: "Why can’t I find a particular listing?",

@@ -81,7 +81,8 @@ export default function PrivacyPage() {
             body: "For questions regarding this Privacy Policy, Google AdSense disclosures, cookie settings, or to exercise your privacy rights, please reach out directly to our founder and grievance officer:",
             points: [
               "Grievance Officer & Founder: Om Vilas Shinde",
-              "Helpline & WhatsApp: +91 9373545169",
+              "Official Email: omshinde0412@gmail.com",
+              "Instagram Community: @gaavconnect.in",
               "Platform: GaavConnect (गाव कनेक्ट)",
               "Location: Ghoti / Igatpuri, Nashik District, Maharashtra 422402, India",
             ],

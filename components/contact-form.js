@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Send, CheckCircle2, Phone, Mail, Copy, Check } from "lucide-react";
 
-function WhatsAppIcon({ className = "w-4 h-4", ...props }) {
+function InstagramIcon({ className = "w-4 h-4", ...props }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -15,7 +15,9 @@ function WhatsAppIcon({ className = "w-4 h-4", ...props }) {
       className={className}
       {...props}
     >
-      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
     </svg>
   );
 }
@@ -39,9 +41,9 @@ export default function ContactForm() {
   const [copiedField, setCopiedField] = useState(null);
   const [submittedStatus, setSubmittedStatus] = useState(null);
 
-  const founderPhone = "+919373545169";
-  const founderPhoneFormatted = "+91 9373545169";
   const founderEmail = "omshinde0412@gmail.com";
+  const platformInstagram = "https://www.instagram.com/gaavconnect.in/";
+  const instagramHandle = "@gaavconnect.in";
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -58,25 +60,6 @@ export default function ContactForm() {
     INQUIRY_TYPES.find((t) => t.id === formData.inquiryType)?.label ||
     "General Support";
 
-  // Build formatted WhatsApp message
-  const constructWhatsAppUrl = () => {
-    const lines = [
-      `*Inquiry via GaavConnect Contact Helpline*`,
-      `━━━━━━━━━━━━━━━━━━━━`,
-      `*Name:* ${formData.name.trim() || "Not specified"}`,
-      `*Contact Phone:* ${formData.phone.trim() || "Not specified"}`,
-      formData.email.trim() ? `*Email:* ${formData.email.trim()}` : null,
-      `*Topic:* ${selectedInquiry}`,
-      `*Message:*`,
-      formData.message.trim() || "Hi Om, I need assistance with GaavConnect.",
-      `━━━━━━━━━━━━━━━━━━━━`,
-      `_Sent from gaavconnect.in/contact_`,
-    ].filter(Boolean);
-
-    const text = encodeURIComponent(lines.join("\n"));
-    return `https://wa.me/919373545169?text=${text}`;
-  };
-
   // Build formatted Email mailto
   const constructMailtoUrl = () => {
     const subject = encodeURIComponent(
@@ -88,7 +71,7 @@ export default function ContactForm() {
       `Here are the details of my inquiry:`,
       `---------------------------------`,
       `Name: ${formData.name.trim() || "Not specified"}`,
-      `Phone/WhatsApp: ${formData.phone.trim() || "Not specified"}`,
+      `Contact Phone: ${formData.phone.trim() || "Not specified"}`,
       `Email: ${formData.email.trim() || "Not specified"}`,
       `Inquiry Topic: ${selectedInquiry}`,
       ``,
@@ -102,21 +85,14 @@ export default function ContactForm() {
     return `mailto:${founderEmail}?subject=${subject}&body=${body}`;
   };
 
-  const handleWhatsAppSend = (e) => {
-    if (!formData.name.trim() && !formData.phone.trim() && !formData.message.trim()) {
-      // Allow opening direct WhatsApp even if empty
-      window.open("https://wa.me/919373545169", "_blank", "noopener,noreferrer");
-      return;
-    }
-    setSubmittedStatus("whatsapp");
-    window.open(constructWhatsAppUrl(), "_blank", "noopener,noreferrer");
-    setTimeout(() => setSubmittedStatus(null), 4000);
-  };
-
   const handleEmailSend = (e) => {
     setSubmittedStatus("email");
     window.location.href = constructMailtoUrl();
     setTimeout(() => setSubmittedStatus(null), 4000);
+  };
+
+  const handleInstagramOpen = () => {
+    window.open(platformInstagram, "_blank", "noopener,noreferrer");
   };
 
   return (
@@ -236,22 +212,22 @@ export default function ContactForm() {
         <div className="contact-composer-actions">
           <button
             type="button"
-            onClick={handleWhatsAppSend}
-            className="contact-btn-wa-submit group"
-            title="Send pre-formatted message via WhatsApp"
+            onClick={handleEmailSend}
+            className="contact-btn-email-submit flex-1 justify-center py-3"
+            title="Open email composer with pre-filled message"
           >
-            <WhatsAppIcon className="w-4 h-4 text-white shrink-0 group-hover:scale-110 transition-transform" />
-            <span>Chat via WhatsApp (+91 9373545169)</span>
+            <Mail className="w-4 h-4 text-emerald-700 shrink-0" />
+            <span>Send Direct Email ({founderEmail})</span>
           </button>
 
           <button
             type="button"
-            onClick={handleEmailSend}
-            className="contact-btn-email-submit"
-            title="Open email composer with pre-filled message"
+            onClick={handleInstagramOpen}
+            className="contact-btn-insta-submit flex-1 justify-center py-3 bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 text-white font-semibold rounded-xl inline-flex items-center gap-2 hover:opacity-95 transition"
+            title="Message on Instagram @gaavconnect.in"
           >
-            <Mail className="w-4 h-4 text-emerald-700 shrink-0" />
-            <span>Send Direct Email</span>
+            <InstagramIcon className="w-4 h-4 text-white shrink-0" />
+            <span>DM on Instagram ({instagramHandle})</span>
           </button>
         </div>
 
@@ -259,11 +235,7 @@ export default function ContactForm() {
         {submittedStatus && (
           <div className="contact-form-feedback animate-fadeIn">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>
-              {submittedStatus === "whatsapp"
-                ? "Opening WhatsApp chat with your inquiry..."
-                : "Opening your email composer..."}
-            </span>
+            <span>Opening your email composer...</span>
           </div>
         )}
       </form>
@@ -272,20 +244,6 @@ export default function ContactForm() {
       <div className="contact-quick-copy-bar">
         <span className="contact-copy-label">Prefer to copy contact details?</span>
         <div className="contact-copy-chips">
-          <button
-            type="button"
-            onClick={() => handleCopy(founderPhoneFormatted, "phone")}
-            className="contact-copy-chip"
-            title="Copy Phone Number"
-          >
-            {copiedField === "phone" ? (
-              <Check className="w-3.5 h-3.5 text-emerald-600" />
-            ) : (
-              <Copy className="w-3.5 h-3.5 text-slate-400" />
-            )}
-            <span>{founderPhoneFormatted}</span>
-          </button>
-
           <button
             type="button"
             onClick={() => handleCopy(founderEmail, "email")}
@@ -298,6 +256,20 @@ export default function ContactForm() {
               <Copy className="w-3.5 h-3.5 text-slate-400" />
             )}
             <span>{founderEmail}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleCopy(instagramHandle, "instagram")}
+            className="contact-copy-chip"
+            title="Copy Instagram Handle"
+          >
+            {copiedField === "instagram" ? (
+              <Check className="w-3.5 h-3.5 text-emerald-600" />
+            ) : (
+              <Copy className="w-3.5 h-3.5 text-slate-400" />
+            )}
+            <span>{instagramHandle}</span>
           </button>
         </div>
       </div>

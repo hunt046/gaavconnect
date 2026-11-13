@@ -14,7 +14,7 @@ import {
   Home,
   Mountain,
   Landmark,
-  Phone,
+  Mail,
   MessageCircle,
   Sparkles,
   Layers,
@@ -489,17 +489,21 @@ export default function LocationsDirectoryClient({ initialLocations = [] }) {
               <ArrowUpRight size={15} />
             </Link>
             <a
-              href="https://wa.me/919373545169"
+              href="mailto:omshinde0412@gmail.com"
+              className="cta-btn-wa"
+              title="Email Founder directly"
+            >
+              <Mail size={15} />
+              <span>Email Founder (omshinde0412@gmail.com)</span>
+            </a>
+            <a
+              href="https://www.instagram.com/gaavconnect.in/"
               target="_blank"
               rel="noopener noreferrer"
-              className="cta-btn-wa"
+              className="cta-btn-call"
+              title="Official Instagram"
             >
-              <MessageCircle size={15} />
-              <span>WhatsApp (+91 9373545169)</span>
-            </a>
-            <a href="tel:+919373545169" className="cta-btn-call">
-              <Phone size={15} />
-              <span>Call (+91 9373545169)</span>
+              <span>📸 Instagram @gaavconnect.in</span>
             </a>
           </div>
         </div>

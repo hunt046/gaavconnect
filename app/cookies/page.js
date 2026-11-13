@@ -50,7 +50,7 @@ export default function CookiesPage() {
           },
           {
             title: "6. Questions & Contact",
-            body: "If you have questions regarding our cookie practices, please contact founder Om Vilas Shinde (+91 9373545169).",
+            body: "If you have questions regarding our cookie practices, please contact founder Om Vilas Shinde via email (omshinde0412@gmail.com) or Instagram (@gaavconnect.in).",
             link: { href: "/contact", label: "Contact Helpline" },
           },
         ]}

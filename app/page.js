@@ -179,7 +179,7 @@ export default async function Home() {
         ],
         contactPoint: {
           "@type": "ContactPoint",
-          telephone: "+919373545169",
+          email: "omshinde0412@gmail.com",
           contactType: "customer service",
           areaServed: "IN",
           availableLanguage: ["en", "mr", "hi"],

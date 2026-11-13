@@ -56,7 +56,7 @@ async function createMarathiPitchDeck() {
   function drawFooter(pageNumber, totalPages = 4) {
     doc.rect(36, pageHeight - 32, contentWidth, 1).fill("#cbd5e1");
     doc.font(fontRegular).fillColor(colors.lightSlate).fontSize(7.5).text(
-      "गाव-कनेक्ट · नाशिक जिल्हा स्थानिक व्यवसाय डिरेक्टरी · संस्थापक: ओम विलास शिंदे (+91 9373545169)",
+      "गाव-कनेक्ट · नाशिक जिल्हा स्थानिक व्यवसाय डिरेक्टरी · संस्थापक: ओम विलास शिंदे · omshinde0412@gmail.com",
       36,
       pageHeight - 24,
       { width: 420 }
@@ -366,7 +366,7 @@ async function createMarathiPitchDeck() {
   doc.font(fontRegular).fillColor(colors.dark).fontSize(8.5).text(
     "🌐 अधिकृत वेबसाईट:  https://www.gaavconnect.in\n" +
     "📝 मोफत नोंदणी लिंक:  https://www.gaavconnect.in/add-business\n" +
-    "📞 संस्थापक थेट हेल्पलाइन व व्हॉट्सॲप:  +91 9373545169\n" +
+    "✉️ अधिकृत ईमेल:  omshinde0412@gmail.com\n" +
     "📸 अधिकृत इन्स्टाग्राम:  @gaavconnect.in",
     46,
     y + 26

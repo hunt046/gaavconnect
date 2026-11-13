@@ -78,7 +78,8 @@ export default function TermsPage() {
             body: "If you have questions regarding these Terms of Service or wish to report a violation, please contact our founder directly:",
             points: [
               "Founder & Administrator: Om Vilas Shinde",
-              "Direct Helpline: +91 9373545169",
+              "Official Email: omshinde0412@gmail.com",
+              "Instagram Community: @gaavconnect.in",
               "Platform: GaavConnect (गाव कनेक्ट)",
               "Location: Ghoti / Igatpuri, Nashik District, Maharashtra 422402, India",
             ],

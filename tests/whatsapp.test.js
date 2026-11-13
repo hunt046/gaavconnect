@@ -4,19 +4,19 @@ import { normalizeWhatsAppNumber, getBusinessWhatsAppUrl } from "../lib/business
 
 test("WhatsApp normalizer auto-prefixes 10-digit Indian numbers with country code 91", () => {
     assert.equal(normalizeWhatsAppNumber("8432505051"), "918432505051");
-    assert.equal(normalizeWhatsAppNumber("9373545169"), "919373545169");
+    assert.equal(normalizeWhatsAppNumber("9876543210"), "919876543210");
     assert.equal(normalizeWhatsAppNumber("7020000000"), "917020000000");
     assert.equal(normalizeWhatsAppNumber("6200000000"), "916200000000");
 });
 
 test("WhatsApp normalizer strips leading zeros from 11-digit numbers and prefixes 91", () => {
     assert.equal(normalizeWhatsAppNumber("08432505051"), "918432505051");
-    assert.equal(normalizeWhatsAppNumber("09373545169"), "919373545169");
+    assert.equal(normalizeWhatsAppNumber("09876543210"), "919876543210");
 });
 
 test("WhatsApp normalizer handles formatted strings with spaces, hyphens, and +91", () => {
     assert.equal(normalizeWhatsAppNumber("+91 84325-05051"), "918432505051");
-    assert.equal(normalizeWhatsAppNumber("+91 (9373) 545169"), "919373545169");
+    assert.equal(normalizeWhatsAppNumber("+91 (9876) 543210"), "919876543210");
     assert.equal(normalizeWhatsAppNumber("918432505051"), "918432505051");
 });
 
