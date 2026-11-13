@@ -5,6 +5,7 @@ import Link from "next/link";
 import PageHeader from "../components/page-header";
 import ToolsAnalyticsTab from "./tools-analytics-tab";
 import ZapiyaAnalyticsTab from "./zapiya-analytics-tab";
+import PortfolioAnalyticsTab from "./portfolio-analytics-tab";
 
 function formatNumber(num) {
     if (num === null || num === undefined) return "0";
@@ -607,6 +608,8 @@ export default function AnalyticsClient({ user }) {
                         setActiveTab("tools");
                     } else if (params.get("tab") === "zapiya") {
                         setActiveTab("zapiya");
+                    } else if (params.get("tab") === "portfolio" || params.get("tab") === "omshinde") {
+                        setActiveTab("portfolio");
                     }
                 }
             }
@@ -951,6 +954,20 @@ export default function AnalyticsClient({ user }) {
                     <span>⚡ Zapiya ATS Resume</span>
                     <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-semibold text-indigo-800">
                         zapiya.com
+                    </span>
+                </button>
+                <button
+                    type="button"
+                    onClick={() => setActiveTab("portfolio")}
+                    className={`flex items-center gap-2 border-b-2 px-5 py-3 text-xs font-bold transition ${
+                        activeTab === "portfolio"
+                            ? "border-[#65a30d] text-lime-800"
+                            : "border-transparent text-slate-500 hover:text-slate-800"
+                    }`}
+                >
+                    <span>✨ omshinde.site</span>
+                    <span className="rounded-full bg-lime-100 px-2 py-0.5 text-[10px] font-semibold text-lime-900">
+                        Portfolio
                     </span>
                 </button>
             </div>
@@ -2484,6 +2501,9 @@ export default function AnalyticsClient({ user }) {
 
             {/* TAB 8: ZAPIYA ATS RESUME BUILDER (zapiya.com) */}
             {activeTab === "zapiya" && <ZapiyaAnalyticsTab />}
+
+            {/* TAB 9: OM SHINDE PORTFOLIO (omshinde.site) */}
+            {activeTab === "portfolio" && <PortfolioAnalyticsTab />}
 
             {/* Merchant Performance Snapshot & WhatsApp Share Modal */}
             {merchantReportModal.isOpen && (

@@ -161,7 +161,6 @@ export default async function AboutPage() {
           jobTitle: "Founder & Chief Executive Officer",
           image: "https://www.gaavconnect.in/om-shinde-founder.jpg",
           email: `mailto:${founderEmail}`,
-          telephone: founderPhone,
           address: {
             "@type": "PostalAddress",
             addressLocality: "Ghoti / Igatpuri",
