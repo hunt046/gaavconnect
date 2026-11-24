@@ -275,18 +275,26 @@ export default function RealEstateLandingView() {
       {/* 1. STICKY MOBILE CALL & WHATSAPP ACTION BAR */}
       <div className="fixed bottom-0 left-0 right-0 z-50 bg-[#1c3d2e] border-t border-[#264f3c] px-4 py-2.5 flex items-center justify-between gap-3 shadow-2xl md:hidden">
         <div className="flex flex-col">
-          <span className="text-[10px] uppercase font-bold tracking-wider text-[#d8ed91]">
+          <span className="text-[10px] uppercase font-bold tracking-wider" style={{ color: "#d8ed91" }}>
             Direct Land Advisory
           </span>
-          <span className="text-xs font-semibold text-white">Igatpuri • Vaitarna • Bhavali</span>
+          <span className="text-xs font-semibold" style={{ color: "#ffffff" }}>
+            Igatpuri • Vaitarna • Bhavali
+          </span>
         </div>
         <div className="flex items-center gap-2">
           <a
             href={`tel:${PHONE_NUMBER}`}
-            className="flex items-center gap-1.5 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white rounded-lg text-xs font-bold shadow-md transition-all"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold shadow-md transition-all active:scale-95"
+            style={{
+              backgroundColor: "#1c3d2e",
+              color: "#ffffff",
+              border: "1.5px solid rgba(216, 237, 145, 0.45)",
+              textDecoration: "none",
+            }}
           >
-            <Phone className="w-3.5 h-3.5" />
-            <span>Call</span>
+            <Phone className="w-3.5 h-3.5" style={{ color: "#d8ed91" }} />
+            <span style={{ color: "#ffffff", fontWeight: 700 }}>Call</span>
           </a>
           <a
             href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
@@ -294,10 +302,16 @@ export default function RealEstateLandingView() {
             )}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 px-3 py-2 bg-[#25D366] hover:bg-[#20ba59] active:scale-95 text-slate-900 rounded-lg text-xs font-bold shadow-md transition-all"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold shadow-md transition-all active:scale-95"
+            style={{
+              backgroundColor: "#25D366",
+              color: "#052e16",
+              border: "1.5px solid #16a34a",
+              textDecoration: "none",
+            }}
           >
-            <MessageSquare className="w-3.5 h-3.5 text-slate-900" />
-            <span>WhatsApp</span>
+            <MessageSquare className="w-3.5 h-3.5" style={{ color: "#052e16" }} />
+            <span style={{ color: "#052e16", fontWeight: 800 }}>WhatsApp</span>
           </a>
         </div>
       </div>
@@ -307,17 +321,18 @@ export default function RealEstateLandingView() {
         <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[#d8ed91] animate-pulse" />
-            <span className="font-semibold text-[#d8ed91]">Verified Local Land Desk:</span>
-            <span>Direct local land advisory • 100% 7/12 Satbara title verification</span>
+            <span className="font-semibold" style={{ color: "#d8ed91" }}>Verified Local Land Desk:</span>
+            <span style={{ color: "#e8eee7" }}>Direct local land advisory • 100% 7/12 Satbara title verification</span>
           </div>
           <div className="flex items-center gap-3 font-medium text-slate-300">
             <span>Direct Advisory Desk:</span>
             <a
               href={`tel:${PHONE_NUMBER}`}
-              className="text-[#d8ed91] hover:underline font-bold flex items-center gap-1"
+              className="font-bold flex items-center gap-1.5 hover:underline"
+              style={{ color: "#d8ed91", textDecoration: "none" }}
             >
-              <Phone className="w-3 h-3" />
-              <span>{PHONE_DISPLAY}</span>
+              <Phone className="w-3.5 h-3.5" style={{ color: "#d8ed91" }} />
+              <span style={{ color: "#d8ed91", fontWeight: 800 }}>{PHONE_DISPLAY}</span>
             </a>
           </div>
         </div>
@@ -342,31 +357,46 @@ export default function RealEstateLandingView() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             {/* Left Copy Column */}
             <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e8f2e6] border border-[#cbe2c7] text-[#264f3c] text-xs font-bold uppercase tracking-wider mb-4">
-                <ShieldCheck className="w-4 h-4 text-emerald-700" />
-                <span>Igatpuri • Vaitarna • Bhavali • Bhandardara • Ghoti</span>
+              {/* Eyebrow Badge Matching Screenshot 1 */}
+              <div className="directory-eyebrow-badge" style={{ marginBottom: "16px" }}>
+                <span className="badge-glow-dot" />
+                <span>GAAVCONNECT REAL ESTATE</span>
+                <span className="badge-sep">·</span>
+                <span>IGATPURI &amp; VAITARNA BELT</span>
               </div>
 
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[#1c3d2e] leading-[1.15] mb-4">
-                Buy &amp; Sell Verified Land, Farmhouses &amp; Plots in Igatpuri Belt
+              {/* Signature Editorial Headline Matching Screenshot 1 */}
+              <h1 className="directory-hero-title" style={{ maxWidth: "780px" }}>
+                Buy &amp; Sell Verified Land.
+                <br />
+                <em>In Igatpuri &amp; Vaitarna.</em>
               </h1>
 
-              <p className="text-base sm:text-lg text-[#525d55] leading-relaxed mb-6 font-normal">
-                Looking for <strong>lake-touch land in Vaitarna</strong>,{" "}
-                <strong>mist-covered farmhouse plots near Bhavali dam</strong>, or{" "}
-                <strong>highway-connected commercial parcels in Ghoti</strong>? We connect serious
-                buyers from Mumbai, Pune &amp; Nashik directly with genuine landowners and verified
-                7/12 Satbara parcels.
+              {/* Subtitle Matching Screenshot 1 */}
+              <p
+                className="directory-hero-subtitle"
+                style={{ margin: "0 0 28px", textAlign: "left", maxWidth: "640px" }}
+              >
+                Explore lake-touch parcels in Vaitarna, mist-covered farmhouse plots near Bhavali dam,
+                and commercial highway land in Ghoti. Direct landowner connects with 100% verified 7/12 Satbara.
               </p>
 
-              {/* Direct CTAs */}
+              {/* Direct CTAs with High-Contrast Visible Colors */}
               <div className="flex flex-wrap items-center gap-3 sm:gap-4 mb-8">
                 <a
                   href={`tel:${PHONE_NUMBER}`}
-                  className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#1c3d2e] hover:bg-[#264f3c] active:scale-95 text-white font-bold text-sm sm:text-base shadow-lg transition-all"
+                  className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl shadow-lg transition-all active:scale-95 w-full sm:w-auto"
+                  style={{
+                    backgroundColor: "#1c3d2e",
+                    color: "#ffffff",
+                    border: "1.5px solid rgba(216, 237, 145, 0.45)",
+                    textDecoration: "none",
+                  }}
                 >
-                  <Phone className="w-5 h-5 text-[#d8ed91]" />
-                  <span>Call Now: {PHONE_DISPLAY}</span>
+                  <Phone className="w-5 h-5 flex-shrink-0" style={{ color: "#d8ed91" }} />
+                  <span style={{ color: "#ffffff", fontWeight: 700, fontSize: "15px", letterSpacing: "0.01em" }}>
+                    Call Now: {PHONE_DISPLAY}
+                  </span>
                 </a>
 
                 <a
@@ -375,18 +405,34 @@ export default function RealEstateLandingView() {
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#25D366] hover:bg-[#20ba59] active:scale-95 text-slate-950 font-bold text-sm sm:text-base shadow-md transition-all"
+                  className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl shadow-md transition-all active:scale-95 hover:brightness-105 w-full sm:w-auto"
+                  style={{
+                    backgroundColor: "#25D366",
+                    color: "#052e16",
+                    border: "1.5px solid #16a34a",
+                    textDecoration: "none",
+                  }}
                 >
-                  <MessageSquare className="w-5 h-5" />
-                  <span>Inquire on WhatsApp</span>
+                  <MessageSquare className="w-5 h-5 flex-shrink-0" style={{ color: "#052e16" }} />
+                  <span style={{ color: "#052e16", fontWeight: 800, fontSize: "15px" }}>
+                    Inquire on WhatsApp
+                  </span>
                 </a>
 
                 <a
                   href="#lead-matcher"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white hover:bg-slate-50 border border-[#d6ded4] text-[#264f3c] font-semibold text-sm transition-all shadow-sm"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white hover:bg-slate-50 shadow-sm transition-all w-full sm:w-auto"
+                  style={{
+                    backgroundColor: "#ffffff",
+                    color: "#1c3d2e",
+                    border: "2px solid #1c3d2e",
+                    textDecoration: "none",
+                  }}
                 >
-                  <span>Submit Requirement</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <span style={{ color: "#1c3d2e", fontWeight: 700, fontSize: "14px" }}>
+                    Submit Requirement
+                  </span>
+                  <ArrowRight className="w-4 h-4" style={{ color: "#1c3d2e" }} />
                 </a>
               </div>
 
@@ -439,7 +485,7 @@ export default function RealEstateLandingView() {
                 <p className="text-sm text-[#475249] mb-4 leading-relaxed">
                   Whether you are planning to <strong>buy a weekend retreat</strong> near Vaitarna
                   waters or <strong>sell ancestral farm property</strong> in Bhavali or Ghoti, we
-                  provide honest ground valuations with zero fake listings.
+                  provide honest ground guidance with verified parcels.
                 </p>
 
                 <div className="bg-[#f7f9f6] rounded-xl p-4 border border-[#e2e8df] mb-5 space-y-2">
@@ -462,13 +508,19 @@ export default function RealEstateLandingView() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2.5">
                   <a
                     href={`tel:${PHONE_NUMBER}`}
-                    className="flex items-center justify-center gap-2 py-3 bg-[#1c3d2e] hover:bg-[#264f3c] text-white font-bold rounded-xl text-xs sm:text-sm shadow transition-all"
+                    className="flex items-center justify-center gap-2 py-3.5 rounded-xl shadow transition-all active:scale-95"
+                    style={{
+                      backgroundColor: "#1c3d2e",
+                      color: "#ffffff",
+                      border: "1.5px solid rgba(216, 237, 145, 0.4)",
+                      textDecoration: "none",
+                    }}
                   >
-                    <Phone className="w-4 h-4 text-[#d8ed91]" />
-                    <span>Call Helpline</span>
+                    <Phone className="w-4 h-4" style={{ color: "#d8ed91" }} />
+                    <span style={{ color: "#ffffff", fontWeight: 700, fontSize: "13px" }}>Call Helpline</span>
                   </a>
                   <a
                     href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
@@ -476,10 +528,16 @@ export default function RealEstateLandingView() {
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2 py-3 bg-[#25D366] hover:bg-[#20ba59] text-slate-950 font-bold rounded-xl text-xs sm:text-sm shadow transition-all"
+                    className="flex items-center justify-center gap-2 py-3.5 rounded-xl shadow transition-all active:scale-95 hover:brightness-105"
+                    style={{
+                      backgroundColor: "#25D366",
+                      color: "#052e16",
+                      border: "1.5px solid #16a34a",
+                      textDecoration: "none",
+                    }}
                   >
-                    <MessageSquare className="w-4 h-4" />
-                    <span>Chat WhatsApp</span>
+                    <MessageSquare className="w-4 h-4" style={{ color: "#052e16" }} />
+                    <span style={{ color: "#052e16", fontWeight: 800, fontSize: "13px" }}>Chat WhatsApp</span>
                   </a>
                 </div>
               </div>
@@ -1221,10 +1279,18 @@ export default function RealEstateLandingView() {
           <div className="flex flex-wrap items-center justify-center gap-4 mb-6">
             <a
               href={`tel:${PHONE_NUMBER}`}
-              className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#d8ed91] hover:bg-[#c9e07f] active:scale-95 text-[#1c3d2e] font-black text-sm sm:text-base shadow-lg transition-all"
+              className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl active:scale-95 shadow-lg transition-all"
+              style={{
+                backgroundColor: "#d8ed91",
+                color: "#1c3d2e",
+                textDecoration: "none",
+                fontWeight: 900,
+              }}
             >
-              <Phone className="w-5 h-5" />
-              <span>Direct Call: {PHONE_DISPLAY}</span>
+              <Phone className="w-5 h-5 flex-shrink-0" style={{ color: "#1c3d2e" }} />
+              <span style={{ color: "#1c3d2e", fontWeight: 900, fontSize: "15px" }}>
+                Direct Call: {PHONE_DISPLAY}
+              </span>
             </a>
 
             <a
@@ -1233,10 +1299,18 @@ export default function RealEstateLandingView() {
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#25D366] hover:bg-[#20ba59] active:scale-95 text-slate-950 font-bold text-sm sm:text-base shadow-md transition-all"
+              className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl active:scale-95 shadow-md transition-all hover:brightness-105"
+              style={{
+                backgroundColor: "#25D366",
+                color: "#052e16",
+                border: "1.5px solid #16a34a",
+                textDecoration: "none",
+              }}
             >
-              <MessageSquare className="w-5 h-5" />
-              <span>Message on WhatsApp</span>
+              <MessageSquare className="w-5 h-5 flex-shrink-0" style={{ color: "#052e16" }} />
+              <span style={{ color: "#052e16", fontWeight: 900, fontSize: "15px" }}>
+                Message on WhatsApp
+              </span>
             </a>
           </div>
 
