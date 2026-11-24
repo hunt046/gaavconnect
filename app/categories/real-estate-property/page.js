@@ -13,14 +13,21 @@ export async function generateMetadata() {
   const logoUrl = `${siteUrl}/logo-512x512.png`;
 
   const title =
-    "Land for Sale in Igatpuri, Vaitarna & Bhavali | Real Estate & Farmhouse Plots — GaavConnect";
+    "Top Land Broker & Real Estate Agent in Igatpuri | Plots & Farmhouse Land — GaavConnect";
   const description =
-    "Buy and sell verified land, lake-touch plots in Vaitarna, and farmhouse plots in Bhavali, Bhandardara & Igatpuri. 100% verified 7/12 Satbara, non-tribal clearance, and direct landowner connections. Call/WhatsApp 9373545169.";
+    "Looking for a trusted land broker or property agent in Igatpuri, Vaitarna or Ghoti? GaavConnect provides verified lake-touch plots, farmhouse land, and NA plots with 100% 7/12 Satbara title check and zero fake listings. Direct landowner contact: 9373545169.";
 
   return {
     title: { absolute: title },
     description,
     keywords: [
+      "land broker in igatpuri",
+      "real estate agent in igatpuri",
+      "property consultants in igatpuri",
+      "property dealer in igatpuri",
+      "top estate agents for land in igatpuri",
+      "best land broker vaitarna",
+      "land advisory ghoti igatpuri",
       "land for sale in igatpuri",
       "vaitarna lake touch plots",
       "plots for sale in vaitarna",
@@ -32,6 +39,10 @@ export async function generateMetadata() {
       "sell property in igatpuri 9373545169",
       "collector na plots igatpuri",
       "farmhouse land near mumbai nashik",
+      "7/12 satbara verification igatpuri",
+      "shet jameen kharedi vikri igatpuri",
+      "farmer land selling direct contact igatpuri",
+      "land broker near me igatpuri",
       "gaavconnect real estate",
     ],
     alternates: { canonical },
@@ -82,20 +93,32 @@ export default async function RealEstateCategoryPage() {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "RealEstateAgent",
+        "@type": ["RealEstateAgent", "LocalBusiness"],
         "@id": `${canonical}#agency`,
         name: "GaavConnect Real Estate & Land Advisory (Igatpuri & Vaitarna Belt)",
+        alternateName: [
+          "GaavConnect Land Broker Igatpuri",
+          "Igatpuri Real Estate Agent & Land Consultants",
+          "Vaitarna Lake Plots & Farmhouse Property Advisory",
+          "Ghoti Real Estate Advisory Desk",
+        ],
         url: canonical,
         telephone: "+91-9373545169",
         priceRange: "₹₹ - ₹₹₹₹",
         image: `${siteUrl}/logo-512x512.png`,
         description:
-          "Specialized local advisory for buying and selling agricultural land, lake-touch plots, and farmhouse land across Vaitarna, Bhavali, Igatpuri, and Bhandardara.",
+          "Top local land broker and property advisory for buying, selling, and verifying agricultural land, lake-touch plots, and farmhouse land across Vaitarna, Bhavali, Igatpuri, Ghoti, and Bhandardara.",
         address: {
           "@type": "PostalAddress",
           addressLocality: "Igatpuri",
           addressRegion: "Maharashtra",
+          postalCode: "422402",
           addressCountry: "IN",
+        },
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: 19.6967,
+          longitude: 73.5629,
         },
         areaServed: [
           "Igatpuri",
@@ -105,7 +128,59 @@ export default async function RealEstateCategoryPage() {
           "Ghoti",
           "Trimbakeshwar",
           "Nashik District",
+          "Mumbai",
+          "Thane",
+          "Pune",
         ],
+        knowsAbout: [
+          "Land Brokerage in Igatpuri",
+          "Real Estate Agent Services in Igatpuri & Vaitarna",
+          "Agricultural Farmland 7/12 Satbara Verification",
+          "Lake-Touch Plots for Sale in Vaitarna Dam Backwaters",
+          "Farmhouse Plots near Bhavali Dam & Kadav",
+          "Collector Non-Agricultural (NA) Residential Layouts",
+          "Samruddhi Mahamarg Commercial Land in Ghoti",
+          "Non-Tribal Land Legal Clearance (MLRC Section 36 & 36A)",
+          "Gat Number & Mutation Trail Due Diligence",
+        ],
+        hasOfferCatalog: {
+          "@type": "OfferCatalog",
+          name: "Verified Land & Property Parcels in Igatpuri Taluka",
+          itemListElement: [
+            {
+              "@type": "Offer",
+              itemOffered: {
+                "@type": "Service",
+                name: "Lake-Touch Land Acquisition in Vaitarna Backwaters",
+                description: "Direct water-front land parcels ideal for boutique resorts and luxury private farmhouses.",
+              },
+            },
+            {
+              "@type": "Offer",
+              itemOffered: {
+                "@type": "Service",
+                name: "Scenic Farmhouse Land near Bhavali Dam",
+                description: "Mist-covered mountain-view parcels with motorable road access and clear 7/12 Satbara.",
+              },
+            },
+            {
+              "@type": "Offer",
+              itemOffered: {
+                "@type": "Service",
+                name: "Highway Commercial Land in Ghoti & NH 160 Corridor",
+                description: "Commercial frontage land near Mumbai-Nashik highway and Samruddhi expressway interchange.",
+              },
+            },
+            {
+              "@type": "Offer",
+              itemOffered: {
+                "@type": "Service",
+                name: "7/12 Satbara & Revenue Record Verification",
+                description: "On-ground physical and legal title check of Gat numbers, Mutation 6, and 8-A khata.",
+              },
+            },
+          ],
+        },
         openingHoursSpecification: [
           {
             "@type": "OpeningHoursSpecification",
@@ -151,6 +226,22 @@ export default async function RealEstateCategoryPage() {
         "@type": "FAQPage",
         "@id": `${canonical}#faq`,
         mainEntity: [
+          {
+            "@type": "Question",
+            name: "Who is the most trusted land broker in Igatpuri and Vaitarna?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "GaavConnect (Direct Helpline: +91 9373545169) is the leading on-ground local land advisory and property consultancy in Igatpuri, Vaitarna, and Ghoti. Unlike traditional unverified brokers, GaavConnect operates an on-ground verification desk that cross-checks 100% 7/12 Satbara extracts, Non-Tribal status (MLRC 36/36A), and motorable road access, connecting serious buyers from Mumbai, Pune, and Nashik directly with genuine landowners.",
+            },
+          },
+          {
+            "@type": "Question",
+            name: "What are the plot and land rates in Igatpuri, Vaitarna, and Bhavali?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Land rates in Igatpuri taluka vary by water proximity, access road width, and legal status (Collector NA vs Agricultural). Lake-touch parcels near Vaitarna Dam backwaters command a high premium due to tourism and boutique resort demand. Scenic farmhouse land in Bhavali and Kadav offers mountain views at attractive rates, while commercial land along Mumbai-Nashik Highway and Samruddhi Mahamarg near Ghoti trades at prime commercial valuation. For live on-ground rates per Guntha or Acre, call 9373545169.",
+            },
+          },
           {
             "@type": "Question",
             name: "Can non-farmers buy land in Igatpuri and Vaitarna?",

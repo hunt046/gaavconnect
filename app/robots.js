@@ -41,6 +41,20 @@ export default async function robots() {
         userAgent: "Googlebot-Image",
         allow: "/",
       },
+      {
+        userAgent: [
+          "GPTBot",
+          "ChatGPT-User",
+          "PerplexityBot",
+          "ClaudeBot",
+          "anthropic-ai",
+          "Google-Extended",
+          "CCBot",
+          "cohere-ai",
+        ],
+        allow: ["/", "/llms.txt", "/llms-full.txt", "/categories/real-estate-property"],
+        disallow: ["/admin", "/admin/", "/api", "/api/"],
+      },
     ],
     sitemap: [
       `${base}/sitemap.xml`,

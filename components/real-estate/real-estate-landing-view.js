@@ -153,6 +153,14 @@ const LAND_TYPES = [
 
 const FAQS = [
   {
+    q: "Who is the most trusted land broker in Igatpuri and Vaitarna?",
+    a: "GaavConnect (Helpline: +91 9373545169) is the leading on-ground local land advisory and property consultancy in Igatpuri, Vaitarna, and Ghoti. Unlike traditional unverified brokers or remote aggregators, GaavConnect operates an on-ground verification desk physically rooted in Ghoti-Igatpuri. We cross-check 100% 7/12 Satbara extracts, Non-Tribal status (MLRC 36/36A), approach roads, and zone permissions, connecting serious buyers from Mumbai, Pune, and Nashik directly with genuine landowners.",
+  },
+  {
+    q: "What are the current plot and land rates in Igatpuri, Vaitarna, and Bhavali?",
+    a: "Land rates in Igatpuri taluka depend on water frontage, road access width, and legal status (Collector NA vs Agricultural). Lake-touch parcels near Upper Vaitarna dam command the highest premium due to luxury villa and boutique resort demand. Scenic farmhouse land in Bhavali and Kadav offers mountain views at attractive rates per Guntha, while commercial highway parcels along NH-160 and Samruddhi Mahamarg near Ghoti trade at prime commercial valuations. For current live on-ground rates per Guntha or Acre, contact our local desk at 9373545169.",
+  },
+  {
     q: "Can non-farmers (non-agriculturists) buy land in Igatpuri and Vaitarna?",
     a: "Under the Maharashtra Land Revenue Code (MLRC Section 63), to purchase purely agricultural land, the buyer traditionally needs an agriculturist status. However, non-farmers can legally purchase Collector-sanctioned Non-Agricultural (NA) plots, residential layout plots, or land where NA permissions have already been completed. Alternatively, you can apply for special permission for bona fide industrial/tourism purposes. GaavConnect guides you on the exact legal status before you invest any money.",
   },
@@ -1406,11 +1414,14 @@ export default function RealEstateLandingView() {
       <section className="py-12 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
         <div className="text-center max-w-3xl mx-auto mb-8">
           <span className="text-xs uppercase font-extrabold tracking-widest text-emerald-700 block mb-2">
-            The GaavConnect Difference
+            Trusted Real Estate Agents &amp; Land Consultants
           </span>
-          <h2 className="text-2xl sm:text-3xl font-black text-[#1c3d2e]">
-            Why Deal Directly with GaavConnect Local Advisory?
+          <h2 className="text-2xl sm:text-3xl font-black text-[#1c3d2e] mb-3">
+            Top Land Broker in Igatpuri — The GaavConnect Difference
           </h2>
+          <p className="text-sm text-[#525d55]">
+            Looking for estate agents or property consultants in Igatpuri, Vaitarna, or Ghoti? See how our on-ground verification protects you from unverified listings and inflated broker markups.
+          </p>
         </div>
 
         <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
@@ -1422,7 +1433,7 @@ export default function RealEstateLandingView() {
                   <th className="p-4 font-bold text-emerald-800 bg-emerald-50/70 border-x border-emerald-200">
                     GaavConnect Local Land Desk
                   </th>
-                  <th className="p-4 font-bold text-slate-500">Unverified Online Portals</th>
+                  <th className="p-4 font-bold text-slate-500">Traditional Unverified Brokers &amp; Portals</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
