@@ -132,7 +132,7 @@ const LAND_TYPES = [
     title: "Gated Farmhouse & NA Plots",
     marathi: "गेटेड फार्महाऊस व एन.ए. प्लॉट्स",
     size: "2,000 sq.ft to 20 Gunthas",
-    bestFor: "Weekend Family Homes, Hassle-free Immediate Construction",
+    bestFor: "Weekend Family Homes, Direct Immediate Construction",
     highlight: "Demarcated boundaries, internal concrete/tar roads, electricity and water poles in place.",
   },
   {
@@ -308,7 +308,7 @@ export default function RealEstateLandingView() {
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[#d8ed91] animate-pulse" />
             <span className="font-semibold text-[#d8ed91]">Verified Local Land Desk:</span>
-            <span>Zero middleman markups • 100% 7/12 Satbara title verification</span>
+            <span>Direct local land advisory • 100% 7/12 Satbara title verification</span>
           </div>
           <div className="flex items-center gap-3 font-medium text-slate-300">
             <span>Direct Advisory Desk:</span>
@@ -551,7 +551,7 @@ export default function RealEstateLandingView() {
                 </h3>
                 <p className="text-sm text-[#525d55] max-w-md mx-auto mb-6">
                   Your details have been pre-filled into WhatsApp and logged with our local advisory
-                  team. For immediate ground assistance, feel free to call our desk directly.
+                  team. For immediate ground assistance, call our advisory desk directly.
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-3">
                   <a
@@ -730,10 +730,10 @@ export default function RealEstateLandingView() {
                 <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 flex items-start gap-3">
                   <Sparkles className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
                   <div>
-                    <strong className="font-bold">Land Owners &amp; Farmers Welcome:</strong> Have
+                    <strong className="font-bold">Land Owners &amp; Farmers:</strong> Have
                     ancestral land, an uncultivated plot, or a farmhouse parcel to sell in Igatpuri
-                    taluka? List with GaavConnect to receive direct offers from qualified buyers with
-                    zero middleman commission deductions.
+                    taluka? Share your property details to connect directly with qualified buyers
+                    from Mumbai, Pune, and Nashik.
                   </div>
                 </div>
 
@@ -868,14 +868,14 @@ export default function RealEstateLandingView() {
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-200">
                   <div className="flex items-center gap-2 text-xs text-[#68736b]">
                     <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                    <span>Free listing support. We connect you directly with vetted buyers.</span>
+                    <span>Direct advisory support. Connect directly with serious buyers.</span>
                   </div>
                   <button
                     type="submit"
                     className="w-full sm:w-auto flex items-center justify-center gap-2 px-8 py-3.5 bg-[#1c3d2e] hover:bg-[#264f3c] active:scale-95 text-white font-bold rounded-xl text-sm shadow-md transition-all"
                   >
                     <Send className="w-4 h-4 text-[#d8ed91]" />
-                    <span>Submit Land for Free Valuation</span>
+                    <span>Submit Land Details</span>
                   </button>
                 </div>
               </form>
@@ -1058,7 +1058,7 @@ export default function RealEstateLandingView() {
                 </div>
                 <p className="text-slate-300 text-xs leading-relaxed">
                   Checking the official revenue village map (Nakshe) to ensure the plot has a legally
-                  sanctioned, dispute-free motorable road.
+                  sanctioned, dispute-clear motorable road.
                 </p>
               </div>
 
@@ -1133,12 +1133,12 @@ export default function RealEstateLandingView() {
                   </td>
                 </tr>
                 <tr>
-                  <td className="p-4 font-semibold text-slate-800">Pricing &amp; Margins</td>
+                  <td className="p-4 font-semibold text-slate-800">Direct Communication</td>
                   <td className="p-4 font-bold text-emerald-900 bg-emerald-50/40 border-x border-emerald-200">
-                    Direct connect with farmers &amp; genuine owners. Zero multi-layer broker bloat.
+                    Direct discussion on call with complete clarity and ground verification.
                   </td>
                   <td className="p-4 text-slate-500">
-                    Sub-brokers add 20–40% inflated commission markups on top of owner rates.
+                    Unverified listings, misleading rates, and endless automated spam calls.
                   </td>
                 </tr>
                 <tr>
