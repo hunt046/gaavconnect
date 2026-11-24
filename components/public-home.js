@@ -730,6 +730,34 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
           <div className="home-quick-tags-container" aria-label="Popular search suggestions">
             <span className="quick-tags-label">TRENDING:</span>
             <div className="home-quick-tags-scroll">
+              <Link
+                href="/categories/real-estate-property"
+                className="quick-tag-chip chip-highlight"
+                style={{
+                  textDecoration: "none",
+                  background: "#1c3d2e",
+                  color: "#d8ed91",
+                  fontWeight: 700,
+                  border: "1px solid #d8ed91",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "5px",
+                }}
+              >
+                <span>🏡 Land &amp; Plots (Igatpuri)</span>
+                <span
+                  style={{
+                    fontSize: "9px",
+                    background: "#d8ed91",
+                    color: "#1c3d2e",
+                    padding: "1px 5px",
+                    borderRadius: "3px",
+                    fontWeight: 800,
+                  }}
+                >
+                  HOT
+                </span>
+              </Link>
               <button
                 type="button"
                 className="quick-tag-chip chip-highlight"
@@ -932,6 +960,133 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
                   </div>
                 </div>
               ))}
+        </div>
+      </section>
+
+      {/* Featured Real Estate & Land Spotlight Section */}
+      <section className="content-section" style={{ padding: "40px 0 20px 0" }}>
+        <div
+          style={{
+            background: "linear-gradient(135deg, #1c3d2e 0%, #224b37 50%, #1c3d2e 100%)",
+            borderRadius: "24px",
+            padding: "clamp(24px, 4vw, 44px)",
+            color: "#ffffff",
+            boxShadow: "0 10px 30px rgba(28, 61, 46, 0.15)",
+            border: "1.5px solid rgba(216, 237, 145, 0.3)",
+            position: "relative",
+            overflow: "hidden",
+          }}
+        >
+          <div style={{ maxWidth: "820px" }}>
+            <div
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "8px",
+                background: "rgba(216, 237, 145, 0.15)",
+                border: "1px solid rgba(216, 237, 145, 0.3)",
+                borderRadius: "999px",
+                padding: "4px 12px",
+                fontSize: "12px",
+                fontWeight: 800,
+                color: "#d8ed91",
+                letterSpacing: "0.04em",
+                textTransform: "uppercase",
+                marginBottom: "16px",
+              }}
+            >
+              <span>🏡 GAAVCONNECT LAND &amp; REAL ESTATE DESK</span>
+            </div>
+
+            <h2
+              style={{
+                fontSize: "clamp(24px, 3.5vw, 36px)",
+                fontWeight: 900,
+                color: "#ffffff",
+                lineHeight: 1.25,
+                margin: "0 0 12px 0",
+                letterSpacing: "-0.02em",
+              }}
+            >
+              Buy &amp; Sell Verified Land in Igatpuri, Vaitarna &amp; Bhavali
+            </h2>
+
+            <p
+              style={{
+                fontSize: "clamp(14px, 1.6vw, 16px)",
+                color: "rgba(255, 255, 255, 0.88)",
+                lineHeight: 1.6,
+                margin: "0 0 24px 0",
+              }}
+            >
+              Looking for lake-touch plots, highway land, or farmhouse parcels? Or do you have land to sell? Just like GaavConnect lists local businesses, we feature genuine property parcels on our verified portal to connect buyers and sellers directly.
+            </p>
+
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: "12px",
+                alignItems: "center",
+              }}
+            >
+              <Link
+                href="/categories/real-estate-property"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  background: "#d8ed91",
+                  color: "#1c3d2e",
+                  fontWeight: 800,
+                  fontSize: "14px",
+                  padding: "12px 22px",
+                  borderRadius: "12px",
+                  textDecoration: "none",
+                  boxShadow: "0 2px 10px rgba(0,0,0,0.18)",
+                }}
+              >
+                <span>Explore Land Parcels</span>
+                <span>→</span>
+              </Link>
+
+              <Link
+                href="/categories/real-estate-property#feature-property"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  background: "rgba(255, 255, 255, 0.12)",
+                  color: "#ffffff",
+                  fontWeight: 700,
+                  fontSize: "14px",
+                  padding: "12px 22px",
+                  borderRadius: "12px",
+                  textDecoration: "none",
+                  border: "1.5px solid rgba(255, 255, 255, 0.25)",
+                }}
+              >
+                <span>Display &amp; Sell Your Property</span>
+                <span>↗</span>
+              </Link>
+
+              <a
+                href="tel:9373545169"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  color: "#d8ed91",
+                  fontSize: "13px",
+                  fontWeight: 700,
+                  textDecoration: "none",
+                  marginLeft: "8px",
+                }}
+              >
+                <span>Direct Desk: +91 9373545169</span>
+              </a>
+            </div>
+          </div>
         </div>
       </section>
 

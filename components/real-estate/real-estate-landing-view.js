@@ -434,6 +434,22 @@ export default function RealEstateLandingView() {
                   </span>
                   <ArrowRight className="w-4 h-4" style={{ color: "#1c3d2e" }} />
                 </a>
+
+                <a
+                  href="#feature-property"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#edf6eb] hover:bg-[#dfeede] shadow-sm transition-all w-full sm:w-auto"
+                  style={{
+                    backgroundColor: "#edf6eb",
+                    color: "#1c3d2e",
+                    border: "1.5px solid #cbe2c7",
+                    textDecoration: "none",
+                  }}
+                >
+                  <Sparkles className="w-4 h-4" style={{ color: "#1c3d2e" }} />
+                  <span style={{ color: "#1c3d2e", fontWeight: 800, fontSize: "14px" }}>
+                    Display Your Property Here
+                  </span>
+                </a>
               </div>
 
               {/* Trust Pillars */}
@@ -614,10 +630,15 @@ export default function RealEstateLandingView() {
                 <div className="flex flex-wrap items-center justify-center gap-3">
                   <a
                     href={`tel:${PHONE_NUMBER}`}
-                    className="inline-flex items-center gap-2 px-6 py-3 bg-[#1c3d2e] text-white rounded-xl text-sm font-bold hover:bg-[#264f3c]"
+                    className="inline-flex items-center gap-2 px-6 py-3 bg-[#1c3d2e] rounded-xl text-sm font-bold shadow hover:bg-[#264f3c]"
+                    style={{
+                      backgroundColor: "#1c3d2e",
+                      color: "#ffffff",
+                      textDecoration: "none",
+                    }}
                   >
-                    <Phone className="w-4 h-4 text-[#d8ed91]" />
-                    <span>Call: {PHONE_DISPLAY}</span>
+                    <Phone className="w-4 h-4" style={{ color: "#d8ed91" }} />
+                    <span style={{ color: "#ffffff", fontWeight: 700 }}>Call: {PHONE_DISPLAY}</span>
                   </a>
                   <button
                     type="button"
@@ -942,7 +963,234 @@ export default function RealEstateLandingView() {
         </div>
       </section>
 
-      {/* 5. DEEP MICRO-MARKETS OF IGATPURI TALUKA */}
+      {/* 4.5. FEATURED AVAILABLE PARCELS & DISPLAY YOUR PROPERTY SHOWCASE */}
+      <section id="feature-property" className="py-14 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+        <div className="text-center max-w-3xl mx-auto mb-10">
+          <span className="text-xs uppercase font-extrabold tracking-widest text-emerald-700 block mb-2">
+            Verified Inventory &amp; Property Showcase
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-black text-[#1c3d2e] mb-3">
+            Featured Land Parcels for Sale
+          </h2>
+          <p className="text-sm sm:text-base text-[#525d55]">
+            Explore verified on-ground land opportunities currently available for site visits, or feature your own property directly on this page to connect with serious buyers.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+          {/* Parcel Card 1 */}
+          <div className="bg-white rounded-2xl border border-sky-200 p-6 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">
+                  🌊 Lake-Touch Frontage
+                </span>
+                <span className="text-xs font-bold text-emerald-700 flex items-center gap-1">
+                  <CheckCircle2 className="w-3.5 h-3.5" /> 7/12 Clear
+                </span>
+              </div>
+              <h3 className="text-lg font-bold text-[#1c3d2e] mb-1">
+                15 Gunthas Lake-Touch Land
+              </h3>
+              <p className="text-xs font-semibold text-slate-500 mb-3">
+                📍 Vaitarna Dam Backwaters Belt, Igatpuri Taluka
+              </p>
+              <div className="space-y-1.5 text-xs text-[#475249] bg-sky-50/50 p-3.5 rounded-xl mb-4 border border-sky-100">
+                <p>• <strong>Plot Size:</strong> 15 Gunthas (~16,335 sq.ft)</p>
+                <p>• <strong>Access:</strong> Motorable tar road up to plot boundary</p>
+                <p>• <strong>Water &amp; Power:</strong> Direct lake-touch, MSEB grid nearby</p>
+                <p>• <strong>Status:</strong> Single Khatedar, Non-Tribal, clear title</p>
+              </div>
+            </div>
+            <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+              <a
+                href={`tel:${PHONE_NUMBER}`}
+                className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#1c3d2e] hover:bg-[#275741] text-white rounded-xl text-xs font-bold shadow-sm"
+                style={{ backgroundColor: "#1c3d2e", color: "#ffffff", textDecoration: "none" }}
+              >
+                <Phone className="w-3.5 h-3.5" style={{ color: "#d8ed91" }} />
+                <span>Call Details</span>
+              </a>
+              <a
+                href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+                  "Hello GaavConnect, I want to inquire about the 15 Gunthas Lake-Touch Land in Vaitarna Backwaters."
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#25D366] hover:bg-[#20ba59] text-slate-950 rounded-xl text-xs font-bold shadow-sm"
+                style={{ backgroundColor: "#25D366", color: "#052e16", textDecoration: "none" }}
+              >
+                <MessageSquare className="w-3.5 h-3.5" />
+                <span>WhatsApp</span>
+              </a>
+            </div>
+          </div>
+
+          {/* Parcel Card 2 */}
+          <div className="bg-white rounded-2xl border border-emerald-200 p-6 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+                  ⛰️ Valley &amp; Waterfall View
+                </span>
+                <span className="text-xs font-bold text-emerald-700 flex items-center gap-1">
+                  <CheckCircle2 className="w-3.5 h-3.5" /> Verified
+                </span>
+              </div>
+              <h3 className="text-lg font-bold text-[#1c3d2e] mb-1">
+                1.25 Acres Scenic Farmhouse Land
+              </h3>
+              <p className="text-xs font-semibold text-slate-500 mb-3">
+                📍 Bhavali Dam Valley, 15 Mins from Igatpuri Station
+              </p>
+              <div className="space-y-1.5 text-xs text-[#475249] bg-emerald-50/50 p-3.5 rounded-xl mb-4 border border-emerald-100">
+                <p>• <strong>Plot Size:</strong> 1.25 Acres (50 Gunthas)</p>
+                <p>• <strong>View:</strong> Mountain mist valley &amp; monsoon waterfall view</p>
+                <p>• <strong>Suitability:</strong> Luxury private villa or organic orchard</p>
+                <p>• <strong>Legal:</strong> Clear 7/12, demarcation boundary done</p>
+              </div>
+            </div>
+            <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+              <a
+                href={`tel:${PHONE_NUMBER}`}
+                className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#1c3d2e] hover:bg-[#275741] text-white rounded-xl text-xs font-bold shadow-sm"
+                style={{ backgroundColor: "#1c3d2e", color: "#ffffff", textDecoration: "none" }}
+              >
+                <Phone className="w-3.5 h-3.5" style={{ color: "#d8ed91" }} />
+                <span>Call Details</span>
+              </a>
+              <a
+                href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+                  "Hello GaavConnect, I want to inquire about the 1.25 Acres Scenic Farmhouse Land in Bhavali Dam Valley."
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#25D366] hover:bg-[#20ba59] text-slate-950 rounded-xl text-xs font-bold shadow-sm"
+                style={{ backgroundColor: "#25D366", color: "#052e16", textDecoration: "none" }}
+              >
+                <MessageSquare className="w-3.5 h-3.5" />
+                <span>WhatsApp</span>
+              </a>
+            </div>
+          </div>
+
+          {/* Parcel Card 3 */}
+          <div className="bg-white rounded-2xl border border-purple-200 p-6 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-purple-100 text-purple-800">
+                  📜 Collector NA Sanctioned
+                </span>
+                <span className="text-xs font-bold text-emerald-700 flex items-center gap-1">
+                  <CheckCircle2 className="w-3.5 h-3.5" /> Ready NA
+                </span>
+              </div>
+              <h3 className="text-lg font-bold text-[#1c3d2e] mb-1">
+                2,800 sq.ft Gated Villa Plot
+              </h3>
+              <p className="text-xs font-semibold text-slate-500 mb-3">
+                📍 Igatpuri Town &amp; Fog Valley
+              </p>
+              <div className="space-y-1.5 text-xs text-[#475249] bg-purple-50/50 p-3.5 rounded-xl mb-4 border border-purple-100">
+                <p>• <strong>Plot Size:</strong> 2,800 sq.ft (Individual 7/12)</p>
+                <p>• <strong>Infrastructure:</strong> Concrete road, water line, electricity pole</p>
+                <p>• <strong>Construction:</strong> Ready for immediate bungalow construction</p>
+                <p>• <strong>ROI:</strong> Strong short-term Airbnb rental potential</p>
+              </div>
+            </div>
+            <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+              <a
+                href={`tel:${PHONE_NUMBER}`}
+                className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#1c3d2e] hover:bg-[#275741] text-white rounded-xl text-xs font-bold shadow-sm"
+                style={{ backgroundColor: "#1c3d2e", color: "#ffffff", textDecoration: "none" }}
+              >
+                <Phone className="w-3.5 h-3.5" style={{ color: "#d8ed91" }} />
+                <span>Call Details</span>
+              </a>
+              <a
+                href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+                  "Hello GaavConnect, I want to inquire about the 2,800 sq.ft Collector NA Plot in Igatpuri."
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#25D366] hover:bg-[#20ba59] text-slate-950 rounded-xl text-xs font-bold shadow-sm"
+                style={{ backgroundColor: "#25D366", color: "#052e16", textDecoration: "none" }}
+              >
+                <MessageSquare className="w-3.5 h-3.5" />
+                <span>WhatsApp</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* FEATURE / DISPLAY YOUR PROPERTY SHOWCASE CALLOUT (User Core Request) */}
+        <div className="bg-gradient-to-br from-[#1c3d2e] via-[#224b37] to-[#1c3d2e] rounded-3xl p-8 sm:p-10 text-white shadow-xl border-2 border-[#d8ed91]/30">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-8">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#d8ed91]/15 border border-[#d8ed91]/30 text-[#d8ed91] text-xs font-black uppercase tracking-wider mb-4">
+                <span>📢 DISPLAY &amp; LIST YOUR PROPERTY ON GAAVCONNECT</span>
+              </div>
+              <h3 className="text-2xl sm:text-3xl font-black mb-3 text-white leading-tight">
+                Want to Display &amp; Feature Your Land on This Page?
+              </h3>
+              <p className="text-sm sm:text-base text-slate-200 leading-relaxed mb-6">
+                Just like GaavConnect lists local businesses, we feature genuine land parcels, farmhouse plots, and properties on this page! If you are a landowner, farmer, or local resident with property to sell in <strong>Igatpuri, Vaitarna, Bhavali, Bhandardara, or Ghoti</strong>, get your land showcased directly in front of thousands of genuine buyers from Mumbai, Pune, Thane, and Nashik.
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs mb-6">
+                <div className="bg-white/10 rounded-xl p-3 border border-white/10">
+                  <strong className="text-[#d8ed91] block mb-1">1. Contact Local Desk</strong>
+                  <span className="text-slate-300">Call 9373545169 or send property details &amp; photos on WhatsApp.</span>
+                </div>
+                <div className="bg-white/10 rounded-xl p-3 border border-white/10">
+                  <strong className="text-[#d8ed91] block mb-1">2. Ground &amp; 7/12 Check</strong>
+                  <span className="text-slate-300">Our local team verifies the location, access road, and title records.</span>
+                </div>
+                <div className="bg-white/10 rounded-xl p-3 border border-white/10">
+                  <strong className="text-[#d8ed91] block mb-1">3. Featured on Page</strong>
+                  <span className="text-slate-300">Your property gets displayed here with direct buyer connection.</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-4 flex flex-col gap-3">
+              <a
+                href={`tel:${PHONE_NUMBER}`}
+                className="flex items-center justify-center gap-2.5 px-6 py-4 rounded-xl font-black text-sm shadow-lg transition-all active:scale-95"
+                style={{
+                  backgroundColor: "#d8ed91",
+                  color: "#1c3d2e",
+                  textDecoration: "none",
+                }}
+              >
+                <Phone className="w-5 h-5 flex-shrink-0" style={{ color: "#1c3d2e" }} />
+                <span>Call: {PHONE_DISPLAY}</span>
+              </a>
+
+              <a
+                href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+                  "Hello GaavConnect, I want to display and list my land/property on your Real Estate page. Please guide me on the process."
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-2.5 px-6 py-4 rounded-xl font-bold text-sm shadow-md transition-all active:scale-95 hover:brightness-105"
+                style={{
+                  backgroundColor: "#25D366",
+                  color: "#052e16",
+                  border: "1.5px solid #16a34a",
+                  textDecoration: "none",
+                }}
+              >
+                <MessageSquare className="w-5 h-5 flex-shrink-0" style={{ color: "#052e16" }} />
+                <span>Send Photos on WhatsApp</span>
+              </a>
+
+              <span className="text-[11px] text-slate-300 text-center">
+                Local team based in Ghoti &amp; Igatpuri • Fast verification
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
       <section className="py-14 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
         <div className="text-center max-w-3xl mx-auto mb-10">
           <span className="text-xs uppercase font-extrabold tracking-widest text-emerald-700 block mb-2">
@@ -1138,10 +1386,16 @@ export default function RealEstateLandingView() {
               </span>
               <a
                 href={`tel:${PHONE_NUMBER}`}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#d8ed91] hover:bg-[#c9e07f] text-[#1c3d2e] font-black rounded-xl text-xs sm:text-sm shadow transition-all"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm shadow transition-all hover:brightness-105"
+                style={{
+                  backgroundColor: "#d8ed91",
+                  color: "#1c3d2e",
+                  fontWeight: 900,
+                  textDecoration: "none",
+                }}
               >
-                <Phone className="w-4 h-4" />
-                <span>Call for 7/12 Verification: {PHONE_DISPLAY}</span>
+                <Phone className="w-4 h-4" style={{ color: "#1c3d2e" }} />
+                <span style={{ color: "#1c3d2e", fontWeight: 900 }}>Call for 7/12 Verification: {PHONE_DISPLAY}</span>
               </a>
             </div>
           </div>

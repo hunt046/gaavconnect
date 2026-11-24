@@ -44,6 +44,7 @@ function WhatsAppIcon({ className = "w-4 h-4", ...props }) {
 const NAV_LINKS = [
   { href: "/businesses", label: "Explore" },
   { href: "/categories", label: "Categories" },
+  { href: "/categories/real-estate-property", label: "Real Estate", isHot: true },
   { href: "/locations", label: "Locations" },
   { href: "/places", label: "Places" },
   { href: "/guides", label: "Guides" },
@@ -151,13 +152,30 @@ export default function PublicNavbar({ activePath = "" }) {
 
           {/* Desktop Navigation */}
           <nav className="navbar-desktop-nav" aria-label="Main navigation">
-            {NAV_LINKS.slice(0, 6).map((link) => (
+            {NAV_LINKS.slice(0, 7).map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 className={`navbar-link ${activePath === link.href ? "active" : ""}`}
               >
                 {link.label}
+                {link.isHot && (
+                  <span
+                    style={{
+                      marginLeft: "4px",
+                      fontSize: "9px",
+                      fontWeight: 800,
+                      background: "#d8ed91",
+                      color: "#1c3d2e",
+                      padding: "1px 5px",
+                      borderRadius: "4px",
+                      verticalAlign: "middle",
+                      display: "inline-block",
+                    }}
+                  >
+                    HOT
+                  </span>
+                )}
               </Link>
             ))}
 
@@ -206,7 +224,7 @@ export default function PublicNavbar({ activePath = "" }) {
               )}
             </div>
 
-            {NAV_LINKS.slice(6).map((link) => (
+            {NAV_LINKS.slice(7).map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
@@ -325,6 +343,37 @@ export default function PublicNavbar({ activePath = "" }) {
               <span className="item-text">
                 <strong>Promote Your Business</strong>
                 <small>Sponsored Ads & Top Placements</small>
+              </span>
+              <span className="item-arrow">→</span>
+            </Link>
+
+            <Link
+              href="/categories/real-estate-property"
+              onClick={() => setMenuOpen(false)}
+              className={`mobile-nav-item ${activePath === "/categories/real-estate-property" ? "active" : ""}`}
+              style={{
+                background: "linear-gradient(90deg, rgba(216, 237, 145, 0.22) 0%, rgba(216, 237, 145, 0.05) 100%)",
+                borderLeft: "3px solid #1c3d2e",
+              }}
+            >
+              <span className="item-icon">🏡</span>
+              <span className="item-text">
+                <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                  <strong>Real Estate &amp; Land</strong>
+                  <span
+                    style={{
+                      fontSize: "9px",
+                      fontWeight: 800,
+                      background: "#1c3d2e",
+                      color: "#d8ed91",
+                      padding: "1px 5px",
+                      borderRadius: "4px",
+                    }}
+                  >
+                    HOT
+                  </span>
+                </span>
+                <small>Buy &amp; Sell Land in Igatpuri &amp; Vaitarna</small>
               </span>
               <span className="item-arrow">→</span>
             </Link>

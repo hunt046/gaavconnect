@@ -224,6 +224,15 @@ export default function PublicFooter({ className = "" }) {
                 </Link>
               </li>
               <li>
+                <Link
+                  href="/categories/real-estate-property"
+                  className="saas-footer-link"
+                  style={{ color: "#166534", fontWeight: 700 }}
+                >
+                  🏡 Land &amp; Plots (Igatpuri &amp; Vaitarna)
+                </Link>
+              </li>
+              <li>
                 <Link href="/tools/pdf" className="saas-footer-link" style={{ color: "#059669", fontWeight: 600 }}>
                   SafeDocs PDF Tools ⚡
                 </Link>
@@ -249,6 +258,15 @@ export default function PublicFooter({ className = "" }) {
               <li>
                 <Link href="/add-business" className="saas-footer-link">
                   List Business Free
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/categories/real-estate-property#feature-property"
+                  className="saas-footer-link"
+                  style={{ color: "#166534", fontWeight: 700 }}
+                >
+                  🏡 Display / Sell Your Land
                 </Link>
               </li>
               <li>

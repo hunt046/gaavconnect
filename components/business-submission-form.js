@@ -456,6 +456,73 @@ export default function BusinessSubmissionForm() {
           </div>
         </div>
 
+        {/* Real Estate / Land Seller Spotlight Banner */}
+        <div
+          style={{
+            background: "linear-gradient(135deg, #1c3d2e 0%, #224b37 100%)",
+            borderRadius: "16px",
+            padding: "20px 24px",
+            marginBottom: "28px",
+            display: "flex",
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: "16px",
+            color: "#ffffff",
+            border: "1.5px solid rgba(216, 237, 145, 0.35)",
+            boxShadow: "0 4px 16px rgba(28, 61, 46, 0.12)",
+          }}
+        >
+          <div style={{ flex: "1 1 320px" }}>
+            <div
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                background: "rgba(216, 237, 145, 0.15)",
+                border: "1px solid rgba(216, 237, 145, 0.3)",
+                borderRadius: "999px",
+                padding: "2px 10px",
+                fontSize: "11px",
+                fontWeight: 800,
+                color: "#d8ed91",
+                letterSpacing: "0.04em",
+                textTransform: "uppercase",
+                marginBottom: "6px",
+              }}
+            >
+              <span>🏡 LAND &amp; PROPERTY OWNERS</span>
+            </div>
+            <h3 style={{ fontSize: "17px", fontWeight: 800, margin: "0 0 4px 0", color: "#ffffff", lineHeight: 1.3 }}>
+              Have Land, Farmhouse Plots, or Property to Sell?
+            </h3>
+            <p style={{ fontSize: "13px", color: "rgba(255, 255, 255, 0.85)", margin: 0, lineHeight: 1.5 }}>
+              Just like GaavConnect lists local businesses, you can showcase and feature your genuine land parcels on our dedicated Real Estate portal to connect with verified buyers from Mumbai, Pune, and Nashik.
+            </p>
+          </div>
+          <Link
+            href="/categories/real-estate-property#feature-property"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "8px",
+              background: "#d8ed91",
+              color: "#1c3d2e",
+              fontWeight: 800,
+              fontSize: "13px",
+              padding: "10px 18px",
+              borderRadius: "10px",
+              textDecoration: "none",
+              whiteSpace: "nowrap",
+              boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
+            }}
+          >
+            <span>Display Your Property Here</span>
+            <span>→</span>
+          </Link>
+        </div>
+
         {/* Horizontal Form Container */}
         <form className="submission-form" onSubmit={submit}>
           <div className="submission-form-head">
