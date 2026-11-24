@@ -220,16 +220,6 @@ export default function PublicNavbar({ activePath = "" }) {
           {/* Actions: CTA & Hamburger */}
           <div className="navbar-actions">
             <Link
-              href="/tools"
-              className="navbar-mobile-tools-pill sm:hidden"
-              title="Free Online Tools"
-            >
-              <span className="pill-bolt">⚡</span>
-              <span>Tools</span>
-              <span className="pill-free-tag">FREE</span>
-            </Link>
-
-            <Link
               href="/add-business"
               className="navbar-cta-btn"
               title="List your business free on GaavConnect"
