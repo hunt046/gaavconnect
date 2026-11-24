@@ -11634,6 +11634,7 @@ input[type="checkbox"].submission-checkbox,
   position: relative;
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0 !important;
 }
 
 /* Navbar Tools Trigger Button */
@@ -11649,6 +11650,8 @@ input[type="checkbox"].submission-checkbox,
   padding: 5px 11px;
   border-radius: 999px;
   cursor: pointer;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow: 0 1px 3px rgba(16, 185, 129, 0.08);
 }
