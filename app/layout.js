@@ -77,6 +77,7 @@ export async function generateMetadata() {
       google: "google4fd98efd21827253",
     },
     other: {
+      "google-adsense-account": "ca-pub-7778964423995383",
       "geo.region": "IN-MH",
       "geo.placename": "Maharashtra, Nashik, Pune, Mumbai, Igatpuri, Ghoti, India",
       "geo.position": "19.9975;73.7898",
@@ -125,6 +126,7 @@ export default async function RootLayout({ children }) {
   return (
     <html lang="en-IN" suppressHydrationWarning>
       <head>
+        <meta name="google-adsense-account" content="ca-pub-7778964423995383" />
         <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
         <link rel="sitemap" type="application/xml" title="Image Sitemap" href="/sitemap-images.xml" />
         <script
