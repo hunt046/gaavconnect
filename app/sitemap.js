@@ -8,6 +8,16 @@ import { toDomainImageUrl } from "@/lib/cloudinary/url";
 
 export const dynamic = "force-dynamic";
 
+function safeSitemapImageUrl(url, base) {
+  if (!url || typeof url !== "string") return null;
+  const domainUrl = toDomainImageUrl(url, base);
+  if (!domainUrl) return null;
+  // In XML sitemaps, unescaped ampersands in URLs cause XML parse fatal errors (EntityRef expecting ';') in Google Search Console.
+  // Stripping query strings provides canonical image paths and 100% valid XML.
+  const cleanUrl = domainUrl.split("?")[0].trim();
+  return /^https?:\/\//i.test(cleanUrl) ? cleanUrl : null;
+}
+
 export default async function sitemap() {
   try {
     await connectDB();
@@ -35,7 +45,8 @@ export default async function sitemap() {
     const featuredBizImages = businesses
       .filter((b) => b.category && b.location && b.coverImage?.url)
       .slice(0, 8)
-      .map((b) => toDomainImageUrl(b.coverImage.url, base));
+      .map((b) => safeSitemapImageUrl(b.coverImage.url, base))
+      .filter(Boolean);
     const homepageImages = [...new Set([...brandLogoImage, ...featuredBizImages])];
 
     const staticEntries = [
@@ -43,6 +54,7 @@ export default async function sitemap() {
       { url: `${base}/businesses`, lastModified: now, changeFrequency: "daily", priority: 0.95, images: brandLogoImage },
       { url: `${base}/locations`, lastModified: now, changeFrequency: "daily", priority: 0.9, images: brandLogoImage },
       { url: `${base}/categories`, lastModified: now, changeFrequency: "daily", priority: 0.9, images: brandLogoImage },
+      { url: `${base}/categories/real-estate-property`, lastModified: now, changeFrequency: "daily", priority: 0.95, images: brandLogoImage },
       { url: `${base}/places`, lastModified: now, changeFrequency: "weekly", priority: 0.8, images: brandLogoImage },
       { url: `${base}/guides`, lastModified: now, changeFrequency: "weekly", priority: 0.8, images: brandLogoImage },
       { url: `${base}/events`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
@@ -83,9 +95,9 @@ export default async function sitemap() {
     if (!noIndexTypes.has("location")) {
       for (const item of locations) {
         if (!populatedLocationIds.has(item._id.toString())) continue;
-        const locImages = [item.coverImage?.url, `${base}/logo-512x512.png`].filter(
-          (u) => typeof u === "string" && /^https?:\/\//i.test(u)
-        ).map((u) => toDomainImageUrl(u, base));
+        const locImages = [item.coverImage?.url, `${base}/logo-512x512.png`]
+          .map((u) => safeSitemapImageUrl(u, base))
+          .filter(Boolean);
         dynamicEntries.push({
           url: `${base}/locations/${item.slug}`,
           lastModified: item.updatedAt || now,
@@ -99,9 +111,9 @@ export default async function sitemap() {
     if (!noIndexTypes.has("category")) {
       for (const item of categories) {
         if (!populatedCategoryIds.has(item._id.toString())) continue;
-        const catImages = [item.icon?.url, item.coverImage?.url].filter(
-          (u) => typeof u === "string" && /^https?:\/\//i.test(u)
-        ).map((u) => toDomainImageUrl(u, base));
+        const catImages = [item.icon?.url, item.coverImage?.url]
+          .map((u) => safeSitemapImageUrl(u, base))
+          .filter(Boolean);
         dynamicEntries.push({
           url: `${base}/categories/${item.slug}`,
           lastModified: item.updatedAt || now,
@@ -119,8 +131,8 @@ export default async function sitemap() {
           item.coverImage?.url,
           item.logo?.url,
           ...(Array.isArray(item.images) ? item.images.map((img) => img?.url) : []),
-        ].filter((u) => typeof u === "string" && /^https?:\/\//i.test(u))
-        .map((u) => toDomainImageUrl(u, base));
+        ].map((u) => safeSitemapImageUrl(u, base))
+        .filter(Boolean);
         const itemImages = [...new Set(rawPhotos)];
 
         dynamicEntries.push({
@@ -135,9 +147,9 @@ export default async function sitemap() {
 
     for (const item of contentItems) {
       const segment = item.kind === "guide" ? "guides" : item.kind === "place" ? "places" : "events";
-      const contentImages = [item.coverImage?.url].filter(
-        (u) => typeof u === "string" && /^https?:\/\//i.test(u)
-      ).map((u) => toDomainImageUrl(u, base));
+      const contentImages = [item.coverImage?.url]
+        .map((u) => safeSitemapImageUrl(u, base))
+        .filter(Boolean);
       dynamicEntries.push({
         url: `${base}/${segment}/${item.slug}`,
         lastModified: item.updatedAt || now,
