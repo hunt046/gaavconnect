@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import "./globals.css";
 import CookieConsent from "@/components/cookie-consent";
 import AnalyticsTracker from "@/components/analytics-tracker";
+import MonetagAds from "@/components/monetag-ads";
 import { getGlobalSeoSettings, getOrganizationStructuredData } from "@/lib/seo/public-metadata";
 import { HOMEPAGE_KEYWORDS } from "@/lib/seo/keywords";
 
@@ -143,6 +144,7 @@ export default async function RootLayout({ children }) {
         {children}
         <Suspense fallback={null}>
           <AnalyticsTracker />
+          <MonetagAds />
         </Suspense>
         <CookieConsent />
       </body>
