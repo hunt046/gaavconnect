@@ -215,7 +215,22 @@ export async function GET() {
       xml += `  </url>\n`;
     }
 
-    // 7. Real Estate Properties
+    // 7. Real Estate Hub + Individual Properties
+    const hubCoverProps = properties.filter((p) => p.coverImage?.url && /^https?:\/\//i.test(p.coverImage.url));
+    if (hubCoverProps.length > 0) {
+      xml += `  <url>\n`;
+      xml += `    <loc>${xmlEscape(base)}/categories/real-estate-property</loc>\n`;
+      for (const p of hubCoverProps) {
+        xml += `    <image:image>\n`;
+        xml += `      <image:loc>${xmlEscape(toDomainImageUrl(p.coverImage.url, base))}</image:loc>\n`;
+        xml += `      <image:title>${xmlEscape(`${p.title} — Igatpuri & Vaitarna Land for Sale`)}</image:title>\n`;
+        xml += `      <image:caption>${xmlEscape(cleanCaption(p.coverImage.alt, `${p.title} (${p.landForSale}, ${p.expectedPrice}) at ${p.locationText}`))}</image:caption>\n`;
+        xml += `      <image:geo_location>${xmlEscape(`${p.locationText}, Maharashtra, India`)}</image:geo_location>\n`;
+        xml += `    </image:image>\n`;
+      }
+      xml += `  </url>\n`;
+    }
+
     for (const p of properties) {
       const pImages = [
         p.coverImage,

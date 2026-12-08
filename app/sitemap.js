@@ -52,13 +52,21 @@ export default async function sitemap() {
       .map((b) => safeSitemapImageUrl(b.coverImage.url, base))
       .filter(Boolean);
     const homepageImages = [...new Set([...brandLogoImage, ...featuredBizImages])];
+    const realEstateHubImages = [
+      ...new Set([
+        ...brandLogoImage,
+        ...properties
+          .map((p) => safeSitemapImageUrl(p.coverImage?.url, base))
+          .filter(Boolean),
+      ]),
+    ];
 
     const staticEntries = [
       { url: base, lastModified: now, changeFrequency: "daily", priority: 1.0, images: homepageImages },
       { url: `${base}/businesses`, lastModified: now, changeFrequency: "daily", priority: 0.95, images: brandLogoImage },
       { url: `${base}/locations`, lastModified: now, changeFrequency: "daily", priority: 0.9, images: brandLogoImage },
       { url: `${base}/categories`, lastModified: now, changeFrequency: "daily", priority: 0.9, images: brandLogoImage },
-      { url: `${base}/categories/real-estate-property`, lastModified: now, changeFrequency: "daily", priority: 0.95, images: brandLogoImage },
+      { url: `${base}/categories/real-estate-property`, lastModified: now, changeFrequency: "daily", priority: 1.0, images: realEstateHubImages },
       { url: `${base}/places`, lastModified: now, changeFrequency: "weekly", priority: 0.8, images: brandLogoImage },
       { url: `${base}/guides`, lastModified: now, changeFrequency: "weekly", priority: 0.8, images: brandLogoImage },
       { url: `${base}/events`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },

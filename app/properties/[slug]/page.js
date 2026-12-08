@@ -7,6 +7,7 @@ import StructuredData from "@/components/structured-data";
 import PropertyDetailView from "@/components/real-estate/property-detail-view";
 import { getGlobalSeoSettings } from "@/lib/seo/public-metadata";
 import { toDomainImageUrl } from "@/lib/cloudinary/url";
+import { getYouTubeEmbedUrl } from "@/lib/properties/helpers";
 
 export const dynamic = "force-dynamic";
 
@@ -45,13 +46,26 @@ export async function generateMetadata({ params }) {
     ? toDomainImageUrl(property.coverImage.url, siteUrl)
     : `${siteUrl}/logo-512x512.png`;
 
+  const keywords = [
+    property.title,
+    property.village,
+    property.taluka,
+    property.locationText,
+    `${property.village || "Igatpuri"} land for sale`,
+    `${property.taluka || "Igatpuri"} plots for sale`,
+    "7/12 verified land Igatpuri Vaitarna",
+    "farmhouse resort plot Nashik",
+    ...(Array.isArray(property.seo?.keywords) ? property.seo.keywords : []),
+  ].filter(Boolean);
+
   return {
     title: { absolute: title },
     description: description.slice(0, 220),
+    keywords,
     alternates: { canonical },
     robots: property.seo?.noIndex
       ? { index: false, follow: false }
-      : { index: true, follow: true },
+      : { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
     openGraph: {
       title,
       description: description.slice(0, 220),
@@ -96,9 +110,46 @@ export default async function PropertyDetailPage({ params }) {
     ? toDomainImageUrl(property.coverImage.url, siteUrl)
     : `${siteUrl}/logo-512x512.png`;
 
+  const galleryUrls = [
+    primaryImage,
+    ...(Array.isArray(property.images)
+      ? property.images
+          .map((img) => (img?.url ? toDomainImageUrl(img.url, siteUrl) : null))
+          .filter(Boolean)
+      : []),
+  ];
+  const uniqueImages = [...new Set(galleryUrls)];
+
+  const videoNodes = Array.isArray(property.videos)
+    ? property.videos
+        .filter((v) => v?.url)
+        .map((v, idx) => {
+          const embedUrl = getYouTubeEmbedUrl(v.url);
+          return {
+            "@type": "VideoObject",
+            "@id": `${canonical}#video-${idx + 1}`,
+            name: v.title || `${property.title} — Site & Walkthrough Video`,
+            description: `${property.title} (${property.landForSale} at ${property.locationText}) on-ground walkthrough and site video.`,
+            thumbnailUrl: primaryImage,
+            uploadDate: property.createdAt || new Date().toISOString(),
+            ...(embedUrl ? { embedUrl } : { contentUrl: v.url }),
+          };
+        })
+    : [];
+
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${canonical}#webpage`,
+        url: canonical,
+        name: property.title,
+        speakable: {
+          "@type": "SpeakableSpecification",
+          cssSelector: ["h1"],
+        },
+      },
       {
         "@type": "RealEstateListing",
         "@id": `${canonical}#listing`,
@@ -107,7 +158,7 @@ export default async function PropertyDetailPage({ params }) {
         description:
           property.description ||
           `${property.title} at ${property.locationText} — ${property.landForSale} for sale at ${property.expectedPrice}`,
-        image: primaryImage,
+        image: uniqueImages,
         datePosted: property.createdAt,
         address: {
           "@type": "PostalAddress",
@@ -134,11 +185,13 @@ export default async function PropertyDetailPage({ params }) {
               : "https://schema.org/InStock",
           seller: {
             "@type": "RealEstateAgent",
+            "@id": `${siteUrl}/categories/real-estate-property#agency`,
             name: "GaavConnect Real Estate Advisory",
             telephone: `+91-${property.contactPhone || "9373545169"}`,
           },
         },
       },
+      ...videoNodes,
       {
         "@type": "BreadcrumbList",
         "@id": `${canonical}#breadcrumb`,

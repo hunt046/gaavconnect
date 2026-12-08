@@ -5,6 +5,7 @@ import RealEstateLandingView from "@/components/real-estate/real-estate-landing-
 import { connectDB } from "@/lib/db";
 import Property from "@/models/Property";
 import { getGlobalSeoSettings } from "@/lib/seo/public-metadata";
+import { toDomainImageUrl } from "@/lib/cloudinary/url";
 
 export const dynamic = "force-dynamic";
 
@@ -15,9 +16,9 @@ export async function generateMetadata() {
   const logoUrl = `${siteUrl}/logo-512x512.png`;
 
   const title =
-    "Land & Plots for Sale in Igatpuri & Vaitarna | 7/12 Verified Property Desk — GaavConnect";
+    "Land & Plots for Sale in Igatpuri & Vaitarna | GaavConnect";
   const description =
-    "Buy or showcase verified lake-touch plots, dam-front farmland, farmhouse land & Collector NA plots in Igatpuri, Upper Vaitarna, Bhavali, Zarwad & Ghoti. 100% 7/12 Satbara check, Mumbai-Pune buyer network. Call +91 9373545169.";
+    "Verified lake-touch plots, dam-view acreage & NA farmhouse land in Igatpuri, Vaitarna, Walvihir & Ghoti. 100% 7/12 Satbara check. Call +91 9373545169.";
 
   return {
     title: { absolute: title },
@@ -334,7 +335,28 @@ export default async function RealEstateCategoryPage() {
               text: "Our advisory desk covers Upper Vaitarna, Vaitarna Nagar, Zarwad Bk, Dhargaon, Vaviharsha, Talegaon, Shenit, Khambale, Bhavali Dam, Kadav, Walvihir, Takeghoti, Ghoti Highway (NH-160), Samruddhi Mahamarg interchange, and Bhandardara belt.",
             },
           },
+          {
+            "@type": "Question",
+            name: "How many square feet is 1 Guntha and 1 Acre in Igatpuri land deals?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "In Maharashtra revenue records, 1 Guntha equals 1,089 square feet (101.17 sq. meters), and 40 Gunthas equal 1 Acre (43,560 sq.ft). 1 Hectare equals approximately 2.47 Acres or 98.8 Gunthas.",
+            },
+          },
         ],
+      },
+      {
+        "@type": "WebPage",
+        "@id": `${canonical}#webpage`,
+        url: canonical,
+        name: "Land & Plots for Sale in Igatpuri & Vaitarna | GaavConnect",
+        inLanguage: ["en-IN", "mr-IN"],
+        isPartOf: { "@id": `${siteUrl}/#website` },
+        about: { "@id": `${canonical}#agency` },
+        speakable: {
+          "@type": "SpeakableSpecification",
+          cssSelector: ["h1", ".directory-hero-subtitle", "summary"],
+        },
       },
       ...(properties.length > 0
         ? [
@@ -342,16 +364,35 @@ export default async function RealEstateCategoryPage() {
               "@type": "ItemList",
               "@id": `${canonical}#listings`,
               name: "Verified Land & Property Listings in Igatpuri & Vaitarna",
-              itemListElement: properties.map((prop, index) => ({
-                "@type": "ListItem",
-                position: index + 1,
-                item: {
-                  "@type": "RealEstateListing",
-                  name: prop.title,
-                  url: `${siteUrl}/properties/${prop.slug}`,
-                  description: `${prop.landForSale} for sale at ${prop.locationText} — ${prop.expectedPrice} (${prop.specialFeature || "Verified Parcel"})`,
-                },
-              })),
+              numberOfItems: properties.length,
+              itemListElement: properties.map((prop, index) => {
+                const propUrl = `${siteUrl}/properties/${prop.slug}`;
+                const propImg = prop.coverImage?.url
+                  ? toDomainImageUrl(prop.coverImage.url, siteUrl)
+                  : `${siteUrl}/logo-512x512.png`;
+                return {
+                  "@type": "ListItem",
+                  position: index + 1,
+                  url: propUrl,
+                  item: {
+                    "@type": "RealEstateListing",
+                    name: prop.title,
+                    url: propUrl,
+                    image: propImg,
+                    datePosted: prop.createdAt,
+                    description: `${prop.landForSale} for sale at ${prop.locationText} — ${prop.expectedPrice} (${prop.specialFeature || "Verified Parcel"})`,
+                    offers: {
+                      "@type": "Offer",
+                      priceCurrency: "INR",
+                      availability:
+                        prop.status === "sold"
+                          ? "https://schema.org/SoldOut"
+                          : "https://schema.org/InStock",
+                      seller: { "@id": `${canonical}#agency` },
+                    },
+                  },
+                };
+              }),
             },
           ]
         : []),

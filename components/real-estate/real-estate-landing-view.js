@@ -193,6 +193,10 @@ const FAQS = [
     q: "Which villages around Vaitarna and Igatpuri does GaavConnect cover?",
     a: "Our Ghoti-Igatpuri advisory desk covers Upper Vaitarna, Vaitarna Nagar, Zarwad Bk, Dhargaon, Vaviharsha, Talegaon, Shenit, Khambale, Bhavali Dam, Kadav, Walvihir, Takeghoti, Ghoti Highway (NH-160), Samruddhi Mahamarg interchange, and Bhandardara belt.",
   },
+  {
+    q: "How many square feet is 1 Guntha and 1 Acre in Igatpuri land deals?",
+    a: "In Maharashtra land measurement (7/12 Satbara records), 1 Guntha equals 1,089 square feet (101.17 sq. meters), and 40 Gunthas equal 1 Acre (43,560 sq.ft). 1 Hectare equals approximately 2.47 Acres or 98.8 Gunthas.",
+  },
 ];
 
 export default function RealEstateLandingView({
@@ -1288,6 +1292,105 @@ export default function RealEstateLandingView({
                 <Phone className="w-4 h-4 flex-shrink-0" style={{ color: "#1c3d2e" }} />
                 <span style={{ color: "#1c3d2e", fontWeight: 900 }}>Call for 7/12 Verification: {PHONE_DISPLAY}</span>
               </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 7.5. LOCAL BUYER & SELLER COVERAGE INDEX (GEO + VILLAGE SEO + GUNTHA GUIDE) */}
+      <section className="py-10 sm:py-12 px-3 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          {/* Card 1: Guntha & Acre Conversion Cheat Sheet */}
+          <div className="bg-white rounded-2xl border border-[#dce5db] p-5 sm:p-6 shadow-xs space-y-3">
+            <span className="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+              Buyer Measurement Reference
+            </span>
+            <h2 className="text-lg font-black text-[#1c3d2e] leading-snug">
+              Maharashtra Land Area &amp; Guntha Conversion Guide
+            </h2>
+            <p className="text-xs text-[#525d55] leading-relaxed">
+              Essential area measurements used in Igatpuri, Vaitarna &amp; Nashik 7/12 Satbara records:
+            </p>
+            <ul className="space-y-2 text-xs text-[#2b4432]">
+              <li className="flex items-center justify-between bg-[#f7f9f6] rounded-xl px-3 py-2 border border-[#e2e8df]">
+                <span className="font-semibold">1 Guntha (गुंठा)</span>
+                <strong className="font-black text-[#1c3d2e]">1,089 sq.ft (101.17 m²)</strong>
+              </li>
+              <li className="flex items-center justify-between bg-[#f7f9f6] rounded-xl px-3 py-2 border border-[#e2e8df]">
+                <span className="font-semibold">1 Acre (एकर)</span>
+                <strong className="font-black text-[#1c3d2e]">40 Gunthas (43,560 sq.ft)</strong>
+              </li>
+              <li className="flex items-center justify-between bg-[#f7f9f6] rounded-xl px-3 py-2 border border-[#e2e8df]">
+                <span className="font-semibold">1 Hectare (हेक्टर)</span>
+                <strong className="font-black text-[#1c3d2e]">2.47 Acres (~98.8 Gunthas)</strong>
+              </li>
+            </ul>
+          </div>
+
+          {/* Card 2: Mumbai, Thane, Pune & Nashik Travel Connectivity */}
+          <div className="bg-white rounded-2xl border border-[#dce5db] p-5 sm:p-6 shadow-xs space-y-3">
+            <span className="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-sky-50 text-sky-900 border border-sky-200">
+              Drive Time &amp; Access
+            </span>
+            <h2 className="text-lg font-black text-[#1c3d2e] leading-snug">
+              Fast Connectivity from Mumbai, Thane, Pune &amp; Nashik
+            </h2>
+            <p className="text-xs text-[#525d55] leading-relaxed">
+              Dual-highway access makes Igatpuri &amp; Vaitarna one of Maharashtra’s highest-appreciating weekend home and resort belts:
+            </p>
+            <div className="space-y-2 text-xs text-[#3d4740]">
+              <div className="bg-[#f7f9f6] rounded-xl px-3 py-2 border border-[#e2e8df]">
+                <strong className="text-[#1c3d2e] block">🚗 Mumbai / Thane → Vaitarna &amp; Igatpuri</strong>
+                <span>~2 to 2.5 hrs via NH-160 (Kasara Ghat) &amp; Samruddhi Mahamarg</span>
+              </div>
+              <div className="bg-[#f7f9f6] rounded-xl px-3 py-2 border border-[#e2e8df]">
+                <strong className="text-[#1c3d2e] block">🚄 Nashik City → Ghoti &amp; Walvihir</strong>
+                <span>~35 to 45 mins via Samruddhi Interchange &amp; NH-160</span>
+              </div>
+              <div className="bg-[#f7f9f6] rounded-xl px-3 py-2 border border-[#e2e8df]">
+                <strong className="text-[#1c3d2e] block">🛣️ Pune → Igatpuri Taluka</strong>
+                <span>~3.5 to 4 hrs via Sinnar–Ghoti highway &amp; expressway corridor</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Card 3: 16 Covered Villages (Bilingual EN + Marathi) */}
+          <div className="bg-white rounded-2xl border border-[#dce5db] p-5 sm:p-6 shadow-xs space-y-3">
+            <span className="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200">
+              Local Ground Directory · गाव यादी
+            </span>
+            <h2 className="text-lg font-black text-[#1c3d2e] leading-snug">
+              Active Villages &amp; Belts We Cover (इगतपुरी व वैतरणा)
+            </h2>
+            <p className="text-xs text-[#525d55] leading-relaxed">
+              शेतजमीन, एन.ए. प्लॉट्स, डॅम-व्ह्यू व फार्महाऊस जागा खरेदी-विक्री व ७/१२ तपासणी:
+            </p>
+            <div className="flex flex-wrap gap-1.5 text-[11px] font-bold text-[#1c3d2e]">
+              {[
+                "Upper Vaitarna",
+                "Vaitarna Nagar",
+                "Walvihir",
+                "Zarwad Bk",
+                "Dhargaon",
+                "Bhavali Dam",
+                "Kadav",
+                "Vaviharsha",
+                "Talegaon",
+                "Shenit",
+                "Khambale",
+                "Takeghoti",
+                "Ghoti (NH-160)",
+                "Samruddhi Interchange",
+                "Bhandardara",
+                "Trimbakeshwar Rd",
+              ].map((village) => (
+                <span
+                  key={village}
+                  className="px-2.5 py-1 rounded-lg bg-[#f4f7f2] border border-[#dbe5d8]"
+                >
+                  {village}
+                </span>
+              ))}
             </div>
           </div>
         </div>

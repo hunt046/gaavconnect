@@ -43,6 +43,7 @@ function WhatsAppIcon({ className = "w-4 h-4", ...props }) {
 
 const NAV_LINKS = [
   { href: "/businesses", label: "Explore" },
+  { href: "/categories/real-estate-property", label: "Land & Plots" },
   { href: "/categories", label: "Categories" },
   { href: "/locations", label: "Locations" },
   { href: "/places", label: "Places" },
@@ -302,6 +303,19 @@ export default function PublicNavbar({ activePath = "" }) {
               <span className="item-text">
                 <strong>Explore Businesses</strong>
                 <small>Shops, food, stays & services</small>
+              </span>
+              <span className="item-arrow">→</span>
+            </Link>
+
+            <Link
+              href="/categories/real-estate-property"
+              onClick={() => setMenuOpen(false)}
+              className={`mobile-nav-item ${activePath === "/categories/real-estate-property" ? "active" : ""}`}
+            >
+              <span className="item-icon">🏞️</span>
+              <span className="item-text">
+                <strong>Land &amp; Plots (Real Estate)</strong>
+                <small>Igatpuri, Vaitarna, Bhavali &amp; Ghoti parcels</small>
               </span>
               <span className="item-arrow">→</span>
             </Link>
