@@ -56,6 +56,58 @@ const INITIAL_PROPERTIES = [
       noIndex: false,
     },
   },
+  {
+    title: "6 Acres Dam-View Land for Sale – Walvihir, Vaitarna (NA Plotting, Resort & Villas)",
+    slug: "dam-view-land-for-sale-walvihir-vaitarna-6-acres",
+    tagline:
+      "6 Acres Mountain & Vaitarna Dam Water-View Parcel in Walvihir, Igatpuri • Best for NA Plotting, Resort & Gated Villas",
+    description:
+      "Prime 6 Acres (240 Gunthas) dam-view and mountain-surrounded land parcel available for sale in Walvihir (Upper Vaitarna Dam belt), Taluka Igatpuri, District Nashik.\n\nPositioned at an elevated scenic dam location with direct panoramic views of the dam waters and Sahyadri peaks, this parcel is exceptionally suited for:\n• Collector N.A. (Non-Agricultural) Residential Plotting Layouts\n• Boutique Luxury Resorts, Wellness Retreats & Glamping Destinations\n• Premium Gated Weekend Villa Communities targeting Mumbai, Thane, Pune & Nashik buyers\n\nKey Land & Investment Details:\n• Location: Walvihir (Vaitarna Dam Belt), Taluka Igatpuri, Nashik District\n• Land Area Available: 6 Acres (~240 Gunthas)\n• Asking Price: ₹2,80,000 per Guntha (Negotiable on table)\n• Natural Features: Uninterrupted Dam water view, lush Sahyadri mountain backdrop, and existing water well (विहीर) recorded on 7/12 crop register\n• Connectivity: Accessed via Ghoti–Vaitarna Road corridor with convenient access to Igatpuri & Mumbai-Nashik Highway\n\nDigital 7/12 Satbara extract on record for verification. Schedule a private site walkthrough or request full 7/12 verification details via GaavConnect Real Estate Desk (+91 9373545169).",
+    microMarket: "vaitarna",
+    propertyType: "resort_land",
+    locationText: "Walvihir (Vaitarna Dam Belt), Igatpuri, Nashik District",
+    village: "Walvihir",
+    taluka: "Igatpuri",
+    district: "Nashik District",
+    totalLand: "6 Acres (240 Gunthas)",
+    landForSale: "6 Acres (240 Gunthas)",
+    expectedPrice: "₹2,80,000 / Guntha",
+    priceNumericLakhs: 2.8,
+    negotiationStatus: "open",
+    negotiationLabel: "Negotiable on Table",
+    specialFeature: "Dam Water View & Scenic Mountain Surround (NA Plotting / Resort / Villas)",
+    connectivity: "Walvihir via Ghoti–Vaitarna Road, Igatpuri Taluka",
+    legalStatus: "Digital 7/12 Satbara & Crop Register Verified (Walvihir, Igatpuri)",
+    roadAccess: "Ghoti–Vaitarna corridor road access",
+    waterElectricity: "Water well (विहीर) recorded on 7/12 Form 12 + Vaitarna Dam catchment zone",
+    highlights: [
+      "Direct panoramic Dam & Water View surrounded by Sahyadri mountains",
+      "6 Acres (240 Gunthas) — Best suited for NA Plotting, Luxury Resort, or Premium Gated Villa Project",
+      "Asking price ₹2,80,000 per Guntha — Negotiable on table",
+      "Walvihir village in Upper Vaitarna Dam belt, Igatpuri Taluka, Nashik District",
+      "Exact Google Maps GPS pin (19.783111, 73.545489) attached for site navigation",
+      "Verified digital 7/12 Satbara extract & on-site well (विहीर) entry on record",
+    ],
+    googleMapsUrl: "https://maps.app.goo.gl/8gmvXXkH4DUwT52Q6?g_st=aw",
+    coordinates: {
+      latitude: 19.783111,
+      longitude: 73.545489,
+    },
+    coverImage: null,
+    images: [],
+    videos: [],
+    contactPhone: "9373545169",
+    contactWhatsapp: "919373545169",
+    status: "published",
+    isFeatured: true,
+    priority: 95,
+    seo: {
+      title: "6 Acres Dam-View Land for Sale in Walvihir, Vaitarna | NA Plotting & Resort — ₹2.80L/Guntha",
+      description:
+        "6 Acres scenic Dam-view & mountain land for sale in Walvihir (Vaitarna Dam belt), Igatpuri, Nashik. Best for NA plotting, luxury resort, or premium villa gated community. ₹2,80,000/Guntha (Negotiable on table).",
+      noIndex: false,
+    },
+  },
 ];
 
 async function run() {
