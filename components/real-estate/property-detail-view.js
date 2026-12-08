@@ -140,7 +140,7 @@ export default function PropertyDetailView({
       : "bg-rose-100 text-rose-900 border-rose-300";
 
   return (
-    <div className="min-h-screen bg-[#fbfaf7] text-[#202a24] pb-24 md:pb-16">
+    <div className="min-h-screen w-full overflow-x-clip bg-[#fbfaf7] text-[#202a24] pb-24 md:pb-16">
       {/* Mobile Sticky Bottom Action Bar */}
       <div className="fixed bottom-0 left-0 right-0 z-40 bg-[#1c3d2e] border-t border-[#264f3c] px-3 py-2.5 flex items-center justify-between gap-2 shadow-2xl md:hidden">
         <a
@@ -209,9 +209,9 @@ export default function PropertyDetailView({
       </div>
 
       {/* Main Container */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 space-y-8">
+      <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-5 sm:pt-8 space-y-6 sm:space-y-8">
         {/* Title & Key Header Card */}
-        <div className="bg-white rounded-3xl border border-[#dce5db] shadow-sm p-5 sm:p-8">
+        <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#dce5db] shadow-sm p-4 sm:p-8">
           <div className="flex flex-wrap items-center gap-2 mb-3">
             <span className={`text-xs font-extrabold px-3 py-1 rounded-full border ${statusBadgeClass}`}>
               {PROPERTY_STATUS_LABELS[property.status] || "Available"}
@@ -275,17 +275,17 @@ export default function PropertyDetailView({
           </div>
 
           {/* Primary Action Buttons */}
-          <div className="mt-6 pt-5 border-t border-slate-100 flex flex-wrap items-center gap-3">
+          <div className="mt-6 pt-5 border-t border-slate-100 grid grid-cols-1 min-[420px]:grid-cols-2 lg:flex lg:flex-wrap lg:items-center gap-2.5 sm:gap-3">
             <a
               href={`tel:${phone}`}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-bold text-sm shadow transition active:scale-95"
+              className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 rounded-xl font-bold text-xs sm:text-sm shadow transition active:scale-95 whitespace-nowrap"
               style={{
                 backgroundColor: "#1c3d2e",
                 color: "#ffffff",
                 textDecoration: "none",
               }}
             >
-              <Phone className="w-4 h-4" style={{ color: "#d8ed91" }} />
+              <Phone className="w-4 h-4 flex-shrink-0" style={{ color: "#d8ed91" }} />
               <span>Call: {phoneDisplay}</span>
             </a>
 
@@ -294,14 +294,14 @@ export default function PropertyDetailView({
               target="_blank"
               rel="noopener noreferrer"
               onClick={trackWhatsappClick}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-extrabold text-sm shadow transition active:scale-95"
+              className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 rounded-xl font-extrabold text-xs sm:text-sm shadow transition active:scale-95 whitespace-nowrap"
               style={{
                 backgroundColor: "#25D366",
                 color: "#052e16",
                 textDecoration: "none",
               }}
             >
-              <MessageSquare className="w-4 h-4" />
+              <MessageSquare className="w-4 h-4 flex-shrink-0" />
               <span>Inquire on WhatsApp</span>
             </a>
 
@@ -309,16 +309,16 @@ export default function PropertyDetailView({
               href={shareWaUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-bold text-sm bg-[#edf6eb] text-[#1c3d2e] border border-[#cbe2c7] hover:bg-[#e1efe0] transition"
+              className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-bold text-xs sm:text-sm bg-[#edf6eb] text-[#1c3d2e] border border-[#cbe2c7] hover:bg-[#e1efe0] transition whitespace-nowrap"
             >
-              <Share2 className="w-4 h-4" />
+              <Share2 className="w-4 h-4 flex-shrink-0" />
               <span>Share on WhatsApp</span>
             </a>
 
             <button
               type="button"
               onClick={() => handleCopy("link", canonicalUrl)}
-              className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-bold text-sm bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition"
+              className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-bold text-xs sm:text-sm bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition whitespace-nowrap"
             >
               {copied === "link" ? (
                 <>
@@ -338,9 +338,9 @@ export default function PropertyDetailView({
                 href={mapsHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-bold text-sm bg-sky-50 text-sky-900 border border-sky-200 hover:bg-sky-100 transition ml-auto"
+                className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-bold text-xs sm:text-sm bg-sky-50 text-sky-900 border border-sky-200 hover:bg-sky-100 transition min-[420px]:col-span-2 lg:col-span-1 lg:ml-auto whitespace-nowrap"
               >
-                <Navigation className="w-4 h-4 text-sky-600" />
+                <Navigation className="w-4 h-4 text-sky-600 flex-shrink-0" />
                 <span>Open Google Maps</span>
               </a>
             )}
@@ -460,6 +460,7 @@ export default function PropertyDetailView({
                               src={ytEmbed}
                               title={vid.title || `${property.title} video ${idx + 1}`}
                               className="w-full h-full border-0"
+                              style={{ width: "100%", height: "100%" }}
                               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                               allowFullScreen
                             />
@@ -468,6 +469,7 @@ export default function PropertyDetailView({
                           <video
                             src={vid.url}
                             controls
+                            playsInline
                             preload="metadata"
                             className="w-full max-h-[460px] bg-black"
                           />
@@ -591,11 +593,12 @@ export default function PropertyDetailView({
                   )}
 
                 {mapsEmbedUrl ? (
-                  <div className="rounded-2xl overflow-hidden border border-slate-200 h-72 sm:h-80 bg-slate-100">
+                  <div className="rounded-2xl overflow-hidden border border-slate-200 aspect-[16/10] sm:aspect-[16/9] max-h-[340px] bg-slate-100">
                     <iframe
                       title={`${property.title} Google Map`}
                       src={mapsEmbedUrl}
                       className="w-full h-full border-0"
+                      style={{ width: "100%", height: "100%" }}
                       loading="lazy"
                     />
                   </div>
@@ -726,18 +729,19 @@ export default function PropertyDetailView({
                   href={`/properties/${rel.slug}`}
                   className="bg-white rounded-2xl border border-[#dce5db] overflow-hidden shadow-xs hover:shadow-md transition block"
                 >
-                  <div className="h-44 bg-[#10241b] relative overflow-hidden">
+                  <div className="aspect-[16/10] w-full bg-[#eef3eb] relative overflow-hidden">
                     {rel.coverImage?.url ? (
                       <>
                         <div
                           aria-hidden="true"
-                          className="absolute -inset-4 bg-cover bg-center blur-xl scale-110 brightness-50 saturate-125 pointer-events-none"
+                          className="absolute -inset-4 bg-cover bg-center blur-xl scale-115 opacity-70 saturate-125 pointer-events-none"
                           style={{ backgroundImage: `url("${toDomainImageUrl(rel.coverImage.url)}")` }}
                         />
                         <img
                           src={toDomainImageUrl(rel.coverImage.url)}
                           alt={rel.title}
-                          className="relative z-10 w-full h-full object-contain"
+                          className="relative z-10 w-full h-full object-contain object-center"
+                          style={{ width: "100%", height: "100%" }}
                         />
                       </>
                     ) : (
@@ -812,13 +816,13 @@ export default function PropertyDetailView({
 
 function SpecItem({ icon, label, value }) {
   return (
-    <div className="p-3.5 rounded-xl bg-[#f7f9f6] border border-[#e2e8df] flex items-start gap-3">
-      <span className="text-lg leading-none mt-0.5">{icon}</span>
-      <div>
+    <div className="p-3.5 rounded-xl bg-[#f7f9f6] border border-[#e2e8df] flex items-start gap-3 min-w-0">
+      <span className="text-lg leading-none mt-0.5 flex-shrink-0">{icon}</span>
+      <div className="min-w-0">
         <span className="text-[11px] font-bold uppercase tracking-wider text-[#68736b] block">
           {label}
         </span>
-        <span className="text-sm font-bold text-[#1c3d2e]">{value}</span>
+        <span className="text-sm font-bold text-[#1c3d2e] break-words">{value}</span>
       </div>
     </div>
   );

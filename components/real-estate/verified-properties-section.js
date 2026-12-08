@@ -72,7 +72,7 @@ export default function VerifiedPropertiesSection({
   return (
     <section
       id="verified-properties"
-      className="py-12 sm:py-14 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto"
+      className="py-10 sm:py-14 px-3 sm:px-6 lg:px-8 max-w-6xl mx-auto"
     >
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
@@ -121,7 +121,7 @@ export default function VerifiedPropertiesSection({
       </div>
 
       {/* Property Cards Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6">
         {filteredProperties.map((prop) => {
           const phone = normalizeCallNumber(prop.contactPhone);
           const inquiryWaUrl = buildPropertyInquiryWhatsappUrl(prop, siteUrl);
@@ -146,7 +146,7 @@ export default function VerifiedPropertiesSection({
           return (
             <article
               key={propId}
-              className="bg-white rounded-3xl border border-[#dce5db] shadow-lg overflow-hidden flex flex-col transition-all hover:shadow-xl hover:border-[#1c3d2e]/40"
+              className="bg-white rounded-2xl sm:rounded-3xl border border-[#dce5db] shadow-lg overflow-hidden flex flex-col transition-all hover:shadow-xl hover:border-[#1c3d2e]/40 min-w-0"
             >
               {/* Media Top Banner — fits ANY image aspect ratio cleanly without dark letterbox bars */}
               <Link
@@ -192,32 +192,32 @@ export default function VerifiedPropertiesSection({
                 )}
 
                 {/* Badges Overlay */}
-                <div className="absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
+                <div className="absolute top-2.5 left-2.5 right-2.5 z-20 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none">
                   <span
-                    className={`text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full shadow ${statusClass}`}
+                    className={`text-[10px] sm:text-[11px] font-black uppercase tracking-wider px-2.5 sm:px-3 py-1 rounded-full shadow ${statusClass}`}
                   >
                     {PROPERTY_STATUS_LABELS[prop.status] || "Available"}
                   </span>
-                  <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-black/70 text-white backdrop-blur">
+                  <span className="text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full bg-black/70 text-white backdrop-blur">
                     {PROPERTY_TYPE_LABELS[prop.propertyType] || prop.propertyType}
                   </span>
                 </div>
 
                 {/* Bottom Media Indicators */}
-                <div className="absolute bottom-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-                  <div className="flex items-center gap-1.5">
+                <div className="absolute bottom-2.5 left-2.5 right-2.5 z-20 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     {photoCount > 0 && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-black/70 text-white">
+                      <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold px-2 sm:px-2.5 py-1 rounded-full bg-black/70 text-white">
                         <Camera className="w-3 h-3" /> {photoCount}
                       </span>
                     )}
                     {videoCount > 0 && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-black/70 text-white">
+                      <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold px-2 sm:px-2.5 py-1 rounded-full bg-black/70 text-white">
                         <Video className="w-3 h-3" /> {videoCount} Video{videoCount > 1 ? "s" : ""}
                       </span>
                     )}
                     {mapsHref && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-sky-900/85 text-white">
+                      <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold px-2 sm:px-2.5 py-1 rounded-full bg-sky-900/85 text-white">
                         <MapPin className="w-3 h-3 text-sky-300" /> Map Pin
                       </span>
                     )}
@@ -226,44 +226,44 @@ export default function VerifiedPropertiesSection({
               </Link>
 
               {/* Card Body */}
-              <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-5">
-                <div className="space-y-3">
+              <div className="p-4 sm:p-5 lg:p-6 flex-1 flex flex-col justify-between space-y-4 sm:space-y-5 min-w-0">
+                <div className="space-y-3 min-w-0">
                   <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
+                    <div className="min-w-0">
                       <Link
                         href={`/properties/${prop.slug}`}
-                        className="text-xl font-black text-[#1c3d2e] hover:underline leading-snug block"
+                        className="text-lg sm:text-xl font-black text-[#1c3d2e] hover:underline leading-snug block break-words"
                       >
                         {prop.title}
                       </Link>
-                      <p className="text-xs font-semibold text-[#525d55] mt-1 flex items-center gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-rose-600 flex-shrink-0" />
+                      <p className="text-xs font-semibold text-[#525d55] mt-1 flex items-start gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-rose-600 flex-shrink-0 mt-0.5" />
                         <span>{prop.locationText}</span>
                       </p>
                     </div>
                   </div>
 
                   {/* Specs Grid */}
-                  <div className="grid grid-cols-2 gap-2.5 text-xs">
+                  <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 sm:gap-2.5 text-xs">
                     {prop.totalLand && (
-                      <div className="p-2.5 rounded-xl bg-[#f7f9f6] border border-[#e2e8df]">
+                      <div className="p-2.5 rounded-xl bg-[#f7f9f6] border border-[#e2e8df] min-w-0">
                         <span className="text-[#68736b] block text-[11px]">📏 Total Land</span>
-                        <strong className="text-sm text-[#1c3d2e]">{prop.totalLand}</strong>
+                        <strong className="text-sm text-[#1c3d2e] break-words">{prop.totalLand}</strong>
                       </div>
                     )}
-                    <div className="p-2.5 rounded-xl bg-[#f7f9f6] border border-[#e2e8df]">
+                    <div className="p-2.5 rounded-xl bg-[#f7f9f6] border border-[#e2e8df] min-w-0">
                       <span className="text-[#68736b] block text-[11px]">📐 Available for Sale</span>
-                      <strong className="text-sm text-[#1c3d2e]">{prop.landForSale}</strong>
+                      <strong className="text-sm text-[#1c3d2e] break-words">{prop.landForSale}</strong>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                    <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 min-w-0">
                       <span className="text-emerald-800 block text-[11px]">💰 Expected Price</span>
-                      <strong className="text-sm text-emerald-950 font-black">
+                      <strong className="text-sm text-emerald-950 font-black break-words">
                         {prop.expectedPrice}
                       </strong>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-[#f7f9f6] border border-[#e2e8df]">
+                    <div className="p-2.5 rounded-xl bg-[#f7f9f6] border border-[#e2e8df] min-w-0">
                       <span className="text-[#68736b] block text-[11px]">🤝 Negotiation</span>
-                      <strong className="text-xs sm:text-sm text-[#1c3d2e]">
+                      <strong className="text-xs sm:text-sm text-[#1c3d2e] break-words">
                         {prop.negotiationLabel || "Open to Negotiation"}
                       </strong>
                     </div>
@@ -290,10 +290,10 @@ export default function VerifiedPropertiesSection({
 
                 {/* Action Buttons */}
                 <div className="pt-4 border-t border-slate-100 space-y-2.5">
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-2.5">
                     <Link
                       href={`/properties/${prop.slug}`}
-                      className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#1c3d2e] hover:bg-[#264f3c] text-xs font-bold shadow-xs transition"
+                      className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#1c3d2e] hover:bg-[#264f3c] text-xs font-bold shadow-xs transition whitespace-nowrap"
                       style={{
                         backgroundColor: "#1c3d2e",
                         color: "#ffffff",
@@ -301,7 +301,7 @@ export default function VerifiedPropertiesSection({
                       }}
                     >
                       <span style={{ color: "#ffffff" }}>View Photos &amp; Details</span>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#d8ed91]" style={{ color: "#d8ed91" }} />
+                      <ArrowRight className="w-3.5 h-3.5 text-[#d8ed91] flex-shrink-0" style={{ color: "#d8ed91" }} />
                     </Link>
 
                     <a
@@ -309,14 +309,14 @@ export default function VerifiedPropertiesSection({
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => trackAction(prop.slug, "whatsapp")}
-                      className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-extrabold shadow-xs transition hover:brightness-105"
+                      className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-extrabold shadow-xs transition hover:brightness-105 whitespace-nowrap"
                       style={{
                         backgroundColor: "#25D366",
                         color: "#052e16",
                         textDecoration: "none",
                       }}
                     >
-                      <MessageSquare className="w-3.5 h-3.5" />
+                      <MessageSquare className="w-3.5 h-3.5 flex-shrink-0" />
                       <span>WhatsApp Us</span>
                     </a>
                   </div>
@@ -324,13 +324,13 @@ export default function VerifiedPropertiesSection({
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <a
                       href={`tel:${phone}`}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-[#1c3d2e] font-bold hover:bg-slate-100"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-[#1c3d2e] font-bold hover:bg-slate-100 whitespace-nowrap"
                     >
-                      <Phone className="w-3.5 h-3.5" />
+                      <Phone className="w-3.5 h-3.5 flex-shrink-0" />
                       <span>+91 {phone}</span>
                     </a>
 
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       {mapsHref && (
                         <a
                           href={mapsHref}

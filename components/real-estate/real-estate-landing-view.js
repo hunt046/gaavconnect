@@ -290,21 +290,21 @@ export default function RealEstateLandingView({
   };
 
   return (
-    <div className="min-h-screen bg-[#fbfaf7] text-[#202a24] pb-24 md:pb-16">
+    <div className="min-h-screen w-full overflow-x-clip bg-[#fbfaf7] text-[#202a24] pb-24 md:pb-16">
       {/* 1. STICKY MOBILE CALL & WHATSAPP ACTION BAR */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 bg-[#1c3d2e] border-t border-[#264f3c] px-4 py-2.5 flex items-center justify-between gap-3 shadow-2xl md:hidden">
-        <div className="flex flex-col">
-          <span className="text-[10px] uppercase font-bold tracking-wider" style={{ color: "#d8ed91" }}>
+      <div className="fixed bottom-0 left-0 right-0 z-50 bg-[#1c3d2e] border-t border-[#264f3c] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-3 shadow-2xl md:hidden">
+        <div className="flex flex-col min-w-0 flex-1">
+          <span className="text-[10px] uppercase font-bold tracking-wider truncate" style={{ color: "#d8ed91" }}>
             Direct Land Advisory
           </span>
-          <span className="text-xs font-semibold" style={{ color: "#ffffff" }}>
+          <span className="text-xs font-semibold truncate" style={{ color: "#ffffff" }}>
             Igatpuri • Vaitarna • Bhavali
           </span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
           <a
             href={`tel:${PHONE_NUMBER}`}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold shadow-md transition-all active:scale-95"
+            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-xs font-bold shadow-md transition-all active:scale-95 whitespace-nowrap"
             style={{
               backgroundColor: "#1c3d2e",
               color: "#ffffff",
@@ -336,18 +336,18 @@ export default function RealEstateLandingView({
       </div>
 
       {/* 2. TOP TRUST NOTICE BANNER */}
-      <div className="bg-[#1c3d2e] text-[#e8eee7] border-b border-[#264f3c] text-xs py-2 px-4">
-        <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#d8ed91] animate-pulse" />
-            <span className="font-semibold" style={{ color: "#d8ed91" }}>Verified Local Land Desk:</span>
-            <span style={{ color: "#e8eee7" }}>Direct local land advisory • 100% 7/12 Satbara title verification</span>
+      <div className="bg-[#1c3d2e] text-[#e8eee7] border-b border-[#264f3c] text-[11px] sm:text-xs py-2 px-3 sm:px-4">
+        <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="w-2 h-2 rounded-full bg-[#d8ed91] animate-pulse flex-shrink-0" />
+            <span className="font-semibold flex-shrink-0" style={{ color: "#d8ed91" }}>Verified Local Desk:</span>
+            <span className="truncate sm:whitespace-normal" style={{ color: "#e8eee7" }}>Direct local advisory • 100% 7/12 Satbara check</span>
           </div>
-          <div className="flex items-center gap-3 font-medium text-slate-300">
-            <span>Direct Advisory Desk:</span>
+          <div className="flex items-center gap-2 font-medium text-slate-300 flex-shrink-0">
+            <span className="hidden sm:inline">Direct Advisory Desk:</span>
             <a
               href={`tel:${PHONE_NUMBER}`}
-              className="font-bold flex items-center gap-1.5 hover:underline"
+              className="font-bold flex items-center gap-1.5 hover:underline whitespace-nowrap"
               style={{ color: "#d8ed91", textDecoration: "none" }}
             >
               <Phone className="w-3.5 h-3.5" style={{ color: "#d8ed91" }} />
@@ -358,10 +358,10 @@ export default function RealEstateLandingView({
       </div>
 
       {/* 3. HERO SECTION */}
-      <section className="relative overflow-hidden pt-8 pb-14 px-4 sm:px-6 lg:px-8 border-b border-[#e7e7df] bg-gradient-to-b from-[#f4f7f2] via-[#fbfaf7] to-[#fbfaf7]">
+      <section className="relative overflow-hidden pt-5 pb-10 sm:pt-8 sm:pb-14 px-3 sm:px-6 lg:px-8 border-b border-[#e7e7df] bg-gradient-to-b from-[#f4f7f2] via-[#fbfaf7] to-[#fbfaf7]">
         <div className="max-w-6xl mx-auto">
           {/* Breadcrumb */}
-          <nav className="flex items-center gap-2 text-xs text-[#68736b] mb-4">
+          <nav className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs text-[#68736b] mb-4">
             <Link href="/" className="hover:text-[#1c3d2e] transition-colors">
               Home
             </Link>
@@ -373,38 +373,41 @@ export default function RealEstateLandingView({
             <span className="text-[#1c3d2e] font-semibold">Real Estate &amp; Land</span>
           </nav>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
             {/* Left Copy Column */}
-            <div className="lg:col-span-7">
-              {/* Eyebrow Badge Matching Screenshot 1 */}
-              <div className="directory-eyebrow-badge" style={{ marginBottom: "16px" }}>
+            <div className="lg:col-span-7 min-w-0">
+              {/* Eyebrow Badge */}
+              <div
+                className="directory-eyebrow-badge flex-wrap max-w-full"
+                style={{ marginBottom: "14px" }}
+              >
                 <span className="badge-glow-dot" />
                 <span>GAAVCONNECT REAL ESTATE</span>
-                <span className="badge-sep">·</span>
+                <span className="badge-sep hidden min-[380px]:inline">·</span>
                 <span>IGATPURI &amp; VAITARNA BELT</span>
               </div>
 
-              {/* Signature Editorial Headline Matching Screenshot 1 */}
+              {/* Signature Editorial Headline */}
               <h1 className="directory-hero-title" style={{ maxWidth: "780px" }}>
                 Buy &amp; Sell Verified Land.
                 <br />
-                <em>In Igatpuri &amp; Vaitarna.</em>
+                <em style={{ marginLeft: 0 }}>In Igatpuri &amp; Vaitarna.</em>
               </h1>
 
-              {/* Subtitle Matching Screenshot 1 */}
+              {/* Subtitle */}
               <p
                 className="directory-hero-subtitle"
-                style={{ margin: "0 0 28px", textAlign: "left", maxWidth: "640px" }}
+                style={{ margin: "0 0 22px", textAlign: "left", maxWidth: "640px" }}
               >
                 Explore lake-touch parcels in Vaitarna, mist-covered farmhouse plots near Bhavali dam,
                 and commercial highway land in Ghoti. Direct landowner connects with 100% verified 7/12 Satbara.
               </p>
 
-              {/* Direct CTAs with High-Contrast Visible Colors */}
-              <div className="flex flex-wrap items-center gap-3 sm:gap-4 mb-8">
+              {/* Primary Direct CTAs */}
+              <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:flex lg:flex-wrap items-stretch lg:items-center gap-2.5 sm:gap-3 mb-3">
                 <a
                   href={`tel:${PHONE_NUMBER}`}
-                  className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl shadow-lg transition-all active:scale-95 w-full sm:w-auto"
+                  className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3 sm:py-3.5 rounded-xl shadow-lg transition-all active:scale-95 w-full lg:w-auto"
                   style={{
                     backgroundColor: "#1c3d2e",
                     color: "#ffffff",
@@ -412,9 +415,9 @@ export default function RealEstateLandingView({
                     textDecoration: "none",
                   }}
                 >
-                  <Phone className="w-5 h-5 flex-shrink-0" style={{ color: "#d8ed91" }} />
-                  <span style={{ color: "#ffffff", fontWeight: 700, fontSize: "15px", letterSpacing: "0.01em" }}>
-                    Call Now: {PHONE_DISPLAY}
+                  <Phone className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" style={{ color: "#d8ed91" }} />
+                  <span style={{ color: "#ffffff", fontWeight: 700, fontSize: "14px", letterSpacing: "0.01em" }}>
+                    Call: {PHONE_DISPLAY}
                   </span>
                 </a>
 
@@ -424,7 +427,7 @@ export default function RealEstateLandingView({
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl shadow-md transition-all active:scale-95 hover:brightness-105 w-full sm:w-auto"
+                  className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3 sm:py-3.5 rounded-xl shadow-md transition-all active:scale-95 hover:brightness-105 w-full lg:w-auto"
                   style={{
                     backgroundColor: "#25D366",
                     color: "#052e16",
@@ -432,16 +435,19 @@ export default function RealEstateLandingView({
                     textDecoration: "none",
                   }}
                 >
-                  <MessageSquare className="w-5 h-5 flex-shrink-0" style={{ color: "#052e16" }} />
-                  <span style={{ color: "#052e16", fontWeight: 800, fontSize: "15px" }}>
+                  <MessageSquare className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" style={{ color: "#052e16" }} />
+                  <span style={{ color: "#052e16", fontWeight: 800, fontSize: "14px" }}>
                     Inquire on WhatsApp
                   </span>
                 </a>
+              </div>
 
+              {/* Quick Section Jump Links */}
+              <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 mb-7">
                 {properties.length > 0 && (
                   <a
                     href="#verified-properties"
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#d8ed91] hover:brightness-95 shadow-sm transition-all w-full sm:w-auto"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#d8ed91] hover:brightness-95 shadow-xs transition-all flex-1 sm:flex-initial whitespace-nowrap"
                     style={{
                       backgroundColor: "#d8ed91",
                       color: "#1c3d2e",
@@ -449,32 +455,32 @@ export default function RealEstateLandingView({
                       textDecoration: "none",
                     }}
                   >
-                    <MapPin className="w-4 h-4" style={{ color: "#1c3d2e" }} />
-                    <span style={{ color: "#1c3d2e", fontWeight: 900, fontSize: "14px" }}>
-                      View Available Plots ({properties.length})
+                    <MapPin className="w-4 h-4 flex-shrink-0" style={{ color: "#1c3d2e" }} />
+                    <span style={{ color: "#1c3d2e", fontWeight: 900, fontSize: "13px" }}>
+                      View Plots ({properties.length})
                     </span>
                   </a>
                 )}
 
                 <a
                   href="#lead-matcher"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white hover:bg-slate-50 shadow-sm transition-all w-full sm:w-auto"
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 shadow-xs transition-all flex-1 sm:flex-initial whitespace-nowrap"
                   style={{
                     backgroundColor: "#ffffff",
                     color: "#1c3d2e",
-                    border: "2px solid #1c3d2e",
+                    border: "1.5px solid #1c3d2e",
                     textDecoration: "none",
                   }}
                 >
-                  <span style={{ color: "#1c3d2e", fontWeight: 700, fontSize: "14px" }}>
+                  <span style={{ color: "#1c3d2e", fontWeight: 700, fontSize: "13px" }}>
                     Submit Requirement
                   </span>
-                  <ArrowRight className="w-4 h-4" style={{ color: "#1c3d2e" }} />
+                  <ArrowRight className="w-3.5 h-3.5 flex-shrink-0" style={{ color: "#1c3d2e" }} />
                 </a>
 
                 <a
                   href="#feature-property"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#edf6eb] hover:bg-[#dfeede] shadow-sm transition-all w-full sm:w-auto"
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#edf6eb] hover:bg-[#dfeede] shadow-xs transition-all w-full sm:w-auto whitespace-nowrap"
                   style={{
                     backgroundColor: "#edf6eb",
                     color: "#1c3d2e",
@@ -482,8 +488,8 @@ export default function RealEstateLandingView({
                     textDecoration: "none",
                   }}
                 >
-                  <Sparkles className="w-4 h-4" style={{ color: "#1c3d2e" }} />
-                  <span style={{ color: "#1c3d2e", fontWeight: 800, fontSize: "14px" }}>
+                  <Sparkles className="w-3.5 h-3.5 flex-shrink-0" style={{ color: "#1c3d2e" }} />
+                  <span style={{ color: "#1c3d2e", fontWeight: 800, fontSize: "13px" }}>
                     Display Your Property Here
                   </span>
                 </a>
@@ -519,18 +525,18 @@ export default function RealEstateLandingView({
             </div>
 
             {/* Right Card: Quick Hotline Callout */}
-            <div className="lg:col-span-5">
-              <div className="bg-white rounded-2xl border-2 border-[#1c3d2e] p-6 shadow-xl relative overflow-hidden">
+            <div className="lg:col-span-5 min-w-0">
+              <div className="bg-white rounded-2xl border-2 border-[#1c3d2e] p-4 pt-9 sm:p-6 shadow-xl relative overflow-hidden">
                 <div className="absolute top-0 right-0 bg-[#d8ed91] text-[#1c3d2e] font-black text-[10px] tracking-widest uppercase px-3 py-1 rounded-bl-lg">
                   Instant Support
                 </div>
 
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 rounded-xl bg-[#e8f2e6] text-[#1c3d2e] flex items-center justify-center">
-                    <Building2 className="w-6 h-6" />
+                  <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-[#e8f2e6] text-[#1c3d2e] flex items-center justify-center flex-shrink-0">
+                    <Building2 className="w-5 h-5 sm:w-6 sm:h-6" />
                   </div>
-                  <div>
-                    <h3 className="font-bold text-lg text-[#1c3d2e]">Have a Property Query?</h3>
+                  <div className="min-w-0">
+                    <h3 className="font-bold text-base sm:text-lg text-[#1c3d2e] leading-snug">Have a Property Query?</h3>
                     <p className="text-xs text-[#68736b]">Speak directly with our local land desk</p>
                   </div>
                 </div>
@@ -541,8 +547,8 @@ export default function RealEstateLandingView({
                   provide honest ground guidance with verified parcels.
                 </p>
 
-                <div className="bg-[#f7f9f6] rounded-xl p-4 border border-[#e2e8df] mb-5 space-y-2">
-                  <div className="flex items-center justify-between text-xs">
+                <div className="bg-[#f7f9f6] rounded-xl p-3.5 sm:p-4 border border-[#e2e8df] mb-4 sm:mb-5 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
                     <span className="text-[#68736b]">Direct Helpline:</span>
                     <a
                       href={`tel:${PHONE_NUMBER}`}
@@ -551,17 +557,17 @@ export default function RealEstateLandingView({
                       {PHONE_DISPLAY}
                     </a>
                   </div>
-                  <div className="flex items-center justify-between text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
                     <span className="text-[#68736b]">WhatsApp Fast Response:</span>
                     <span className="font-bold text-emerald-700">Active (Under 10 mins)</span>
                   </div>
-                  <div className="flex items-center justify-between text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
                     <span className="text-[#68736b]">Coverage:</span>
                     <span className="font-semibold text-slate-800">Igatpuri Taluka &amp; Nashik</span>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2.5">
                   <a
                     href={`tel:${PHONE_NUMBER}`}
                     className="flex items-center justify-center gap-2 py-3.5 rounded-xl shadow transition-all active:scale-95"
@@ -603,36 +609,36 @@ export default function RealEstateLandingView({
       <VerifiedPropertiesSection properties={properties} siteUrl={siteUrl} />
 
       {/* 4. INTERACTIVE BUY & SELL LEAD MATCHER (HIGH INTENT FORM) */}
-      <section id="lead-matcher" className="py-12 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
-        <div className="bg-white rounded-3xl border border-[#dce5db] shadow-xl overflow-hidden">
+      <section id="lead-matcher" className="py-10 sm:py-12 px-3 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+        <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#dce5db] shadow-xl overflow-hidden">
           {/* Header & Tabs */}
-          <div className="p-6 sm:p-8 bg-gradient-to-r from-[#1c3d2e] to-[#264f3c] text-white">
+          <div className="p-5 sm:p-8 bg-gradient-to-r from-[#1c3d2e] to-[#264f3c] text-white">
             <span className="text-xs uppercase font-extrabold tracking-widest text-[#d8ed91] block mb-2">
               Fast Matchmaking System
             </span>
-            <h2 className="text-2xl sm:text-3xl font-black mb-2">
+            <h2 className="text-xl sm:text-3xl font-black mb-2 leading-tight">
               Tell Us Your Land Requirement or Property Details
             </h2>
-            <p className="text-sm text-slate-200 max-w-2xl">
+            <p className="text-xs sm:text-sm text-slate-200 max-w-2xl">
               Select whether you are looking to purchase verified land or list your existing property
               for quick sale to genuine buyers from Mumbai, Pune and Nashik.
             </p>
 
             {/* Tab Switcher */}
-            <div className="mt-6 inline-flex p-1 bg-white/10 rounded-2xl backdrop-blur-sm border border-white/15">
+            <div className="mt-5 grid grid-cols-1 min-[420px]:grid-cols-2 sm:inline-grid sm:grid-cols-2 gap-1 p-1 bg-white/10 rounded-2xl backdrop-blur-sm border border-white/15 w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => {
                   setActiveTab("buy");
                   setFormSubmitted(false);
                 }}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${
+                className={`flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
                   activeTab === "buy"
                     ? "bg-[#d8ed91] text-[#1c3d2e] shadow-md"
                     : "text-white hover:text-[#d8ed91]"
                 }`}
               >
-                <Search className="w-4 h-4" />
+                <Search className="w-4 h-4 flex-shrink-0" />
                 <span>I Want to Buy Land</span>
               </button>
               <button
@@ -641,20 +647,20 @@ export default function RealEstateLandingView({
                   setActiveTab("sell");
                   setFormSubmitted(false);
                 }}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${
+                className={`flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
                   activeTab === "sell"
                     ? "bg-[#d8ed91] text-[#1c3d2e] shadow-md"
                     : "text-white hover:text-[#d8ed91]"
                 }`}
               >
-                <DollarSign className="w-4 h-4" />
+                <DollarSign className="w-4 h-4 flex-shrink-0" />
                 <span>I Want to Sell Property</span>
               </button>
             </div>
           </div>
 
           {/* Form Body */}
-          <div className="p-6 sm:p-8">
+          <div className="p-4 sm:p-8">
             {formSubmitted ? (
               <div className="text-center py-10 px-4">
                 <div className="w-16 h-16 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -1004,15 +1010,15 @@ export default function RealEstateLandingView({
       </section>
 
       {/* 4.5. DISPLAY YOUR PROPERTY SHOWCASE CALLOUT */}
-      <section id="feature-property" className="py-12 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+      <section id="feature-property" className="py-10 sm:py-12 px-3 sm:px-6 lg:px-8 max-w-6xl mx-auto">
         {/* FEATURE / DISPLAY YOUR PROPERTY SHOWCASE CALLOUT (User Core Request) */}
-        <div className="bg-gradient-to-br from-[#1c3d2e] via-[#224b37] to-[#1c3d2e] rounded-3xl p-8 sm:p-10 text-white shadow-xl border-2 border-[#d8ed91]/30">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-8">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#d8ed91]/15 border border-[#d8ed91]/30 text-[#d8ed91] text-xs font-black uppercase tracking-wider mb-4">
+        <div className="bg-gradient-to-br from-[#1c3d2e] via-[#224b37] to-[#1c3d2e] rounded-2xl sm:rounded-3xl p-5 sm:p-8 lg:p-10 text-white shadow-xl border-2 border-[#d8ed91]/30">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+            <div className="lg:col-span-8 min-w-0">
+              <div className="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#d8ed91]/15 border border-[#d8ed91]/30 text-[#d8ed91] text-[11px] sm:text-xs font-black uppercase tracking-wider mb-4 max-w-full leading-snug">
                 <span>📢 DISPLAY &amp; SELL YOUR LAND ON GAAVCONNECT • शेत जमीन व प्लॉट विक्री</span>
               </div>
-              <h2 className="text-2xl sm:text-3xl font-black mb-3 text-white leading-tight">
+              <h2 className="text-xl sm:text-3xl font-black mb-3 text-white leading-tight">
                 Want to Display &amp; Feature Your Land on This Page?
               </h2>
               <p className="text-sm sm:text-base text-slate-200 leading-relaxed mb-5">
@@ -1076,12 +1082,12 @@ export default function RealEstateLandingView({
           </div>
         </div>
       </section>
-      <section className="py-14 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
-        <div className="text-center max-w-3xl mx-auto mb-10">
+      <section className="py-10 sm:py-14 px-3 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+        <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-10">
           <span className="text-xs uppercase font-extrabold tracking-widest text-emerald-700 block mb-2">
             Prime Regional Hubs
           </span>
-          <h2 className="text-3xl sm:text-4xl font-black text-[#1c3d2e] mb-3">
+          <h2 className="text-2xl sm:text-4xl font-black text-[#1c3d2e] mb-3 leading-tight">
             Top Land Buying &amp; Investment Belts
           </h2>
           <p className="text-sm sm:text-base text-[#525d55]">
@@ -1091,23 +1097,23 @@ export default function RealEstateLandingView({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
           {MICRO_MARKETS.map((market) => {
             const Icon = market.icon;
             return (
               <div
                 key={market.id}
-                className={`bg-white rounded-2xl border ${market.border} p-6 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between`}
+                className={`bg-white rounded-2xl border ${market.border} p-5 sm:p-6 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between min-w-0`}
               >
                 <div>
-                  <div className="flex items-start justify-between gap-3 mb-3">
+                  <div className="flex flex-wrap items-start justify-between gap-2.5 mb-3">
                     <div
-                      className="w-11 h-11 rounded-xl flex items-center justify-center text-white shadow-sm"
+                      className="w-11 h-11 rounded-xl flex items-center justify-center text-white shadow-sm flex-shrink-0"
                       style={{ backgroundColor: market.accent }}
                     >
                       <Icon className="w-6 h-6" />
                     </div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 leading-snug">
                       {market.badge}
                     </span>
                   </div>
@@ -1163,12 +1169,12 @@ export default function RealEstateLandingView({
       </section>
 
       {/* 6. LAND TYPES & PLOT SIZES OVERVIEW */}
-      <section className="py-12 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto border-t border-[#e7e7df]">
-        <div className="text-center max-w-3xl mx-auto mb-10">
+      <section className="py-10 sm:py-12 px-3 sm:px-6 lg:px-8 max-w-6xl mx-auto border-t border-[#e7e7df]">
+        <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-10">
           <span className="text-xs uppercase font-extrabold tracking-widest text-emerald-700 block mb-2">
             Property Typology
           </span>
-          <h2 className="text-3xl font-black text-[#1c3d2e] mb-3">
+          <h2 className="text-2xl sm:text-3xl font-black text-[#1c3d2e] mb-3">
             What Kind of Land Are You Looking to Acquire?
           </h2>
           <p className="text-sm text-[#525d55]">
@@ -1177,7 +1183,7 @@ export default function RealEstateLandingView({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
           {LAND_TYPES.map((type, i) => (
             <div
               key={i}
@@ -1203,14 +1209,14 @@ export default function RealEstateLandingView({
       </section>
 
       {/* 7. THE 7/12 & LEGAL DUE DILIGENCE BLUEPRINT */}
-      <section className="py-14 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
-        <div className="bg-[#1c3d2e] rounded-3xl p-8 sm:p-10 text-white relative overflow-hidden shadow-2xl">
+      <section className="py-10 sm:py-14 px-3 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+        <div className="bg-[#1c3d2e] rounded-2xl sm:rounded-3xl p-5 sm:p-8 lg:p-10 text-white relative overflow-hidden shadow-2xl">
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[#d8ed91] text-xs font-bold uppercase tracking-wider mb-4">
               <ShieldCheck className="w-4 h-4" />
               <span>Legal Safety First</span>
             </div>
-            <h2 className="text-2xl sm:text-4xl font-black mb-4 leading-tight">
+            <h2 className="text-xl sm:text-4xl font-black mb-4 leading-tight">
               5 Crucial Legal Checks Before You Buy Land in Igatpuri
             </h2>
             <p className="text-sm sm:text-base text-slate-200 mb-8 leading-relaxed">
@@ -1265,13 +1271,13 @@ export default function RealEstateLandingView({
               </div>
             </div>
 
-            <div className="mt-8 pt-6 border-t border-white/15 flex flex-wrap items-center justify-between gap-4">
+            <div className="mt-7 sm:mt-8 pt-5 sm:pt-6 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <span className="text-xs text-slate-300">
                 Want our team to verify a specific Survey / Gat number before you purchase?
               </span>
               <a
                 href={`tel:${PHONE_NUMBER}`}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm shadow transition-all hover:brightness-105"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-xs sm:text-sm shadow transition-all hover:brightness-105 w-full sm:w-auto text-center"
                 style={{
                   backgroundColor: "#d8ed91",
                   color: "#1c3d2e",
@@ -1279,7 +1285,7 @@ export default function RealEstateLandingView({
                   textDecoration: "none",
                 }}
               >
-                <Phone className="w-4 h-4" style={{ color: "#1c3d2e" }} />
+                <Phone className="w-4 h-4 flex-shrink-0" style={{ color: "#1c3d2e" }} />
                 <span style={{ color: "#1c3d2e", fontWeight: 900 }}>Call for 7/12 Verification: {PHONE_DISPLAY}</span>
               </a>
             </div>
@@ -1288,12 +1294,12 @@ export default function RealEstateLandingView({
       </section>
 
       {/* 8. COMPETITIVE ADVANTAGE TABLE */}
-      <section className="py-12 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
-        <div className="text-center max-w-3xl mx-auto mb-8">
+      <section className="py-10 sm:py-12 px-3 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+        <div className="text-center max-w-3xl mx-auto mb-7 sm:mb-8">
           <span className="text-xs uppercase font-extrabold tracking-widest text-emerald-700 block mb-2">
             Trusted Real Estate Agents &amp; Land Consultants
           </span>
-          <h2 className="text-2xl sm:text-3xl font-black text-[#1c3d2e] mb-3">
+          <h2 className="text-2xl sm:text-3xl font-black text-[#1c3d2e] mb-3 leading-tight">
             Top Land Broker in Igatpuri — The GaavConnect Difference
           </h2>
           <p className="text-sm text-[#525d55]">
@@ -1301,7 +1307,46 @@ export default function RealEstateLandingView({
           </p>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+        {/* Mobile Friendly Card Comparison (< 640px — zero horizontal scroll) */}
+        <div className="sm:hidden space-y-3">
+          {[
+            {
+              feature: "Ground Reality & Local Presence",
+              gaav: "Born & rooted locally in Ghoti-Igatpuri. Physical ground team on site daily.",
+              other: "Operated by remote call centers in other states with zero local ground awareness.",
+            },
+            {
+              feature: "7/12 & Title Verification",
+              gaav: "100% verified with local Talathi and revenue records prior to recommendation.",
+              other: "Listings posted by anyone without any document checks.",
+            },
+            {
+              feature: "Direct Communication",
+              gaav: "Direct discussion on call with complete clarity and ground verification.",
+              other: "Unverified listings, misleading rates, and endless automated spam calls.",
+            },
+            {
+              feature: "Site Visits & Logistics",
+              gaav: "Personalized 1-on-1 site visits across Vaitarna, Bhavali & Bhandardara.",
+              other: "Numbers forwarded to third-party agents who frequently fail to turn up.",
+            },
+          ].map((row, idx) => (
+            <div key={idx} className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-2.5">
+              <h3 className="text-sm font-black text-[#1c3d2e]">{row.feature}</h3>
+              <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs">
+                <span className="font-extrabold text-emerald-800 block mb-0.5">GaavConnect Local Land Desk</span>
+                <span className="text-emerald-950 font-semibold leading-relaxed">{row.gaav}</span>
+              </div>
+              <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs">
+                <span className="font-bold text-slate-600 block mb-0.5">Traditional Unverified Brokers &amp; Portals</span>
+                <span className="text-slate-600 leading-relaxed">{row.other}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Tablet & Desktop Table (>= 640px) */}
+        <div className="hidden sm:block bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs sm:text-sm">
               <thead>
@@ -1357,8 +1402,8 @@ export default function RealEstateLandingView({
       </section>
 
       {/* 9. EXTENSIVE SEO FAQS */}
-      <section className="py-14 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto border-t border-[#e7e7df]">
-        <div className="text-center max-w-2xl mx-auto mb-10">
+      <section className="py-10 sm:py-14 px-3 sm:px-6 lg:px-8 max-w-4xl mx-auto border-t border-[#e7e7df]">
+        <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
           <span className="text-xs uppercase font-extrabold tracking-widest text-emerald-700 block mb-2">
             Frequently Asked Questions
           </span>
@@ -1377,14 +1422,14 @@ export default function RealEstateLandingView({
               open={index === 0}
               className="group bg-white rounded-2xl border border-slate-200 overflow-hidden transition-all shadow-sm"
             >
-              <summary className="w-full p-5 text-left flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-[#1c3d2e] hover:bg-slate-50 cursor-pointer list-none">
-                <span className="flex items-center gap-3">
-                  <HelpCircle className="w-5 h-5 text-emerald-600 flex-shrink-0" />
+              <summary className="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-3 sm:gap-4 font-bold text-sm sm:text-base text-[#1c3d2e] hover:bg-slate-50 cursor-pointer list-none">
+                <span className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0">
+                  <HelpCircle className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5 sm:mt-0" />
                   <span>{faq.q}</span>
                 </span>
                 <ChevronDown className="w-5 h-5 text-slate-400 transition-transform flex-shrink-0 group-open:rotate-180 group-open:text-emerald-700" />
               </summary>
-              <div className="px-5 pb-5 pt-2 text-xs sm:text-sm text-[#475249] leading-relaxed border-t border-slate-100 bg-[#fbfcfb]">
+              <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-2 text-xs sm:text-sm text-[#475249] leading-relaxed border-t border-slate-100 bg-[#fbfcfb]">
                 {faq.a}
               </div>
             </details>
@@ -1393,23 +1438,23 @@ export default function RealEstateLandingView({
       </section>
 
       {/* 10. DIRECT ADVISORY DESK CONTACT CARD */}
-      <section className="py-10 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
-        <div className="bg-gradient-to-br from-[#1c3d2e] to-[#264f3c] rounded-3xl p-8 sm:p-10 text-white shadow-xl text-center">
+      <section className="py-8 sm:py-10 px-3 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+        <div className="bg-gradient-to-br from-[#1c3d2e] to-[#264f3c] rounded-2xl sm:rounded-3xl p-5 sm:p-8 lg:p-10 text-white shadow-xl text-center">
           <span className="inline-block px-3 py-1 rounded-full bg-[#d8ed91] text-[#1c3d2e] text-xs font-black uppercase tracking-wider mb-3">
             Local Property Desk
           </span>
-          <h2 className="text-2xl sm:text-3xl font-black mb-3">
+          <h2 className="text-xl sm:text-3xl font-black mb-3 leading-tight">
             Ready to Explore Land Parcels or List Your Property?
           </h2>
-          <p className="text-sm text-slate-200 max-w-xl mx-auto mb-6">
+          <p className="text-xs sm:text-sm text-slate-200 max-w-xl mx-auto mb-6">
             Get in touch with Om Vilas Shinde &amp; the GaavConnect local advisory team. We are
             physically based in Ghoti-Igatpuri and ready to walk you through on-ground parcels.
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-4 mb-6">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 mb-6">
             <a
               href={`tel:${PHONE_NUMBER}`}
-              className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl active:scale-95 shadow-lg transition-all"
+              className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl active:scale-95 shadow-lg transition-all w-full sm:w-auto"
               style={{
                 backgroundColor: "#d8ed91",
                 color: "#1c3d2e",
@@ -1429,7 +1474,7 @@ export default function RealEstateLandingView({
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl active:scale-95 shadow-md transition-all hover:brightness-105"
+              className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl active:scale-95 shadow-md transition-all hover:brightness-105 w-full sm:w-auto"
               style={{
                 backgroundColor: "#25D366",
                 color: "#052e16",
@@ -1444,9 +1489,9 @@ export default function RealEstateLandingView({
             </a>
           </div>
 
-          <div className="text-xs text-slate-300">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 text-xs text-slate-300">
             <span>Office / Ground Coverage: Ghoti, Igatpuri, Vaitarna, Bhavali, Nashik District</span>
-            <span className="mx-2">•</span>
+            <span className="hidden sm:inline">•</span>
             <span>Helpline Hours: 8:00 AM – 9:00 PM (All 7 Days)</span>
           </div>
         </div>
