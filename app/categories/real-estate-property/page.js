@@ -15,9 +15,9 @@ export async function generateMetadata() {
   const logoUrl = `${siteUrl}/logo-512x512.png`;
 
   const title =
-    "Top Land Broker & Real Estate Agent in Igatpuri | Plots & Farmhouse Land — GaavConnect";
+    "Land & Plots for Sale in Igatpuri & Vaitarna | 7/12 Verified Property Desk — GaavConnect";
   const description =
-    "Looking for a trusted land broker or property agent in Igatpuri, Vaitarna or Ghoti? GaavConnect provides verified lake-touch plots, farmhouse land, and NA plots with 100% 7/12 Satbara title check and zero fake listings. Direct landowner contact: 9373545169.";
+    "Buy or showcase verified lake-touch plots, dam-front farmland, farmhouse land & Collector NA plots in Igatpuri, Upper Vaitarna, Bhavali, Zarwad & Ghoti. 100% 7/12 Satbara check, Mumbai-Pune buyer network. Call +91 9373545169.";
 
   return {
     title: { absolute: title },
@@ -31,18 +31,29 @@ export async function generateMetadata() {
       "best land broker vaitarna",
       "land advisory ghoti igatpuri",
       "land for sale in igatpuri",
+      "land for sale in vaitarna igatpuri",
       "vaitarna lake touch plots",
+      "vaitarna dam front land for sale",
+      "upper vaitarna plots for sale",
+      "vaitarna nagar farmland",
+      "dhargaon zarwad land igatpuri",
+      "vaviharsha talegaon plots igatpuri",
       "plots for sale in vaitarna",
       "bhavali dam farmhouse plots",
       "agricultural land for sale igatpuri",
       "bhandardara land for sale",
       "ghoti plots nashik highway",
+      "samruddhi mahamarg land ghoti",
       "buy land igatpuri contact number",
+      "sell agricultural land in igatpuri",
+      "sell plot in vaitarna nashik",
+      "list land for sale igatpuri ghoti",
       "sell property in igatpuri 9373545169",
       "collector na plots igatpuri",
       "farmhouse land near mumbai nashik",
       "7/12 satbara verification igatpuri",
       "shet jameen kharedi vikri igatpuri",
+      "shet jameen vikri vaitarna ghoti",
       "farmer land selling direct contact igatpuri",
       "land broker near me igatpuri",
       "gaavconnect real estate",
@@ -137,9 +148,20 @@ export default async function RealEstateCategoryPage() {
         areaServed: [
           "Igatpuri",
           "Vaitarna",
+          "Upper Vaitarna",
+          "Vaitarna Nagar",
+          "Dhargaon",
+          "Zarwad",
+          "Vaviharsha",
+          "Talegaon",
+          "Shenit",
+          "Khambale",
           "Bhavali",
+          "Kadav",
+          "Walvihir",
           "Bhandardara",
           "Ghoti",
+          "Takeghoti",
           "Trimbakeshwar",
           "Nashik District",
           "Mumbai",
@@ -296,6 +318,22 @@ export default async function RealEstateCategoryPage() {
               text: "Landowners and farmers can call or WhatsApp 9373545169 with their village name, plot size (Gunthas/Acres), and expected price. GaavConnect connects sellers directly with verified buyers from Mumbai, Thane, Pune, and Nashik.",
             },
           },
+          {
+            "@type": "Question",
+            name: "Why showcase my plot on GaavConnect instead of portals like 99acres, MagicBricks, or Justdial?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "National portals mix unverified duplicate listings and cause broker spam calls. On GaavConnect, your land gets a dedicated verified page with photos, videos, GPS pin, and direct Ghoti-Igatpuri ground visit coordination for Mumbai, Pune, and Nashik buyers.",
+            },
+          },
+          {
+            "@type": "Question",
+            name: "Which villages around Vaitarna and Igatpuri does GaavConnect cover?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Our advisory desk covers Upper Vaitarna, Vaitarna Nagar, Zarwad Bk, Dhargaon, Vaviharsha, Talegaon, Shenit, Khambale, Bhavali Dam, Kadav, Walvihir, Takeghoti, Ghoti Highway (NH-160), Samruddhi Mahamarg interchange, and Bhandardara belt.",
+            },
+          },
         ],
       },
       ...(properties.length > 0
@@ -307,12 +345,53 @@ export default async function RealEstateCategoryPage() {
               itemListElement: properties.map((prop, index) => ({
                 "@type": "ListItem",
                 position: index + 1,
-                url: `${siteUrl}/properties/${prop.slug}`,
-                name: `${prop.title} — ${prop.landForSale} (${prop.expectedPrice})`,
+                item: {
+                  "@type": "RealEstateListing",
+                  name: prop.title,
+                  url: `${siteUrl}/properties/${prop.slug}`,
+                  description: `${prop.landForSale} for sale at ${prop.locationText} — ${prop.expectedPrice} (${prop.specialFeature || "Verified Parcel"})`,
+                },
               })),
             },
           ]
         : []),
+      {
+        "@type": "Service",
+        "@id": `${canonical}#feature-property`,
+        serviceType: "Land & Property Showcase and Seller Advisory",
+        name: "Display & Sell Verified Land in Igatpuri, Vaitarna & Ghoti",
+        url: `${canonical}#feature-property`,
+        provider: { "@id": `${canonical}#agency` },
+        areaServed: ["Igatpuri", "Vaitarna", "Upper Vaitarna", "Bhavali", "Ghoti", "Bhandardara", "Nashik District"],
+        description:
+          "Verified landowner showcase connecting agricultural landowners, farmhouse plot sellers, and NA developers in Igatpuri-Vaitarna directly with serious buyers from Mumbai, Pune, Thane, and Nashik.",
+      },
+      {
+        "@type": "HowTo",
+        "@id": `${canonical}#sell-land-howto`,
+        name: "How to Display and Sell Your Land on GaavConnect",
+        description: "3-step on-ground verification and buyer showcase workflow for landowners in Igatpuri, Vaitarna, and Ghoti.",
+        step: [
+          {
+            "@type": "HowToStep",
+            position: 1,
+            name: "Share Village, Plot Size & Photos",
+            text: "Call or WhatsApp +91 9373545169 with your village name, plot area (Gunthas/Acres), Google Maps pin, and expected price.",
+          },
+          {
+            "@type": "HowToStep",
+            position: 2,
+            name: "On-Ground 7/12 & Approach Road Check",
+            text: "Our local Ghoti-Igatpuri team checks the digital 7/12 Satbara extract, Non-Tribal status, and road connectivity.",
+          },
+          {
+            "@type": "HowToStep",
+            position: 3,
+            name: "Featured Showcase to Mumbai, Pune & Nashik Buyers",
+            text: "Your property goes live with photos, videos, GPS pin, and direct WhatsApp/call inquiry links.",
+          },
+        ],
+      },
     ],
   };
 

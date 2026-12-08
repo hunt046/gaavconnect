@@ -46,7 +46,7 @@ const MICRO_MARKETS = [
     border: "border-sky-200",
     badge: "Most High-Demand for Lake-Touch",
     description:
-      "Famous for massive water bodies, deep blue backwaters, and pristine hill backdrops. Ideal for luxury private villas, boutique eco-resorts, and secluded weekend farmhouses with uninterrupted lake views.",
+      "Covering Upper Vaitarna, Vaitarna Nagar, Zarwad Bk, Dhargaon, Khambale, and Shenit. Famous for deep blue backwaters and Sahyadri hill backdrops — ideal for luxury private villas, boutique dam-front resorts, and weekend farmhouses.",
     availableTypes: ["Lake-Touch Parcels", "Scenic Farmhouse Land", "11 Gunthas to 5+ Acres"],
     suitableFor: "Private Villas, Boutique Farmstays, Off-Grid Nature Retreats",
     legalStatus: "Clear 7/12, Non-Tribal parcels available with motorable road access",
@@ -63,7 +63,7 @@ const MICRO_MARKETS = [
     border: "border-emerald-200",
     badge: "Rapid Appreciation Zone",
     description:
-      "Surrounded by dramatic mountain ridges, monsoon waterfalls, and fog-covered valleys. Fast becoming the prime destination for high-end gated farmhouse communities and designer holiday chalets.",
+      "Covering Bhavali Dam, Kadav, and Walvihir valleys. Surrounded by dramatic mountain ridges, monsoon waterfalls, and fog-covered hills — prime destination for gated farmhouse communities and designer holiday chalets.",
     availableTypes: ["Gated Farmhouse Plots", "Valley-View Farmland", "NA Sanctioned Layouts"],
     suitableFor: "Gated Communities, Second Homes, High-ROI Land Banking",
     legalStatus: "Demarcated plots with internal roads and electricity connectivity",
@@ -97,7 +97,7 @@ const MICRO_MARKETS = [
     border: "border-purple-200",
     badge: "Maximum Liquidity & Fast Growth",
     description:
-      "The bustling commercial nerve center of Igatpuri taluka. Direct connectivity to Mumbai-Nagpur Samruddhi Mahamarg and Mumbai-Nashik Highway makes it ideal for commercial plots, warehousing, and residential plotting.",
+      "Covering Ghoti, Takeghoti, and Samruddhi Mahamarg Interchange on Mumbai-Nashik Highway NH-160. Ideal for highway-touch commercial plots, warehousing, petrol pumps, food plazas, and residential NA plotting.",
     availableTypes: ["Highway-Touch Land", "Commercial Plots", "Collector NA Townships"],
     suitableFor: "Warehousing, Highway Food Plazas, Residential Plotting, Petrol Pumps",
     legalStatus: "Commercial NA & Residential layouts with swift mutation records",
@@ -114,7 +114,7 @@ const MICRO_MARKETS = [
     border: "border-rose-200",
     badge: "Premium Lifestyle & Rental Yield",
     description:
-      "World-famous for Vipassana International Academy, luxury resorts, and round-the-year pleasant climate. Strongest short-term rental yields via Airbnb villas, homestays, and boutique hotels.",
+      "Covering Igatpuri Town, Talegaon, Vaviharsha, and Kasara Ghat exit. Renowned for Vipassana International Academy, misty monsoons, Collector NA villa plots, and strong Airbnb holiday rental yields.",
     availableTypes: ["Collector NA Villa Plots", "Resort Parcels", "Bungalow Layouts"],
     suitableFor: "Luxury Weekend Villas, Airbnb Rentals, Wellness Resorts",
     legalStatus: "Approved residential plots with MSEB power and municipal tap water",
@@ -183,7 +183,15 @@ const FAQS = [
   },
   {
     q: "How do I sell my land in Igatpuri, Vaitarna, or Ghoti through GaavConnect?",
-    a: "If you are a local landowner, farmer, or investor wanting to sell, call or WhatsApp us at 9373545169 with your village name, plot size (Gunthas/Acres), and expected price. Because GaavConnect receives daily inquiries from genuine buyers in Mumbai, Thane, Pune, and Nashik, we connect you directly with serious purchasers with zero delay and total pricing transparency.",
+    a: "If you are a local landowner, farmer, or investor wanting to sell, call or WhatsApp us at 9373545169 with your village name, plot size (Gunthas/Acres), and expected price. Because GaavConnect receives daily inquiries from genuine buyers in Mumbai, Thane, Pune, and Nashik, we connect you directly with serious purchasers with complete pricing transparency.",
+  },
+  {
+    q: "Why showcase my plot on GaavConnect instead of portals like 99acres, MagicBricks, or Justdial?",
+    a: "National portals mix unverified duplicate listings and share your phone number with dozens of random brokers, causing endless spam calls. On GaavConnect, your land gets its own dedicated verified page with site photos, drone/walkthrough videos, GPS Google Map pin, and direct Ghoti-Igatpuri ground visit coordination for serious Mumbai, Pune, and Nashik buyers.",
+  },
+  {
+    q: "Which villages around Vaitarna and Igatpuri does GaavConnect cover?",
+    a: "Our Ghoti-Igatpuri advisory desk covers Upper Vaitarna, Vaitarna Nagar, Zarwad Bk, Dhargaon, Vaviharsha, Talegaon, Shenit, Khambale, Bhavali Dam, Kadav, Walvihir, Takeghoti, Ghoti Highway (NH-160), Samruddhi Mahamarg interchange, and Bhandardara belt.",
   },
 ];
 
@@ -192,7 +200,6 @@ export default function RealEstateLandingView({
   siteUrl = "https://www.gaavconnect.in",
 }) {
   const [activeTab, setActiveTab] = useState("buy"); // "buy" | "sell"
-  const [openFaq, setOpenFaq] = useState(null);
 
   // Buyer Form State
   const [buyerForm, setBuyerForm] = useState({
@@ -1003,28 +1010,31 @@ export default function RealEstateLandingView({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-8">
               <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#d8ed91]/15 border border-[#d8ed91]/30 text-[#d8ed91] text-xs font-black uppercase tracking-wider mb-4">
-                <span>📢 DISPLAY &amp; LIST YOUR PROPERTY ON GAAVCONNECT</span>
+                <span>📢 DISPLAY &amp; SELL YOUR LAND ON GAAVCONNECT • शेत जमीन व प्लॉट विक्री</span>
               </div>
-              <h3 className="text-2xl sm:text-3xl font-black mb-3 text-white leading-tight">
+              <h2 className="text-2xl sm:text-3xl font-black mb-3 text-white leading-tight">
                 Want to Display &amp; Feature Your Land on This Page?
-              </h3>
-              <p className="text-sm sm:text-base text-slate-200 leading-relaxed mb-6">
-                Just like GaavConnect lists local businesses, we feature genuine land parcels, farmhouse plots, and properties on this page! If you are a landowner, farmer, or local resident with property to sell in <strong>Igatpuri, Vaitarna, Bhavali, Bhandardara, or Ghoti</strong>, get your land showcased directly in front of thousands of genuine buyers from Mumbai, Pune, Thane, and Nashik.
+              </h2>
+              <p className="text-sm sm:text-base text-slate-200 leading-relaxed mb-5">
+                Get a dedicated shareable property page with <strong>site photos, drone videos, Google Map pin, and 7/12 verification</strong>! If you own agricultural land, dam-front acreage, farmhouse plots, or NA layouts in <strong>Upper Vaitarna, Vaitarna Nagar, Zarwad, Dhargaon, Vaviharsha, Bhavali, Bhandardara, Igatpuri, or Ghoti</strong>, showcase your land directly to high-intent buyers from Mumbai, Pune, Thane, and Nashik — without getting lost on spammy portals.
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs mb-6">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs mb-4">
                 <div className="bg-white/10 rounded-xl p-3 border border-white/10">
-                  <strong className="text-[#d8ed91] block mb-1">1. Contact Local Desk</strong>
-                  <span className="text-slate-300">Call 9373545169 or send property details &amp; photos on WhatsApp.</span>
+                  <strong className="text-[#d8ed91] block mb-1">1. Send Details &amp; Location</strong>
+                  <span className="text-slate-300">Call 9373545169 or share village name, Gunthas/Acres, photos &amp; Google Map pin on WhatsApp.</span>
                 </div>
                 <div className="bg-white/10 rounded-xl p-3 border border-white/10">
                   <strong className="text-[#d8ed91] block mb-1">2. Ground &amp; 7/12 Check</strong>
-                  <span className="text-slate-300">Our local team verifies the location, access road, and title records.</span>
+                  <span className="text-slate-300">Our Ghoti-Igatpuri ground team checks 7/12 Satbara title, road access &amp; demarcation.</span>
                 </div>
                 <div className="bg-white/10 rounded-xl p-3 border border-white/10">
-                  <strong className="text-[#d8ed91] block mb-1">3. Featured on Page</strong>
-                  <span className="text-slate-300">Your property gets displayed here with direct buyer connection.</span>
+                  <strong className="text-[#d8ed91] block mb-1">3. Live Showcase &amp; Visits</strong>
+                  <span className="text-slate-300">Your plot gets a dedicated link &amp; WhatsApp brochure to attract serious Mumbai/Pune buyers.</span>
                 </div>
               </div>
+              <p className="text-xs text-[#d8ed91]/90 font-semibold">
+                ✓ Dedicated shareable link • ✓ YouTube/MP4 drone video support • ✓ Direct buyer coordination
+              </p>
             </div>
 
             <div className="lg:col-span-4 flex flex-col gap-3">
@@ -1361,36 +1371,24 @@ export default function RealEstateLandingView({
         </div>
 
         <div className="space-y-3">
-          {FAQS.map((faq, index) => {
-            const isOpen = openFaq === index;
-            return (
-              <div
-                key={index}
-                className="bg-white rounded-2xl border border-slate-200 overflow-hidden transition-all shadow-sm"
-              >
-                <button
-                  type="button"
-                  onClick={() => setOpenFaq(isOpen ? null : index)}
-                  className="w-full p-5 text-left flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-[#1c3d2e] hover:bg-slate-50"
-                >
-                  <span className="flex items-center gap-3">
-                    <HelpCircle className="w-5 h-5 text-emerald-600 flex-shrink-0" />
-                    <span>{faq.q}</span>
-                  </span>
-                  <ChevronDown
-                    className={`w-5 h-5 text-slate-400 transition-transform flex-shrink-0 ${
-                      isOpen ? "rotate-180 text-emerald-700" : ""
-                    }`}
-                  />
-                </button>
-                {isOpen && (
-                  <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-[#475249] leading-relaxed border-t border-slate-100 bg-[#fbfcfb]">
-                    {faq.a}
-                  </div>
-                )}
+          {FAQS.map((faq, index) => (
+            <details
+              key={index}
+              open={index === 0}
+              className="group bg-white rounded-2xl border border-slate-200 overflow-hidden transition-all shadow-sm"
+            >
+              <summary className="w-full p-5 text-left flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-[#1c3d2e] hover:bg-slate-50 cursor-pointer list-none">
+                <span className="flex items-center gap-3">
+                  <HelpCircle className="w-5 h-5 text-emerald-600 flex-shrink-0" />
+                  <span>{faq.q}</span>
+                </span>
+                <ChevronDown className="w-5 h-5 text-slate-400 transition-transform flex-shrink-0 group-open:rotate-180 group-open:text-emerald-700" />
+              </summary>
+              <div className="px-5 pb-5 pt-2 text-xs sm:text-sm text-[#475249] leading-relaxed border-t border-slate-100 bg-[#fbfcfb]">
+                {faq.a}
               </div>
-            );
-          })}
+            </details>
+          ))}
         </div>
       </section>
 
