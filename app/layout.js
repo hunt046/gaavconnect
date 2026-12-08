@@ -2,17 +2,16 @@ import { Suspense } from "react";
 import "./globals.css";
 import CookieConsent from "@/components/cookie-consent";
 import AnalyticsTracker from "@/components/analytics-tracker";
-import MonetagAds from "@/components/monetag-ads";
 import { getGlobalSeoSettings, getOrganizationStructuredData } from "@/lib/seo/public-metadata";
 import { HOMEPAGE_KEYWORDS } from "@/lib/seo/keywords";
 
 export async function generateMetadata() {
   const settings = await getGlobalSeoSettings();
   const siteUrl = settings.siteUrl || "https://www.gaavconnect.in";
-  const title = settings.defaultTitle || "GaavConnect (गाव कनेक्ट) — Local Businesses, Places & Free Tools across Maharashtra";
+  const title = settings.defaultTitle || "GaavConnect (गाव कनेक्ट) — Local Businesses, Places & Tools across Maharashtra";
   const description =
     settings.defaultDescription ||
-    "Discover verified local businesses, highway dhabas, farmstays, shops, healthcare, and free public utilities across Nashik, Pune, Mumbai, Thane, and all of Maharashtra with GaavConnect (गाव कनेक्ट).";
+    "Discover verified local businesses, highway dhabas, farmstays, shops, healthcare, and public utilities across Nashik, Pune, Mumbai, Thane, and all of Maharashtra with GaavConnect (गाव कनेक्ट).";
   const image = settings.defaultImage || `${siteUrl}/logo-512x512.png`;
   const allowIndex = settings.robotsIndex !== false;
 
@@ -144,7 +143,6 @@ export default async function RootLayout({ children }) {
         {children}
         <Suspense fallback={null}>
           <AnalyticsTracker />
-          <MonetagAds />
         </Suspense>
         <CookieConsent />
       </body>
