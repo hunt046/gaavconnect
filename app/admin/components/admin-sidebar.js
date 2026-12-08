@@ -20,6 +20,12 @@ const navigation = [
         active: true,
     },
     {
+        label: "Real Estate Plots",
+        href: "/admin/properties",
+        icon: "land",
+        active: true,
+    },
+    {
         label: "Paid Members",
         href: "/admin/paid-members",
         icon: "badgeCheck",
@@ -58,6 +64,7 @@ function NavIcon({ name, size = 18 }) {
         grid: <><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></>,
         chart: <><path d="M3 3v18h18" /><path d="m19 9-5 5-4-4-3 3" /></>,
         building: <><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M9 21v-4h6v4M8 7h2m4 0h2M8 11h2m4 0h2" /></>,
+        land: <><path d="M3 19h18" /><path d="m5 19 4.5-7 3.5 4.5 2.5-3.5L19 19" /><circle cx="16.5" cy="7.5" r="2" /></>,
         badgeCheck: <><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" /><path d="m9 12 2 2 4-4" /></>,
         spark: <><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z" /><path d="M5 3v4M3 5h4M19 17v4M17 19h4" /></>,
         shoppingBag: <><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" /><path d="M3 6h18" /><path d="M16 10a4 4 0 0 1-8 0" /></>,

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import VerifiedPropertiesSection from "./verified-properties-section";
 import {
   Phone,
   MessageSquare,
@@ -186,7 +187,10 @@ const FAQS = [
   },
 ];
 
-export default function RealEstateLandingView() {
+export default function RealEstateLandingView({
+  properties = [],
+  siteUrl = "https://www.gaavconnect.in",
+}) {
   const [activeTab, setActiveTab] = useState("buy"); // "buy" | "sell"
   const [openFaq, setOpenFaq] = useState(null);
 
@@ -427,6 +431,24 @@ export default function RealEstateLandingView() {
                   </span>
                 </a>
 
+                {properties.length > 0 && (
+                  <a
+                    href="#verified-properties"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#d8ed91] hover:brightness-95 shadow-sm transition-all w-full sm:w-auto"
+                    style={{
+                      backgroundColor: "#d8ed91",
+                      color: "#1c3d2e",
+                      border: "1.5px solid #b8d85c",
+                      textDecoration: "none",
+                    }}
+                  >
+                    <MapPin className="w-4 h-4" style={{ color: "#1c3d2e" }} />
+                    <span style={{ color: "#1c3d2e", fontWeight: 900, fontSize: "14px" }}>
+                      View Available Plots ({properties.length})
+                    </span>
+                  </a>
+                )}
+
                 <a
                   href="#lead-matcher"
                   className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white hover:bg-slate-50 shadow-sm transition-all w-full sm:w-auto"
@@ -569,6 +591,9 @@ export default function RealEstateLandingView() {
           </div>
         </div>
       </section>
+
+      {/* 3B. DYNAMIC VERIFIED PROPERTIES SHOWCASE */}
+      <VerifiedPropertiesSection properties={properties} siteUrl={siteUrl} />
 
       {/* 4. INTERACTIVE BUY & SELL LEAD MATCHER (HIGH INTENT FORM) */}
       <section id="lead-matcher" className="py-12 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">

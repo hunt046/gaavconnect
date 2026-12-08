@@ -3,6 +3,7 @@ import Business from "@/models/Business";
 import Category from "@/models/Category";
 import Location from "@/models/Location";
 import ContentItem from "@/models/ContentItem";
+import Property from "@/models/Property";
 import { SEOSettings, SEOTemplate } from "@/models/SEOConfig";
 import { toDomainImageUrl } from "@/lib/cloudinary/url";
 
@@ -21,7 +22,7 @@ function safeSitemapImageUrl(url, base) {
 export default async function sitemap() {
   try {
     await connectDB();
-    const [settings, businesses, categories, locations, contentItems, noIndexTemplates] = await Promise.all([
+    const [settings, businesses, categories, locations, contentItems, noIndexTemplates, properties] = await Promise.all([
       SEOSettings.findOne({ key: "global" }).select("siteUrl sitemapEnabled robotsIndex").lean().exec(),
       Business.find({ status: "published", "seo.noIndex": { $ne: true } })
         .populate({ path: "category", select: "_id", match: { status: "active" } })
@@ -32,6 +33,9 @@ export default async function sitemap() {
       Location.find({ status: "active", "seo.noIndex": { $ne: true } }).select("slug updatedAt coverImage").lean().exec(),
       ContentItem.find({ status: "published", "seo.noIndex": { $ne: true } }).select("kind slug updatedAt coverImage").lean().exec(),
       SEOTemplate.find({ noIndexByDefault: true }).select("entityType").lean().exec(),
+      Property.find({ status: { $ne: "draft" }, "seo.noIndex": { $ne: true } })
+        .select("slug updatedAt coverImage images")
+        .lean().exec(),
     ]);
 
     if (settings?.sitemapEnabled === false || settings?.robotsIndex === false) return [];
@@ -156,6 +160,22 @@ export default async function sitemap() {
         changeFrequency: "weekly",
         priority: 0.75,
         ...(contentImages.length > 0 ? { images: [...new Set(contentImages)] } : {}),
+      });
+    }
+
+    for (const prop of properties) {
+      const propImages = [
+        prop.coverImage?.url,
+        ...(Array.isArray(prop.images) ? prop.images.map((img) => img?.url) : []),
+      ]
+        .map((u) => safeSitemapImageUrl(u, base))
+        .filter(Boolean);
+      dynamicEntries.push({
+        url: `${base}/properties/${prop.slug}`,
+        lastModified: prop.updatedAt || now,
+        changeFrequency: "daily",
+        priority: 0.9,
+        ...(propImages.length > 0 ? { images: [...new Set(propImages)] } : {}),
       });
     }
 

@@ -1,12 +1,19 @@
 import { z } from "zod";
 import { requireAdmin } from "@/lib/api/require-admin";
 import { apiError, apiSuccess } from "@/lib/api/response";
-import { createSignedImageUpload, getCloudinaryConfig, UPLOAD_PURPOSES } from "@/lib/cloudinary/upload-signature";
+import {
+    createSignedImageUpload,
+    createSignedVideoUpload,
+    getCloudinaryConfig,
+    UPLOAD_PURPOSES,
+    VIDEO_UPLOAD_PURPOSES,
+} from "@/lib/cloudinary/upload-signature";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const requestSchema = z.object({ purpose: z.enum(Object.keys(UPLOAD_PURPOSES)) }).strict();
+const ALL_PURPOSES = [...Object.keys(UPLOAD_PURPOSES), ...Object.keys(VIDEO_UPLOAD_PURPOSES)];
+const requestSchema = z.object({ purpose: z.enum(ALL_PURPOSES) }).strict();
 
 function hasSameOrigin(request) {
     const origin = request.headers.get("origin");
@@ -53,10 +60,11 @@ export async function POST(request) {
     }
 
     try {
-        const upload = createSignedImageUpload({
-            purpose: validation.data.purpose,
-            config: getCloudinaryConfig(),
-        });
+        const { purpose } = validation.data;
+        const config = getCloudinaryConfig();
+        const upload = VIDEO_UPLOAD_PURPOSES[purpose]
+            ? createSignedVideoUpload({ purpose, config })
+            : createSignedImageUpload({ purpose, config });
         return apiSuccess({ upload }, 200);
     } catch (error) {
         console.error("[UPLOADS] Signature generation failed:", error.message);

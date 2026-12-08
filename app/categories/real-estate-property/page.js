@@ -2,6 +2,8 @@ import PublicNavbar from "@/components/public-navbar";
 import PublicFooter from "@/components/public-footer";
 import StructuredData from "@/components/structured-data";
 import RealEstateLandingView from "@/components/real-estate/real-estate-landing-view";
+import { connectDB } from "@/lib/db";
+import Property from "@/models/Property";
 import { getGlobalSeoSettings } from "@/lib/seo/public-metadata";
 
 export const dynamic = "force-dynamic";
@@ -86,8 +88,20 @@ export async function generateMetadata() {
 
 export default async function RealEstateCategoryPage() {
   const settings = await getGlobalSeoSettings();
-  const siteUrl = settings.siteUrl || "https://www.gaavconnect.in";
+  const siteUrl = (settings.siteUrl || "https://www.gaavconnect.in").replace(/\/$/, "");
   const canonical = `${siteUrl}/categories/real-estate-property`;
+
+  let properties = [];
+  try {
+    await connectDB();
+    const docs = await Property.find({ status: { $in: ["published", "under_offer", "sold"] } })
+      .sort({ isFeatured: -1, priority: -1, createdAt: -1 })
+      .lean()
+      .exec();
+    properties = JSON.parse(JSON.stringify(docs));
+  } catch (err) {
+    console.error("[REAL ESTATE PAGE PROPERTIES LOAD]", err.message);
+  }
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -284,6 +298,21 @@ export default async function RealEstateCategoryPage() {
           },
         ],
       },
+      ...(properties.length > 0
+        ? [
+            {
+              "@type": "ItemList",
+              "@id": `${canonical}#listings`,
+              name: "Verified Land & Property Listings in Igatpuri & Vaitarna",
+              itemListElement: properties.map((prop, index) => ({
+                "@type": "ListItem",
+                position: index + 1,
+                url: `${siteUrl}/properties/${prop.slug}`,
+                name: `${prop.title} — ${prop.landForSale} (${prop.expectedPrice})`,
+              })),
+            },
+          ]
+        : []),
     ],
   };
 
@@ -292,7 +321,7 @@ export default async function RealEstateCategoryPage() {
       <PublicNavbar />
       <StructuredData data={structuredData} />
       <main className="flex-1">
-        <RealEstateLandingView />
+        <RealEstateLandingView properties={properties} siteUrl={siteUrl} />
       </main>
       <PublicFooter />
     </div>

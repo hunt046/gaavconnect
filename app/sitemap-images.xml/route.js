@@ -3,6 +3,7 @@ import Business from "@/models/Business";
 import Location from "@/models/Location";
 import ContentItem from "@/models/ContentItem";
 import Category from "@/models/Category";
+import Property from "@/models/Property";
 import { SEOSettings } from "@/models/SEOConfig";
 import { toDomainImageUrl } from "@/lib/cloudinary/url";
 
@@ -32,7 +33,7 @@ function cleanCaption(alt, fallback) {
 export async function GET() {
   try {
     await connectDB();
-    const [settings, businesses, locations, places, guides, categories] = await Promise.all([
+    const [settings, businesses, locations, places, guides, categories, properties] = await Promise.all([
       SEOSettings.findOne({ key: "global" }).select("siteUrl sitemapEnabled robotsIndex").lean().exec(),
       Business.find({ status: "published", "seo.noIndex": { $ne: true } })
         .populate({ path: "location", select: "name slug", match: { status: "active" } })
@@ -55,6 +56,10 @@ export async function GET() {
         .exec(),
       Category.find({ status: "active", "seo.noIndex": { $ne: true } })
         .select("name slug description coverImage icon updatedAt")
+        .lean()
+        .exec(),
+      Property.find({ status: { $ne: "draft" }, "seo.noIndex": { $ne: true } })
+        .select("title slug locationText expectedPrice landForSale coverImage images")
         .lean()
         .exec(),
     ]);
@@ -207,6 +212,27 @@ export async function GET() {
       xml += `      <image:caption>${xmlEscape(c.description || `Browse top verified ${c.name} in Ghoti, Igatpuri, and Nashik`)}</image:caption>\n`;
       xml += `      <image:geo_location>Nashik, Maharashtra, India</image:geo_location>\n`;
       xml += `    </image:image>\n`;
+      xml += `  </url>\n`;
+    }
+
+    // 7. Real Estate Properties
+    for (const p of properties) {
+      const pImages = [
+        p.coverImage,
+        ...(Array.isArray(p.images) ? p.images : []),
+      ].filter((img) => img?.url && /^https?:\/\//i.test(img.url));
+      if (pImages.length === 0) continue;
+      const pUrl = `${base}/properties/${p.slug}`;
+      xml += `  <url>\n`;
+      xml += `    <loc>${xmlEscape(pUrl)}</loc>\n`;
+      for (const img of pImages) {
+        xml += `    <image:image>\n`;
+        xml += `      <image:loc>${xmlEscape(toDomainImageUrl(img.url, base))}</image:loc>\n`;
+        xml += `      <image:title>${xmlEscape(`${p.title} — ${p.landForSale} in ${p.locationText}`)}</image:title>\n`;
+        xml += `      <image:caption>${xmlEscape(cleanCaption(img.alt, `${p.title} (${p.expectedPrice}) at ${p.locationText}`))}</image:caption>\n`;
+        xml += `      <image:geo_location>${xmlEscape(`${p.locationText}, Maharashtra, India`)}</image:geo_location>\n`;
+        xml += `    </image:image>\n`;
+      }
       xml += `  </url>\n`;
     }
 
