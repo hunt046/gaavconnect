@@ -15,7 +15,7 @@ const PHASES = [
     },
     {
         tag: "HYPER-LOCAL DIRECTORY & UTILITIES",
-        title: "Verified Businesses, Stays & Free Public Tools…",
+        title: "Verified Businesses, Stays & Local Utilities…",
         sub: "Direct contacts, 0% commission & trusted local services",
     },
     {

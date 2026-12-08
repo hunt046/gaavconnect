@@ -12,7 +12,7 @@ export const dynamic = "force-static";
 
 export function generateMetadata() {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.gaavconnect.in";
-  const title = "JPG to PDF Converter — Convert Photos to A4 PDF Online [100% Free & Private]";
+  const title = "JPG to PDF Converter — Convert Photos to A4 PDF Online [Fast & Private]";
   const description =
     "Convert mobile photos, JPG, and PNG images into a clean standardized A4 PDF document in seconds. Perfect for Aadhaar front & back, marksheets & certificates. Zero server uploads.";
 
@@ -102,7 +102,7 @@ export default function JpgToPdfPage() {
           "Portrait and landscape orientation presets",
           "Combine Aadhaar card front and back photos into one document",
           "100% Client-side privacy: zero photos uploaded to any server",
-          "No daily file caps, no watermark, completely free forever",
+          "No daily file caps, no watermark, instant browser processing",
         ],
       },
       {

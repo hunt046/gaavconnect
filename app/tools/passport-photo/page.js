@@ -15,9 +15,9 @@ export const dynamic = "force-static";
 
 export function generateMetadata() {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.gaavconnect.in";
-  const title = "Passport Photo Sheet Maker Online (4x6 & A4 Sheet) — Print 8 Photos for ₹10 | Free & Private";
+  const title = "Passport Photo Sheet Maker Online (4x6 & A4 Sheet) — Print 8 Photos for ₹10 | Fast & Private";
   const description =
-    "100% Free Online Passport Photo Maker. Generate a high-resolution 300 DPI printable sheet with 6, 8, or 12 passport photos on 4x6 photo paper. Print at any Xerox shop for ₹10. Zero server uploads.";
+    "Online Passport Photo Maker. Generate a high-resolution 300 DPI printable sheet with 6, 8, or 12 passport photos on 4x6 photo paper. Print at any Xerox shop for ₹10. Zero server uploads.";
 
   return {
     title: { absolute: title },

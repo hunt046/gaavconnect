@@ -15,9 +15,9 @@ export const dynamic = "force-static";
 
 export function generateMetadata() {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.gaavconnect.in";
-  const title = "Compress Image to Exact KB Online (20KB, 50KB, 100KB, 200KB) | Free & Private";
+  const title = "Compress Image to Exact KB Online (20KB, 50KB, 100KB, 200KB) | Fast & Private";
   const description =
-    "100% Free Online Target KB Image Compressor. Compress JPG, PNG, and WebP to an exact file size: 20KB, 50KB, 100KB, or 200KB without quality loss. Runs 100% in your browser, zero server uploads.";
+    "Online Target KB Image Compressor. Compress JPG, PNG, and WebP to an exact file size: 20KB, 50KB, 100KB, or 200KB without quality loss. Runs 100% in your browser, zero server uploads.";
 
   return {
     title: { absolute: title },

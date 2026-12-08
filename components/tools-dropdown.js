@@ -125,7 +125,7 @@ const TOOL_GROUPS = [
         subtitle: "Merge, Photos to A4 PDF & compress",
         href: "/tools/pdf",
         icon: FileText,
-        badge: "FREE",
+        badge: "SUITE",
         badgeColor: "#047857",
         badgeBg: "#ecfdf5",
         iconColor: "#047857",
@@ -157,7 +157,7 @@ export default function ToolsDropdownMenu({
     <div
       className="tools-dropdown-popover"
       role="menu"
-      aria-label="Free Online Web Tools Menu"
+      aria-label="Online Web Tools Menu"
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
     >

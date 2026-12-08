@@ -23,7 +23,7 @@ function InstagramIcon({ className = "w-4 h-4", ...props }) {
 }
 
 const INQUIRY_TYPES = [
-  { id: "listing", label: "Free Business Listing Support", emoji: "🏪" },
+  { id: "listing", label: "Business Listing Support", emoji: "🏪" },
   { id: "advertising", label: "Sponsored Ads & Top Ranking", emoji: "🚀" },
   { id: "correction", label: "Editorial Update / Data Correction", emoji: "✏️" },
   { id: "general", label: "General Support & Partnerships", emoji: "🤝" },

@@ -67,7 +67,7 @@ export default function ForBusinessesPage() {
               "2. Fast verification by the GaavConnect local review team within 24 hours.",
               "3. Go live with a permanent public link and automated Googlebot indexing.",
             ],
-            link: { href: "/add-business", label: "Submit Your Business for Free" },
+            link: { href: "/add-business", label: "Submit Your Business" },
           },
         ]}
         cta={{
@@ -75,7 +75,7 @@ export default function ForBusinessesPage() {
           title: "Put your business on the local map.",
           description: "Join verified local businesses across Maharashtra. Share your details for review in under 2 minutes.",
           href: "/add-business",
-          label: "List your business free",
+          label: "List your business",
         }}
       />
     </>

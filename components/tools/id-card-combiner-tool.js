@@ -569,7 +569,7 @@ export default function IdCardCombinerTool() {
   // WhatsApp Share
   const handleWhatsAppShare = () => {
     const text = encodeURIComponent(
-      "आधार कार्ड किंवा पॅन कार्डच्या दोन्ही बाजू एकाच A4 पानावर जोडण्यासाठी मोफत ऑनलाईन टूल: https://www.gaavconnect.in/tools/id-card-combiner"
+      "आधार कार्ड किंवा पॅन कार्डच्या दोन्ही बाजू एकाच A4 पानावर जोडण्यासाठी सुरक्षित ऑनलाईन टूल: https://www.gaavconnect.in/tools/id-card-combiner"
     );
     window.open(`https://api.whatsapp.com/send?text=${text}`, "_blank");
   };
@@ -587,7 +587,7 @@ export default function IdCardCombinerTool() {
           <div className="flex flex-wrap items-center gap-2 mb-3">
             <div className="tool-header-pill">
               <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-              <span>100% PRIVATE &amp; FREE · ZERO SERVER UPLOADS</span>
+              <span>100% PRIVATE &amp; SECURE · ZERO SERVER UPLOADS</span>
             </div>
             <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200/80 px-2.5 py-1 rounded-full">
               ⚡ ₹5 XEROX PRINT READY

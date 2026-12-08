@@ -8,9 +8,9 @@ export const dynamic = "force-static";
 
 export function generateMetadata() {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.gaavconnect.in";
-  const title = "Free Online PDF Tools — Merge, Compress & Photos to PDF [100% Free & Private]";
+  const title = "Online PDF Tools — Merge, Compress & Photos to PDF [Fast & Private]";
   const description =
-    "Free online PDF tools to merge multiple PDFs, convert photos to A4 PDF, and compress file size under 2MB for Police Bharti & MPSC. No limits, no watermarks, zero server uploads.";
+    "Online PDF tools to merge multiple PDFs, convert photos to A4 PDF, and compress file size under 2MB for Police Bharti & MPSC. No limits, no watermarks, zero server uploads.";
 
   return {
     title: { absolute: title },
@@ -36,7 +36,7 @@ export function generateMetadata() {
           url: `${siteUrl}/logo-512x512.png`,
           width: 512,
           height: 512,
-          alt: "GaavConnect SafeDocs — Free & Private PDF Toolkit",
+          alt: "GaavConnect SafeDocs — Private PDF Toolkit",
           type: "image/png",
         },
       ],
@@ -72,14 +72,14 @@ export default function SafeDocsPdfPage() {
       {
         "@type": "WebApplication",
         "@id": `${siteUrl}/tools/pdf#app`,
-        name: "Free Online PDF Tools — SafeDocs",
+        name: "Online PDF Tools — SafeDocs",
         applicationCategory: "UtilitiesApplication",
         applicationSubCategory: "Document Management & PDF Utilities",
         operatingSystem: "All (Android, iOS, Windows, macOS, Linux)",
         browserRequirements: "Requires JavaScript. Works in all modern browsers.",
         url: `${siteUrl}/tools/pdf`,
         description:
-          "Free, 100% private in-browser PDF tools to merge PDFs, convert camera photos to A4 PDF, and compress file size under 2MB without server uploads.",
+          "Fast, 100% private in-browser PDF tools to merge PDFs, convert camera photos to A4 PDF, and compress file size under 2MB without server uploads.",
         offers: {
           "@type": "Offer",
           price: "0",
@@ -117,7 +117,7 @@ export default function SafeDocsPdfPage() {
       },
       {
         "@type": "HowTo",
-        name: "How to Merge Multiple PDF Files for Free Online",
+        name: "How to Merge Multiple PDF Files Online",
         description: "Combine multiple PDF certificates, marksheets, and documents into a single PDF without uploading to servers.",
         step: [
           {

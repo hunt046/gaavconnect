@@ -108,8 +108,8 @@ export default function ToolSeoContent({
           <span className="comparison-chip yes">✓ 100% In-Browser Memory</span>
           <span className="comparison-chip yes">✓ Zero Server File Storage</span>
           <span className="comparison-chip yes">✓ No Phone Number or Login Required</span>
-          <span className="comparison-chip yes">✓ Unlimited Free Usage Forever</span>
           <span className="comparison-chip yes">✓ No Watermark Added</span>
+          <span className="comparison-chip yes">✓ Fast Browser Processing</span>
         </div>
       </section>
 
@@ -117,11 +117,11 @@ export default function ToolSeoContent({
       <section className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
         <div className="mb-4">
           <span className="text-[11px] font-bold text-emerald-700 tracking-wider uppercase">
-            अधिक टूल्स (MORE FREE UTILITIES)
+            अधिक टूल्स (MORE UTILITIES)
           </span>
-          <h3 className="text-base font-bold text-slate-900 mt-0.5">Explore Other Free Online Tools</h3>
+          <h3 className="text-base font-bold text-slate-900 mt-0.5">Explore Other Online Tools</h3>
           <p className="text-xs text-slate-500">
-            100% free, client-side tools designed for students, job applicants &amp; daily document workflows.
+            Fast, client-side tools designed for students, job applicants &amp; daily document workflows.
           </p>
         </div>
 
@@ -136,7 +136,7 @@ export default function ToolSeoContent({
                 <span className="text-xs font-bold text-slate-900 line-clamp-1">{tool.title}</span>
                 <p className="mt-1 text-[11px] text-slate-500 line-clamp-2">{tool.tagline}</p>
               </div>
-              <span className="mt-3 text-[11px] font-bold text-emerald-700">Open Free Tool →</span>
+              <span className="mt-3 text-[11px] font-bold text-emerald-700">Open Tool →</span>
             </Link>
           ))}
         </div>

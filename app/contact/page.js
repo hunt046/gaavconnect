@@ -75,7 +75,7 @@ export default function ContactPage() {
         "@id": "https://www.gaavconnect.in/contact#page",
         name: "Contact GaavConnect — Verified Support & Founder Desk",
         description:
-          "Connect directly with GaavConnect founder Om Vilas Shinde for free business listings, advertising, and verified local commerce support in Nashik, Ghoti, and Igatpuri. Email: omshinde0412@gmail.com or Instagram: @gaavconnect.in.",
+          "Connect directly with GaavConnect founder Om Vilas Shinde for verified business listings, advertising, and local commerce support in Nashik, Ghoti, and Igatpuri. Email: omshinde0412@gmail.com or Instagram: @gaavconnect.in.",
         url: "https://www.gaavconnect.in/contact",
         mainEntity: {
           "@type": "Organization",
@@ -159,7 +159,7 @@ export default function ContactPage() {
               </h1>
 
               <p className="contact-hero-lead">
-                Have questions about listing your store for free, promoting your dhaba or resort on Google, or updating business details? Connect directly with founder <strong>Om Vilas Shinde</strong> — no impersonal bots, no automated call trees.
+                Have questions about listing your business, promoting your dhaba or resort on Google, or updating business details? Connect directly with founder <strong>Om Vilas Shinde</strong> — no impersonal bots, no automated call trees.
               </p>
 
               {/* Fast Action Buttons */}
@@ -207,9 +207,9 @@ export default function ContactPage() {
                 <span className="contact-metric-sub">Direct founder attention</span>
               </div>
               <div className="contact-metric-item">
-                <span className="contact-metric-val">100% Free</span>
-                <span className="contact-metric-label">Directory Listing</span>
-                <span className="contact-metric-sub">Zero commission, forever</span>
+                <span className="contact-metric-val">0% Comm.</span>
+                <span className="contact-metric-label">Verified Listing</span>
+                <span className="contact-metric-sub">Direct customer calls</span>
               </div>
               <div className="contact-metric-item">
                 <span className="contact-metric-val">24–48 Hrs</span>
@@ -237,18 +237,18 @@ export default function ContactPage() {
             </div>
 
             <div className="contact-channels-grid">
-              {/* Channel 1: Free Listing */}
+              {/* Channel 1: Verified Listing */}
               <div className="contact-channel-card">
                 <div className="contact-channel-icon-box bg-emerald-50 border-emerald-200">
                   <Store className="w-5 h-5 text-emerald-700" />
                 </div>
-                <h3 className="contact-channel-title">1. List Your Business for Free</h3>
+                <h3 className="contact-channel-title">1. List Your Business on GaavConnect</h3>
                 <p className="contact-channel-desc">
                   Are you a local shopkeeper, garage mechanic, dhaba owner, or clinic doctor in Nashik District? Get your business indexed on Google with full phone numbers and WhatsApp access.
                 </p>
                 <div className="contact-channel-footer">
                   <Link href="/add-business" className="contact-channel-link">
-                    <span>Submit Free Listing Form</span>
+                    <span>Submit Listing Form</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
@@ -446,10 +446,10 @@ export default function ContactPage() {
               <div className="contact-faq-card">
                 <div className="contact-faq-q">
                   <HelpCircle className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                  <h4>Is it really 100% free to list a business on GaavConnect?</h4>
+                  <h4>How does business listing and verification work on GaavConnect?</h4>
                 </div>
                 <p className="contact-faq-a">
-                  Yes, absolutely. GaavConnect is committed to supporting grassroots merchants. Standard business listings with full contact numbers, address, photos, and categories are free forever with 0% commissions.
+                  GaavConnect is committed to supporting local merchants with verified profiles, full contact numbers, photos, Google Maps pins, and 0% commission on customer calls or sales. Onboarding carries a small nominal verification &amp; listing fee shared directly upon inquiry.
                 </p>
               </div>
 

@@ -15,9 +15,9 @@ export const dynamic = "force-static";
 
 export function generateMetadata() {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.gaavconnect.in";
-  const title = "Free Wi-Fi & 5G Internet Speed Test Online (Download, Upload & Ping) | 100% Accurate";
+  const title = "Wi-Fi & 5G Internet Speed Test Online (Download, Upload & Ping) | 100% Accurate";
   const description =
-    "100% Free & Accurate Online Internet Speed Test. Check real-time Download Mbps, Upload Mbps, Ping, and Jitter on Jio 5G, Airtel 5G, Vi, and Fiber Wi-Fi Broadband. Zero fake data, zero app download.";
+    "Accurate Online Internet Speed Test. Check real-time Download Mbps, Upload Mbps, Ping, and Jitter on Jio 5G, Airtel 5G, Vi, and Fiber Wi-Fi Broadband. Zero fake data, zero app download.";
 
   return {
     title: { absolute: title },

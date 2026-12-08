@@ -479,13 +479,13 @@ export default function LocationsDirectoryClient({ initialLocations = [] }) {
             <h2>Missing your village or want your business listed?</h2>
             <p>
               Are you running a highway dhaba, stay, clinic, garage, or kirana store in another village or town?
-              List your business for free or reach out directly to founder <strong>Om Shinde</strong> on WhatsApp or Call.
+              Submit your business listing or reach out directly to founder <strong>Om Shinde</strong> on WhatsApp or Call.
             </p>
           </div>
 
           <div className="founder-cta-buttons">
             <Link href="/add-business" className="cta-btn-primary">
-              <span>+ List Your Business Free</span>
+              <span>+ List Your Business</span>
               <ArrowUpRight size={15} />
             </Link>
             <a

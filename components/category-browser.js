@@ -327,7 +327,7 @@ export default function CategoryBrowser({ categories = [], countMap = {} }) {
             </p>
           </div>
           <Link href="/add-business" className="cta-btn">
-            <span>+ List your business for free</span>
+            <span>+ List your business</span>
           </Link>
         </div>
       </section>

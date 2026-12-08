@@ -245,7 +245,7 @@ export default function PublicFooter({ className = "" }) {
                   className="saas-footer-link"
                   style={{ color: "#4f46e5", fontWeight: 600 }}
                 >
-                  📄 Zapiya ATS Resume (Free ↗)
+                  📄 Zapiya ATS Resume Builder ↗
                 </a>
               </li>
             </ul>
@@ -257,7 +257,7 @@ export default function PublicFooter({ className = "" }) {
             <ul className="saas-footer-link-list">
               <li>
                 <Link href="/add-business" className="saas-footer-link">
-                  List Business Free
+                  List Your Business
                 </Link>
               </li>
               <li>

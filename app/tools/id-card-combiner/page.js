@@ -15,9 +15,9 @@ export const dynamic = "force-static";
 
 export function generateMetadata() {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.gaavconnect.in";
-  const title = "Aadhaar Card Front & Back 1-Page Combiner — Merge ID Cards on Single A4 Sheet for Xerox & KYC | Free & Private";
+  const title = "Aadhaar Card Front & Back 1-Page Combiner — Merge ID Cards on Single A4 Sheet for Xerox & KYC | Fast & Private";
   const description =
-    "100% Free Online Aadhaar Card Front & Back Combiner. Merge two sides of Aadhaar, PAN Card, Voter ID & Driving License onto a single A4 page or image for ₹5 Xerox printout and government portal KYC. Zero server uploads.";
+    "Online Aadhaar Card Front & Back Combiner. Merge two sides of Aadhaar, PAN Card, Voter ID & Driving License onto a single A4 page or image for ₹5 Xerox printout and government portal KYC. Zero server uploads.";
 
   return {
     title: { absolute: title },

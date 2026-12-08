@@ -215,7 +215,7 @@ export default function PdfToolkit({
   }
 
   const shareText = encodeURIComponent(
-    `मित्रांनो, आधार कार्ड, मार्कशीट एकत्र जोडण्यासाठी किंवा फोटोचे PDF बनवण्यासाठी हे मोफत व सुरक्षित टूल वापरा (तुमचे डॉक्युमेंट्स कोणत्याही सर्व्हरवर सेव्ह होत नाहीत): https://www.gaavconnect.in/tools/pdf`
+    `मित्रांनो, आधार कार्ड, मार्कशीट एकत्र जोडण्यासाठी किंवा फोटोचे PDF बनवण्यासाठी हे सुरक्षित व वेगवान ऑनलाईन टूल वापरा (तुमचे डॉक्युमेंट्स कोणत्याही सर्व्हरवर सेव्ह होत नाहीत): https://www.gaavconnect.in/tools/pdf`
   );
 
   return (
@@ -227,7 +227,7 @@ export default function PdfToolkit({
             <span className="privacy-dot" />
             <span>100% Private in Browser • Zero Server Uploads</span>
           </span>
-          <span className="safedocs-free-badge">मोफत व अमर्याद (100% Free)</span>
+          <span className="safedocs-free-badge">सुरक्षित व वेगवान (Client-Side)</span>
         </div>
 
         <h1 className="safedocs-title">
@@ -238,7 +238,7 @@ export default function PdfToolkit({
           )}
         </h1>
         <p className="safedocs-subtitle">
-          {pageDesc || "Merge marksheets, convert phone photos to clean A4 PDF, and compress file size for government forms (Police Bharti, MPSC, Ladki Bahin). Free on your phone without cyber café fees."}
+          {pageDesc || "Merge marksheets, convert phone photos to clean A4 PDF, and compress file size for government forms (Police Bharti, MPSC, Ladki Bahin) right on your phone."}
         </p>
 
         {/* Quick Presets */}
@@ -519,7 +519,7 @@ export default function PdfToolkit({
           <span className="share-whatsapp-icon">💬</span>
           <div>
             <strong>मित्रांना व नातेवाईकांना पाठवा (Share on WhatsApp)</strong>
-            <p>Share this free, secure PDF tool with students, farmers and job seekers in your family WhatsApp groups.</p>
+            <p>Share this fast, secure PDF tool with students, farmers and job seekers in your family WhatsApp groups.</p>
           </div>
         </div>
         <a
@@ -654,7 +654,7 @@ export default function PdfToolkit({
               </tr>
               <tr>
                 <td><strong>Daily Usage Limits</strong></td>
-                <td><span className="safedocs-size-pill" style={{ background: "#ecfdf5", color: "#047857", fontWeight: 700 }}>Unlimited Free Forever</span></td>
+                <td><span className="safedocs-size-pill" style={{ background: "#ecfdf5", color: "#047857", fontWeight: 700 }}>No Daily File Caps</span></td>
                 <td>2–3 Files/Day (Paywall)</td>
                 <td>Requires Paid Account</td>
               </tr>

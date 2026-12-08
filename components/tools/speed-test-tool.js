@@ -276,7 +276,7 @@ export default function SpeedTestTool() {
   };
 
   const handleShare = () => {
-    const text = `⚡ My Live Internet Speed on GaavConnect:\n📥 Download: ${downloadSpeed} Mbps\n📤 Upload: ${uploadSpeed} Mbps\n⏱️ Ping: ${ping} ms (Jitter: ${jitter} ms)\n\nTest your real Wi-Fi & 5G speed free at:\nhttps://www.gaavconnect.in/tools/speed-test`;
+    const text = `⚡ My Live Internet Speed on GaavConnect:\n📥 Download: ${downloadSpeed} Mbps\n📤 Upload: ${uploadSpeed} Mbps\n⏱️ Ping: ${ping} ms (Jitter: ${jitter} ms)\n\nTest your real Wi-Fi & 5G speed online at:\nhttps://www.gaavconnect.in/tools/speed-test`;
 
     if (typeof navigator !== "undefined" && navigator.share) {
       navigator

@@ -451,7 +451,7 @@ export default function BusinessSubmissionForm() {
             </div>
             <div className="submission-benefit-pill">
               <span>✓</span>
-              <strong>Zero Listing Fees — 100% Free</strong>
+              <strong>Verified Profile &amp; Direct Leads</strong>
             </div>
           </div>
         </div>
@@ -1117,7 +1117,7 @@ export default function BusinessSubmissionForm() {
               {status === "sending" ? "Submitting Business Details…" : "Send Listing Request ↗"}
             </button>
             <p className="submission-privacy">
-              Zero listing fees. Your contact details will only be used to verify and publish your business profile on GaavConnect.
+              Your contact details will only be used to verify and onboard your business profile on GaavConnect.
             </p>
           </div>
         </form>

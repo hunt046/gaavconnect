@@ -12,7 +12,7 @@ export const dynamic = "force-static";
 
 export function generateMetadata() {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.gaavconnect.in";
-  const title = "Compress PDF Online — Reduce PDF File Size (Under 2MB / 500KB) [Free & Private]";
+  const title = "Compress PDF Online — Reduce PDF File Size (Under 2MB / 500KB) [Fast & Private]";
   const description =
     "Reduce PDF file size online without losing quality. Compress PDF under 2MB, 500KB, or 200KB for Police Bharti, MPSC, college admissions & job forms. Zero server uploads.";
 
@@ -83,7 +83,7 @@ export default function CompressPdfPage() {
         browserRequirements: "Requires JavaScript. Works in all modern browsers.",
         url: `${siteUrl}/tools/compress-pdf`,
         description:
-          "Free online PDF compressor to reduce file size under 2MB or 500KB for government recruitments without losing text clarity.",
+          "Online PDF compressor to reduce file size under 2MB or 500KB for government recruitments without losing text clarity.",
         offers: {
           "@type": "Offer",
           price: "0",
@@ -107,7 +107,7 @@ export default function CompressPdfPage() {
       },
       {
         "@type": "HowTo",
-        name: "How to Compress PDF File Size Online for Free",
+        name: "How to Compress PDF File Size Online",
         description: "Step-by-step instructions to reduce PDF size under government portal upload limits.",
         step: COMPRESS_PDF_HOWTO.map((s) => ({
           "@type": "HowToStep",

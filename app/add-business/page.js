@@ -12,8 +12,8 @@ export default function AddBusinessPage() {
       {
         "@type": "WebPage",
         "@id": `${siteUrl}/add-business#page`,
-        name: "List Your Business Free | Reach Customers in Nashik, Ghoti & Igatpuri | GaavConnect",
-        description: "Add your shop, restaurant, farmstay, medical store, or service to GaavConnect free.",
+        name: "List Your Business | Reach Customers in Nashik, Ghoti & Igatpuri | GaavConnect",
+        description: "Submit your shop, restaurant, farmstay, medical store, or service to GaavConnect.",
         url: `${siteUrl}/add-business`,
       },
       {

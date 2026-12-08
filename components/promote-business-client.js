@@ -101,7 +101,7 @@ const FAQS = [
   },
   {
     q: "Do I need to pay or enter a credit card right now?",
-    a: "No! Submitting this request is 100% free with zero upfront payment. We review your requirements first, confirm with you directly, and activate your campaign seamlessly.",
+    a: "No upfront online payment is required when submitting this form. We review your requirements first, share our nominal plan details directly, and activate your campaign once confirmed.",
   },
   {
     q: "How do customers contact my business from the ad?",
@@ -113,7 +113,7 @@ const FAQS = [
   },
   {
     q: "What if my business is not yet listed on GaavConnect?",
-    a: "No problem at all! When you submit this promotion form, our team will create and verify your complete business profile for free as part of your sponsored launch.",
+    a: "No problem at all! When you submit this promotion form, our team will create and verify your complete business profile as part of your sponsored onboarding.",
   },
 ];
 
@@ -854,7 +854,7 @@ export default function PromoteBusinessClient() {
         <div className="section-container">
           <div className="section-header-centered">
             <span className="section-kicker">THE VALUE DIFFERENCE</span>
-            <h2>Free Standard Listing vs. Sponsored Ad</h2>
+            <h2>Standard Verified Listing vs. Sponsored Ad</h2>
             <p>See why high-growth local businesses choose sponsored placement.</p>
           </div>
 
@@ -863,7 +863,7 @@ export default function PromoteBusinessClient() {
               <thead>
                 <tr>
                   <th className="feature-col">Feature</th>
-                  <th className="free-col">Free Standard Listing</th>
+                  <th className="free-col">Standard Verified Listing</th>
                   <th className="sponsored-col">
                     <span className="sponsored-col-pill">✦ Sponsored Ad</span>
                   </th>

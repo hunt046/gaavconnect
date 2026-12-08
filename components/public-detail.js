@@ -1069,11 +1069,11 @@ export default function PublicDetail({ kind, slug, initialItem = null, initialDa
                     </div>
                     <h3>Local Business &amp; Merchant Directory for {title}</h3>
                     <p>
-                      GaavConnect is actively verifying and expanding local business listings across {title}. If you operate a shop, resort, clinic, agro service, repair shop, or eatery in {title}, register your business profile for free with direct phone and WhatsApp contact to get discovered by local customers.
+                      GaavConnect is actively verifying and expanding local business listings across {title}. If you operate a shop, resort, clinic, agro service, repair shop, or eatery in {title}, register your verified business profile with direct phone and WhatsApp contact to get discovered by local customers.
                     </p>
                     <div className="empty-action-group">
                       <Link className="saas-btn-primary" href={`/add-business?location=${encodeURIComponent(slug)}`}>
-                        <span>+ List Your Business in {title} (Free)</span>
+                        <span>+ List Your Business in {title}</span>
                       </Link>
                       <Link className="saas-btn-secondary" href="/businesses">
                         <span>Browse Verified Businesses →</span>

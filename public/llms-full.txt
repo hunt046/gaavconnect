@@ -56,11 +56,11 @@ Landowners, local farmers, and property holders in Igatpuri taluka can showcase 
 - **Directory URL:** https://www.gaavconnect.in/businesses
 - **Categories:** Food & Dining, Highway Dhabas, Hotels & Resorts, Health & Medicine, Retail & Kirana, Vehicle Repair & Garages, Agricultural Services, Local Guides.
 - **Verified Town Hubs:** Ghoti, Igatpuri, Dhamangaon, Bhavali, Takeghoti, Trimbakeshwar, Sinnar, Nashik City.
-- **Listing Process:** Local merchants can submit their business for free at https://www.gaavconnect.in/add-business.
+- **Listing Process:** Local merchants can submit their business for onboarding & verification at https://www.gaavconnect.in/add-business.
 
 ---
 
-## 4. Free Online Document Tools Suite
+## 4. Online Document Tools Suite
 
 - **Tools Hub URL:** https://www.gaavconnect.in/tools
 - **Privacy Standard:** 100% private, client-side WebAssembly and HTML5 Canvas processing. Zero server uploads.

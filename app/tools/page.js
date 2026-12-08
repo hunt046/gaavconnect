@@ -34,9 +34,9 @@ export const dynamic = "force-static";
 
 export function generateMetadata() {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.gaavconnect.in";
-  const title = "Free Online Web Tools Suite — Govt Exam Resizer, Aadhaar Combiner, Speed Test & PDF | GaavConnect";
+  const title = "Online Web Tools Suite — Govt Exam Resizer, Aadhaar Combiner, Speed Test & PDF | GaavConnect";
   const description =
-    "Explore GaavConnect's suite of 100% free, client-side web tools. Govt exam photo resizer, Aadhaar & ID card combiner, 5G speed test, target KB compressor, passport photo maker, and SafeDocs PDF toolkit. 100% private, zero server uploads.";
+    "Explore GaavConnect's suite of fast, private client-side web tools. Govt exam photo resizer, Aadhaar & ID card combiner, 5G speed test, target KB compressor, passport photo maker, and SafeDocs PDF toolkit. 100% private, zero server uploads.";
 
   return {
     title: { absolute: title },
@@ -62,7 +62,7 @@ export function generateMetadata() {
           url: `${siteUrl}/logo-512x512.png`,
           width: 512,
           height: 512,
-          alt: "GaavConnect Free Online Web Tools Suite",
+          alt: "GaavConnect Online Web Tools Suite",
           type: "image/png",
         },
       ],
@@ -98,14 +98,14 @@ export default function ToolsHubPage() {
       {
         "@type": "CollectionPage",
         "@id": `${siteUrl}/tools#directory`,
-        name: "GaavConnect Free Online Web Tools Suite",
+        name: "GaavConnect Online Web Tools Suite",
         url: `${siteUrl}/tools`,
         description:
-          "Curated suite of free, client-side web tools including Govt Exam Photo & Signature Resizer, Target KB Compressor, Passport Photo Sheet Maker, and SafeDocs PDF Toolkit.",
+          "Curated suite of fast, client-side web tools including Govt Exam Photo & Signature Resizer, Target KB Compressor, Passport Photo Sheet Maker, and SafeDocs PDF Toolkit.",
       },
       {
         "@type": "ItemList",
-        name: "GaavConnect Free Online Tools",
+        name: "GaavConnect Online Tools",
         itemListElement: ONLINE_TOOLS.map((tool, idx) => ({
           "@type": "ListItem",
           position: idx + 1,
@@ -158,7 +158,7 @@ export default function ToolsHubPage() {
           <div className="tool-container text-center">
             <div className="tool-header-pill inline-flex">
               <Zap className="w-4 h-4 text-emerald-600 fill-emerald-600" />
-              <span>100% FREE CLIENT-SIDE UTILITIES · ZERO SERVER STORAGE</span>
+              <span>PRIVATE CLIENT-SIDE UTILITIES · ZERO SERVER STORAGE</span>
             </div>
             <h1 className="tools-hub-title">Daily Web Utilities Built for Speed &amp; Privacy</h1>
             <p className="tools-hub-lead">
@@ -227,10 +227,10 @@ export default function ToolsHubPage() {
                 ⚡ Sister Product by Om Vilas Shinde
               </span>
               <h3 className="text-2xl sm:text-3xl font-bold tracking-tight">
-                Zapiya – 100% Free ATS Resume Builder
+                Zapiya – ATS Resume Builder
               </h3>
               <p className="text-slate-300 text-sm leading-relaxed">
-                Applying for IT, engineering, software, or private jobs? Build single-column Harvard &amp; tech ATS resumes with instant vector PDF download. Zero paywalls, no signup, and zero watermarks forever.
+                Applying for IT, engineering, software, or private jobs? Build single-column Harvard &amp; tech ATS resumes with instant vector PDF download and zero watermarks.
               </p>
             </div>
             <a
@@ -239,7 +239,7 @@ export default function ToolsHubPage() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-6 py-3.5 bg-indigo-500 hover:bg-indigo-600 text-white font-bold text-sm rounded-2xl shadow-lg shadow-indigo-500/30 transition-all hover:scale-105 shrink-0"
             >
-              <span>Build ATS Resume Free</span>
+              <span>Build ATS Resume</span>
               <ArrowRight className="w-4 h-4" />
             </a>
           </div>
@@ -296,7 +296,7 @@ export default function ToolsHubPage() {
             <div className="faq-heading">
               <span className="eyebrow">नेहमी विचारले जाणारे प्रश्न (FAQ)</span>
               <h2>Frequently Asked Questions</h2>
-              <p>Everything you need to know about GaavConnect free web tools and privacy.</p>
+              <p>Everything you need to know about GaavConnect online web tools and privacy.</p>
             </div>
 
             <div className="faq-grid">

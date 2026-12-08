@@ -15,9 +15,9 @@ export const dynamic = "force-static";
 
 export function generateMetadata() {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.gaavconnect.in";
-  const title = "Govt Exam Photo & Signature Resizer Online — MPSC, Police Bharti, SSC & UPSC (<50KB / <20KB) | Free & Private";
+  const title = "Govt Exam Photo & Signature Resizer Online — MPSC, Police Bharti, SSC & UPSC (<50KB / <20KB) | Fast & Private";
   const description =
-    "100% Free & Private Online Photo and Signature Resizer for Govt Exams. Resize candidate photo (<50KB) and signature (<20KB) for Maharashtra Police Bharti, MPSC, SSC CGL/CHSL, UPSC, IBPS, and Talathi with exact pixel dimensions. Zero server uploads.";
+    "Private Online Photo and Signature Resizer for Govt Exams. Resize candidate photo (<50KB) and signature (<20KB) for Maharashtra Police Bharti, MPSC, SSC CGL/CHSL, UPSC, IBPS, and Talathi with exact pixel dimensions. Zero server uploads.";
 
   return {
     title: { absolute: title },
@@ -106,7 +106,7 @@ export default function PhotoResizerPage() {
           "90-degree rotate and instant target KB binary search optimization",
         ],
         description:
-          "Free client-side tool to resize and compress photographs and signatures to exact KB specifications (<50KB / <20KB) for MPSC, Police Bharti, SSC, and UPSC portal submissions.",
+          "Client-side tool to resize and compress photographs and signatures to exact KB specifications (<50KB / <20KB) for MPSC, Police Bharti, SSC, and UPSC portal submissions.",
         publisher: {
           "@type": "Organization",
           name: "GaavConnect",

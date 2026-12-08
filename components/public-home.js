@@ -900,7 +900,7 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
             <span className="proof-dot">·</span>
             <span>✓ Direct WhatsApp & phone</span>
             <span className="proof-dot">·</span>
-            <span>✓ 100% free community discovery</span>
+            <span>✓ Trusted local business discovery</span>
           </div>
         </div>
       </section>
@@ -1090,15 +1090,15 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
         </div>
       </section>
 
-      {/* Featured Free Online Tools Showcase (High-Intent SEO & Direct Discovery) */}
-      <section className="content-section home-tools-section" id="free-tools">
+      {/* Featured Online Tools Showcase (High-Intent SEO & Direct Discovery) */}
+      <section className="content-section home-tools-section" id="online-tools">
         <div className="home-tools-header">
           <div>
             <span style={{ color: "#059669", fontWeight: 700, fontSize: "11px", letterSpacing: "0.06em", display: "block", marginBottom: "4px" }}>
-              १००% मोफत व खाजगी (ZERO SERVER UPLOADS)
+              १००% खाजगी व सुरक्षित (ZERO SERVER UPLOADS)
             </span>
             <h2 className="home-tools-title">
-              Popular Online Tools — Fast, Private &amp; Free
+              Popular Online Tools — Fast, Private &amp; Secure
             </h2>
             <p className="home-tools-desc">
               Format Aadhaar &amp; ID cards, merge PDFs, resize photos for MPSC/Police Bharti, compress files, and test 5G speeds without cyber café fees.
@@ -1122,7 +1122,7 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
             </div>
             <strong className="home-tool-name group-hover:text-emerald-700">Aadhaar Front &amp; Back Combiner</strong>
             <p className="home-tool-tagline">Merge ID cards onto a single A4 page for ₹5 Xerox prints &amp; portal KYC.</p>
-            <span className="home-tool-link-action">Use Tool Free →</span>
+            <span className="home-tool-link-action">Use Tool →</span>
           </Link>
 
           <Link href="/tools/merge-pdf" className="home-tool-card group">
@@ -1136,7 +1136,7 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
             </div>
             <strong className="home-tool-name group-hover:text-emerald-700">Merge PDF Files Online</strong>
             <p className="home-tool-tagline">Combine multiple marksheets, certificates, and documents into 1 clean PDF.</p>
-            <span className="home-tool-link-action">Use Tool Free →</span>
+            <span className="home-tool-link-action">Use Tool →</span>
           </Link>
 
           <Link href="/tools/photo-resizer" className="home-tool-card group">
@@ -1150,7 +1150,7 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
             </div>
             <strong className="home-tool-name group-hover:text-emerald-700">Govt Exam Photo &amp; Sign Resizer</strong>
             <p className="home-tool-tagline">MPSC, Police Bharti, SSC &amp; UPSC candidate photo (&lt;50KB) and sign (&lt;20KB).</p>
-            <span className="home-tool-link-action">Use Tool Free →</span>
+            <span className="home-tool-link-action">Use Tool →</span>
           </Link>
 
           <Link href="/tools/compress-pdf" className="home-tool-card group">
@@ -1164,7 +1164,7 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
             </div>
             <strong className="home-tool-name group-hover:text-emerald-700">Compress PDF Online</strong>
             <p className="home-tool-tagline">Reduce PDF size under 2MB or 500KB for government recruitments &amp; portals.</p>
-            <span className="home-tool-link-action">Use Tool Free →</span>
+            <span className="home-tool-link-action">Use Tool →</span>
           </Link>
 
           <Link href="/tools/passport-photo" className="home-tool-card group">
@@ -1178,7 +1178,7 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
             </div>
             <strong className="home-tool-name group-hover:text-emerald-700">Passport Photo Sheet Maker</strong>
             <p className="home-tool-tagline">Generate 4x6 (8 photos) &amp; A4 (16 photos) print-ready sheets with scissor lines.</p>
-            <span className="home-tool-link-action">Use Tool Free →</span>
+            <span className="home-tool-link-action">Use Tool →</span>
           </Link>
 
           <Link href="/tools/speed-test" className="home-tool-card group">
@@ -1192,7 +1192,7 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
             </div>
             <strong className="home-tool-name group-hover:text-emerald-700">5G Internet Speed Test</strong>
             <p className="home-tool-tagline">Test real-time Download, Upload, Ping &amp; Jitter on Jio 5G, Airtel &amp; Fiber Wi-Fi.</p>
-            <span className="home-tool-link-action">Use Tool Free →</span>
+            <span className="home-tool-link-action">Use Tool →</span>
           </Link>
 
           <a
@@ -1207,12 +1207,12 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
                 📄
               </span>
               <span className="home-tool-badge" style={{ background: "#eef2ff", color: "#4f46e5" }}>
-                100% FREE ATS
+                ATS READY
               </span>
             </div>
             <strong className="home-tool-name group-hover:text-indigo-600">Zapiya ATS Resume Builder</strong>
-            <p className="home-tool-tagline">Build Harvard &amp; tech standard resumes. No login, zero watermark &amp; instant vector PDF.</p>
-            <span className="home-tool-link-action" style={{ color: "#4f46e5", fontWeight: 700 }}>Build Resume Free ↗</span>
+            <p className="home-tool-tagline">Build Harvard &amp; tech standard resumes. Zero watermark &amp; instant vector PDF.</p>
+            <span className="home-tool-link-action" style={{ color: "#4f46e5", fontWeight: 700 }}>Build Resume ↗</span>
           </a>
         </div>
       </section>
@@ -1608,12 +1608,12 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
         </div>
       </section>
 
-      {/* SafeDocs Free PDF Toolkit Feature Callout (Internal SEO Link Equity) */}
-      <section className="home-safedocs-callout" aria-label="Free SafeDocs PDF Toolkit">
+      {/* SafeDocs PDF Toolkit Feature Callout (Internal SEO Link Equity) */}
+      <section className="home-safedocs-callout" aria-label="SafeDocs PDF Toolkit">
         <div className="home-safedocs-card">
           <div className="home-safedocs-badge">
             <span className="badge-glow-dot" />
-            <span>100% PRIVATE &amp; FREE · मोफत डॉक्युमेंट टूल्स</span>
+            <span>100% PRIVATE &amp; SECURE · सुरक्षित डॉक्युमेंट टूल्स</span>
           </div>
           <h2 className="home-safedocs-title">
             Need to Merge Marksheets or Compress PDFs for <em>Govt Exams &amp; Admissions?</em>
@@ -1623,7 +1623,7 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
           </p>
           <div className="home-safedocs-actions">
             <Link href="/tools/pdf" className="home-safedocs-btn-primary">
-              <span>Open Free SafeDocs PDF Toolkit →</span>
+              <span>Open SafeDocs PDF Toolkit →</span>
             </Link>
             <div className="home-safedocs-highlights">
               <span>✓ 100% Private</span>
@@ -1634,18 +1634,18 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
         </div>
       </section>
 
-      {/* Zapiya Free ATS Resume Builder Feature Callout (Ecosystem Link Equity) */}
-      <section className="home-zapiya-callout" aria-label="Free Zapiya ATS Resume Builder">
+      {/* Zapiya ATS Resume Builder Feature Callout (Ecosystem Link Equity) */}
+      <section className="home-zapiya-callout" aria-label="Zapiya ATS Resume Builder">
         <div className="home-zapiya-card">
           <div className="home-zapiya-badge">
             <span className="home-zapiya-pulse-dot" />
-            <span>100% FREE ATS RESUME BUILDER · मोफत रेझ्युमे टूल</span>
+            <span>ATS RESUME BUILDER · हाय-स्कोरिंग रेझ्युमे टूल</span>
           </div>
           <h2 className="home-zapiya-title">
             Preparing for <em>IT Jobs, Placements, or MNC Interviews?</em>
           </h2>
           <p className="home-zapiya-sub">
-            Build recruiter-approved Harvard single-column resumes with universal Times New Roman typography on <strong>Zapiya</strong>. Engineered by <strong>Om Vilas Shinde</strong> to pass automated Workday, Greenhouse, and Taleo filters with a 99%+ score. Zero paywalls, no signup required, and instant 1-click PDF download.
+            Build recruiter-approved Harvard single-column resumes with universal Times New Roman typography on <strong>Zapiya</strong>. Engineered by <strong>Om Vilas Shinde</strong> to pass automated Workday, Greenhouse, and Taleo filters with a 99%+ score and instant 1-click PDF download.
           </p>
           <div className="home-zapiya-actions">
             <a
@@ -1654,17 +1654,17 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
               rel="noopener noreferrer"
               className="home-zapiya-btn-primary"
             >
-              <span>Build Free ATS Resume on Zapiya.com →</span>
+              <span>Build ATS Resume on Zapiya.com →</span>
             </a>
             <div className="home-zapiya-highlights">
-              <span>✓ 100% Free Forever</span>
-              <span>✓ Zero Signup or Login</span>
+              <span>✓ 99%+ ATS Score</span>
+              <span>✓ No Watermark</span>
               <span>✓ Harvard ATS Standard</span>
               <span>✓ Instant 1-Click PDF</span>
             </div>
           </div>
           <div className="home-zapiya-attribution">
-            <span>✦ A Free Career Initiative by <strong>Om Vilas Shinde</strong> · Founder of GaavConnect &amp; Zapiya</span>
+            <span>✦ A Career Initiative by <strong>Om Vilas Shinde</strong> · Founder of GaavConnect &amp; Zapiya</span>
           </div>
         </div>
       </section>

@@ -600,7 +600,7 @@ export default async function AboutPage() {
                 </div>
                 <h3 className="about-pillar-title">Zero-Commission Policy</h3>
                 <p className="about-pillar-desc">
-                  We believe charging 25% from a local family business is unsustainable. Free business submissions are free forever. Only optional top sponsored ads are paid.
+                  We believe charging 25% per order from a local family business is unsustainable. GaavConnect operates with nominal listing &amp; promotion plans and 0% commission on customer inquiries.
                 </p>
               </div>
 
@@ -716,13 +716,13 @@ export default async function AboutPage() {
                   Ready to Put Your Business on the Nashik District Map?
                 </h2>
                 <p className="about-cta-desc">
-                  List your shop, dhaba, clinic, or service in under 2 minutes. Free forever, or feature your business at the very top with a Sponsored Ad.
+                  Submit your shop, dhaba, clinic, or service in under 2 minutes, or feature your business at the very top with a Sponsored Ad.
                 </p>
               </div>
 
               <div className="about-cta-actions">
                 <Link href="/add-business" className="about-cta-btn-primary">
-                  <span>+ List Your Business Free</span>
+                  <span>+ List Your Business</span>
                   <ArrowUpRight className="w-4 h-4" />
                 </Link>
 

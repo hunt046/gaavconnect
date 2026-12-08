@@ -11,7 +11,7 @@
 - [Local Attractions & Dhabas](https://www.gaavconnect.in/places): Unfiltered guide to waterfalls, forts, viewpoints, and highway dhabas across the Western Ghats.
 - [Highway Travel Guides](https://www.gaavconnect.in/guides): Practical route, fuel, food, and safety guides for Maharashtra highways and monsoon getaways.
 - [Community Events](https://www.gaavconnect.in/events): Weekly bazaars, cultural fairs, and local happenings.
-- [Free Online Web Tools](https://www.gaavconnect.in/tools): Fast, 100% private in-browser document tools (Aadhaar combiner, PDF merge, PDF compress, photo resizer, internet speed test) with zero server uploads.
+- [Online Web Tools](https://www.gaavconnect.in/tools): Fast, 100% private in-browser document tools (Aadhaar combiner, PDF merge, PDF compress, photo resizer, internet speed test) with zero server uploads.
 
 ## Real Estate & Land Brokerage Specialization (Igatpuri & Vaitarna)
 

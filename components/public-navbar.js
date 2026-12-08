@@ -180,11 +180,11 @@ export default function PublicNavbar({ activePath = "" }) {
                 className={`navbar-tools-trigger-btn ${toolsDropdownOpen ? "active" : ""}`}
                 aria-expanded={toolsDropdownOpen}
                 aria-haspopup="true"
-                title="Free Online Web Tools"
+                title="Online Web Tools"
               >
                 <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
                 <span>Tools</span>
-                <span className="navbar-tools-pill">6+ FREE</span>
+                <span className="navbar-tools-pill">6+ APPS</span>
                 <ChevronDown
                   className={`navbar-tools-chevron ${toolsDropdownOpen ? "open" : ""}`}
                 />
@@ -222,7 +222,7 @@ export default function PublicNavbar({ activePath = "" }) {
             <Link
               href="/add-business"
               className="navbar-cta-btn"
-              title="List your business free on GaavConnect"
+              title="List your business on GaavConnect"
             >
               <span className="navbar-cta-full">List your business</span>
               <span className="navbar-cta-short">List business</span>
@@ -393,10 +393,10 @@ export default function PublicNavbar({ activePath = "" }) {
               >
                 <span className="item-icon">⚡</span>
                 <span className="item-text">
-                  <strong>Free Online Web Tools</strong>
-                  <small>Aadhaar, Merge PDF, Photo Resizer & Speed</small>
+                  <strong>Online Web Tools</strong>
+                  <small>Aadhaar, Merge PDF, Photo Resizer &amp; Speed</small>
                 </span>
-                <span className="mobile-tools-badge">6+ FREE</span>
+                <span className="mobile-tools-badge">6+ APPS</span>
                 <ChevronDown
                   className={`mobile-tools-chevron ${mobileToolsExpanded ? "open" : ""}`}
                 />
@@ -423,7 +423,7 @@ export default function PublicNavbar({ activePath = "" }) {
                     <span className="mobile-tools-subitem-icon">📑</span>
                     <div className="mobile-tools-subitem-text">
                       <strong>Merge PDF Files Online</strong>
-                      <small>Combine marksheets & certificates (100% Free)</small>
+                      <small>Combine marksheets &amp; certificates privately</small>
                     </div>
                   </Link>
                   <Link
@@ -502,8 +502,8 @@ export default function PublicNavbar({ activePath = "" }) {
                   >
                     <span className="mobile-tools-subitem-icon">📄</span>
                     <div className="mobile-tools-subitem-text">
-                      <strong style={{ color: "#4f46e5" }}>Zapiya Free ATS Resume Builder ↗</strong>
-                      <small>Harvard format · 100% Free · 1-Click PDF</small>
+                      <strong style={{ color: "#4f46e5" }}>Zapiya ATS Resume Builder ↗</strong>
+                      <small>Harvard format · Instant 1-Click PDF</small>
                     </div>
                   </a>
                   <Link
@@ -572,7 +572,7 @@ export default function PublicNavbar({ activePath = "" }) {
               onClick={() => setMenuOpen(false)}
               className="mobile-add-btn"
             >
-              + List your business for free ↗
+              + List your business ↗
             </Link>
             <div className="mobile-drawer-founder-contact">
               <span className="mobile-founder-label">Founder: Om Vilas Shinde · Contact:</span>
