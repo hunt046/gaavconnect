@@ -665,13 +665,20 @@ export default function PropertiesClient() {
               className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-col lg:flex-row gap-5 items-start"
             >
               {/* Thumbnail */}
-              <div className="w-full lg:w-56 h-40 rounded-xl overflow-hidden bg-emerald-950/90 flex-shrink-0 relative border border-slate-200">
+              <div className="w-full lg:w-56 h-40 rounded-xl overflow-hidden bg-[#10241b] flex-shrink-0 relative border border-slate-200">
                 {prop.coverImage?.url ? (
-                  <img
-                    src={prop.coverImage.url}
-                    alt={prop.coverImage.alt || prop.title}
-                    className="w-full h-full object-cover"
-                  />
+                  <>
+                    <div
+                      aria-hidden="true"
+                      className="absolute -inset-4 bg-cover bg-center blur-xl scale-110 brightness-50 saturate-125 pointer-events-none"
+                      style={{ backgroundImage: `url("${prop.coverImage.url}")` }}
+                    />
+                    <img
+                      src={prop.coverImage.url}
+                      alt={prop.coverImage.alt || prop.title}
+                      className="relative z-10 w-full h-full object-contain"
+                    />
+                  </>
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center text-emerald-100 px-3 text-center bg-gradient-to-br from-[#1c3d2e] to-[#2e5a44]">
                     <span className="text-2xl mb-1">🏞️</span>
@@ -680,7 +687,7 @@ export default function PropertiesClient() {
                   </div>
                 )}
                 {prop.isFeatured && (
-                  <span className="absolute top-2 left-2 bg-[#d8ed91] text-[#1c3d2e] text-[10px] font-black uppercase px-2 py-0.5 rounded-md">
+                  <span className="absolute top-2 left-2 z-20 bg-[#d8ed91] text-[#1c3d2e] text-[10px] font-black uppercase px-2 py-0.5 rounded-md">
                     Featured
                   </span>
                 )}
@@ -1126,39 +1133,55 @@ export default function PropertiesClient() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {/* Cover Photo */}
                   <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
-                    <label className={labelClass}>Main Cover Photo</label>
+                    <label className={labelClass}>Main Cover Photo (Original Aspect Ratio — No Auto Crop)</label>
                     <input
                       type="file"
                       accept="image/jpeg,image/png,image/webp,image/avif"
                       disabled={Boolean(uploading)}
-                      onChange={(e) => {
+                      onChange={async (e) => {
                         const file = e.target.files?.[0];
                         e.target.value = "";
                         if (!file) return;
-                        setCropTarget({
-                          file,
-                          purpose: "property-cover",
-                          aspect: "16:9",
-                          title: "Crop Property Cover Photo",
-                          subtitle: "Frame your property cover photo cleanly",
-                        });
+                        await handleUploadCoverOrGallery(file, "property-cover");
                       }}
                       className="block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-700 file:px-3 file:py-2 file:text-xs file:font-bold file:text-white"
                     />
                     {form.coverImage?.url && (
-                      <div className="relative rounded-xl overflow-hidden border border-slate-200 h-32 bg-slate-900">
+                      <div className="relative rounded-xl overflow-hidden border border-slate-200 h-36 bg-[#10241b]">
+                        <div
+                          aria-hidden="true"
+                          className="absolute -inset-4 bg-cover bg-center blur-xl scale-110 brightness-50 saturate-125 pointer-events-none"
+                          style={{ backgroundImage: `url("${form.coverImage.url}")` }}
+                        />
                         <img
                           src={form.coverImage.url}
                           alt={form.coverImage.alt || "Cover"}
-                          className="w-full h-full object-cover"
+                          className="relative z-10 w-full h-full object-contain"
                         />
-                        <button
-                          type="button"
-                          onClick={() => setField("coverImage", null)}
-                          className="absolute top-2 right-2 bg-white/95 text-rose-700 px-2 py-0.5 rounded-lg text-xs font-bold shadow"
-                        >
-                          Remove
-                        </button>
+                        <div className="absolute top-2 right-2 z-20 flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setCropTarget({
+                                imageUrl: form.coverImage.url,
+                                purpose: "property-cover",
+                                aspect: "16:9",
+                                title: "Crop Property Cover Photo",
+                                subtitle: "Optional: zoom/frame this cover photo",
+                              })
+                            }
+                            className="bg-slate-900/90 text-white px-2 py-0.5 rounded-lg text-xs font-bold shadow"
+                          >
+                            ✂ Crop
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setField("coverImage", null)}
+                            className="bg-white/95 text-rose-700 px-2 py-0.5 rounded-lg text-xs font-bold shadow"
+                          >
+                            Remove
+                          </button>
+                        </div>
                       </div>
                     )}
                   </div>
@@ -1166,30 +1189,28 @@ export default function PropertiesClient() {
                   {/* Gallery Photo Upload */}
                   <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
                     <label className={labelClass}>
-                      Additional Gallery Photos ({form.images.length}/20)
+                      Gallery Photos ({form.images.length}/20 — Multi-Select Supported)
                     </label>
                     <input
                       type="file"
+                      multiple
                       accept="image/jpeg,image/png,image/webp,image/avif"
                       disabled={Boolean(uploading) || form.images.length >= 20}
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
+                      onChange={async (e) => {
+                        const files = Array.from(e.target.files || []);
                         e.target.value = "";
-                        if (!file) return;
-                        setCropTarget({
-                          file,
-                          purpose: "property-gallery",
-                          aspect: "16:9",
-                          title: "Crop Property Gallery Photo",
-                          subtitle: "Add photo to the property gallery",
-                        });
+                        if (!files.length) return;
+                        const remaining = 20 - form.images.length;
+                        for (const file of files.slice(0, remaining)) {
+                          await handleUploadCoverOrGallery(file, "property-gallery");
+                        }
                       }}
                       className="block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-800 file:px-3 file:py-2 file:text-xs file:font-bold file:text-white"
                     />
                     <p className="text-[11px] text-slate-500">
                       {uploading === "cover" || uploading === "gallery"
                         ? "Uploading photo to Cloudinary..."
-                        : "Supports JPG, PNG, WebP (up to 5 MB each)."}
+                        : "Uploads full original photo cleanly (JPG, PNG, WebP up to 5 MB each)."}
                     </p>
                   </div>
                 </div>
@@ -1201,20 +1222,47 @@ export default function PropertiesClient() {
                         key={img.publicId || `${img.url}-${idx}`}
                         className="rounded-xl border border-slate-200 overflow-hidden bg-white shadow-xs"
                       >
-                        <div className="relative h-24 bg-slate-900">
-                          <img src={img.url} alt={img.alt || ""} className="w-full h-full object-cover" />
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setField(
-                                "images",
-                                form.images.filter((_, i) => i !== idx)
-                              )
-                            }
-                            className="absolute top-1.5 right-1.5 bg-white/95 text-rose-700 px-1.5 py-0.5 rounded text-[11px] font-bold shadow"
-                          >
-                            ✕
-                          </button>
+                        <div className="relative h-28 bg-[#10241b] overflow-hidden">
+                          <div
+                            aria-hidden="true"
+                            className="absolute -inset-3 bg-cover bg-center blur-lg scale-110 brightness-50 saturate-125 pointer-events-none"
+                            style={{ backgroundImage: `url("${img.url}")` }}
+                          />
+                          <img
+                            src={img.url}
+                            alt={img.alt || ""}
+                            className="relative z-10 w-full h-full object-contain"
+                          />
+                          <div className="absolute top-1.5 right-1.5 z-20 flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setCropTarget({
+                                  imageUrl: img.url,
+                                  purpose: "property-gallery-recrop",
+                                  galleryIndex: idx,
+                                  aspect: "16:9",
+                                  title: "Crop Gallery Photo",
+                                  subtitle: "Optional: zoom/frame this gallery photo",
+                                })
+                              }
+                              className="bg-slate-900/90 text-white px-1.5 py-0.5 rounded text-[10px] font-bold shadow"
+                            >
+                              ✂
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setField(
+                                  "images",
+                                  form.images.filter((_, i) => i !== idx)
+                                )
+                              }
+                              className="bg-white/95 text-rose-700 px-1.5 py-0.5 rounded text-[11px] font-bold shadow"
+                            >
+                              ✕
+                            </button>
+                          </div>
                         </div>
                         <div className="p-2 flex items-center justify-between gap-1">
                           <button
@@ -1425,17 +1473,19 @@ export default function PropertiesClient() {
         </div>
       )}
 
-      {/* Crop Modal */}
+      {/* Optional Crop Modal */}
       {cropTarget && (
         <ImageCropModal
           file={cropTarget.file}
+          imageUrl={cropTarget.imageUrl}
           aspectRatio={cropTarget.aspect}
           title={cropTarget.title}
           subtitle={cropTarget.subtitle}
           onCropComplete={async (croppedFile) => {
             const purpose = cropTarget.purpose;
+            const galleryIndex = cropTarget.galleryIndex ?? null;
             setCropTarget(null);
-            await handleUploadCoverOrGallery(croppedFile, purpose);
+            await handleUploadCoverOrGallery(croppedFile, purpose, galleryIndex);
           }}
           onClose={() => setCropTarget(null)}
         />

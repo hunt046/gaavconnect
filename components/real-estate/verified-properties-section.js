@@ -148,17 +148,25 @@ export default function VerifiedPropertiesSection({
               key={propId}
               className="bg-white rounded-3xl border border-[#dce5db] shadow-lg overflow-hidden flex flex-col transition-all hover:shadow-xl hover:border-[#1c3d2e]/40"
             >
-              {/* Media Top Banner */}
+              {/* Media Top Banner — fits ANY image aspect ratio cleanly without cropping or dark bars */}
               <Link
                 href={`/properties/${prop.slug}`}
-                className="relative h-56 sm:h-64 bg-emerald-950 block overflow-hidden group"
+                className="relative h-60 sm:h-72 bg-[#10241b] block overflow-hidden group"
+                style={{ textDecoration: "none" }}
               >
                 {prop.coverImage?.url ? (
-                  <img
-                    src={toDomainImageUrl(prop.coverImage.url)}
-                    alt={prop.coverImage.alt || prop.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
+                  <>
+                    <div
+                      aria-hidden="true"
+                      className="absolute -inset-4 bg-cover bg-center blur-2xl scale-110 brightness-50 saturate-125 pointer-events-none"
+                      style={{ backgroundImage: `url("${toDomainImageUrl(prop.coverImage.url)}")` }}
+                    />
+                    <img
+                      src={toDomainImageUrl(prop.coverImage.url)}
+                      alt={prop.coverImage.alt || prop.title}
+                      className="relative z-10 w-full h-full object-contain group-hover:scale-[1.02] transition-transform duration-500"
+                    />
+                  </>
                 ) : (
                   <div className="w-full h-full bg-gradient-to-br from-[#163326] via-[#1f4735] to-[#0f3847] p-6 flex flex-col justify-between text-white">
                     <div className="flex items-center justify-between gap-2">
@@ -183,7 +191,7 @@ export default function VerifiedPropertiesSection({
                 )}
 
                 {/* Badges Overlay */}
-                <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
+                <div className="absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
                   <span
                     className={`text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full shadow ${statusClass}`}
                   >
@@ -195,7 +203,7 @@ export default function VerifiedPropertiesSection({
                 </div>
 
                 {/* Bottom Media Indicators */}
-                <div className="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                <div className="absolute bottom-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
                   <div className="flex items-center gap-1.5">
                     {photoCount > 0 && (
                       <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-black/70 text-white">
@@ -284,10 +292,15 @@ export default function VerifiedPropertiesSection({
                   <div className="grid grid-cols-2 gap-2.5">
                     <Link
                       href={`/properties/${prop.slug}`}
-                      className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#1c3d2e] hover:bg-[#264f3c] text-white text-xs font-bold shadow-xs transition"
+                      className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#1c3d2e] hover:bg-[#264f3c] text-xs font-bold shadow-xs transition"
+                      style={{
+                        backgroundColor: "#1c3d2e",
+                        color: "#ffffff",
+                        textDecoration: "none",
+                      }}
                     >
-                      <span>View Photos &amp; Details</span>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#d8ed91]" />
+                      <span style={{ color: "#ffffff" }}>View Photos &amp; Details</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#d8ed91]" style={{ color: "#d8ed91" }} />
                     </Link>
 
                     <a

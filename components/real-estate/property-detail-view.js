@@ -364,18 +364,23 @@ export default function PropertyDetailView({
 
               {allPhotos.length > 0 ? (
                 <div className="space-y-3">
-                  {/* Hero Cover Image */}
+                  {/* Hero Cover Image — fits any portrait, square, or landscape aspect ratio cleanly */}
                   <button
                     type="button"
                     onClick={() => setLightboxIndex(0)}
-                    className="group relative w-full h-64 sm:h-96 rounded-2xl overflow-hidden bg-slate-900 block"
+                    className="group relative w-full h-64 sm:h-[420px] rounded-2xl overflow-hidden bg-[#10241b] block"
                   >
+                    <div
+                      aria-hidden="true"
+                      className="absolute -inset-4 bg-cover bg-center blur-2xl scale-110 brightness-50 saturate-125 pointer-events-none"
+                      style={{ backgroundImage: `url("${toDomainImageUrl(allPhotos[0].url)}")` }}
+                    />
                     <img
                       src={toDomainImageUrl(allPhotos[0].url)}
                       alt={allPhotos[0].alt || property.title}
-                      className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                      className="relative z-10 w-full h-full object-contain group-hover:scale-[1.015] transition-transform duration-300"
                     />
-                    <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 bg-black/70 text-white text-xs font-bold px-3 py-1.5 rounded-full">
+                    <span className="absolute bottom-3 right-3 z-20 inline-flex items-center gap-1.5 bg-black/70 text-white text-xs font-bold px-3 py-1.5 rounded-full">
                       <Maximize2 className="w-3.5 h-3.5" />
                       View Fullscreen
                     </span>
@@ -388,12 +393,17 @@ export default function PropertyDetailView({
                           key={img.publicId || `${img.url}-${idx}`}
                           type="button"
                           onClick={() => setLightboxIndex(idx + 1)}
-                          className="group relative aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 border border-slate-200"
+                          className="group relative aspect-[4/3] rounded-xl overflow-hidden bg-[#10241b] border border-slate-200"
                         >
+                          <div
+                            aria-hidden="true"
+                            className="absolute -inset-3 bg-cover bg-center blur-lg scale-110 brightness-50 saturate-125 pointer-events-none"
+                            style={{ backgroundImage: `url("${toDomainImageUrl(img.url)}")` }}
+                          />
                           <img
                             src={toDomainImageUrl(img.url)}
                             alt={img.alt || `${property.title} photo ${idx + 2}`}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            className="relative z-10 w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
                           />
                         </button>
                       ))}
@@ -548,7 +558,8 @@ export default function PropertyDetailView({
                       href={mapsHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-xs font-bold shadow-sm"
+                      style={{ backgroundColor: "#0284c7", color: "#ffffff", textDecoration: "none" }}
                     >
                       <span>Open in Google Maps</span>
                       <ExternalLink className="w-3.5 h-3.5" />
@@ -595,7 +606,8 @@ export default function PropertyDetailView({
                       href={mapsHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-4 py-2.5 rounded-xl bg-sky-700 text-white text-xs font-bold whitespace-nowrap"
+                      className="px-4 py-2.5 rounded-xl bg-sky-700 text-xs font-bold whitespace-nowrap"
+                      style={{ backgroundColor: "#0369a1", color: "#ffffff", textDecoration: "none" }}
                     >
                       Launch Google Maps Pin ↗
                     </a>
@@ -712,13 +724,20 @@ export default function PropertyDetailView({
                   href={`/properties/${rel.slug}`}
                   className="bg-white rounded-2xl border border-[#dce5db] overflow-hidden shadow-xs hover:shadow-md transition block"
                 >
-                  <div className="h-40 bg-emerald-950 relative">
+                  <div className="h-44 bg-[#10241b] relative overflow-hidden">
                     {rel.coverImage?.url ? (
-                      <img
-                        src={toDomainImageUrl(rel.coverImage.url)}
-                        alt={rel.title}
-                        className="w-full h-full object-cover"
-                      />
+                      <>
+                        <div
+                          aria-hidden="true"
+                          className="absolute -inset-4 bg-cover bg-center blur-xl scale-110 brightness-50 saturate-125 pointer-events-none"
+                          style={{ backgroundImage: `url("${toDomainImageUrl(rel.coverImage.url)}")` }}
+                        />
+                        <img
+                          src={toDomainImageUrl(rel.coverImage.url)}
+                          alt={rel.title}
+                          className="relative z-10 w-full h-full object-contain"
+                        />
+                      </>
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-emerald-100 font-bold text-sm bg-gradient-to-br from-[#1c3d2e] to-[#2d5842]">
                         🏞️ {rel.landForSale}
