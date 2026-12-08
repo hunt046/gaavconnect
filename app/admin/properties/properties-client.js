@@ -665,18 +665,19 @@ export default function PropertiesClient() {
               className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-col lg:flex-row gap-5 items-start"
             >
               {/* Thumbnail */}
-              <div className="w-full lg:w-56 h-40 rounded-xl overflow-hidden bg-[#10241b] flex-shrink-0 relative border border-slate-200">
+              <div className="w-full lg:w-56 aspect-[16/10] rounded-xl overflow-hidden bg-[#eef3eb] flex-shrink-0 relative border border-slate-200">
                 {prop.coverImage?.url ? (
                   <>
                     <div
                       aria-hidden="true"
-                      className="absolute -inset-4 bg-cover bg-center blur-xl scale-110 brightness-50 saturate-125 pointer-events-none"
+                      className="absolute -inset-4 bg-cover bg-center blur-xl scale-115 opacity-70 saturate-125 pointer-events-none"
                       style={{ backgroundImage: `url("${prop.coverImage.url}")` }}
                     />
                     <img
                       src={prop.coverImage.url}
                       alt={prop.coverImage.alt || prop.title}
-                      className="relative z-10 w-full h-full object-contain"
+                      className="relative z-10 w-full h-full object-contain object-center"
+                      style={{ width: "100%", height: "100%" }}
                     />
                   </>
                 ) : (
@@ -1147,16 +1148,17 @@ export default function PropertiesClient() {
                       className="block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-700 file:px-3 file:py-2 file:text-xs file:font-bold file:text-white"
                     />
                     {form.coverImage?.url && (
-                      <div className="relative rounded-xl overflow-hidden border border-slate-200 h-36 bg-[#10241b]">
+                      <div className="relative rounded-xl overflow-hidden border border-slate-200 aspect-[16/10] bg-[#eef3eb]">
                         <div
                           aria-hidden="true"
-                          className="absolute -inset-4 bg-cover bg-center blur-xl scale-110 brightness-50 saturate-125 pointer-events-none"
+                          className="absolute -inset-4 bg-cover bg-center blur-xl scale-115 opacity-70 saturate-125 pointer-events-none"
                           style={{ backgroundImage: `url("${form.coverImage.url}")` }}
                         />
                         <img
                           src={form.coverImage.url}
                           alt={form.coverImage.alt || "Cover"}
-                          className="relative z-10 w-full h-full object-contain"
+                          className="relative z-10 w-full h-full object-contain object-center"
+                          style={{ width: "100%", height: "100%" }}
                         />
                         <div className="absolute top-2 right-2 z-20 flex items-center gap-1.5">
                           <button
@@ -1222,16 +1224,17 @@ export default function PropertiesClient() {
                         key={img.publicId || `${img.url}-${idx}`}
                         className="rounded-xl border border-slate-200 overflow-hidden bg-white shadow-xs"
                       >
-                        <div className="relative h-28 bg-[#10241b] overflow-hidden">
+                        <div className="relative h-28 bg-[#eef3eb] overflow-hidden">
                           <div
                             aria-hidden="true"
-                            className="absolute -inset-3 bg-cover bg-center blur-lg scale-110 brightness-50 saturate-125 pointer-events-none"
+                            className="absolute -inset-3 bg-cover bg-center blur-lg scale-115 opacity-70 saturate-125 pointer-events-none"
                             style={{ backgroundImage: `url("${img.url}")` }}
                           />
                           <img
                             src={img.url}
                             alt={img.alt || ""}
-                            className="relative z-10 w-full h-full object-contain"
+                            className="relative z-10 w-full h-full object-contain object-center"
+                            style={{ width: "100%", height: "100%" }}
                           />
                           <div className="absolute top-1.5 right-1.5 z-20 flex items-center gap-1">
                             <button

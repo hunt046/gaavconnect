@@ -368,17 +368,18 @@ export default function PropertyDetailView({
                   <button
                     type="button"
                     onClick={() => setLightboxIndex(0)}
-                    className="group relative w-full h-64 sm:h-[420px] rounded-2xl overflow-hidden bg-[#10241b] block"
+                    className="group relative w-full aspect-[16/10] sm:aspect-[16/9] max-h-[460px] rounded-2xl overflow-hidden bg-[#eef3eb] block"
                   >
                     <div
                       aria-hidden="true"
-                      className="absolute -inset-4 bg-cover bg-center blur-2xl scale-110 brightness-50 saturate-125 pointer-events-none"
+                      className="absolute -inset-4 bg-cover bg-center blur-2xl scale-115 opacity-70 saturate-125 pointer-events-none"
                       style={{ backgroundImage: `url("${toDomainImageUrl(allPhotos[0].url)}")` }}
                     />
                     <img
                       src={toDomainImageUrl(allPhotos[0].url)}
                       alt={allPhotos[0].alt || property.title}
-                      className="relative z-10 w-full h-full object-contain group-hover:scale-[1.015] transition-transform duration-300"
+                      className="relative z-10 w-full h-full object-contain object-center group-hover:scale-[1.015] transition-transform duration-300"
+                      style={{ width: "100%", height: "100%" }}
                     />
                     <span className="absolute bottom-3 right-3 z-20 inline-flex items-center gap-1.5 bg-black/70 text-white text-xs font-bold px-3 py-1.5 rounded-full">
                       <Maximize2 className="w-3.5 h-3.5" />
@@ -393,17 +394,18 @@ export default function PropertyDetailView({
                           key={img.publicId || `${img.url}-${idx}`}
                           type="button"
                           onClick={() => setLightboxIndex(idx + 1)}
-                          className="group relative aspect-[4/3] rounded-xl overflow-hidden bg-[#10241b] border border-slate-200"
+                          className="group relative aspect-[4/3] rounded-xl overflow-hidden bg-[#eef3eb] border border-slate-200"
                         >
                           <div
                             aria-hidden="true"
-                            className="absolute -inset-3 bg-cover bg-center blur-lg scale-110 brightness-50 saturate-125 pointer-events-none"
+                            className="absolute -inset-3 bg-cover bg-center blur-lg scale-115 opacity-70 saturate-125 pointer-events-none"
                             style={{ backgroundImage: `url("${toDomainImageUrl(img.url)}")` }}
                           />
                           <img
                             src={toDomainImageUrl(img.url)}
                             alt={img.alt || `${property.title} photo ${idx + 2}`}
-                            className="relative z-10 w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+                            className="relative z-10 w-full h-full object-contain object-center group-hover:scale-105 transition-transform duration-300"
+                            style={{ width: "100%", height: "100%" }}
                           />
                         </button>
                       ))}

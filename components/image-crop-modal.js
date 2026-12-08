@@ -265,9 +265,16 @@ export default function ImageCropModal({
 
       if (!ctx) throw new Error("Could not initialize canvas context");
 
-      // Fill canvas background (clean neutral dark)
-      ctx.fillStyle = "#090d16";
+      // Fill canvas with soft blurred image backdrop so zooming out never bakes solid black bars
+      ctx.fillStyle = "#eef3eb";
       ctx.fillRect(0, 0, exportWidth, exportHeight);
+      ctx.save();
+      ctx.filter = "blur(28px) saturate(1.15)";
+      const bgScale = Math.max((exportWidth + 48) / naturalSize.width, (exportHeight + 48) / naturalSize.height);
+      const bgW = naturalSize.width * bgScale;
+      const bgH = naturalSize.height * bgScale;
+      ctx.drawImage(img, (exportWidth - bgW) / 2, (exportHeight - bgH) / 2, bgW, bgH);
+      ctx.restore();
 
       // Scale ratio from preview container to exported canvas
       const scaleToExport = exportWidth / cropBox.width;

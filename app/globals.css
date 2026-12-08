@@ -13924,13 +13924,15 @@ body,
   box-sizing: border-box;
 }
 
-/* Ensure all media elements stay contained */
-img,
-video,
-iframe,
-canvas {
-  max-width: 100% !important;
-  height: auto;
+/* Ensure all media elements stay contained while letting utility heights like h-full apply */
+@layer base {
+  img,
+  video,
+  iframe,
+  canvas {
+    max-width: 100%;
+    height: auto;
+  }
 }
 
 /* Prevent long unbroken strings from overflowing containers */

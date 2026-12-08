@@ -148,23 +148,24 @@ export default function VerifiedPropertiesSection({
               key={propId}
               className="bg-white rounded-3xl border border-[#dce5db] shadow-lg overflow-hidden flex flex-col transition-all hover:shadow-xl hover:border-[#1c3d2e]/40"
             >
-              {/* Media Top Banner — fits ANY image aspect ratio cleanly without cropping or dark bars */}
+              {/* Media Top Banner — fits ANY image aspect ratio cleanly without dark letterbox bars */}
               <Link
                 href={`/properties/${prop.slug}`}
-                className="relative h-60 sm:h-72 bg-[#10241b] block overflow-hidden group"
+                className="relative w-full aspect-[16/10] bg-[#eef3eb] block overflow-hidden group"
                 style={{ textDecoration: "none" }}
               >
                 {prop.coverImage?.url ? (
                   <>
                     <div
                       aria-hidden="true"
-                      className="absolute -inset-4 bg-cover bg-center blur-2xl scale-110 brightness-50 saturate-125 pointer-events-none"
+                      className="absolute -inset-4 bg-cover bg-center blur-2xl scale-115 opacity-70 saturate-125 pointer-events-none"
                       style={{ backgroundImage: `url("${toDomainImageUrl(prop.coverImage.url)}")` }}
                     />
                     <img
                       src={toDomainImageUrl(prop.coverImage.url)}
                       alt={prop.coverImage.alt || prop.title}
-                      className="relative z-10 w-full h-full object-contain group-hover:scale-[1.02] transition-transform duration-500"
+                      className="relative z-10 w-full h-full object-contain object-center group-hover:scale-[1.02] transition-transform duration-500"
+                      style={{ width: "100%", height: "100%" }}
                     />
                   </>
                 ) : (
