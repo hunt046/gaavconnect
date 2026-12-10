@@ -1,11 +1,38 @@
 "use client";
 
 import Link from "next/link";
+import Script from "next/script";
 import { useEffect, useState } from "react";
 import PublicNavbar from "@/components/public-navbar";
 import PublicFooter from "@/components/public-footer";
 import OpeningHoursPicker, { formatWeeklySummary } from "@/components/opening-hours-picker";
 import ImageCropModal from "@/components/image-crop-modal";
+import { BUSINESS_PLANS, getBusinessPlan } from "@/lib/payments/plans";
+
+function ensureRazorpayCheckoutLoaded() {
+  return new Promise((resolve) => {
+    if (typeof window === "undefined") {
+      resolve(false);
+      return;
+    }
+    if (window.Razorpay) {
+      resolve(true);
+      return;
+    }
+    const existing = document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]');
+    if (existing) {
+      existing.addEventListener("load", () => resolve(Boolean(window.Razorpay)), { once: true });
+      existing.addEventListener("error", () => resolve(false), { once: true });
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    script.onload = () => resolve(Boolean(window.Razorpay));
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
 
 const BUSINESS_TYPES = [
   ["business", "General Local Business"],
@@ -116,6 +143,10 @@ export default function BusinessSubmissionForm() {
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [logoError, setLogoError] = useState("");
   const [cropTarget, setCropTarget] = useState(null);
+  const [selectedPlanCode, setSelectedPlanCode] = useState("verified_annual");
+  const [savedSubmissionId, setSavedSubmissionId] = useState("");
+  const [paymentReceipt, setPaymentReceipt] = useState(null);
+  const [checkoutNotice, setCheckoutNotice] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -400,32 +431,148 @@ export default function BusinessSubmissionForm() {
       languages: form.languages || [],
       description: finalDescription,
       message: form.message.trim() || finalDescription,
+      planCode: selectedPlanCode,
     };
 
+    setCheckoutNotice("");
+    setPaymentReceipt(null);
+
     try {
-      const response = await fetch("/api/business-submissions", {
+      let submissionId = savedSubmissionId;
+
+      if (!submissionId) {
+        const response = await fetch("/api/business-submissions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+          const errorDetail = Array.isArray(result.details) && result.details.length > 0
+            ? result.details.map((d) => d.message || `${d.path?.join(".")}: invalid`).join("; ")
+            : "";
+          throw new Error(errorDetail || result.message || "We couldn't submit your listing. Please verify your details.");
+        }
+        submissionId = result.id;
+        setSavedSubmissionId(submissionId);
+      }
+
+      const plan = getBusinessPlan(selectedPlanCode);
+      const orderRes = await fetch("/api/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          submissionId,
+          planCode: plan.code,
+          amount: plan.amountPaise,
+          currency: "INR",
+        }),
       });
-      const result = await response.json();
-      if (!response.ok || !result.success) {
-        const errorDetail = Array.isArray(result.details) && result.details.length > 0
-          ? result.details.map((d) => d.message || `${d.path?.join(".")}: invalid`).join("; ")
-          : "";
-        throw new Error(errorDetail || result.message || "We couldn't submit your listing. Please verify your details.");
+      const orderData = await orderRes.json().catch(() => ({}));
+      if (!orderRes.ok || !orderData.success || !orderData.order_id) {
+        throw new Error(orderData.message || "Unable to initiate Razorpay payment order.");
       }
-      setStatus("success");
-      setForm(initial);
-      window.scrollTo({ top: 120, behavior: "smooth" });
+
+      const sdkLoaded = await ensureRazorpayCheckoutLoaded();
+      if (!sdkLoaded || !window.Razorpay) {
+        throw new Error("Could not load Razorpay Checkout script. Please check your connection and try again.");
+      }
+
+      const razorpayKey =
+        orderData.keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "";
+      if (!razorpayKey) {
+        throw new Error("Razorpay public Key ID is missing.");
+      }
+
+      setStatus("paying");
+
+      const options = {
+        key: razorpayKey,
+        amount: orderData.amount,
+        currency: orderData.currency || "INR",
+        name: "GaavConnect",
+        description: plan.label,
+        order_id: orderData.order_id,
+        prefill: {
+          name: form.contactName.trim(),
+          email: form.email.trim().toLowerCase(),
+          contact: form.phone.trim(),
+        },
+        notes: {
+          submissionId,
+          businessName: form.businessName.trim(),
+          planCode: plan.code,
+        },
+        theme: {
+          color: "#1c3d2e",
+        },
+        modal: {
+          ondismiss: () => {
+            setStatus("idle");
+            setCheckoutNotice(
+              "Payment window was closed before completing checkout. Your business details are safely saved — click Pay & Submit below whenever you're ready."
+            );
+          },
+        },
+        handler: async (paymentResponse) => {
+          try {
+            setStatus("verifying");
+            const verifyRes = await fetch("/api/verify-payment", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                submissionId,
+                razorpay_order_id: paymentResponse.razorpay_order_id,
+                razorpay_payment_id: paymentResponse.razorpay_payment_id,
+                razorpay_signature: paymentResponse.razorpay_signature,
+              }),
+            });
+            const verifyData = await verifyRes.json().catch(() => ({}));
+            if (!verifyRes.ok || !verifyData.success || !verifyData.verified) {
+              throw new Error(
+                verifyData.message || "Payment verification failed. Please contact support with your payment ID."
+              );
+            }
+
+            setPaymentReceipt({
+              paymentId: verifyData.payment_id,
+              orderId: verifyData.order_id,
+              planLabel: plan.label,
+              priceInr: plan.priceInr,
+            });
+            setStatus("success");
+            setSavedSubmissionId("");
+            setForm(initial);
+            window.scrollTo({ top: 120, behavior: "smooth" });
+          } catch (verifyErr) {
+            setStatus("error");
+            setError(verifyErr.message || "Could not verify your payment.");
+            window.scrollTo({ top: 120, behavior: "smooth" });
+          }
+        },
+      };
+
+      const rzp = new window.Razorpay(options);
+      rzp.on("payment.failed", (failedResp) => {
+        const failMsg =
+          failedResp?.error?.description ||
+          failedResp?.error?.reason ||
+          "Payment failed or was declined by your bank/UPI app. Please try again.";
+        setStatus("error");
+        setError(failMsg);
+        window.scrollTo({ top: 120, behavior: "smooth" });
+      });
+      rzp.open();
     } catch (err) {
       setStatus("error");
       setError(err.message || "Please check your details and try again.");
+      window.scrollTo({ top: 120, behavior: "smooth" });
     }
   }
 
   return (
     <main className="directory-page">
+      <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="afterInteractive" />
       <PublicNavbar activePath="/add-business" />
 
       <section className="submission-layout">
@@ -552,11 +699,35 @@ export default function BusinessSubmissionForm() {
 
           {status === "success" && (
             <div className="form-feedback success" role="status">
-              <strong>🎉 Application Received Successfully!</strong>
+              <strong>🎉 Payment Verified &amp; Listing Application Received!</strong>
               <span>
-                Your business details are now in our admin review queue. Our verification team will review your details
-                and publish your live directory profile shortly.
+                Your business details and annual verification payment are confirmed in our priority review queue. Our
+                team will verify and publish your live GaavConnect directory profile shortly.
               </span>
+              {paymentReceipt && (
+                <div style={{ marginTop: "8px", fontSize: "12px", opacity: 0.9 }}>
+                  Plan: <strong>{paymentReceipt.planLabel}</strong> · Payment ID:{" "}
+                  <code>{paymentReceipt.paymentId}</code> · Order ID: <code>{paymentReceipt.orderId}</code>
+                </div>
+              )}
+            </div>
+          )}
+
+          {checkoutNotice && status !== "success" && status !== "error" && (
+            <div
+              role="status"
+              style={{
+                background: "#fffbeb",
+                border: "1px solid #fde68a",
+                color: "#92400e",
+                padding: "12px 16px",
+                borderRadius: "12px",
+                fontSize: "13px",
+                fontWeight: 600,
+                marginBottom: "16px",
+              }}
+            >
+              ⏳ {checkoutNotice}
             </div>
           )}
 
@@ -1111,13 +1282,113 @@ export default function BusinessSubmissionForm() {
             </div>
           </div>
 
+          {/* Annual Listing Plan Selector + Razorpay Checkout */}
+          <div
+            style={{
+              marginTop: "24px",
+              marginBottom: "20px",
+              background: "#f7f9f5",
+              border: "1.5px solid #dbe4d4",
+              borderRadius: "16px",
+              padding: "20px",
+            }}
+          >
+            <div style={{ marginBottom: "14px" }}>
+              <span
+                style={{
+                  display: "inline-block",
+                  fontSize: "11px",
+                  fontWeight: 800,
+                  letterSpacing: "0.06em",
+                  textTransform: "uppercase",
+                  color: "#166534",
+                  marginBottom: "4px",
+                }}
+              >
+                6. Select Your Annual Business Plan
+              </span>
+              <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 800, color: "#1c3d2e" }}>
+                One-Time Annual Verification Fee (Zero Commission on Leads)
+              </h3>
+            </div>
+
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+                gap: "12px",
+              }}
+            >
+              {Object.values(BUSINESS_PLANS).map((plan) => {
+                const isSelected = selectedPlanCode === plan.code;
+                return (
+                  <button
+                    key={plan.code}
+                    type="button"
+                    onClick={() => setSelectedPlanCode(plan.code)}
+                    style={{
+                      textAlign: "left",
+                      padding: "16px",
+                      borderRadius: "14px",
+                      border: isSelected ? "2px solid #1c3d2e" : "1.5px solid #dbe4d4",
+                      background: isSelected ? "#eef7ec" : "#ffffff",
+                      cursor: "pointer",
+                      boxShadow: isSelected ? "0 4px 14px rgba(28, 61, 46, 0.1)" : "none",
+                      transition: "all 0.15s ease",
+                    }}
+                  >
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
+                      <strong style={{ fontSize: "15px", color: "#1c3d2e" }}>{plan.name}</strong>
+                      <span
+                        style={{
+                          fontSize: "10px",
+                          fontWeight: 800,
+                          textTransform: "uppercase",
+                          padding: "3px 8px",
+                          borderRadius: "999px",
+                          background: isSelected ? "#1c3d2e" : "#e2e8df",
+                          color: isSelected ? "#d8ed91" : "#3d4740",
+                        }}
+                      >
+                        {plan.badge}
+                      </span>
+                    </div>
+                    <div style={{ fontSize: "22px", fontWeight: 900, color: "#14532d", marginBottom: "8px" }}>
+                      ₹{plan.priceInr}{" "}
+                      <span style={{ fontSize: "12px", fontWeight: 600, color: "#475249" }}>{plan.periodLabel}</span>
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: "16px", fontSize: "12px", color: "#3d4740", lineHeight: 1.6 }}>
+                      {plan.features.map((feat, idx) => (
+                        <li key={idx}>{feat}</li>
+                      ))}
+                    </ul>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           {/* Bottom Action Bar */}
           <div className="submission-bottom-bar">
-            <button className="submission-submit" disabled={status === "sending" || uploadingPhoto} type="submit">
-              {status === "sending" ? "Submitting Business Details…" : "Send Listing Request ↗"}
+            <button
+              className="submission-submit"
+              disabled={["sending", "paying", "verifying"].includes(status) || uploadingPhoto}
+              type="submit"
+            >
+              {status === "sending"
+                ? "Saving Details & Preparing Order…"
+                : status === "paying"
+                ? "Complete Payment in Razorpay Window…"
+                : status === "verifying"
+                ? "Verifying Payment Signature…"
+                : `Pay ₹${getBusinessPlan(selectedPlanCode).priceInr} & Submit Listing ↗`}
             </button>
             <p className="submission-privacy">
-              Your contact details will only be used to verify and onboard your business profile on GaavConnect.
+              Secured by Razorpay (UPI, GPay, PhonePe, Cards, NetBanking). Protected by our{" "}
+              <Link href="/refund-policy" style={{ textDecoration: "underline", color: "#1c3d2e" }}>
+                Refund &amp; Cancellation Policy
+              </Link>
+              .
             </p>
           </div>
         </form>

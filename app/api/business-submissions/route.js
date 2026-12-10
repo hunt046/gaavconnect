@@ -5,6 +5,7 @@ import { connectDB } from "@/lib/db";
 import BusinessSubmission from "@/models/BusinessSubmission";
 import { apiError, apiSuccess } from "@/lib/api/response";
 import { enforceSubmissionRateLimit } from "@/lib/auth/rate-limit";
+import { getBusinessPlan } from "@/lib/payments/razorpay";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -75,6 +76,7 @@ const schema = z.object({
     priceRange: z.enum([
         "budget", "moderate", "premium", "luxury", "not_applicable"
     ]).optional().default("not_applicable"),
+    planCode: z.enum(["verified_annual", "featured_annual"]).optional().default("verified_annual"),
     message: z.string().trim().max(5000).optional().default(""),
 }).strict();
 
@@ -148,8 +150,24 @@ export async function POST(request) {
             );
         }
 
-        const item = await BusinessSubmission.create(parsed.data);
-        return apiSuccess({ received: true, id: item._id }, 201);
+        const selectedPlan = getBusinessPlan(parsed.data.planCode);
+        const item = await BusinessSubmission.create({
+            ...parsed.data,
+            planCode: selectedPlan.code,
+            planLabel: selectedPlan.label,
+            amountPaise: selectedPlan.amountPaise,
+            currency: "INR",
+            paymentStatus: "pending_payment",
+        });
+        return apiSuccess(
+            {
+                received: true,
+                id: item._id,
+                planCode: selectedPlan.code,
+                amountPaise: selectedPlan.amountPaise,
+            },
+            201
+        );
     } catch (error) {
         console.error("[SUBMISSION]", error);
         return apiError(error.message || "Unable to submit your business right now.", 500);

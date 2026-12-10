@@ -58,6 +58,28 @@ function StatusBadge({ status }) {
     );
 }
 
+function PaymentBadge({ paymentStatus, amountPaise }) {
+    if (!paymentStatus || paymentStatus === "not_required") return null;
+    const priceInr = amountPaise ? Math.round(amountPaise / 100) : 699;
+    const styles = {
+        paid: "bg-emerald-100 text-emerald-900 ring-emerald-300",
+        pending_payment: "bg-amber-50 text-amber-800 ring-amber-200",
+        failed: "bg-rose-50 text-rose-700 ring-rose-200",
+    };
+    const labels = {
+        paid: `✓ Paid ₹${priceInr}`,
+        pending_payment: `Unpaid Lead (₹${priceInr})`,
+        failed: `Payment Failed`,
+    };
+    return (
+        <span
+            className={`inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-extrabold ring-1 ring-inset ${styles[paymentStatus] || styles.pending_payment}`}
+        >
+            {labels[paymentStatus] || paymentStatus}
+        </span>
+    );
+}
+
 function Stat({ label, value, tone }) {
     const tones = {
         amber: "bg-amber-50 text-amber-700",
@@ -557,9 +579,18 @@ export default function SubmissionsClient({ user }) {
                                                     {item.businessName}
                                                 </h3>
                                                 <StatusBadge status={item.status} />
+                                                <PaymentBadge paymentStatus={item.paymentStatus} amountPaise={item.amountPaise} />
                                             </div>
                                             <p className="mt-1 text-xs text-slate-500">
                                                 {item.contactName} <span className="px-1 text-slate-300">·</span> {item.email}
+                                                {item.razorpayPaymentId && (
+                                                    <>
+                                                        <span className="px-1 text-slate-300">·</span>
+                                                        <span className="font-mono text-[11px] text-emerald-700">
+                                                            PayID: {item.razorpayPaymentId}
+                                                        </span>
+                                                    </>
+                                                )}
                                             </p>
                                             <p className="mt-2 line-clamp-2 max-w-3xl text-xs leading-5 text-slate-600">
                                                 {item.message || "No additional business description was provided."}
