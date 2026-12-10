@@ -74,14 +74,20 @@ export default function TermsPage() {
             body: "These Terms of Service are governed by and construed in accordance with the laws of the Republic of India. Any disputes or claims arising out of or in connection with the platform shall be subject to the exclusive jurisdiction of the competent courts in Nashik, Maharashtra.",
           },
           {
-            title: "10. Contact & Questions",
+            title: "10. Paid Plans, Pricing & Refund Policy",
+            body: "Paid verified business directory plans (e.g., Standard Verified Annual Plan at ₹699/year and Featured Spotlight Plan at ₹1,499/year), sponsored promotional slots, and real estate showcase packages are billed in Indian Rupees (INR) via authorized payment partners. Cancellations prior to publication and verified duplicate/failed transactions are refunded to the original payment method within 5–7 working days.",
+            link: { href: "/refund-policy", label: "Read Full Cancellation & Refund Policy" },
+          },
+          {
+            title: "11. Contact & Questions",
             body: "If you have questions regarding these Terms of Service or wish to report a violation, please contact our founder directly:",
             points: [
               "Founder & Administrator: Om Vilas Shinde",
               "Official Email: omshinde0412@gmail.com",
+              "Helpline / WhatsApp: +91 9373545169",
               "Instagram Community: @gaavconnect.in",
               "Platform: GaavConnect (गाव कनेक्ट)",
-              "Location: Ghoti / Igatpuri, Nashik District, Maharashtra 422402, India",
+              "Location: Main Road, Ghoti / Igatpuri, Nashik District, Maharashtra 422402, India",
             ],
             link: { href: "/contact", label: "Contact Helpline" },
           },

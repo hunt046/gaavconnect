@@ -90,6 +90,7 @@ export default async function sitemap() {
       { url: `${base}/safety`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },
       { url: `${base}/privacy`, lastModified: now, changeFrequency: "monthly", priority: 0.4 },
       { url: `${base}/terms`, lastModified: now, changeFrequency: "monthly", priority: 0.4 },
+      { url: `${base}/refund-policy`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },
       { url: `${base}/cookies`, lastModified: now, changeFrequency: "monthly", priority: 0.3 },
       { url: `${base}/accessibility`, lastModified: now, changeFrequency: "monthly", priority: 0.4 },
       { url: `${base}/guides/choosing-a-local-service`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },

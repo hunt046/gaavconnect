@@ -331,6 +331,11 @@ export default function PublicFooter({ className = "" }) {
                 </Link>
               </li>
               <li>
+                <Link href="/refund-policy" className="saas-footer-link">
+                  Refund &amp; Cancellation Policy
+                </Link>
+              </li>
+              <li>
                 <Link href="/cookies" className="saas-footer-link">
                   Cookie Policy
                 </Link>

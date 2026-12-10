@@ -60,6 +60,17 @@ export default function ForBusinessesPage() {
             ],
           },
           {
+            title: "Transparent Listing & Promotion Plans (INR)",
+            body: "Simple, affordable annual visibility plans designed for local shops, hospitals, gyms, dhabas, hotels, and service providers with zero commission on customer calls:",
+            points: [
+              "✅ Verified Annual Business Listing — ₹699 / year (Under ₹2/day): Google-indexed storefront profile, direct Call/WhatsApp/Map buttons, operating hours & photos.",
+              "🚀 Featured Spotlight Annual Plan — ₹1,499 / year: Everything in Verified Listing + top highlighted placement in category and location searches.",
+              "🏡 Property & Land Showcase Plans: Custom packages for showcasing verified plots & land parcels on our Real Estate portal.",
+              "🔁 Refund Assurance: Protected by our 5–7 business day Refund & Cancellation Policy for duplicate or unactivated payments.",
+            ],
+            link: { href: "/refund-policy", label: "View Refund & Cancellation Policy" },
+          },
+          {
             title: "Simple 3-Step Onboarding (Under 2 Minutes)",
             body: "Getting your business published is quick and completely guided by our team.",
             points: [
