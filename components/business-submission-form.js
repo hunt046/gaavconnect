@@ -656,6 +656,16 @@ export default function BusinessSubmissionForm() {
             setCheckoutNotice(
               "Payment window was closed before completing checkout. Your business details are safely saved — click Pay & Submit below whenever you're ready."
             );
+            fetch("/api/payment-events", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                event: "checkout_dismissed",
+                submissionId,
+                razorpayOrderId: orderData.order_id,
+                businessName: form.businessName.trim(),
+              }),
+            }).catch(() => {});
           },
         },
         handler: async (paymentResponse) => {
@@ -704,6 +714,20 @@ export default function BusinessSubmissionForm() {
           "Payment failed or was declined by your bank/UPI app. Please try again.";
         setStatus("error");
         setError(failMsg);
+        fetch("/api/payment-events", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            event: "payment_failed",
+            submissionId,
+            razorpayOrderId: failedResp?.error?.metadata?.order_id || orderData.order_id,
+            razorpayPaymentId: failedResp?.error?.metadata?.payment_id || "",
+            errorCode: failedResp?.error?.code || "",
+            errorReason: failedResp?.error?.reason || "",
+            errorDescription: failMsg,
+            businessName: form.businessName.trim(),
+          }),
+        }).catch(() => {});
         window.scrollTo({ top: 120, behavior: "smooth" });
       });
       rzp.open();

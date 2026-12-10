@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import BusinessSubmission from "@/models/BusinessSubmission";
-import { getRazorpayCredentials, verifyRazorpaySignature } from "@/lib/payments/razorpay";
+import {
+  createRazorpayClient,
+  getRazorpayCredentials,
+  verifyRazorpaySignature,
+} from "@/lib/payments/razorpay";
+import { logPaymentEvent } from "@/lib/payments/logger";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -63,6 +68,25 @@ export async function POST(request) {
         submission.razorpayOrderId = orderId;
         await submission.save();
       }
+      await logPaymentEvent(
+        {
+          event: "signature_mismatch",
+          status: "error",
+          submission: submission?._id || null,
+          businessName: submission?.businessName || "",
+          contactName: submission?.contactName || "",
+          email: submission?.email || "",
+          phone: submission?.phone || "",
+          planCode: submission?.planCode || "",
+          planLabel: submission?.planLabel || "",
+          amountPaise: submission?.amountPaise || 0,
+          razorpayOrderId: orderId,
+          razorpayPaymentId: paymentId,
+          errorCode: "SIGNATURE_MISMATCH",
+          errorDescription: "HMAC-SHA256 signature verification failed",
+        },
+        request
+      );
       return NextResponse.json(
         {
           success: false,
@@ -71,6 +95,26 @@ export async function POST(request) {
         },
         { status: 400 }
       );
+    }
+
+    // Best-effort gateway metadata fetch (method, fee, vpa/bank)
+    let method = "";
+    let gatewayDetails = null;
+    try {
+      const { client } = createRazorpayClient();
+      const paymentInfo = await client.payments.fetch(paymentId);
+      method = String(paymentInfo?.method || "");
+      gatewayDetails = {
+        method: paymentInfo?.method,
+        vpa: paymentInfo?.vpa || undefined,
+        bank: paymentInfo?.bank || undefined,
+        wallet: paymentInfo?.wallet || undefined,
+        fee: paymentInfo?.fee,
+        tax: paymentInfo?.tax,
+        status: paymentInfo?.status,
+      };
+    } catch {
+      // Non-fatal if test mock or network delay
     }
 
     if (submission) {
@@ -83,6 +127,26 @@ export async function POST(request) {
       }
       await submission.save();
     }
+
+    await logPaymentEvent(
+      {
+        event: "payment_verified",
+        status: "success",
+        submission: submission?._id || null,
+        businessName: submission?.businessName || "",
+        contactName: submission?.contactName || "",
+        email: submission?.email || "",
+        phone: submission?.phone || "",
+        planCode: submission?.planCode || "",
+        planLabel: submission?.planLabel || "",
+        amountPaise: submission?.amountPaise || 0,
+        razorpayOrderId: orderId,
+        razorpayPaymentId: paymentId,
+        method,
+        details: gatewayDetails,
+      },
+      request
+    );
 
     return NextResponse.json(
       {

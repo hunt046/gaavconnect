@@ -6,11 +6,16 @@ import {
   getBusinessPlan,
   validateRazorpayOrderAmount,
 } from "@/lib/payments/razorpay";
+import { logPaymentEvent } from "@/lib/payments/logger";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request) {
+  let submission = null;
+  let plan = null;
+  let orderAmount = 0;
+
   try {
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== "object") {
@@ -20,11 +25,9 @@ export async function POST(request) {
       );
     }
 
-    let orderAmount = body.amount;
+    orderAmount = body.amount;
     const currency = String(body.currency || "INR").trim().toUpperCase().slice(0, 10) || "INR";
     let receipt = String(body.receipt || `gc_${Date.now()}`).trim().slice(0, 40);
-    let submission = null;
-    let plan = null;
 
     const submissionId = typeof body.submissionId === "string" ? body.submissionId.trim() : "";
     if (submissionId) {
@@ -74,6 +77,24 @@ export async function POST(request) {
       razorpayClient = setup.client;
       publicKeyId = setup.publicKeyId;
     } catch (authErr) {
+      await logPaymentEvent(
+        {
+          event: "order_failed",
+          status: "error",
+          submission: submission?._id || null,
+          businessName: submission?.businessName || "",
+          contactName: submission?.contactName || "",
+          email: submission?.email || "",
+          phone: submission?.phone || "",
+          planCode: plan?.code || "",
+          planLabel: plan?.label || "",
+          amountPaise: Number(orderAmount) || 0,
+          currency,
+          errorCode: "AUTH_CONFIG_MISSING",
+          errorDescription: authErr.message || "Razorpay credentials not configured",
+        },
+        request
+      );
       return NextResponse.json(
         { success: false, message: authErr.message || "Razorpay authentication failed." },
         { status: 401 }
@@ -103,6 +124,25 @@ export async function POST(request) {
       await submission.save();
     }
 
+    await logPaymentEvent(
+      {
+        event: "order_created",
+        status: "info",
+        submission: submission?._id || null,
+        businessName: submission?.businessName || "",
+        contactName: submission?.contactName || "",
+        email: submission?.email || "",
+        phone: submission?.phone || "",
+        planCode: plan?.code || "",
+        planLabel: plan?.label || "",
+        amountPaise: order.amount,
+        currency: order.currency || currency,
+        razorpayOrderId: order.id,
+        details: { receipt },
+      },
+      request
+    );
+
     return NextResponse.json(
       {
         success: true,
@@ -116,23 +156,32 @@ export async function POST(request) {
     );
   } catch (error) {
     const statusCode = Number(error?.statusCode || error?.error?.statusCode || 500);
+    const errMsg = error?.error?.description || error?.message || "Failed to create Razorpay order.";
+
+    await logPaymentEvent(
+      {
+        event: "order_failed",
+        status: "error",
+        submission: submission?._id || null,
+        businessName: submission?.businessName || "",
+        contactName: submission?.contactName || "",
+        email: submission?.email || "",
+        phone: submission?.phone || "",
+        planCode: plan?.code || "",
+        planLabel: plan?.label || "",
+        amountPaise: Number(orderAmount) || 0,
+        errorCode: String(error?.error?.code || statusCode),
+        errorReason: String(error?.error?.reason || ""),
+        errorDescription: errMsg,
+      },
+      request
+    );
+
     if (statusCode === 401 || statusCode === 403) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: error?.error?.description || error?.message || "Razorpay authentication failed.",
-        },
-        { status: 401 }
-      );
+      return NextResponse.json({ success: false, message: errMsg }, { status: 401 });
     }
 
     console.error("[RAZORPAY CREATE ORDER ERROR]", error);
-    return NextResponse.json(
-      {
-        success: false,
-        message: error?.error?.description || error?.message || "Failed to create Razorpay order.",
-      },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: false, message: errMsg }, { status: 500 });
   }
 }

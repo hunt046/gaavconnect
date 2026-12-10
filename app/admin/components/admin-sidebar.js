@@ -32,6 +32,12 @@ const navigation = [
         active: true,
     },
     {
+        label: "Razorpay Logs",
+        href: "/admin/payments",
+        icon: "receipt",
+        active: true,
+    },
+    {
         label: "Promotions & Ads",
         href: "/admin/promotions",
         icon: "spark",
@@ -75,6 +81,7 @@ function NavIcon({ name, size = 18 }) {
         calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></>,
         image: <><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></>,
         inbox: <><path d="M4 4h16l2 12h-6l-2 3h-4l-2-3H2L4 4Z" /><path d="M2 16h6m8 0h6" /></>,
+        receipt: <><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1Z" /><path d="M8 7h8M8 11h8M8 15h5" /></>,
     };
 
     return (

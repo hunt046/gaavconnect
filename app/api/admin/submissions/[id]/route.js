@@ -10,6 +10,7 @@ import { requireAdmin } from "@/lib/api/require-admin";
 import { apiError, apiSuccess } from "@/lib/api/response";
 import { validatePublishedBusiness } from "@/lib/business/validation";
 import { invalidateBusinessCache } from "@/lib/cache/redis";
+import { logPaymentEvent } from "@/lib/payments/logger";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -85,11 +86,32 @@ export async function PATCH(request, { params }) {
             }
         }
         if (parsed.data.paymentStatus !== undefined) {
+            const prevPayStatus = item.paymentStatus;
             item.paymentStatus = parsed.data.paymentStatus;
             if (parsed.data.paymentStatus === "paid") {
                 item.paidAt = item.paidAt || new Date();
             } else {
                 item.paidAt = null;
+            }
+            if (parsed.data.paymentStatus === "paid" && prevPayStatus !== "paid") {
+                await logPaymentEvent(
+                    {
+                        event: "manual_mark_paid",
+                        status: "success",
+                        submission: item._id,
+                        businessName: item.businessName,
+                        contactName: item.contactName,
+                        email: item.email,
+                        phone: item.phone,
+                        planCode: item.planCode || "",
+                        planLabel: item.planLabel || "",
+                        amountPaise: item.amountPaise || 69900,
+                        razorpayOrderId: item.razorpayOrderId || "",
+                        razorpayPaymentId: item.razorpayPaymentId || "",
+                        method: "manual_admin",
+                    },
+                    request
+                );
             }
         }
         if (parsed.data.adminNotes !== undefined) item.adminNotes = parsed.data.adminNotes;
