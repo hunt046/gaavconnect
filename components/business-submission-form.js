@@ -147,6 +147,119 @@ export default function BusinessSubmissionForm() {
   const [savedSubmissionId, setSavedSubmissionId] = useState("");
   const [paymentReceipt, setPaymentReceipt] = useState(null);
   const [checkoutNotice, setCheckoutNotice] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
+
+  const fieldErrorStyle = (key) =>
+    fieldErrors[key]
+      ? { border: "2px solid #dc2626", backgroundColor: "#fef2f2" }
+      : undefined;
+
+  function FieldErrorText({ name }) {
+    if (!fieldErrors[name]) return null;
+    return (
+      <span
+        role="alert"
+        style={{
+          display: "block",
+          color: "#dc2626",
+          fontSize: "12px",
+          fontWeight: 700,
+          marginTop: "5px",
+          lineHeight: 1.35,
+        }}
+      >
+        ⚠ {fieldErrors[name]}
+      </span>
+    );
+  }
+
+  function normalizeHttpInput(raw) {
+    const val = String(raw || "").trim();
+    if (!val) return "";
+    return /^https?:\/\//i.test(val) ? val : `https://${val}`;
+  }
+
+  function validateSubmissionForm() {
+    const errs = {};
+    const labels = [];
+
+    if ((form.businessName || "").trim().length < 2) {
+      errs.businessName = "Enter your business name (at least 2 characters).";
+      labels.push("Business Name");
+    }
+    if (!form.category) {
+      errs.category = "Please select a category.";
+      labels.push("Category");
+    }
+    if (!form.location) {
+      errs.location = "Please select your town or region.";
+      labels.push("Town / Region");
+    }
+    if ((form.contactName || "").trim().length < 2) {
+      errs.contactName = "Enter owner or contact person name (at least 2 characters).";
+      labels.push("Owner / Contact Name");
+    }
+
+    const emailTrimmed = (form.email || "").trim();
+    if (!emailTrimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailTrimmed)) {
+      errs.email = "Enter a valid email address (e.g. contact@business.com).";
+      labels.push("Email Address");
+    }
+
+    const phoneTrimmed = (form.phone || "").trim();
+    const digitsOnly = phoneTrimmed.replace(/\D/g, "");
+    if (!phoneTrimmed || digitsOnly.length < 7 || !/^[+()\d .-]+$/.test(phoneTrimmed)) {
+      errs.phone = "Enter a valid phone / mobile number (at least 7 digits).";
+      labels.push("Phone Number");
+    }
+
+    if (form.establishedYear) {
+      const yr = Number(form.establishedYear);
+      const maxYr = new Date().getFullYear();
+      if (!Number.isInteger(yr) || yr < 1800 || yr > maxYr) {
+        errs.establishedYear = `Enter a valid year between 1800 and ${maxYr}.`;
+        labels.push("Established Year");
+      }
+    }
+
+    if ((form.website || "").trim()) {
+      const normalized = normalizeHttpInput(form.website);
+      try {
+        const u = new URL(normalized);
+        if (!u.hostname || !u.hostname.includes(".")) throw new Error("invalid");
+      } catch {
+        errs.website = "Enter a valid link (e.g. omshinde.site or https://maps.app.goo.gl/...).";
+        labels.push("Website / Maps Link");
+      }
+    }
+
+    if ((form.coverImageUrl || "").trim()) {
+      try {
+        const u = new URL(normalizeHttpInput(form.coverImageUrl));
+        if (!["http:", "https:"].includes(u.protocol) || !u.hostname) throw new Error("invalid");
+      } catch {
+        errs.coverImageUrl = "Enter a valid photo URL or upload a photo file.";
+        labels.push("Storefront Photo URL");
+      }
+    }
+
+    if ((form.logoUrl || "").trim()) {
+      try {
+        const u = new URL(normalizeHttpInput(form.logoUrl));
+        if (!["http:", "https:"].includes(u.protocol) || !u.hostname) throw new Error("invalid");
+      } catch {
+        errs.logoUrl = "Enter a valid logo URL or upload a logo file.";
+        labels.push("Business Logo URL");
+      }
+    }
+
+    if ((form.description || "").trim().length < 5) {
+      errs.description = "Please write a short description of your business (minimum 5 characters).";
+      labels.push("Business Description");
+    }
+
+    return { errs, labels };
+  }
 
   useEffect(() => {
     let active = true;
@@ -216,6 +329,12 @@ export default function BusinessSubmissionForm() {
         }
       }
       return next;
+    });
+    setFieldErrors((prev) => {
+      if (!prev[name]) return prev;
+      const copy = { ...prev };
+      delete copy[name];
+      return copy;
     });
   }
 
@@ -359,8 +478,31 @@ export default function BusinessSubmissionForm() {
 
   async function submit(e) {
     e.preventDefault();
-    setStatus("sending");
     setError("");
+    setCheckoutNotice("");
+
+    const { errs, labels } = validateSubmissionForm();
+    if (Object.keys(errs).length > 0) {
+      setFieldErrors(errs);
+      setStatus("error");
+      setError(`Please fill or fix the red highlighted fields: ${labels.join(", ")}.`);
+      const firstKey = Object.keys(errs)[0];
+      if (firstKey && typeof document !== "undefined") {
+        const el = document.querySelector(`[name="${firstKey}"]`);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          setTimeout(() => {
+            try {
+              el.focus({ preventScroll: true });
+            } catch {}
+          }, 250);
+        }
+      }
+      return;
+    }
+
+    setFieldErrors({});
+    setStatus("sending");
 
     const servicesList = form.services
       ? form.services
@@ -422,8 +564,8 @@ export default function BusinessSubmissionForm() {
         : form.website.trim(),
       instagram: form.instagram.trim(),
       facebook: (form.facebook || "").trim(),
-      logoUrl: form.logoUrl.trim(),
-      coverImageUrl: form.coverImageUrl.trim(),
+      logoUrl: normalizeHttpInput(form.logoUrl),
+      coverImageUrl: normalizeHttpInput(form.coverImageUrl),
       establishedYear: form.establishedYear ? Number(form.establishedYear) : null,
       priceRange: form.priceRange,
       openingHours: formatWeeklySummary(form.openingHoursWeekly),
@@ -673,7 +815,7 @@ export default function BusinessSubmissionForm() {
         </div>
 
         {/* Horizontal Form Container */}
-        <form className="submission-form" onSubmit={submit}>
+        <form className="submission-form" onSubmit={submit} noValidate>
           <div className="submission-form-head">
             <span className="eyebrow">LIST YOUR BUSINESS</span>
             <h2>Complete Business Details</h2>
@@ -758,8 +900,10 @@ export default function BusinessSubmissionForm() {
                     minLength="2"
                     maxLength="160"
                     required
+                    style={fieldErrorStyle("businessName")}
                     placeholder="e.g. Hotel Kalinga Family Dhaba, Sai Auto Works, Om Kirana"
                   />
+                  <FieldErrorText name="businessName" />
                 </label>
 
                 <label className="form-full">
@@ -786,7 +930,7 @@ export default function BusinessSubmissionForm() {
 
                 <label>
                   Category *
-                  <select name="category" value={form.category} onChange={update}>
+                  <select name="category" value={form.category} onChange={update} style={fieldErrorStyle("category")}>
                     <option value="">Select Category...</option>
                     {categories.map((c) => (
                       <option key={c._id} value={c._id}>
@@ -794,11 +938,12 @@ export default function BusinessSubmissionForm() {
                       </option>
                     ))}
                   </select>
+                  <FieldErrorText name="category" />
                 </label>
 
                 <label>
                   Town / Region *
-                  <select name="location" value={form.location} onChange={update} required>
+                  <select name="location" value={form.location} onChange={update} required style={fieldErrorStyle("location")}>
                     <option value="">Select Nearest Town...</option>
                     {locations.map((l) => (
                       <option key={l._id} value={l._id}>
@@ -806,6 +951,7 @@ export default function BusinessSubmissionForm() {
                       </option>
                     ))}
                   </select>
+                  <FieldErrorText name="location" />
                 </label>
 
                 <label>
@@ -893,8 +1039,10 @@ export default function BusinessSubmissionForm() {
                     minLength="2"
                     maxLength="120"
                     required
+                    style={fieldErrorStyle("contactName")}
                     placeholder="Your full name"
                   />
+                  <FieldErrorText name="contactName" />
                 </label>
 
                 <label>
@@ -906,8 +1054,10 @@ export default function BusinessSubmissionForm() {
                     onChange={update}
                     maxLength="254"
                     required
+                    style={fieldErrorStyle("email")}
                     placeholder="contact@yourbusiness.com"
                   />
+                  <FieldErrorText name="email" />
                 </label>
 
                 <label>
@@ -921,8 +1071,10 @@ export default function BusinessSubmissionForm() {
                     maxLength="30"
                     pattern="[+()0-9 .-]+"
                     required
+                    style={fieldErrorStyle("phone")}
                     placeholder="+91 98220 12345"
                   />
+                  <FieldErrorText name="phone" />
                 </label>
 
                 <label>
@@ -982,8 +1134,10 @@ export default function BusinessSubmissionForm() {
                     onChange={update}
                     min="1800"
                     max={new Date().getFullYear()}
+                    style={fieldErrorStyle("establishedYear")}
                     placeholder="e.g. 2018"
                   />
+                  <FieldErrorText name="establishedYear" />
                 </label>
 
                 <label>
@@ -1006,8 +1160,10 @@ export default function BusinessSubmissionForm() {
                     value={form.website}
                     onChange={update}
                     maxLength="2048"
+                    style={fieldErrorStyle("website")}
                     placeholder="https://yourwebsite.com or Google Maps"
                   />
+                  <FieldErrorText name="website" />
                 </label>
 
                 <label>
@@ -1022,14 +1178,14 @@ export default function BusinessSubmissionForm() {
                 </label>
 
                 <label>
-                  Facebook Page Link (Optional)
+                  Facebook Page Link or Name (Optional)
                   <input
-                    type="url"
+                    type="text"
                     name="facebook"
                     value={form.facebook}
                     onChange={update}
                     maxLength="2048"
-                    placeholder="https://facebook.com/yourpage"
+                    placeholder="e.g. https://facebook.com/yourpage"
                   />
                 </label>
               </div>
@@ -1073,14 +1229,17 @@ export default function BusinessSubmissionForm() {
                     />
                     <span className="submission-or-divider">or paste photo link:</span>
                     <input
-                      type="url"
+                      type="text"
+                      inputMode="url"
                       name="coverImageUrl"
                       value={form.coverImageUrl}
                       onChange={update}
+                      style={fieldErrorStyle("coverImageUrl")}
                       placeholder="https://images.unsplash.com/... or image URL"
                       className="submission-url-input"
                     />
                   </div>
+                  <FieldErrorText name="coverImageUrl" />
                   {uploadingPhoto && (
                     <span style={{ fontSize: "11px", color: "#2563eb", fontWeight: 500 }}>
                       Uploading your photo to directory storage…
@@ -1127,14 +1286,17 @@ export default function BusinessSubmissionForm() {
                     />
                     <span className="submission-or-divider">or paste logo link:</span>
                     <input
-                      type="url"
+                      type="text"
+                      inputMode="url"
                       name="logoUrl"
                       value={form.logoUrl}
                       onChange={update}
+                      style={fieldErrorStyle("logoUrl")}
                       placeholder="https://... logo URL"
                       className="submission-url-input"
                     />
                   </div>
+                  <FieldErrorText name="logoUrl" />
                   {uploadingLogo && (
                     <span style={{ fontSize: "11px", color: "#2563eb", fontWeight: 500 }}>
                       Uploading your logo to directory storage…
@@ -1265,8 +1427,10 @@ export default function BusinessSubmissionForm() {
                       maxLength="5000"
                       rows="3"
                       required
+                      style={fieldErrorStyle("description")}
                       placeholder="Describe your specialties, history, unique offerings, why local customers trust you..."
                     />
+                    <FieldErrorText name="description" />
                   </label>
 
                   <label>
