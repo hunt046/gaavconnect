@@ -417,7 +417,9 @@ export default function BusinessSubmissionForm() {
             .slice(0, 50)
         : [],
       amenities: form.amenities,
-      website: form.website.trim(),
+      website: form.website.trim() && !/^https?:\/\//i.test(form.website.trim())
+        ? `https://${form.website.trim()}`
+        : form.website.trim(),
       instagram: form.instagram.trim(),
       facebook: (form.facebook || "").trim(),
       logoUrl: form.logoUrl.trim(),
@@ -998,7 +1000,8 @@ export default function BusinessSubmissionForm() {
                 <label>
                   Website or Maps Link (Optional)
                   <input
-                    type="url"
+                    type="text"
+                    inputMode="url"
                     name="website"
                     value={form.website}
                     onChange={update}
@@ -1370,6 +1373,11 @@ export default function BusinessSubmissionForm() {
 
           {/* Bottom Action Bar */}
           <div className="submission-bottom-bar">
+            {status === "error" && (
+              <div className="form-feedback error" role="alert" style={{ width: "100%", marginBottom: "8px" }}>
+                {error}
+              </div>
+            )}
             <button
               className="submission-submit"
               disabled={["sending", "paying", "verifying"].includes(status) || uploadingPhoto}
