@@ -9,8 +9,19 @@ export const metadata = {
     robots: { index: false, follow: false },
 };
 
-export default async function SubmissionsPage() {
+const ALLOWED_PAYMENT_STATUSES = new Set(["paid", "unpaid", "pending_payment", "failed", "not_required"]);
+
+export default async function SubmissionsPage({ searchParams }) {
     const user = await getAuthenticatedUser();
     if (!user) redirect("/admin/login");
-    return <SubmissionsClient user={{ name: user.name || "Administrator", email: user.email || "" }} />;
+    const resolvedSearchParams = (await searchParams) || {};
+    const rawPaymentStatus =
+        typeof resolvedSearchParams.paymentStatus === "string" ? resolvedSearchParams.paymentStatus : "";
+    const initialPaymentStatus = ALLOWED_PAYMENT_STATUSES.has(rawPaymentStatus) ? rawPaymentStatus : "";
+    return (
+        <SubmissionsClient
+            user={{ name: user.name || "Administrator", email: user.email || "" }}
+            initialPaymentStatus={initialPaymentStatus}
+        />
+    );
 }

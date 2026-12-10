@@ -128,19 +128,14 @@ function buildPaymentReminderWaUrl(item) {
     return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }
 
-export default function SubmissionsClient({ user }) {
+export default function SubmissionsClient({ user, initialPaymentStatus = "" }) {
     const [items, setItems] = useState([]);
     const [summary, setSummary] = useState({ pending: 0, reviewing: 0, approved: 0, rejected: 0, total: 0 });
     const [paymentSummary, setPaymentSummary] = useState({ paid: 0, unpaid: 0, pendingPayment: 0, failed: 0, paidRevenueInr: 0 });
     const [pagination, setPagination] = useState({ page: 1, limit: PAGE_SIZE, total: 0, totalPages: 0 });
     const [page, setPage] = useState(1);
     const [status, setStatus] = useState("");
-    const [paymentStatus, setPaymentStatus] = useState(() => {
-        if (typeof window !== "undefined") {
-            return new URLSearchParams(window.location.search).get("paymentStatus") || "";
-        }
-        return "";
-    });
+    const [paymentStatus, setPaymentStatus] = useState(initialPaymentStatus);
     const [queryInput, setQueryInput] = useState("");
     const [query, setQuery] = useState("");
     const [loading, setLoading] = useState(true);
@@ -157,6 +152,11 @@ export default function SubmissionsClient({ user }) {
     const [formOpen, setFormOpen] = useState(false);
     const [editingBusiness, setEditingBusiness] = useState(null);
     const [activeSubmission, setActiveSubmission] = useState(null);
+
+    useEffect(() => {
+        setPaymentStatus(initialPaymentStatus);
+        setPage(1);
+    }, [initialPaymentStatus]);
 
     useEffect(() => {
         const timer = setTimeout(() => {
