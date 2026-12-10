@@ -2,12 +2,17 @@
 
 import Link from "next/link";
 import Script from "next/script";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import PublicNavbar from "@/components/public-navbar";
 import PublicFooter from "@/components/public-footer";
 import OpeningHoursPicker, { formatWeeklySummary } from "@/components/opening-hours-picker";
 import ImageCropModal from "@/components/image-crop-modal";
 import { BUSINESS_PLANS, getBusinessPlan } from "@/lib/payments/plans";
+import {
+  clearSubmissionDraftFromStorage,
+  loadSubmissionDraftFromStorage,
+  saveSubmissionDraftToStorage,
+} from "@/lib/business/submission-draft";
 
 function ensureRazorpayCheckoutLoaded() {
   return new Promise((resolve) => {
@@ -147,7 +152,36 @@ export default function BusinessSubmissionForm() {
   const [savedSubmissionId, setSavedSubmissionId] = useState("");
   const [paymentReceipt, setPaymentReceipt] = useState(null);
   const [checkoutNotice, setCheckoutNotice] = useState("");
+  const [draftRestored, setDraftRestored] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
+  const draftReadyRef = useRef(false);
+
+  useEffect(() => {
+    const restored = loadSubmissionDraftFromStorage(initial);
+    if (restored) {
+      setForm(restored.form);
+      setSelectedPlanCode(restored.selectedPlanCode);
+      setSavedSubmissionId(restored.savedSubmissionId);
+      setDraftRestored(true);
+    }
+    draftReadyRef.current = true;
+  }, []);
+
+  useEffect(() => {
+    if (!draftReadyRef.current || status === "success") return;
+    saveSubmissionDraftToStorage({ form, selectedPlanCode, savedSubmissionId });
+  }, [form, selectedPlanCode, savedSubmissionId, status]);
+
+  function handleDiscardDraft() {
+    clearSubmissionDraftFromStorage();
+    setForm(initial);
+    setSelectedPlanCode("verified_annual");
+    setSavedSubmissionId("");
+    setCheckoutNotice("");
+    setError("");
+    setFieldErrors({});
+    setDraftRestored(false);
+  }
 
   const fieldErrorStyle = (key) =>
     fieldErrors[key]
@@ -582,9 +616,7 @@ export default function BusinessSubmissionForm() {
     setPaymentReceipt(null);
 
     try {
-      let submissionId = savedSubmissionId;
-
-      if (!submissionId) {
+      async function createSubmissionRecord() {
         const response = await fetch("/api/business-submissions", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -592,26 +624,41 @@ export default function BusinessSubmissionForm() {
         });
         const result = await response.json();
         if (!response.ok || !result.success) {
-          const errorDetail = Array.isArray(result.details) && result.details.length > 0
-            ? result.details.map((d) => d.message || `${d.path?.join(".")}: invalid`).join("; ")
-            : "";
+          const errorDetail =
+            Array.isArray(result.details) && result.details.length > 0
+              ? result.details.map((d) => d.message || `${d.path?.join(".")}: invalid`).join("; ")
+              : "";
           throw new Error(errorDetail || result.message || "We couldn't submit your listing. Please verify your details.");
         }
-        submissionId = result.id;
+        return result.id;
+      }
+
+      let submissionId = savedSubmissionId;
+      if (!submissionId) {
+        submissionId = await createSubmissionRecord();
         setSavedSubmissionId(submissionId);
       }
 
       const plan = getBusinessPlan(selectedPlanCode);
-      const orderRes = await fetch("/api/create-order", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          submissionId,
-          planCode: plan.code,
-          amount: plan.amountPaise,
-          currency: "INR",
-        }),
-      });
+      const createOrderForSubmission = (targetId) =>
+        fetch("/api/create-order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            submissionId: targetId,
+            planCode: plan.code,
+            amount: plan.amountPaise,
+            currency: "INR",
+          }),
+        });
+
+      let orderRes = await createOrderForSubmission(submissionId);
+      if (orderRes.status === 404 && savedSubmissionId) {
+        setSavedSubmissionId("");
+        submissionId = await createSubmissionRecord();
+        setSavedSubmissionId(submissionId);
+        orderRes = await createOrderForSubmission(submissionId);
+      }
       const orderData = await orderRes.json().catch(() => ({}));
       if (!orderRes.ok || !orderData.success || !orderData.order_id) {
         throw new Error(orderData.message || "Unable to initiate Razorpay payment order.");
@@ -694,6 +741,8 @@ export default function BusinessSubmissionForm() {
               planLabel: plan.label,
               priceInr: plan.priceInr,
             });
+            clearSubmissionDraftFromStorage();
+            setDraftRestored(false);
             setStatus("success");
             setSavedSubmissionId("");
             setForm(initial);
@@ -878,6 +927,49 @@ export default function BusinessSubmissionForm() {
                   <code>{paymentReceipt.paymentId}</code> · Order ID: <code>{paymentReceipt.orderId}</code>
                 </div>
               )}
+            </div>
+          )}
+
+          {(draftRestored || savedSubmissionId) && status !== "success" && (
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                flexWrap: "wrap",
+                gap: "10px",
+                background: "#f0fdf4",
+                border: "1px solid #bbf7d0",
+                color: "#166534",
+                padding: "10px 14px",
+                borderRadius: "12px",
+                fontSize: "12.5px",
+                fontWeight: 600,
+                marginBottom: "14px",
+              }}
+            >
+              <span>
+                💾{" "}
+                {savedSubmissionId
+                  ? "Your form details & application draft are auto-saved in this browser — even if you switch apps or refresh, you can resume anytime."
+                  : "Saved draft restored from your browser so you don't have to re-type anything."}
+              </span>
+              <button
+                type="button"
+                onClick={handleDiscardDraft}
+                style={{
+                  background: "#ffffff",
+                  border: "1px solid #86efac",
+                  color: "#166534",
+                  borderRadius: "8px",
+                  padding: "4px 10px",
+                  fontSize: "11.5px",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                }}
+              >
+                Discard Draft
+              </button>
             </div>
           )}
 
