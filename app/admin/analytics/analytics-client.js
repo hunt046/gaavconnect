@@ -1074,6 +1074,84 @@ export default function AnalyticsClient({ user }) {
                             </div>
                         )}
                     </div>
+                    {/* Live Visitor Locations & Recent Activity (Last 15 Mins) */}
+                    <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+                        <div className="flex flex-col gap-2 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                            <div>
+                                <h2 className="text-sm font-bold text-slate-900">
+                                    Live Visitor Cities &amp; Recent Activity
+                                </h2>
+                                <p className="text-xs text-slate-500">
+                                    City/town (via Vercel Edge Geo), masked ISP network, device, source &amp; page viewed in last 15 min
+                                </p>
+                            </div>
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700">
+                                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                                {(realtime?.recentVisitors || []).length} Recent Visitors
+                            </span>
+                        </div>
+
+                        {!realtime?.recentVisitors || realtime.recentVisitors.length === 0 ? (
+                            <div className="p-6 text-center text-xs text-slate-500">
+                                No public visitor events recorded in the last 15 minutes. Live city/town location appears here as visitors browse GaavConnect.
+                            </div>
+                        ) : (
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-left text-xs">
+                                    <thead className="bg-slate-50/70 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                        <tr>
+                                            <th className="px-6 py-3">City / Town &amp; Region</th>
+                                            <th className="px-4 py-3">Network &amp; Device</th>
+                                            <th className="px-4 py-3">Source</th>
+                                            <th className="px-4 py-3">Last Page Viewed</th>
+                                            <th className="px-6 py-3 text-right">Last Seen</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-slate-100">
+                                        {realtime.recentVisitors.map((v) => (
+                                            <tr key={v.visitorPrefix} className="hover:bg-slate-50/60">
+                                                <td className="px-6 py-3">
+                                                    <div className="font-bold text-slate-900">
+                                                        {v.city || v.region || "Unknown City"}
+                                                        {v.region ? `, ${v.region}` : ""}{" "}
+                                                        <span className="text-slate-400 font-semibold">
+                                                            ({v.country || "IN"})
+                                                        </span>
+                                                    </div>
+                                                    <div className="mt-0.5 font-mono text-[10px] text-slate-400">
+                                                        ID #{v.visitorPrefix}
+                                                    </div>
+                                                </td>
+                                                <td className="px-4 py-3 text-slate-600">
+                                                    <div className="font-medium text-slate-800 capitalize">
+                                                        {v.deviceType || "desktop"} · {v.browserFamily || "Browser"}
+                                                    </div>
+                                                    {v.maskedIp && (
+                                                        <div className="font-mono text-[10px] text-slate-400">
+                                                            IP {v.maskedIp}
+                                                        </div>
+                                                    )}
+                                                </td>
+                                                <td className="px-4 py-3">
+                                                    <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-600">
+                                                        {v.referrerSource || "direct"}
+                                                    </span>
+                                                </td>
+                                                <td className="px-4 py-3">
+                                                    <span className="font-mono text-[11px] text-slate-700 break-all">
+                                                        {v.lastPage}
+                                                    </span>
+                                                </td>
+                                                <td className="px-6 py-3 text-right text-[11px] text-slate-500 whitespace-nowrap">
+                                                    {formatDateTime(v.lastSeen)}
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
+                    </div>
                 </div>
             )}
 
@@ -2086,25 +2164,43 @@ export default function AnalyticsClient({ user }) {
                         </div>
                     </div>
 
-                    {/* Coarse Geography */}
+                    {/* Cities, Towns & Regions */}
                     <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                        <h2 className="text-sm font-bold text-slate-900">Regional Insights</h2>
-                        <p className="text-xs text-slate-500">Coarse cloud region (no GPS stored)</p>
-                        <div className="mt-4 space-y-3">
-                            {(techInsights?.regions || []).map((r) => (
-                                <div
-                                    key={`${r.region}-${r.country}`}
-                                    className="flex items-center justify-between text-xs"
-                                >
-                                    <span className="font-medium text-slate-700">
-                                        {r.region || "Unknown"} ({r.country || "IN"})
-                                    </span>
-                                    <span className="font-bold text-slate-900">{formatNumber(r.count)}</span>
-                                </div>
-                            ))}
-                            {(!techInsights?.regions || techInsights.regions.length === 0) && (
+                        <h2 className="text-sm font-bold text-slate-900">Cities, Towns &amp; Regions</h2>
+                        <p className="text-xs text-slate-500">Visitor city/town via IP geo headers (privacy-safe)</p>
+                        <div className="mt-4 space-y-2.5">
+                            {(techInsights?.cities || []).length > 0 ? (
+                                (techInsights?.cities || []).map((c) => (
+                                    <div
+                                        key={`${c.city}-${c.region}-${c.country}`}
+                                        className="flex items-center justify-between text-xs"
+                                    >
+                                        <span className="font-medium text-slate-700">
+                                            📍 {c.city}
+                                            {c.region ? `, ${c.region}` : ""} ({c.country || "IN"})
+                                        </span>
+                                        <span className="font-bold text-slate-900">
+                                            {formatNumber(c.visitors || c.count)} visitors ({formatNumber(c.count)})
+                                        </span>
+                                    </div>
+                                ))
+                            ) : (techInsights?.regions || []).length > 0 ? (
+                                (techInsights?.regions || []).map((r) => (
+                                    <div
+                                        key={`${r.region}-${r.country}`}
+                                        className="flex items-center justify-between text-xs"
+                                    >
+                                        <span className="font-medium text-slate-700">
+                                            {r.region || "Unknown"} ({r.country || "IN"})
+                                        </span>
+                                        <span className="font-bold text-slate-900">
+                                            {formatNumber(r.visitors || r.count)} ({formatNumber(r.count)})
+                                        </span>
+                                    </div>
+                                ))
+                            ) : (
                                 <p className="text-xs text-slate-400">
-                                    Coarse geolocation headers unavailable in local environment.
+                                    City/region geolocation headers populate automatically in production on Vercel.
                                 </p>
                             )}
                         </div>

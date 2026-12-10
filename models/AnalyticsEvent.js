@@ -129,6 +129,19 @@ const analyticsEventSchema = new Schema(
             maxlength: 100,
             default: "",
         },
+        city: {
+            type: String,
+            trim: true,
+            maxlength: 100,
+            default: "",
+            index: true,
+        },
+        maskedIp: {
+            type: String,
+            trim: true,
+            maxlength: 45,
+            default: "",
+        },
         entityId: {
             type: Schema.Types.ObjectId,
             default: null,

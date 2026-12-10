@@ -168,9 +168,29 @@ export async function POST(request) {
         // Classify device, browser, OS
         const { deviceType, browserFamily, osFamily } = parseUserAgent(userAgent);
 
-        // Coarse cloud geolocation headers (if deployed on Vercel or Cloudflare; no GPS/precise coords)
+        // Coarse cloud geolocation headers (provided free by Vercel Edge / Cloudflare)
         const country = (request.headers.get("x-vercel-ip-country") || request.headers.get("cf-ipcountry") || "").slice(0, 10);
         const region = (request.headers.get("x-vercel-ip-country-region") || "").slice(0, 100);
+        const rawCity = request.headers.get("x-vercel-ip-city") || request.headers.get("cf-ipcity") || "";
+        let city = "";
+        try {
+            city = decodeURIComponent(rawCity).trim().slice(0, 100);
+        } catch {
+            city = rawCity.trim().slice(0, 100);
+        }
+
+        // Mask IP cleanly for network/ISP diagnostics without storing raw personal IPs
+        let maskedIp = "";
+        if (clientIp && clientIp !== "127.0.0.1" && clientIp !== "::1") {
+            if (clientIp.includes(".")) {
+                const parts = clientIp.split(".");
+                if (parts.length === 4) {
+                    maskedIp = `${parts[0]}.${parts[1]}.x.x`;
+                }
+            } else if (clientIp.includes(":")) {
+                maskedIp = `${clientIp.split(":").slice(0, 3).join(":")}::/48`;
+            }
+        }
 
         // Metadata sanitation (prevent large or malicious payloads)
         const safeMetadata = {};
@@ -244,6 +264,8 @@ export async function POST(request) {
             osFamily,
             country,
             region,
+            city,
+            maskedIp,
             entitySlug: (data.entitySlug || "").trim().slice(0, 250),
             entityId: data.entityId || null,
             utmSource,
