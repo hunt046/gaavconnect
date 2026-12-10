@@ -1,20 +1,11 @@
-import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import BusinessSubmission from "@/models/BusinessSubmission";
+import { verifyRazorpayWebhookSignature } from "@/lib/payments/razorpay";
 import { logPaymentEvent } from "@/lib/payments/logger";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-function verifyWebhookSignature(rawBody, headerSig, secret) {
-  if (!rawBody || !headerSig || !secret) return false;
-  const expected = crypto.createHmac("sha256", secret).update(rawBody).digest("hex");
-  const a = Buffer.from(expected, "utf8");
-  const b = Buffer.from(String(headerSig).trim(), "utf8");
-  if (a.length !== b.length) return false;
-  return crypto.timingSafeEqual(a, b);
-}
 
 export async function POST(request) {
   try {
@@ -29,7 +20,7 @@ export async function POST(request) {
       );
     }
 
-    if (!verifyWebhookSignature(rawBody, signature, webhookSecret)) {
+    if (!verifyRazorpayWebhookSignature({ rawBody, signature, secret: webhookSecret })) {
       return NextResponse.json(
         { success: false, message: "Invalid webhook signature." },
         { status: 400 }

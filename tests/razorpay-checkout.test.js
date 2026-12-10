@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import test from "node:test";
 import assert from "node:assert/strict";
 
@@ -7,6 +8,7 @@ import {
   getRazorpayCredentials,
   validateRazorpayOrderAmount,
   verifyRazorpaySignature,
+  verifyRazorpayWebhookSignature,
 } from "../lib/payments/razorpay.js";
 
 test("BUSINESS_PLANS exposes exact INR pricing for verified and featured listings", () => {
@@ -86,4 +88,18 @@ test("getRazorpayCredentials enforces presence of keyId and keySecret with 401",
     if (prevSecret === undefined) delete process.env.RAZORPAY_KEY_SECRET;
     else process.env.RAZORPAY_KEY_SECRET = prevSecret;
   }
+});
+
+test("verifyRazorpayWebhookSignature validates raw body HMAC-SHA256 strictly", () => {
+  const secret = "webhook_secret_demo";
+  const rawBody = JSON.stringify({ event: "payment.captured", payload: { payment: { entity: { id: "pay_123" } } } });
+  const validSig = crypto.createHmac("sha256", secret).update(rawBody).digest("hex");
+
+  assert.equal(verifyRazorpayWebhookSignature({ rawBody, signature: validSig, secret }), true);
+  assert.equal(
+    verifyRazorpayWebhookSignature({ rawBody: rawBody + " ", signature: validSig, secret }),
+    false
+  );
+  assert.equal(verifyRazorpayWebhookSignature({ rawBody, signature: validSig, secret: "wrong" }), false);
+  assert.equal(verifyRazorpayWebhookSignature({ rawBody, signature: "", secret }), false);
 });
