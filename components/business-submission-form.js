@@ -8,36 +8,12 @@ import PublicFooter from "@/components/public-footer";
 import OpeningHoursPicker, { formatWeeklySummary } from "@/components/opening-hours-picker";
 import ImageCropModal from "@/components/image-crop-modal";
 import { BUSINESS_PLANS, getBusinessPlan } from "@/lib/payments/plans";
+import { ensureRazorpayCheckoutLoaded } from "@/lib/payments/checkout-client";
 import {
   clearSubmissionDraftFromStorage,
   loadSubmissionDraftFromStorage,
   saveSubmissionDraftToStorage,
 } from "@/lib/business/submission-draft";
-
-function ensureRazorpayCheckoutLoaded() {
-  return new Promise((resolve) => {
-    if (typeof window === "undefined") {
-      resolve(false);
-      return;
-    }
-    if (window.Razorpay) {
-      resolve(true);
-      return;
-    }
-    const existing = document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]');
-    if (existing) {
-      existing.addEventListener("load", () => resolve(Boolean(window.Razorpay)), { once: true });
-      existing.addEventListener("error", () => resolve(false), { once: true });
-      return;
-    }
-    const script = document.createElement("script");
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
-    script.async = true;
-    script.onload = () => resolve(Boolean(window.Razorpay));
-    script.onerror = () => resolve(false);
-    document.body.appendChild(script);
-  });
-}
 
 const BUSINESS_TYPES = [
   ["business", "General Local Business"],
@@ -136,7 +112,7 @@ const initial = {
   message: "",
 };
 
-export default function BusinessSubmissionForm() {
+export default function BusinessSubmissionForm({ resumePayment = null }) {
   const [form, setForm] = useState(initial);
   const [categories, setCategories] = useState([]);
   const [locations, setLocations] = useState([]);
@@ -148,24 +124,27 @@ export default function BusinessSubmissionForm() {
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [logoError, setLogoError] = useState("");
   const [cropTarget, setCropTarget] = useState(null);
-  const [selectedPlanCode, setSelectedPlanCode] = useState("verified_annual");
+  const [selectedPlanCode, setSelectedPlanCode] = useState(resumePayment?.planCode || "verified_annual");
   const [savedSubmissionId, setSavedSubmissionId] = useState("");
   const [paymentReceipt, setPaymentReceipt] = useState(null);
   const [checkoutNotice, setCheckoutNotice] = useState("");
   const [draftRestored, setDraftRestored] = useState(false);
+  const [resumePaidDone, setResumePaidDone] = useState(resumePayment?.paymentStatus === "paid");
   const [fieldErrors, setFieldErrors] = useState({});
   const draftReadyRef = useRef(false);
 
   useEffect(() => {
-    const restored = loadSubmissionDraftFromStorage(initial);
-    if (restored) {
-      setForm(restored.form);
-      setSelectedPlanCode(restored.selectedPlanCode);
-      setSavedSubmissionId(restored.savedSubmissionId);
-      setDraftRestored(true);
+    if (!resumePayment) {
+      const restored = loadSubmissionDraftFromStorage(initial);
+      if (restored) {
+        setForm(restored.form);
+        setSelectedPlanCode(restored.selectedPlanCode);
+        setSavedSubmissionId(restored.savedSubmissionId);
+        setDraftRestored(true);
+      }
     }
     draftReadyRef.current = true;
-  }, []);
+  }, [resumePayment]);
 
   useEffect(() => {
     if (!draftReadyRef.current || status === "success") return;
@@ -640,150 +619,206 @@ export default function BusinessSubmissionForm() {
       }
 
       const plan = getBusinessPlan(selectedPlanCode);
-      const createOrderForSubmission = (targetId) =>
-        fetch("/api/create-order", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            submissionId: targetId,
-            planCode: plan.code,
-            amount: plan.amountPaise,
-            currency: "INR",
-          }),
-        });
-
-      let orderRes = await createOrderForSubmission(submissionId);
-      if (orderRes.status === 404 && savedSubmissionId) {
-        setSavedSubmissionId("");
-        submissionId = await createSubmissionRecord();
-        setSavedSubmissionId(submissionId);
-        orderRes = await createOrderForSubmission(submissionId);
-      }
-      const orderData = await orderRes.json().catch(() => ({}));
-      if (!orderRes.ok || !orderData.success || !orderData.order_id) {
-        throw new Error(orderData.message || "Unable to initiate Razorpay payment order.");
-      }
-
-      const sdkLoaded = await ensureRazorpayCheckoutLoaded();
-      if (!sdkLoaded || !window.Razorpay) {
-        throw new Error("Could not load Razorpay Checkout script. Please check your connection and try again.");
-      }
-
-      const razorpayKey =
-        orderData.keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "";
-      if (!razorpayKey) {
-        throw new Error("Razorpay public Key ID is missing.");
-      }
-
-      setStatus("paying");
-
-      const options = {
-        key: razorpayKey,
-        amount: orderData.amount,
-        currency: orderData.currency || "INR",
-        name: "GaavConnect",
-        description: plan.label,
-        order_id: orderData.order_id,
+      await startRazorpayCheckoutForSubmission({
+        targetSubmissionId: submissionId,
+        orderResOverride: null,
+        createFallback: async () => {
+          setSavedSubmissionId("");
+          const recreatedId = await createSubmissionRecord();
+          setSavedSubmissionId(recreatedId);
+          return recreatedId;
+        },
+        businessName: form.businessName.trim(),
         prefill: {
           name: form.contactName.trim(),
           email: form.email.trim().toLowerCase(),
           contact: form.phone.trim(),
         },
-        notes: {
-          submissionId,
-          businessName: form.businessName.trim(),
-          planCode: plan.code,
+        plan,
+        onVerifiedSuccess: (verifyData) => {
+          setPaymentReceipt({
+            paymentId: verifyData.payment_id,
+            orderId: verifyData.order_id,
+            planLabel: plan.label,
+            priceInr: plan.priceInr,
+          });
+          clearSubmissionDraftFromStorage();
+          setDraftRestored(false);
+          setStatus("success");
+          setSavedSubmissionId("");
+          setForm(initial);
         },
-        theme: {
-          color: "#1c3d2e",
-        },
-        modal: {
-          ondismiss: () => {
-            setStatus("idle");
-            setCheckoutNotice(
-              "Payment window was closed before completing checkout. Your business details are safely saved — click Pay & Submit below whenever you're ready."
-            );
-            fetch("/api/payment-events", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                event: "checkout_dismissed",
-                submissionId,
-                razorpayOrderId: orderData.order_id,
-                businessName: form.businessName.trim(),
-              }),
-            }).catch(() => {});
-          },
-        },
-        handler: async (paymentResponse) => {
-          try {
-            setStatus("verifying");
-            const verifyRes = await fetch("/api/verify-payment", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                submissionId,
-                razorpay_order_id: paymentResponse.razorpay_order_id,
-                razorpay_payment_id: paymentResponse.razorpay_payment_id,
-                razorpay_signature: paymentResponse.razorpay_signature,
-              }),
-            });
-            const verifyData = await verifyRes.json().catch(() => ({}));
-            if (!verifyRes.ok || !verifyData.success || !verifyData.verified) {
-              throw new Error(
-                verifyData.message || "Payment verification failed. Please contact support with your payment ID."
-              );
-            }
-
-            setPaymentReceipt({
-              paymentId: verifyData.payment_id,
-              orderId: verifyData.order_id,
-              planLabel: plan.label,
-              priceInr: plan.priceInr,
-            });
-            clearSubmissionDraftFromStorage();
-            setDraftRestored(false);
-            setStatus("success");
-            setSavedSubmissionId("");
-            setForm(initial);
-            window.scrollTo({ top: 120, behavior: "smooth" });
-          } catch (verifyErr) {
-            setStatus("error");
-            setError(verifyErr.message || "Could not verify your payment.");
-            window.scrollTo({ top: 120, behavior: "smooth" });
-          }
-        },
-      };
-
-      const rzp = new window.Razorpay(options);
-      rzp.on("payment.failed", (failedResp) => {
-        const failMsg =
-          failedResp?.error?.description ||
-          failedResp?.error?.reason ||
-          "Payment failed or was declined by your bank/UPI app. Please try again.";
-        setStatus("error");
-        setError(failMsg);
-        fetch("/api/payment-events", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            event: "payment_failed",
-            submissionId,
-            razorpayOrderId: failedResp?.error?.metadata?.order_id || orderData.order_id,
-            razorpayPaymentId: failedResp?.error?.metadata?.payment_id || "",
-            errorCode: failedResp?.error?.code || "",
-            errorReason: failedResp?.error?.reason || "",
-            errorDescription: failMsg,
-            businessName: form.businessName.trim(),
-          }),
-        }).catch(() => {});
-        window.scrollTo({ top: 120, behavior: "smooth" });
       });
-      rzp.open();
     } catch (err) {
       setStatus("error");
       setError(err.message || "Please check your details and try again.");
       window.scrollTo({ top: 120, behavior: "smooth" });
+    }
+  }
+
+  async function startRazorpayCheckoutForSubmission({
+    targetSubmissionId,
+    createFallback,
+    businessName,
+    prefill,
+    plan,
+    onVerifiedSuccess,
+  }) {
+    let activeSubmissionId = targetSubmissionId;
+    const requestOrder = (id) =>
+      fetch("/api/create-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          submissionId: id,
+          planCode: plan.code,
+          amount: plan.amountPaise,
+          currency: "INR",
+        }),
+      });
+
+    let orderRes = await requestOrder(activeSubmissionId);
+    if (orderRes.status === 404 && typeof createFallback === "function") {
+      activeSubmissionId = await createFallback();
+      orderRes = await requestOrder(activeSubmissionId);
+    }
+
+    const orderData = await orderRes.json().catch(() => ({}));
+    if (!orderRes.ok || !orderData.success || !orderData.order_id) {
+      throw new Error(orderData.message || "Unable to initiate Razorpay payment order.");
+    }
+
+    const sdkLoaded = await ensureRazorpayCheckoutLoaded();
+    if (!sdkLoaded || !window.Razorpay) {
+      throw new Error("Could not load Razorpay Checkout script. Please check your connection and try again.");
+    }
+
+    const razorpayKey = orderData.keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "";
+    if (!razorpayKey) {
+      throw new Error("Razorpay public Key ID is missing.");
+    }
+
+    setStatus("paying");
+
+    const options = {
+      key: razorpayKey,
+      amount: orderData.amount,
+      currency: orderData.currency || "INR",
+      name: "GaavConnect",
+      description: plan.label,
+      order_id: orderData.order_id,
+      prefill,
+      notes: {
+        submissionId: activeSubmissionId,
+        businessName,
+        planCode: plan.code,
+      },
+      theme: {
+        color: "#1c3d2e",
+      },
+      modal: {
+        ondismiss: () => {
+          setStatus("idle");
+          setCheckoutNotice(
+            "Payment window was closed before completing checkout. Your business details are safely saved — click Pay whenever you're ready."
+          );
+          fetch("/api/payment-events", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              event: "checkout_dismissed",
+              submissionId: activeSubmissionId,
+              razorpayOrderId: orderData.order_id,
+              businessName,
+            }),
+          }).catch(() => {});
+        },
+      },
+      handler: async (paymentResponse) => {
+        try {
+          setStatus("verifying");
+          const verifyRes = await fetch("/api/verify-payment", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              submissionId: activeSubmissionId,
+              razorpay_order_id: paymentResponse.razorpay_order_id,
+              razorpay_payment_id: paymentResponse.razorpay_payment_id,
+              razorpay_signature: paymentResponse.razorpay_signature,
+            }),
+          });
+          const verifyData = await verifyRes.json().catch(() => ({}));
+          if (!verifyRes.ok || !verifyData.success || !verifyData.verified) {
+            throw new Error(
+              verifyData.message || "Payment verification failed. Please contact support with your payment ID."
+            );
+          }
+          onVerifiedSuccess(verifyData);
+          window.scrollTo({ top: 120, behavior: "smooth" });
+        } catch (verifyErr) {
+          setStatus("error");
+          setError(verifyErr.message || "Could not verify your payment.");
+          window.scrollTo({ top: 120, behavior: "smooth" });
+        }
+      },
+    };
+
+    const rzp = new window.Razorpay(options);
+    rzp.on("payment.failed", (failedResp) => {
+      const failMsg =
+        failedResp?.error?.description ||
+        failedResp?.error?.reason ||
+        "Payment failed or was declined by your bank/UPI app. Please try again.";
+      setStatus("error");
+      setError(failMsg);
+      fetch("/api/payment-events", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          event: "payment_failed",
+          submissionId: activeSubmissionId,
+          razorpayOrderId: failedResp?.error?.metadata?.order_id || orderData.order_id,
+          razorpayPaymentId: failedResp?.error?.metadata?.payment_id || "",
+          errorCode: failedResp?.error?.code || "",
+          errorReason: failedResp?.error?.reason || "",
+          errorDescription: failMsg,
+          businessName,
+        }),
+      }).catch(() => {});
+      window.scrollTo({ top: 120, behavior: "smooth" });
+    });
+    rzp.open();
+  }
+
+  async function handleExpressResumePay() {
+    if (!resumePayment?.id) return;
+    setError("");
+    setCheckoutNotice("");
+    setStatus("sending");
+    try {
+      const plan = getBusinessPlan(selectedPlanCode);
+      await startRazorpayCheckoutForSubmission({
+        targetSubmissionId: resumePayment.id,
+        createFallback: null,
+        businessName: resumePayment.businessName || "GaavConnect Listing",
+        prefill: {},
+        plan,
+        onVerifiedSuccess: (verifyData) => {
+          setPaymentReceipt({
+            paymentId: verifyData.payment_id,
+            orderId: verifyData.order_id,
+            planLabel: plan.label,
+            priceInr: plan.priceInr,
+          });
+          clearSubmissionDraftFromStorage();
+          setDraftRestored(false);
+          setResumePaidDone(true);
+          setStatus("success");
+        },
+      });
+    } catch (err) {
+      setStatus("error");
+      setError(err.message || "Unable to open Razorpay payment.");
     }
   }
 
@@ -886,6 +921,203 @@ export default function BusinessSubmissionForm() {
             <span>→</span>
           </Link>
         </div>
+
+        {/* Express 1-Click Payment Resume Card (from WhatsApp / Unpaid Reminder Links ?pay=ID) */}
+        {resumePayment && (
+          <div className="mb-7 rounded-2xl border-2 border-emerald-800/20 bg-white p-5 sm:p-7 shadow-lg space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 border border-amber-300 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-amber-900">
+                  ⚡ 1-Click Saved Application Checkout
+                </span>
+                <h2 className="mt-2 text-xl sm:text-2xl font-extrabold text-slate-900">
+                  {resumePaidDone
+                    ? `Payment Confirmed for "${resumePayment.businessName}"`
+                    : `Complete Payment for "${resumePayment.businessName}"`}
+                </h2>
+                <p className="mt-1 text-xs sm:text-sm text-slate-600">
+                  {[resumePayment.categoryName, resumePayment.locationName, resumePayment.maskedPhone, resumePayment.maskedEmail]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              </div>
+              <Link
+                href="/add-business"
+                className="text-xs font-bold text-emerald-800 underline hover:text-emerald-950"
+              >
+                Submit a Different Business
+              </Link>
+            </div>
+
+            {resumePaidDone ? (
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 space-y-1">
+                <p className="font-extrabold">🎉 Thank you! Payment for this listing is already confirmed.</p>
+                <p className="text-xs text-emerald-800">
+                  Your business is in our priority verification review queue and will appear live on GaavConnect shortly.
+                </p>
+                {paymentReceipt && (
+                  <p className="text-xs pt-1">
+                    <strong>Payment ID:</strong> <code>{paymentReceipt.paymentId}</code> · <strong>Order ID:</strong>{" "}
+                    <code>{paymentReceipt.orderId}</code>
+                  </p>
+                )}
+              </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {[BUSINESS_PLANS.verified_annual, BUSINESS_PLANS.featured_annual].map((p) => {
+                    const active = selectedPlanCode === p.code;
+                    return (
+                      <button
+                        key={p.code}
+                        type="button"
+                        onClick={() => setSelectedPlanCode(p.code)}
+                        className={`text-left rounded-xl p-4 border-2 transition cursor-pointer ${
+                          active
+                            ? "border-[#1c3d2e] bg-emerald-50/70 shadow-xs"
+                            : "border-slate-200 bg-slate-50/60 hover:border-slate-300"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-sm font-extrabold text-slate-900">{p.label}</span>
+                          <span className="rounded-full bg-[#1c3d2e] text-white px-2.5 py-0.5 text-[10px] font-bold">
+                            {p.badge}
+                          </span>
+                        </div>
+                        <div className="mt-1.5 flex items-baseline gap-1.5">
+                          <span className="text-2xl font-black text-[#1c3d2e]">₹{p.priceInr}</span>
+                          <span className="text-xs text-slate-500">per year</span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {checkoutNotice && (
+                  <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-900">
+                    ⏳ {checkoutNotice}
+                  </div>
+                )}
+
+                {status === "error" && error && (
+                  <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700" role="alert">
+                    {error}
+                  </div>
+                )}
+
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={handleExpressResumePay}
+                    disabled={["sending", "paying", "verifying"].includes(status)}
+                    className="inline-flex items-center justify-center rounded-xl bg-[#1c3d2e] hover:bg-[#142d21] px-6 py-3.5 text-sm font-black text-white shadow-sm transition cursor-pointer disabled:opacity-50"
+                  >
+                    {status === "sending"
+                      ? "Preparing Razorpay Order…"
+                      : status === "paying"
+                      ? "Complete Payment in Razorpay…"
+                      : status === "verifying"
+                      ? "Verifying Payment…"
+                      : `Pay ₹${getBusinessPlan(selectedPlanCode).priceInr} & Publish Now ↗`}
+                  </button>
+                  <span className="text-xs text-slate-500">
+                    No need to re-fill the form — your saved details will publish automatically once paid.
+                  </span>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
+        {/* Premium Value Preview & Marathi Trust Showcase */}
+        {!resumePayment && status !== "success" && (
+          <div className="mb-7 rounded-2xl border border-emerald-900/15 bg-white p-5 sm:p-6 shadow-xs">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+              <div className="lg:col-span-7 space-y-3">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-900">
+                  ✓ फक्त ₹६९९/वर्ष · ₹२/दिवसापेक्षा कमी · 0% कमिशन
+                </span>
+                <h2 className="text-lg sm:text-2xl font-extrabold text-slate-900 leading-snug">
+                  Turn Local Searches Into Direct Calls &amp; WhatsApp Customers
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  तुमचे दुकान, ढाबा, हॉटेल, क्लिनिक किंवा सर्व्हिस <strong>Google व GaavConnect</strong> वर आणा. इतर अ‍ॅप्सप्रमाणे प्रत्येक ऑर्डरवर कमिशन नाही — ग्राहक थेट तुमच्या नंबरवर कॉल करतात.
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700 pt-1">
+                  <div className="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 border border-slate-100">
+                    <span className="text-emerald-700 font-black">✓</span>
+                    <span><strong>Google SEO Page</strong> + Maps Directions</span>
+                  </div>
+                  <div className="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 border border-slate-100">
+                    <span className="text-emerald-700 font-black">✓</span>
+                    <span><strong>0% Commission</strong> on Calls &amp; WhatsApp</span>
+                  </div>
+                  <div className="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 border border-slate-100">
+                    <span className="text-emerald-700 font-black">✓</span>
+                    <span><strong>Live in 24 Hours</strong> · Verified Badge</span>
+                  </div>
+                  <div className="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 border border-slate-100">
+                    <span className="text-emerald-700 font-black">✓</span>
+                    <span>
+                      Protected by{" "}
+                      <Link href="/refund-policy" className="underline font-bold text-emerald-800">
+                        Refund Policy
+                      </Link>
+                    </span>
+                  </div>
+                </div>
+
+                <div className="pt-1 flex flex-wrap items-center gap-3 text-xs">
+                  <a
+                    href={`https://wa.me/919373545169?text=${encodeURIComponent(
+                      "नमस्कार! मला गाव कनेक्टवर माझा बिझनेस लिस्ट करायचा आहे. कृपया ₹699 प्लॅनबद्दल माहिती द्या."
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 px-3.5 py-2 font-bold text-emerald-900 transition"
+                  >
+                    <span>💬 Confused? Chat on WhatsApp First</span>
+                  </a>
+                  <span className="text-slate-500">Auto-saves as you type so nothing gets lost.</span>
+                </div>
+              </div>
+
+              {/* Sample Verified Card Preview */}
+              <div className="lg:col-span-5">
+                <div className="rounded-2xl border border-slate-200 bg-gradient-to-b from-slate-50 to-white p-4 shadow-sm">
+                  <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                      Sample Live Storefront Preview
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-900">
+                      ✓ Verified Partner
+                    </span>
+                  </div>
+                  <div className="pt-3 space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="text-sm font-extrabold text-slate-900">Your Shop / Business Name</p>
+                        <p className="text-[11px] text-slate-500">📍 Ghoti / Igatpuri / Nashik · Open Today 9 AM – 9 PM</p>
+                      </div>
+                      <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-[9px] font-extrabold text-amber-900 shrink-0">
+                        ✦ Top Rank
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-600 leading-relaxed">
+                      Shareable link: <code className="text-emerald-800 font-semibold">gaavconnect.in/businesses/your-shop</code>
+                    </p>
+                    <div className="grid grid-cols-3 gap-1.5 pt-1 text-center text-[10px] font-bold">
+                      <span className="rounded-lg bg-[#1c3d2e] text-white py-1.5">📞 Call Now</span>
+                      <span className="rounded-lg bg-emerald-100 text-emerald-900 py-1.5">💬 WhatsApp</span>
+                      <span className="rounded-lg bg-slate-100 text-slate-700 py-1.5">📍 Maps</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Horizontal Form Container */}
         <form className="submission-form" onSubmit={submit} noValidate>

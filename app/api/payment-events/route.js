@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
+import Business from "@/models/Business";
 import BusinessSubmission from "@/models/BusinessSubmission";
 import { logPaymentEvent } from "@/lib/payments/logger";
 
@@ -21,6 +22,7 @@ export async function POST(request) {
     }
 
     const submissionId = typeof body.submissionId === "string" ? body.submissionId.trim() : "";
+    const businessId = typeof body.businessId === "string" ? body.businessId.trim() : "";
     const orderId = String(body.razorpayOrderId || "").trim().slice(0, 100);
     const paymentId = String(body.razorpayPaymentId || "").trim().slice(0, 100);
     const errorCode = String(body.errorCode || "").trim().slice(0, 100);
@@ -30,8 +32,11 @@ export async function POST(request) {
     await connectDB();
 
     let submission = null;
+    let business = null;
     if (submissionId && /^[a-f\d]{24}$/i.test(submissionId)) {
       submission = await BusinessSubmission.findById(submissionId).exec();
+    } else if (businessId && /^[a-f\d]{24}$/i.test(businessId)) {
+      business = await Business.findById(businessId).exec();
     } else if (orderId) {
       submission = await BusinessSubmission.findOne({ razorpayOrderId: orderId }).exec();
     }
@@ -46,13 +51,14 @@ export async function POST(request) {
         event,
         status: event === "payment_failed" ? "error" : "warning",
         submission: submission?._id || null,
-        businessName: submission?.businessName || String(body.businessName || "").slice(0, 160),
-        contactName: submission?.contactName || "",
-        email: submission?.email || "",
-        phone: submission?.phone || "",
-        planCode: submission?.planCode || "",
+        business: business?._id || null,
+        businessName: submission?.businessName || business?.name || String(body.businessName || "").slice(0, 160),
+        contactName: submission?.contactName || String(body.contactName || "").slice(0, 120),
+        email: submission?.email || String(body.email || "").slice(0, 254),
+        phone: submission?.phone || String(body.phone || "").slice(0, 30),
+        planCode: submission?.planCode || String(body.planCode || "").slice(0, 60),
         planLabel: submission?.planLabel || "",
-        amountPaise: submission?.amountPaise || 0,
+        amountPaise: submission?.amountPaise || Number(body.amountPaise || 0) || 0,
         razorpayOrderId: orderId || submission?.razorpayOrderId || "",
         razorpayPaymentId: paymentId,
         errorCode,

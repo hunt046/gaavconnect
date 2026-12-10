@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
+import Business from "@/models/Business";
 import BusinessSubmission from "@/models/BusinessSubmission";
 import {
   createRazorpayClient,
@@ -13,8 +14,12 @@ export const dynamic = "force-dynamic";
 
 export async function POST(request) {
   let submission = null;
+  let business = null;
   let plan = null;
   let orderAmount = 0;
+  let ownerName = "";
+  let ownerPhone = "";
+  let ownerEmail = "";
 
   try {
     const body = await request.json().catch(() => null);
@@ -30,6 +35,8 @@ export async function POST(request) {
     let receipt = String(body.receipt || `gc_${Date.now()}`).trim().slice(0, 40);
 
     const submissionId = typeof body.submissionId === "string" ? body.submissionId.trim() : "";
+    const businessId = typeof body.businessId === "string" ? body.businessId.trim() : "";
+
     if (submissionId) {
       if (!/^[a-f\d]{24}$/i.test(submissionId)) {
         return NextResponse.json(
@@ -58,6 +65,36 @@ export async function POST(request) {
       // Enforce authoritative server-side plan pricing for submissions
       orderAmount = plan.amountPaise;
       receipt = `gc_sub_${String(submission._id).slice(-12)}_${Date.now().toString().slice(-6)}`.slice(0, 40);
+    } else if (businessId) {
+      if (!/^[a-f\d]{24}$/i.test(businessId)) {
+        return NextResponse.json(
+          { success: false, message: "Invalid business reference." },
+          { status: 400 }
+        );
+      }
+
+      await connectDB();
+      business = await Business.findById(businessId).exec();
+      if (!business || business.status !== "published") {
+        return NextResponse.json(
+          { success: false, message: "Business listing not found." },
+          { status: 404 }
+        );
+      }
+
+      if (business.membership?.status === "paid") {
+        return NextResponse.json(
+          { success: false, message: "This business is already a verified paid member." },
+          { status: 400 }
+        );
+      }
+
+      plan = getBusinessPlan(body.planCode);
+      orderAmount = plan.amountPaise;
+      ownerName = String(body.contactName || business.name || "").trim().slice(0, 120);
+      ownerPhone = String(body.phone || business.contact?.phone || business.contact?.whatsapp || "").trim().slice(0, 30);
+      ownerEmail = String(body.email || business.contact?.email || "").trim().toLowerCase().slice(0, 254);
+      receipt = `gc_biz_${String(business._id).slice(-12)}_${Date.now().toString().slice(-6)}`.slice(0, 40);
     } else if (body.planCode) {
       plan = getBusinessPlan(body.planCode);
       orderAmount = plan.amountPaise;
@@ -82,10 +119,11 @@ export async function POST(request) {
           event: "order_failed",
           status: "error",
           submission: submission?._id || null,
-          businessName: submission?.businessName || "",
-          contactName: submission?.contactName || "",
-          email: submission?.email || "",
-          phone: submission?.phone || "",
+          business: business?._id || null,
+          businessName: submission?.businessName || business?.name || "",
+          contactName: submission?.contactName || ownerName,
+          email: submission?.email || ownerEmail,
+          phone: submission?.phone || ownerPhone,
           planCode: plan?.code || "",
           planLabel: plan?.label || "",
           amountPaise: Number(orderAmount) || 0,
@@ -101,17 +139,30 @@ export async function POST(request) {
       );
     }
 
+    const orderNotes = submission
+      ? {
+          flow: "business_submission",
+          submissionId: String(submission._id),
+          businessName: String(submission.businessName || "").slice(0, 80),
+          planCode: plan.code,
+        }
+      : business
+      ? {
+          flow: "business_claim",
+          businessId: String(business._id),
+          businessName: String(business.name || "").slice(0, 80),
+          planCode: plan.code,
+          ownerName: ownerName.slice(0, 80),
+          ownerPhone: ownerPhone.slice(0, 25),
+          ownerEmail: ownerEmail.slice(0, 80),
+        }
+      : undefined;
+
     const order = await razorpayClient.orders.create({
       amount: Number(orderAmount),
       currency,
       receipt,
-      notes: submission
-        ? {
-            submissionId: String(submission._id),
-            businessName: String(submission.businessName || "").slice(0, 80),
-            planCode: plan.code,
-          }
-        : undefined,
+      notes: orderNotes,
     });
 
     if (submission) {
@@ -129,16 +180,17 @@ export async function POST(request) {
         event: "order_created",
         status: "info",
         submission: submission?._id || null,
-        businessName: submission?.businessName || "",
-        contactName: submission?.contactName || "",
-        email: submission?.email || "",
-        phone: submission?.phone || "",
+        business: business?._id || null,
+        businessName: submission?.businessName || business?.name || "",
+        contactName: submission?.contactName || ownerName,
+        email: submission?.email || ownerEmail,
+        phone: submission?.phone || ownerPhone,
         planCode: plan?.code || "",
         planLabel: plan?.label || "",
         amountPaise: order.amount,
         currency: order.currency || currency,
         razorpayOrderId: order.id,
-        details: { receipt },
+        details: { receipt, flow: business ? "business_claim" : submission ? "business_submission" : "standalone" },
       },
       request
     );
@@ -151,6 +203,7 @@ export async function POST(request) {
         currency: order.currency,
         keyId: publicKeyId,
         submissionId: submission ? String(submission._id) : undefined,
+        businessId: business ? String(business._id) : undefined,
       },
       { status: 200 }
     );
@@ -163,10 +216,11 @@ export async function POST(request) {
         event: "order_failed",
         status: "error",
         submission: submission?._id || null,
-        businessName: submission?.businessName || "",
-        contactName: submission?.contactName || "",
-        email: submission?.email || "",
-        phone: submission?.phone || "",
+        business: business?._id || null,
+        businessName: submission?.businessName || business?.name || "",
+        contactName: submission?.contactName || ownerName,
+        email: submission?.email || ownerEmail,
+        phone: submission?.phone || ownerPhone,
         planCode: plan?.code || "",
         planLabel: plan?.label || "",
         amountPaise: Number(orderAmount) || 0,

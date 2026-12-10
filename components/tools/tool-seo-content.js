@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ONLINE_TOOLS } from "@/lib/tools-data";
 import { SponsoredProductsShelf } from "@/components/sponsored-product-card";
+import MerchantListingPromo from "@/components/tools/merchant-listing-promo";
 
 export default function ToolSeoContent({
   currentToolId,
@@ -157,6 +158,9 @@ export default function ToolSeoContent({
           </Link>
         </div>
       </section>
+
+      {/* 5.5 Business Conversion Promo for CSC Centers, Studios & Local Shops */}
+      <MerchantListingPromo />
 
       {/* 6. Sponsored Supplies & Accessories (Amazon Associate) */}
       <SponsoredProductsShelf

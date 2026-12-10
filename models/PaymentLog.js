@@ -33,6 +33,12 @@ const paymentLogSchema = new Schema(
       default: null,
       index: true,
     },
+    business: {
+      type: Schema.Types.ObjectId,
+      ref: "Business",
+      default: null,
+      index: true,
+    },
     businessName: { type: String, trim: true, maxlength: 160, default: "" },
     contactName: { type: String, trim: true, maxlength: 120, default: "" },
     email: { type: String, trim: true, maxlength: 254, default: "" },

@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import PaymentModal from "../businesses/payment-modal";
 import PageHeader from "../components/page-header";
+import { buildUnpaidLeadWhatsAppUrl } from "@/lib/payments/whatsapp-reminder";
 
 function cleanPhone(raw) {
     if (!raw) return "";
@@ -558,9 +559,7 @@ export default function PaidMembersClient({ user }) {
                         {unpaidCheckoutLeads.slice(0, 8).map((lead) => {
                             const waDigits = cleanPhone(lead.whatsapp || lead.phone);
                             const priceInr = lead.amountPaise ? Math.round(lead.amountPaise / 100) : 699;
-                            const waReminder = `https://wa.me/${waDigits}?text=${encodeURIComponent(
-                                `नमस्कार ${lead.contactName || "Sir/Madam"}! 🙏\nGaavConnect.in वर तुमच्या "${lead.businessName}" ची माहिती सेव्ह झाली आहे, फक्त ₹${priceInr}/वर्ष पेमेंट बाकी आहे. पूर्ण करण्यासाठी सांगा — टीम गाव कनेक्ट (+91 9373545169)`
-                            )}`;
+                            const waReminder = buildUnpaidLeadWhatsAppUrl(lead);
                             return (
                                 <div key={lead._id} className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-amber-50/30">
                                     <div className="min-w-0">

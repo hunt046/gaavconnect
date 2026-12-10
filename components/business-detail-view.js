@@ -6,6 +6,7 @@ import { formatTime12 } from "@/components/opening-hours-picker";
 import { openBusinessWhatsAppShare, copyBusinessShareText, getBusinessWhatsAppUrl } from "@/lib/business/whatsapp-share";
 import { toDomainImageUrl } from "@/lib/cloudinary/url";
 import { getBusinessFaqs } from "@/lib/seo/business-faqs";
+import { ClaimVerifyBusinessCard, ClaimVerifyModal } from "@/components/claim-verify-modal";
 
 const WEEK_DAYS = [
   ["monday", "Monday"],
@@ -69,6 +70,14 @@ export default function BusinessDetailView({ item, title, description, relatedBu
   const [copiedAddress, setCopiedAddress] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
   const [copiedCardText, setCopiedCardText] = useState(false);
+  const [claimOpen, setClaimOpen] = useState(false);
+  const [claimPlanCode, setClaimPlanCode] = useState("verified_annual");
+  const [verifiedOverride, setVerifiedOverride] = useState(null);
+
+  const isPaidMember = item?.membership?.status === "paid" || Boolean(verifiedOverride);
+  const isFeaturedListing = Boolean(item?.isFeatured || verifiedOverride?.planCode === "featured_annual");
+  const viewsCount =
+    Number(item?.metrics?.lifetimeViews || 0) + Number(item?.metrics?.baselineViewsOffset || 0);
 
   const locationLabel = item?.location?.name || "Nashik";
 
@@ -236,13 +245,37 @@ export default function BusinessDetailView({ item, title, description, relatedBu
               <span className="pill-dot" />
               <span>{item.businessType ? item.businessType.replace(/_/g, " ").toUpperCase() : "LOCAL BUSINESS"}</span>
             </span>
-            <span className="biz-pill-badge biz-verified-badge" title={`${title} is verified on GaavConnect`}>
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-              <span>Verified on GaavConnect</span>
-            </span>
-            {item.isSponsored && (
+            {isPaidMember ? (
+              <span className="biz-pill-badge biz-verified-badge" title={`${title} is a Verified Paid Partner on GaavConnect`}>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                <span>Verified Partner · GaavConnect</span>
+              </span>
+            ) : (
+              <>
+                <span className="biz-pill-badge biz-verified-badge" title={`${title} is listed on GaavConnect`}>
+                  <span>Listed on GaavConnect</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setClaimPlanCode("verified_annual");
+                    setClaimOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 hover:bg-amber-100 px-3 py-1 text-[11px] font-extrabold text-amber-950 transition cursor-pointer shadow-2xs"
+                >
+                  <span>🏢 Business Owner? Verify (₹699/yr) ↗</span>
+                </button>
+              </>
+            )}
+            {isFeaturedListing && (
+              <span className="biz-pill-badge biz-sponsored-badge">
+                <span className="sponsored-sparkle">✦</span>
+                <span>{item.sponsoredBadge || "Featured Spotlight"}</span>
+              </span>
+            )}
+            {!isFeaturedListing && item.isSponsored && (
               <span className="biz-pill-badge biz-sponsored-badge">
                 <span className="sponsored-sparkle">✦</span>
                 <span>{item.sponsoredBadge || "Featured Stay"}</span>
@@ -940,6 +973,25 @@ export default function BusinessDetailView({ item, title, description, relatedBu
             </div>
           </div>
 
+          {/* Business Owner 1-Click Claim & Verify Conversion Card */}
+          {!isPaidMember && item?._id && (
+            <ClaimVerifyBusinessCard
+              businessName={title}
+              locationName={locationLabel}
+              viewsCount={viewsCount}
+              onOpenModal={(plan) => {
+                setClaimPlanCode(plan);
+                setClaimOpen(true);
+              }}
+            />
+          )}
+
+          {verifiedOverride && (
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-bold text-emerald-900">
+              ✓ Verified Membership Activated ({verifiedOverride.planLabel || "Verified Annual"})!
+            </div>
+          )}
+
           {/* Photo Gallery Showcase in Sidebar (next to Operating Hours) */}
           {displayGallery.length > 0 && (
             <div className="biz-sidebar-gallery-card">
@@ -1128,6 +1180,18 @@ export default function BusinessDetailView({ item, title, description, relatedBu
             </div>
           )}
         </div>
+      )}
+
+      {item?._id && (
+        <ClaimVerifyModal
+          open={claimOpen}
+          onClose={() => setClaimOpen(false)}
+          businessId={String(item._id)}
+          businessName={title}
+          locationName={locationLabel}
+          initialPlanCode={claimPlanCode}
+          onVerifiedSuccess={(data) => setVerifiedOverride(data)}
+        />
       )}
     </div>
   );

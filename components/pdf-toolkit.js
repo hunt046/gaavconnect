@@ -11,6 +11,7 @@ import { PDF_TOOL_GOVT_SPECS, PDF_TOOL_FAQS } from "@/lib/seo/keywords";
 import { downloadFileOnAnyDevice } from "@/lib/device-download";
 import { trackToolUsage as trackToolUsageShared } from "@/lib/tools-tracker";
 import { SponsoredProductsShelf } from "@/components/sponsored-product-card";
+import MerchantListingPromo from "@/components/tools/merchant-listing-promo";
 
 const TOOLS = [
   {
@@ -696,6 +697,9 @@ export default function PdfToolkit({
           </Link>
         </div>
       </section>
+
+      {/* 8.5 Merchant Growth Promo for CSC Centers & Studios */}
+      <MerchantListingPromo />
 
       {/* 9. Sponsored Supplies & Accessories (Amazon Associate) */}
       <SponsoredProductsShelf

@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
+import Business from "@/models/Business";
 import BusinessSubmission from "@/models/BusinessSubmission";
 import { verifyRazorpayWebhookSignature } from "@/lib/payments/razorpay";
+import { applyPaidMembershipToBusiness } from "@/lib/payments/membership";
+import { invalidateBusinessCache } from "@/lib/cache/redis";
 import { logPaymentEvent } from "@/lib/payments/logger";
 
 export const runtime = "nodejs";
@@ -35,11 +38,17 @@ export async function POST(request) {
 
     const orderId = String(paymentEntity.order_id || orderEntity.id || "").trim();
     const paymentId = String(paymentEntity.id || refundEntity.payment_id || "").trim();
+    const notes = { ...(orderEntity.notes || {}), ...(paymentEntity.notes || {}) };
+    const notesBusinessId = typeof notes.businessId === "string" ? notes.businessId.trim() : "";
 
     await connectDB();
     const submission = orderId
       ? await BusinessSubmission.findOne({ razorpayOrderId: orderId }).exec()
       : null;
+    const business =
+      !submission && notesBusinessId && /^[a-f\d]{24}$/i.test(notesBusinessId)
+        ? await Business.findById(notesBusinessId).exec()
+        : null;
 
     if (eventName === "payment.captured" || eventName === "order.paid") {
       if (submission && submission.paymentStatus !== "paid") {
@@ -52,15 +61,29 @@ export async function POST(request) {
         await submission.save();
       }
 
+      if (business && business.membership?.status !== "paid") {
+        await applyPaidMembershipToBusiness(business, {
+          planCode: notes.planCode,
+          amountPaise: paymentEntity.amount || orderEntity.amount || 0,
+          orderId,
+          paymentId,
+          method: paymentEntity.method || "",
+          ownerName: notes.ownerName,
+        });
+        await invalidateBusinessCache(business.slug);
+      }
+
       await logPaymentEvent(
         {
           event: "webhook_captured",
           status: "success",
           submission: submission?._id || null,
-          businessName: submission?.businessName || "",
-          phone: submission?.phone || "",
-          email: submission?.email || "",
-          planCode: submission?.planCode || "",
+          business: business?._id || null,
+          businessName: submission?.businessName || business?.name || "",
+          contactName: submission?.contactName || String(notes.ownerName || ""),
+          phone: submission?.phone || String(notes.ownerPhone || ""),
+          email: submission?.email || String(notes.ownerEmail || ""),
+          planCode: submission?.planCode || String(notes.planCode || ""),
           planLabel: submission?.planLabel || "",
           amountPaise: paymentEntity.amount || submission?.amountPaise || 0,
           razorpayOrderId: orderId,
@@ -81,9 +104,10 @@ export async function POST(request) {
           event: "webhook_failed",
           status: "error",
           submission: submission?._id || null,
-          businessName: submission?.businessName || "",
-          phone: submission?.phone || "",
-          email: submission?.email || "",
+          business: business?._id || null,
+          businessName: submission?.businessName || business?.name || "",
+          phone: submission?.phone || String(notes.ownerPhone || ""),
+          email: submission?.email || String(notes.ownerEmail || ""),
           amountPaise: paymentEntity.amount || submission?.amountPaise || 0,
           razorpayOrderId: orderId,
           razorpayPaymentId: paymentId,
@@ -100,7 +124,8 @@ export async function POST(request) {
           event: "webhook_refund",
           status: "warning",
           submission: submission?._id || null,
-          businessName: submission?.businessName || "",
+          business: business?._id || null,
+          businessName: submission?.businessName || business?.name || "",
           amountPaise: refundEntity.amount || 0,
           razorpayOrderId: orderId,
           razorpayPaymentId: paymentId,

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import PageHeader from "../components/page-header";
 import BusinessForm from "../businesses/business-form";
 import { getBusinessWhatsAppUrl } from "@/lib/business/whatsapp-share";
+import { buildUnpaidLeadWhatsAppUrl } from "@/lib/payments/whatsapp-reminder";
 
 const PAGE_SIZE = 20;
 const STATUS_OPTIONS = [
@@ -116,16 +117,6 @@ function slugify(value) {
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-+|-+$/g, "")
         .slice(0, 150) || "business";
-}
-
-function buildPaymentReminderWaUrl(item) {
-    const raw = String(item.whatsapp || item.phone || "").replace(/\D/g, "");
-    let digits = raw;
-    if (digits.length === 10) digits = `91${digits}`;
-    else if (digits.length === 11 && digits.startsWith("0")) digits = `91${digits.slice(1)}`;
-    const priceInr = item.amountPaise ? Math.round(item.amountPaise / 100) : 699;
-    const text = `नमस्कार ${item.contactName || "Sir/Madam"}! 🙏\n\nGaavConnect.in वर तुमच्या *"${item.businessName}"* बिझनेसची माहिती आमच्याकडे सेव्ह झाली आहे.\n\nफक्त *₹${priceInr}/वर्ष* (${item.planLabel || "Verified Annual Listing"}) पेमेंट बाकी असल्यामुळे तुमचे प्रोफाइल लाइव्ह होणे बाकी आहे.\n\nपेमेंट पूर्ण करण्यासाठी येथे रिप्लाय करा किंवा कॉल करा: +91 9373545169\n\n— टीम गाव कनेक्ट (GaavConnect.in)`;
-    return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }
 
 export default function SubmissionsClient({ user, initialPaymentStatus = "" }) {
@@ -779,7 +770,7 @@ export default function SubmissionsClient({ user, initialPaymentStatus = "" }) {
                                             {["pending_payment", "failed"].includes(item.paymentStatus) && (item.whatsapp || item.phone) && (
                                                 <>
                                                     <a
-                                                        href={buildPaymentReminderWaUrl(item)}
+                                                        href={buildUnpaidLeadWhatsAppUrl(item)}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
                                                         className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-900 transition hover:bg-amber-100 shadow-2xs"
