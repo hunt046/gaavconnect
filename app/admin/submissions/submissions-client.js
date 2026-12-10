@@ -118,12 +118,29 @@ function slugify(value) {
         .slice(0, 150) || "business";
 }
 
+function buildPaymentReminderWaUrl(item) {
+    const raw = String(item.whatsapp || item.phone || "").replace(/\D/g, "");
+    let digits = raw;
+    if (digits.length === 10) digits = `91${digits}`;
+    else if (digits.length === 11 && digits.startsWith("0")) digits = `91${digits.slice(1)}`;
+    const priceInr = item.amountPaise ? Math.round(item.amountPaise / 100) : 699;
+    const text = `नमस्कार ${item.contactName || "Sir/Madam"}! 🙏\n\nGaavConnect.in वर तुमच्या *"${item.businessName}"* बिझनेसची माहिती आमच्याकडे सेव्ह झाली आहे.\n\nफक्त *₹${priceInr}/वर्ष* (${item.planLabel || "Verified Annual Listing"}) पेमेंट बाकी असल्यामुळे तुमचे प्रोफाइल लाइव्ह होणे बाकी आहे.\n\nपेमेंट पूर्ण करण्यासाठी येथे रिप्लाय करा किंवा कॉल करा: +91 9373545169\n\n— टीम गाव कनेक्ट (GaavConnect.in)`;
+    return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+}
+
 export default function SubmissionsClient({ user }) {
     const [items, setItems] = useState([]);
     const [summary, setSummary] = useState({ pending: 0, reviewing: 0, approved: 0, rejected: 0, total: 0 });
+    const [paymentSummary, setPaymentSummary] = useState({ paid: 0, unpaid: 0, pendingPayment: 0, failed: 0, paidRevenueInr: 0 });
     const [pagination, setPagination] = useState({ page: 1, limit: PAGE_SIZE, total: 0, totalPages: 0 });
     const [page, setPage] = useState(1);
     const [status, setStatus] = useState("");
+    const [paymentStatus, setPaymentStatus] = useState(() => {
+        if (typeof window !== "undefined") {
+            return new URLSearchParams(window.location.search).get("paymentStatus") || "";
+        }
+        return "";
+    });
     const [queryInput, setQueryInput] = useState("");
     const [query, setQuery] = useState("");
     const [loading, setLoading] = useState(true);
@@ -139,7 +156,7 @@ export default function SubmissionsClient({ user }) {
     // Full Business Form Drawer State
     const [formOpen, setFormOpen] = useState(false);
     const [editingBusiness, setEditingBusiness] = useState(null);
-    const [activeSubmissionId, setActiveSubmissionId] = useState("");
+    const [activeSubmission, setActiveSubmission] = useState(null);
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -155,6 +172,7 @@ export default function SubmissionsClient({ user }) {
             setError("");
             const params = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) });
             if (status) params.set("status", status);
+            if (paymentStatus) params.set("paymentStatus", paymentStatus);
             if (query) params.set("q", query);
             try {
                 const response = await fetch("/api/admin/submissions?" + params, {
@@ -170,6 +188,7 @@ export default function SubmissionsClient({ user }) {
                 }
                 setItems(Array.isArray(data.items) ? data.items : []);
                 setSummary(data.summary || { pending: 0, reviewing: 0, approved: 0, rejected: 0, total: 0 });
+                setPaymentSummary(data.paymentSummary || { paid: 0, unpaid: 0, pendingPayment: 0, failed: 0, paidRevenueInr: 0 });
                 setPagination(next);
                 setNotesDraft((current) => {
                     const copy = { ...current };
@@ -185,7 +204,7 @@ export default function SubmissionsClient({ user }) {
                 setLoading(false);
             }
         },
-        [page, status, query]
+        [page, status, paymentStatus, query]
     );
 
     useEffect(() => {
@@ -333,20 +352,20 @@ export default function SubmissionsClient({ user }) {
             serviceAreasText: Array.isArray(item.serviceAreas) ? item.serviceAreas.join(", ") : "",
         };
 
-        setActiveSubmissionId(item._id);
+        setActiveSubmission(item);
         setEditingBusiness(initialBiz);
         setFormOpen(true);
     }
 
     async function handleBusinessSaved(saveNotice, savedBusiness) {
         setFormOpen(false);
-        const subId = activeSubmissionId;
-        setActiveSubmissionId("");
+        const sub = activeSubmission;
+        setActiveSubmission(null);
         setEditingBusiness(null);
 
-        if (subId && savedBusiness?._id) {
+        if (sub?._id && savedBusiness?._id) {
             try {
-                await fetch(`/api/admin/submissions/${subId}`, {
+                await fetch(`/api/admin/submissions/${sub._id}`, {
                     method: "PATCH",
                     credentials: "same-origin",
                     headers: { "Content-Type": "application/json" },
@@ -356,8 +375,26 @@ export default function SubmissionsClient({ user }) {
                         adminNotes: "Approved and converted to business listing via full Business Form.",
                     }),
                 });
+
+                if (sub.paymentStatus === "paid") {
+                    await fetch(`/api/admin/businesses/${savedBusiness._id}/membership`, {
+                        method: "PATCH",
+                        credentials: "same-origin",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            status: "paid",
+                            amount: Math.round((sub.amountPaise || 69900) / 100),
+                            plan: sub.planLabel || "Verified Annual Listing",
+                            paymentMethod: sub.razorpayPaymentId ? "Razorpay" : "Manual",
+                            paidAt: sub.paidAt || new Date().toISOString(),
+                            notes: sub.razorpayPaymentId
+                                ? `Razorpay Payment ID: ${sub.razorpayPaymentId}`
+                                : "Paid during business submission",
+                        }),
+                    });
+                }
             } catch {
-                // Ignore background link error
+                // Ignore background sync error
             }
         }
 
@@ -462,13 +499,87 @@ export default function SubmissionsClient({ user }) {
                         </button>
                     }
                 />
-                <section className="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
+                <section className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
                     {summaryCards.map((card) => (
                         <Stat key={card.label} {...card} />
                     ))}
                 </section>
+
+                {/* Payment Status Clarity Strip (Paid vs Unpaid / Cancelled Checkout Leads) */}
+                <section className="mb-6 grid gap-3 sm:grid-cols-3">
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setPaymentStatus(paymentStatus === "paid" ? "" : "paid");
+                            setPage(1);
+                        }}
+                        className={`rounded-2xl border p-4 text-left transition shadow-xs ${
+                            paymentStatus === "paid"
+                                ? "border-emerald-500 bg-emerald-50 ring-2 ring-emerald-500/20"
+                                : "border-emerald-200 bg-white hover:bg-emerald-50/40"
+                        }`}
+                    >
+                        <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                                ✓ Paid Online (Razorpay / Verified)
+                            </span>
+                            <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-800">
+                                ₹{paymentSummary.paidRevenueInr?.toLocaleString("en-IN") || 0}
+                            </span>
+                        </div>
+                        <p className="mt-2 text-2xl font-extrabold text-slate-900">{paymentSummary.paid}</p>
+                        <p className="mt-0.5 text-[11px] text-slate-500">Click to filter paid submissions ready to publish</p>
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setPaymentStatus(paymentStatus === "unpaid" ? "" : "unpaid");
+                            setPage(1);
+                        }}
+                        className={`rounded-2xl border p-4 text-left transition shadow-xs ${
+                            paymentStatus === "unpaid"
+                                ? "border-amber-500 bg-amber-50 ring-2 ring-amber-500/20"
+                                : "border-amber-200 bg-white hover:bg-amber-50/40"
+                        }`}
+                    >
+                        <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800">
+                                ⏳ Unpaid / Cancelled Payment Leads
+                            </span>
+                            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-900">
+                                FOLLOW UP
+                            </span>
+                        </div>
+                        <p className="mt-2 text-2xl font-extrabold text-slate-900">{paymentSummary.unpaid}</p>
+                        <p className="mt-0.5 text-[11px] text-slate-500">
+                            Closed Razorpay before paying — 1-click WhatsApp reminder inside!
+                        </p>
+                    </button>
+
+                    <Link
+                        href="/admin/paid-members"
+                        className="rounded-2xl border border-slate-200 bg-white p-4 text-left transition shadow-xs hover:bg-slate-50 flex flex-col justify-between"
+                    >
+                        <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                Revenue Workspace
+                            </span>
+                            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700">
+                                Open ↗
+                            </span>
+                        </div>
+                        <div>
+                            <p className="mt-2 text-base font-bold text-slate-900">Paid Members (सशुल्क व्यापारी)</p>
+                            <p className="mt-0.5 text-[11px] text-slate-500">
+                                Manage all active ₹699 / ₹1,499 merchants &amp; WhatsApp reports
+                            </p>
+                        </div>
+                    </Link>
+                </section>
+
                 <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                    <div className="border-b border-slate-200 p-4 sm:p-5">
+                    <div className="border-b border-slate-200 p-4 sm:p-5 space-y-3">
                         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                             <div>
                                 <h2 className="text-sm font-bold text-slate-900">Listing request inbox</h2>
@@ -483,7 +594,7 @@ export default function SubmissionsClient({ user }) {
                                         className={controlClass}
                                         value={queryInput}
                                         onChange={(e) => setQueryInput(e.target.value)}
-                                        placeholder="Search business, contact, email…"
+                                        placeholder="Search business, contact, email, pay ID…"
                                     />
                                 </label>
                                 <label>
@@ -504,6 +615,36 @@ export default function SubmissionsClient({ user }) {
                                     </select>
                                 </label>
                             </div>
+                        </div>
+
+                        {/* Payment Status Quick Tabs */}
+                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                            {[
+                                ["", `All Requests (${summary.total})`],
+                                ["unpaid", `⏳ Payment Pending / Cancelled (${paymentSummary.unpaid})`],
+                                ["paid", `✓ Paid Only (${paymentSummary.paid})`],
+                                ["failed", `✕ Failed (${paymentSummary.failed})`],
+                            ].map(([val, label]) => (
+                                <button
+                                    key={val || "all"}
+                                    type="button"
+                                    onClick={() => {
+                                        setPaymentStatus(val);
+                                        setPage(1);
+                                    }}
+                                    className={`rounded-full px-3.5 py-1.5 text-xs font-bold border transition ${
+                                        paymentStatus === val
+                                            ? val === "unpaid"
+                                                ? "bg-amber-600 text-white border-amber-600"
+                                                : val === "paid"
+                                                ? "bg-emerald-700 text-white border-emerald-700"
+                                                : "bg-slate-900 text-white border-slate-900"
+                                            : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                                    }`}
+                                >
+                                    {label}
+                                </button>
+                            ))}
                         </div>
                     </div>
                     {notice && (
@@ -635,6 +776,33 @@ export default function SubmissionsClient({ user }) {
                                                 </button>
                                             )}
 
+                                            {["pending_payment", "failed"].includes(item.paymentStatus) && (item.whatsapp || item.phone) && (
+                                                <>
+                                                    <a
+                                                        href={buildPaymentReminderWaUrl(item)}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-900 transition hover:bg-amber-100 shadow-2xs"
+                                                    >
+                                                        <span>💬 Remind Payment</span>
+                                                    </a>
+                                                    <button
+                                                        type="button"
+                                                        disabled={busyId === item._id}
+                                                        onClick={() =>
+                                                            updateSubmission(
+                                                                item,
+                                                                { paymentStatus: "paid" },
+                                                                `Marked "${item.businessName}" as Paid manually.`
+                                                            )
+                                                        }
+                                                        className="inline-flex min-h-10 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100 disabled:opacity-50"
+                                                    >
+                                                        ✓ Mark Paid
+                                                    </button>
+                                                </>
+                                            )}
+
                                             {item.status === "pending" && (
                                                 <button
                                                     className={primaryClass}
@@ -683,7 +851,54 @@ export default function SubmissionsClient({ user }) {
 
                                     {/* Expanded Details & Form */}
                                     {expandedId === item._id && (
-                                        <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+                                        <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5 space-y-5">
+                                            {/* Billing & Payment Breakdown Box */}
+                                            <div
+                                                className={`rounded-xl border p-4 ${
+                                                    item.paymentStatus === "paid"
+                                                        ? "border-emerald-200 bg-emerald-50/70"
+                                                        : item.paymentStatus === "failed"
+                                                        ? "border-rose-200 bg-rose-50/70"
+                                                        : "border-amber-200 bg-amber-50/70"
+                                                }`}
+                                            >
+                                                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">
+                                                        💳 Plan &amp; Razorpay Payment Status
+                                                    </span>
+                                                    <PaymentBadge
+                                                        paymentStatus={item.paymentStatus}
+                                                        amountPaise={item.amountPaise}
+                                                    />
+                                                </div>
+                                                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
+                                                    <div>
+                                                        <span className="text-slate-500 block text-[10px] font-bold uppercase">Plan Selected</span>
+                                                        <strong className="text-slate-900">
+                                                            {item.planLabel || "Verified Annual Listing (₹699/year)"}
+                                                        </strong>
+                                                    </div>
+                                                    <div>
+                                                        <span className="text-slate-500 block text-[10px] font-bold uppercase">Amount</span>
+                                                        <strong className="text-slate-900">
+                                                            ₹{item.amountPaise ? Math.round(item.amountPaise / 100) : 699} INR
+                                                        </strong>
+                                                    </div>
+                                                    <div>
+                                                        <span className="text-slate-500 block text-[10px] font-bold uppercase">Razorpay Order ID</span>
+                                                        <span className="font-mono text-slate-700 break-all">
+                                                            {item.razorpayOrderId || "Not initiated"}
+                                                        </span>
+                                                    </div>
+                                                    <div>
+                                                        <span className="text-slate-500 block text-[10px] font-bold uppercase">Razorpay Payment ID</span>
+                                                        <span className="font-mono text-slate-700 break-all">
+                                                            {item.razorpayPaymentId || (item.paymentStatus === "paid" ? "Marked Paid Manually" : "Not completed yet")}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+
                                             <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2 xl:grid-cols-3">
                                                 <Field label="Contact name">{item.contactName}</Field>
                                                 <Field label="Email">

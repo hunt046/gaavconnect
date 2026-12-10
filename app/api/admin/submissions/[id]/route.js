@@ -17,8 +17,9 @@ export const dynamic = "force-dynamic";
 const objectIdSchema = z.string().regex(/^[a-f\d]{24}$/i);
 const updateSchema = z.object({
     status: z.enum(["pending", "reviewing", "approved", "rejected"]).optional(),
+    paymentStatus: z.enum(["pending_payment", "paid", "failed", "not_required"]).optional(),
     adminNotes: z.string().trim().max(3000).optional(),
-    business: objectIdSchema.optional(),
+    business: objectIdSchema.nullable().optional(),
 }).strict();
 const createListingSchema = z.object({
     category: objectIdSchema,
@@ -83,13 +84,23 @@ export async function PATCH(request, { params }) {
                 item.reviewedAt = null;
             }
         }
+        if (parsed.data.paymentStatus !== undefined) {
+            item.paymentStatus = parsed.data.paymentStatus;
+            if (parsed.data.paymentStatus === "paid") {
+                item.paidAt = item.paidAt || new Date();
+            } else {
+                item.paidAt = null;
+            }
+        }
         if (parsed.data.adminNotes !== undefined) item.adminNotes = parsed.data.adminNotes;
         if (parsed.data.business !== undefined) {
             item.business = parsed.data.business;
-            item.status = "approved";
-            item.convertedAt = item.convertedAt || new Date();
-            item.reviewedBy = auth.user.id;
-            item.reviewedAt = item.reviewedAt || new Date();
+            if (parsed.data.business) {
+                item.status = "approved";
+                item.convertedAt = item.convertedAt || new Date();
+                item.reviewedBy = auth.user.id;
+                item.reviewedAt = item.reviewedAt || new Date();
+            }
         }
         await item.save();
 
@@ -211,8 +222,23 @@ export async function POST(request, { params }) {
                 : null,
             status: publishStatus,
             publishedAt: publishStatus === "published" ? new Date() : null,
-            verificationStatus: publishStatus === "published" ? "verified" : "unverified",
-            isFeatured: false,
+            verificationStatus: submission.paymentStatus === "paid" || publishStatus === "published" ? "verified" : "unverified",
+            isFeatured: submission.paymentStatus === "paid" && submission.planCode === "featured_annual",
+            ...(submission.paymentStatus === "paid"
+                ? {
+                      membership: {
+                          status: "paid",
+                          amount: Math.round((submission.amountPaise || 69900) / 100),
+                          paidAt: submission.paidAt || new Date(),
+                          expiresAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+                          plan: submission.planLabel || "Verified Annual Listing",
+                          paymentMethod: submission.razorpayPaymentId ? "Razorpay" : "Manual",
+                          notes: submission.razorpayPaymentId
+                              ? `Razorpay Payment ID: ${submission.razorpayPaymentId}`
+                              : "Paid submission verified",
+                      },
+                  }
+                : {}),
             seo: {
                 title: `${submission.businessName} | GaavConnect`.slice(0, 70),
                 description: description.slice(0, 170),

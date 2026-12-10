@@ -12,6 +12,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const statuses = ["pending", "reviewing", "approved", "rejected"];
+const paymentStatuses = ["paid", "unpaid", "pending_payment", "failed", "not_required"];
 function escapeRegex(value) {
     return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -25,17 +26,26 @@ export async function GET(request) {
         const page = Number(searchParams.get("page") || 1);
         const limit = Number(searchParams.get("limit") || 20);
         const status = searchParams.get("status") || "";
+        const paymentStatus = searchParams.get("paymentStatus") || "";
         const q = (searchParams.get("q") || "").trim();
 
         if (!Number.isInteger(page) || page < 1 || !Number.isInteger(limit) || limit < 1 || limit > 100) {
             return apiError("Invalid pagination parameters.", 400);
         }
         if (status && !statuses.includes(status)) return apiError("Invalid submission status filter.", 400);
+        if (paymentStatus && !paymentStatuses.includes(paymentStatus)) {
+            return apiError("Invalid payment status filter.", 400);
+        }
         if (q.length > 100) return apiError("Search query is too long.", 400);
 
         await connectDB();
         const filter = {};
         if (status) filter.status = status;
+        if (paymentStatus === "unpaid") {
+            filter.paymentStatus = { $in: ["pending_payment", "failed"] };
+        } else if (paymentStatus) {
+            filter.paymentStatus = paymentStatus;
+        }
         if (q) {
             const safe = new RegExp(escapeRegex(q), "i");
             filter.$or = [
@@ -45,11 +55,13 @@ export async function GET(request) {
                 { phone: safe },
                 { locationName: safe },
                 { categoryName: safe },
+                { razorpayOrderId: safe },
+                { razorpayPaymentId: safe },
             ];
         }
 
         const skip = (page - 1) * limit;
-        const [items, total, counts] = await Promise.all([
+        const [items, total, counts, paymentCounts] = await Promise.all([
             BusinessSubmission.find(filter)
                 .select("-__v")
                 .populate("business", "name slug status")
@@ -64,6 +76,15 @@ export async function GET(request) {
             BusinessSubmission.aggregate([
                 { $group: { _id: "$status", count: { $sum: 1 } } },
             ]),
+            BusinessSubmission.aggregate([
+                {
+                    $group: {
+                        _id: "$paymentStatus",
+                        count: { $sum: 1 },
+                        totalPaise: { $sum: { $ifNull: ["$amountPaise", 0] } },
+                    },
+                },
+            ]),
         ]);
 
         const summary = { pending: 0, reviewing: 0, approved: 0, rejected: 0, total: 0 };
@@ -72,15 +93,31 @@ export async function GET(request) {
             summary.total += row.count;
         }
 
-        // Auto-detect matching businesses if not explicitly linked
+        const paymentSummary = {
+            paid: 0,
+            unpaid: 0,
+            pendingPayment: 0,
+            failed: 0,
+            paidRevenueInr: 0,
+        };
+        for (const row of paymentCounts) {
+            if (row._id === "paid") {
+                paymentSummary.paid = row.count;
+                paymentSummary.paidRevenueInr = Math.round((row.totalPaise || 0) / 100);
+            } else if (row._id === "pending_payment") {
+                paymentSummary.pendingPayment = row.count;
+                paymentSummary.unpaid += row.count;
+            } else if (row._id === "failed") {
+                paymentSummary.failed = row.count;
+                paymentSummary.unpaid += row.count;
+            }
+        }
+
+        // Auto-detect ONLY exact business name match so different businesses sharing a phone number never mis-link
         for (const item of items) {
             if (!item.business && item.businessName) {
                 const matched = await Business.findOne({
-                    $or: [
-                        { name: new RegExp(`^${escapeRegex(item.businessName)}$`, "i") },
-                        ...(item.phone ? [{ "contact.phone": item.phone }] : []),
-                        ...(item.email ? [{ "contact.email": item.email }] : []),
-                    ],
+                    name: new RegExp(`^${escapeRegex(item.businessName.trim())}$`, "i"),
                 })
                     .select("name slug status")
                     .lean();
@@ -97,6 +134,7 @@ export async function GET(request) {
         return apiSuccess({
             items,
             summary,
+            paymentSummary,
             pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
         });
     } catch (error) {

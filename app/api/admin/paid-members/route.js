@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { connectDB } from "@/lib/db";
 import Business from "@/models/Business";
+import BusinessSubmission from "@/models/BusinessSubmission";
 import Category from "@/models/Category";
 import Location from "@/models/Location";
 import { requireAdmin } from "@/lib/api/require-admin";
@@ -90,6 +91,22 @@ export async function GET(request) {
             .lean()
             .exec();
 
+        const [unpaidCheckoutLeads, unpaidCheckoutCount] = await Promise.all([
+            BusinessSubmission.find({
+                paymentStatus: { $in: ["pending_payment", "failed"] },
+                status: { $ne: "rejected" },
+            })
+                .select("businessName contactName phone whatsapp email locationName categoryName planLabel amountPaise paymentStatus razorpayOrderId createdAt")
+                .sort({ createdAt: -1 })
+                .limit(25)
+                .lean()
+                .exec(),
+            BusinessSubmission.countDocuments({
+                paymentStatus: { $in: ["pending_payment", "failed"] },
+                status: { $ne: "rejected" },
+            }),
+        ]);
+
         return apiSuccess({
             stats: {
                 totalRevenue,
@@ -100,9 +117,11 @@ export async function GET(request) {
                 averageRevenue,
                 totalBusinesses,
                 unpaidBusinesses,
+                unpaidCheckoutCount,
             },
             items,
             unpaidEligible,
+            unpaidCheckoutLeads,
         });
     } catch (error) {
         console.error("[PAID_MEMBERS] Fetch failed:", error.message);

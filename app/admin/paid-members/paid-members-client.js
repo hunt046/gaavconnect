@@ -28,6 +28,7 @@ export default function PaidMembersClient({ user }) {
     });
     const [items, setItems] = useState([]);
     const [unpaidEligible, setUnpaidEligible] = useState([]);
+    const [unpaidCheckoutLeads, setUnpaidCheckoutLeads] = useState([]);
     const [search, setSearch] = useState("");
     const [selectedLocation, setSelectedLocation] = useState("");
     const [notice, setNotice] = useState("");
@@ -56,6 +57,7 @@ export default function PaidMembersClient({ user }) {
             setStats(payload.stats || {});
             setItems(payload.items || []);
             setUnpaidEligible(payload.unpaidEligible || []);
+            setUnpaidCheckoutLeads(payload.unpaidCheckoutLeads || []);
         } catch (err) {
             setError(err.message);
         } finally {
@@ -219,7 +221,10 @@ export default function PaidMembersClient({ user }) {
                         <span className="text-xs text-slate-500">unpaid listings</span>
                     </div>
                     <p className="mt-2 text-xs text-slate-500">
-                        Total {stats.totalBusinesses} shops listed on GaavConnect
+                        Total {stats.totalBusinesses} shops listed ·{" "}
+                        <Link href="/admin/submissions?paymentStatus=unpaid" className="font-bold text-amber-700 hover:underline">
+                            {stats.unpaidCheckoutCount || 0} unpaid checkout leads ↗
+                        </Link>
                     </p>
                 </div>
 
@@ -529,6 +534,70 @@ export default function PaidMembersClient({ user }) {
                     </>
                 )}
             </div>
+
+            {/* Unpaid / Cancelled Checkout Requests from /add-business */}
+            {unpaidCheckoutLeads.length > 0 && (
+                <div className="bg-white rounded-2xl border border-amber-200 shadow-xs overflow-hidden">
+                    <div className="px-5 py-4 border-b border-amber-100 bg-amber-50/70 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 className="text-sm font-bold text-amber-950">
+                                ⏳ Unpaid / Cancelled Checkout Requests ({stats.unpaidCheckoutCount || unpaidCheckoutLeads.length})
+                            </h3>
+                            <p className="text-xs text-amber-800">
+                                Businesses who submitted details at /add-business but did not complete Razorpay payment yet — follow up in 1 click!
+                            </p>
+                        </div>
+                        <Link
+                            href="/admin/submissions?paymentStatus=unpaid"
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-amber-700 transition"
+                        >
+                            Open All Unpaid Leads ↗
+                        </Link>
+                    </div>
+                    <div className="divide-y divide-slate-100">
+                        {unpaidCheckoutLeads.slice(0, 8).map((lead) => {
+                            const waDigits = cleanPhone(lead.whatsapp || lead.phone);
+                            const priceInr = lead.amountPaise ? Math.round(lead.amountPaise / 100) : 699;
+                            const waReminder = `https://wa.me/${waDigits}?text=${encodeURIComponent(
+                                `नमस्कार ${lead.contactName || "Sir/Madam"}! 🙏\nGaavConnect.in वर तुमच्या "${lead.businessName}" ची माहिती सेव्ह झाली आहे, फक्त ₹${priceInr}/वर्ष पेमेंट बाकी आहे. पूर्ण करण्यासाठी सांगा — टीम गाव कनेक्ट (+91 9373545169)`
+                            )}`;
+                            return (
+                                <div key={lead._id} className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-amber-50/30">
+                                    <div className="min-w-0">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <span className="text-xs font-bold text-slate-900">{lead.businessName}</span>
+                                            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-900">
+                                                {lead.paymentStatus === "failed" ? "Payment Failed" : `Unpaid ₹${priceInr}`}
+                                            </span>
+                                        </div>
+                                        <p className="text-[11px] text-slate-500 mt-0.5">
+                                            {lead.contactName} · {lead.phone} · {lead.locationName || "Nashik"} · {lead.planLabel || "Verified Annual Listing"}
+                                        </p>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        {waDigits && (
+                                            <a
+                                                href={waReminder}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition"
+                                            >
+                                                💬 WhatsApp Follow-Up
+                                            </a>
+                                        )}
+                                        <Link
+                                            href="/admin/submissions?paymentStatus=unpaid"
+                                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 transition"
+                                        >
+                                            View Request →
+                                        </Link>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            )}
 
             {/* Modal: Quick Add Paid Member from Unpaid List */}
             {addModalOpen && (
