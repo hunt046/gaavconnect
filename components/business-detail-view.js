@@ -300,7 +300,7 @@ export default function BusinessDetailView({ item, title, description, relatedBu
   const profileUrl = `https://www.gaavconnect.in/businesses/${item.slug}`;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#f6f8f6] via-white to-[#f6f8f6] pb-24 lg:pb-14">
+    <div className="min-h-screen bg-gradient-to-b from-[#f6f8f6] via-white to-[#f6f8f6] pb-12">
       {/* 1. Crisp Breadcrumb Trail */}
       <nav
         aria-label="Breadcrumb"
@@ -1507,53 +1507,7 @@ export default function BusinessDetailView({ item, title, description, relatedBu
         </section>
       )}
 
-      {/* 6. Sticky Mobile Action Dock (320px–1023px Thumb Reach) */}
-      {(item.contact?.phone || item.contact?.whatsapp || item.address) && (
-        <div className="fixed inset-x-0 bottom-0 z-[850] border-t border-slate-200/90 bg-white/95 backdrop-blur-md px-2.5 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(15,23,42,0.08)] lg:hidden">
-          <div className="mx-auto flex max-w-lg items-center gap-1.5">
-            {item.contact?.phone && (
-              <a
-                href={`tel:${item.contact.phone.replace(/[^+\d]/g, "")}`}
-                className="flex-1 inline-flex h-10 items-center justify-center gap-1 rounded-xl border border-transparent bg-[#1c3d2e] px-2 text-[11px] font-extrabold !text-white shadow-xs whitespace-nowrap"
-              >
-                <Phone className="h-3.5 w-3.5 text-[#d8ed91] shrink-0" />
-                <span>Call</span>
-              </a>
-            )}
-            {item.contact?.whatsapp && (
-              <a
-                href={getBusinessWhatsAppUrl(item.contact.whatsapp, item.name)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1 inline-flex h-10 items-center justify-center gap-1 rounded-xl border border-transparent bg-emerald-600 px-2 text-[11px] font-extrabold !text-white shadow-xs whitespace-nowrap"
-              >
-                <MessageCircle className="h-3.5 w-3.5 shrink-0" />
-                <span>WhatsApp</span>
-              </a>
-            )}
-            <a
-              href={googleMapsUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex h-10 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-[11px] font-extrabold text-slate-800 whitespace-nowrap"
-            >
-              <Navigation className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
-              <span>Maps</span>
-            </a>
-            <button
-              type="button"
-              onClick={() => setQrModalOpen(true)}
-              aria-label="Open QR card"
-              className="inline-flex h-10 items-center justify-center gap-1 rounded-xl border border-slate-300 bg-white px-2.5 text-[11px] font-extrabold text-slate-900 whitespace-nowrap"
-            >
-              <QrCode className="h-3.5 w-3.5 text-[#1c3d2e] shrink-0" />
-              <span>QR</span>
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* 7. Fullscreen Photo Lightbox Modal */}
+      {/* 6. Fullscreen Photo Lightbox Modal */}
       {lightboxIndex !== null && allPhotos[lightboxIndex] && (
         <div
           className="biz-lightbox-modal"
