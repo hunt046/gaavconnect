@@ -58,7 +58,7 @@ export function DigitalVisitingCardModal({ open, onClose, item, title, profileUr
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/70 p-0 sm:p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[1100] flex items-end sm:items-center justify-center bg-slate-950/70 p-0 sm:p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="digital-card-modal-title"

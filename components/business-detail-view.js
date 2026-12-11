@@ -506,12 +506,12 @@ export default function BusinessDetailView({ item, title, description, relatedBu
                 )}
               </div>
 
-              {/* Compact Action Buttons: Strictly 2-Per-Row Grid on Mobile, Sleek Row on Desktop */}
+              {/* Compact Action Buttons: Strictly 2-Per-Row Equal Height Grid on Mobile, Uniform Height Row on Desktop */}
               <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 pt-1">
                 {item.contact?.phone && (
                   <a
                     href={`tel:${item.contact.phone.replace(/[^+\d]/g, "")}`}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1c3d2e] hover:bg-[#132c20] px-3 py-2.5 sm:px-4 sm:py-2.5 text-xs font-extrabold text-white shadow-xs transition"
+                    className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-transparent bg-[#1c3d2e] hover:bg-[#132c20] px-3.5 text-xs font-extrabold !text-white shadow-xs transition"
                   >
                     <Phone className="h-3.5 w-3.5 text-[#d8ed91] shrink-0" />
                     <span className="truncate">Call Now</span>
@@ -523,7 +523,7 @@ export default function BusinessDetailView({ item, title, description, relatedBu
                     href={getBusinessWhatsAppUrl(item.contact.whatsapp, item.name)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3 py-2.5 sm:px-4 sm:py-2.5 text-xs font-extrabold text-white shadow-xs transition"
+                    className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-transparent bg-emerald-600 hover:bg-emerald-700 px-3.5 text-xs font-extrabold !text-white shadow-xs transition"
                   >
                     <MessageCircle className="h-3.5 w-3.5 shrink-0" />
                     <span>WhatsApp</span>
@@ -533,7 +533,7 @@ export default function BusinessDetailView({ item, title, description, relatedBu
                 <button
                   type="button"
                   onClick={() => setQrModalOpen(true)}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3 py-2.5 sm:px-4 sm:py-2.5 text-xs font-extrabold text-slate-900 shadow-2xs transition cursor-pointer"
+                  className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3.5 text-xs font-extrabold text-slate-900 shadow-2xs transition cursor-pointer"
                 >
                   <QrCode className="h-3.5 w-3.5 text-[#1c3d2e] shrink-0" />
                   <span>QR Card</span>
@@ -542,22 +542,32 @@ export default function BusinessDetailView({ item, title, description, relatedBu
                 <button
                   type="button"
                   onClick={() => openBusinessWhatsAppShare(item)}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/80 hover:bg-emerald-100 px-3 py-2.5 sm:px-4 sm:py-2.5 text-xs font-extrabold text-emerald-900 transition cursor-pointer"
+                  className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/80 hover:bg-emerald-100 px-3.5 text-xs font-extrabold text-emerald-900 transition cursor-pointer"
                   aria-label={`Share ${title} on WhatsApp`}
                 >
                   <Share2 className="h-3.5 w-3.5 shrink-0" />
                   <span>Share</span>
                 </button>
 
-                {item.contact?.website && !isGoogleMapsUrl(item.contact.website) && (
+                {item.contact?.website && !isGoogleMapsUrl(item.contact.website) ? (
                   <a
                     href={item.contact.website}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 px-3 py-2.5 text-xs font-bold text-slate-700 transition"
+                    className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 px-3.5 text-xs font-bold text-slate-700 transition whitespace-nowrap"
                   >
                     <Globe className="h-3.5 w-3.5 shrink-0" />
                     <span>Website</span>
+                  </a>
+                ) : (
+                  <a
+                    href={googleMapsUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 px-3.5 text-xs font-bold text-slate-700 transition whitespace-nowrap"
+                  >
+                    <Navigation className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
+                    <span>Directions</span>
                   </a>
                 )}
 
@@ -570,7 +580,7 @@ export default function BusinessDetailView({ item, title, description, relatedBu
                       setTimeout(() => setCopiedShare(false), 2200);
                     }
                   }}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-700 transition cursor-pointer"
+                  className="inline-flex h-11 last:odd:col-span-2 sm:last:odd:col-span-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3.5 text-xs font-bold text-slate-700 transition cursor-pointer whitespace-nowrap"
                 >
                   {copiedShare ? (
                     <Check className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
@@ -1193,7 +1203,7 @@ export default function BusinessDetailView({ item, title, description, relatedBu
                 {item.contact?.phone && (
                   <a
                     href={`tel:${item.contact.phone.replace(/[^+\d]/g, "")}`}
-                    className="flex items-center gap-3 rounded-2xl bg-[#1c3d2e] hover:bg-[#132c20] px-4 py-3 text-white shadow-xs transition"
+                    className="flex items-center gap-3 rounded-2xl bg-[#1c3d2e] hover:bg-[#132c20] px-4 py-3 !text-white shadow-xs transition"
                   >
                     <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#d8ed91]">
                       <Phone className="h-4 w-4" />
@@ -1202,7 +1212,7 @@ export default function BusinessDetailView({ item, title, description, relatedBu
                       <span className="block text-[10px] font-bold uppercase tracking-wider text-emerald-200">
                         Call Now
                       </span>
-                      <span className="block truncate text-sm font-extrabold">{item.contact.phone}</span>
+                      <span className="block truncate text-sm font-extrabold !text-white">{item.contact.phone}</span>
                     </div>
                   </a>
                 )}
@@ -1227,16 +1237,16 @@ export default function BusinessDetailView({ item, title, description, relatedBu
                     href={getBusinessWhatsAppUrl(item.contact.whatsapp, item.name)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 px-4 py-3 text-white shadow-xs transition"
+                    className="flex items-center gap-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 px-4 py-3 !text-white shadow-xs transition"
                   >
-                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15">
+                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15 !text-white">
                       <MessageCircle className="h-4 w-4" />
                     </span>
                     <div className="min-w-0">
                       <span className="block text-[10px] font-bold uppercase tracking-wider text-emerald-100">
                         WhatsApp Inquiry
                       </span>
-                      <span className="block truncate text-sm font-extrabold">{item.contact.whatsapp}</span>
+                      <span className="block truncate text-sm font-extrabold !text-white">{item.contact.whatsapp}</span>
                     </div>
                   </a>
                 )}
@@ -1499,14 +1509,14 @@ export default function BusinessDetailView({ item, title, description, relatedBu
 
       {/* 6. Sticky Mobile Action Dock (320px–1023px Thumb Reach) */}
       {(item.contact?.phone || item.contact?.whatsapp || item.address) && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/90 bg-white/95 backdrop-blur-md px-3 py-2.5 shadow-[0_-8px_30px_rgba(15,23,42,0.08)] lg:hidden">
-          <div className="mx-auto flex max-w-lg items-center gap-2">
+        <div className="fixed inset-x-0 bottom-0 z-[850] border-t border-slate-200/90 bg-white/95 backdrop-blur-md px-2.5 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(15,23,42,0.08)] lg:hidden">
+          <div className="mx-auto flex max-w-lg items-center gap-1.5">
             {item.contact?.phone && (
               <a
                 href={`tel:${item.contact.phone.replace(/[^+\d]/g, "")}`}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1c3d2e] px-3 py-2.5 text-xs font-extrabold text-white shadow-xs"
+                className="flex-1 inline-flex h-10 items-center justify-center gap-1 rounded-xl border border-transparent bg-[#1c3d2e] px-2 text-[11px] font-extrabold !text-white shadow-xs whitespace-nowrap"
               >
-                <Phone className="h-3.5 w-3.5 text-[#d8ed91]" />
+                <Phone className="h-3.5 w-3.5 text-[#d8ed91] shrink-0" />
                 <span>Call</span>
               </a>
             )}
@@ -1515,9 +1525,9 @@ export default function BusinessDetailView({ item, title, description, relatedBu
                 href={getBusinessWhatsAppUrl(item.contact.whatsapp, item.name)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2.5 text-xs font-extrabold text-white shadow-xs"
+                className="flex-1 inline-flex h-10 items-center justify-center gap-1 rounded-xl border border-transparent bg-emerald-600 px-2 text-[11px] font-extrabold !text-white shadow-xs whitespace-nowrap"
               >
-                <MessageCircle className="h-3.5 w-3.5" />
+                <MessageCircle className="h-3.5 w-3.5 shrink-0" />
                 <span>WhatsApp</span>
               </a>
             )}
@@ -1525,18 +1535,19 @@ export default function BusinessDetailView({ item, title, description, relatedBu
               href={googleMapsUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-extrabold text-slate-800"
+              className="inline-flex h-10 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-[11px] font-extrabold text-slate-800 whitespace-nowrap"
             >
-              <Navigation className="h-3.5 w-3.5 text-emerald-700" />
+              <Navigation className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
               <span>Maps</span>
             </a>
             <button
               type="button"
               onClick={() => setQrModalOpen(true)}
               aria-label="Open QR card"
-              className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white p-2.5 text-slate-800"
+              className="inline-flex h-10 items-center justify-center gap-1 rounded-xl border border-slate-300 bg-white px-2.5 text-[11px] font-extrabold text-slate-900 whitespace-nowrap"
             >
-              <QrCode className="h-4 w-4 text-[#1c3d2e]" />
+              <QrCode className="h-3.5 w-3.5 text-[#1c3d2e] shrink-0" />
+              <span>QR</span>
             </button>
           </div>
         </div>
