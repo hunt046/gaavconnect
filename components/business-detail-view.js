@@ -346,13 +346,13 @@ export default function BusinessDetailView({ item, title, description, relatedBu
           )}
         />
 
-        <div className="relative mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-9 lg:px-8 lg:py-11">
-          <div className="grid grid-cols-1 items-center gap-7 lg:grid-cols-12 lg:gap-10">
+        <div className="relative mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+          <div className="grid grid-cols-1 items-center gap-5 sm:gap-7 lg:grid-cols-12 lg:gap-10">
             {/* Left Identity & Action Column */}
-            <div className="space-y-5 lg:col-span-7">
-              {/* Status & Tier Badges Row */}
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-700">
+            <div className="space-y-4 lg:col-span-7">
+              {/* Compact Status & Tier Badges Row */}
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-700">
                   <Store className="h-3 w-3 text-emerald-700" />
                   <span>
                     {item.businessType
@@ -362,15 +362,15 @@ export default function BusinessDetailView({ item, title, description, relatedBu
                 </span>
 
                 {isPaidMember ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1 text-[11px] font-extrabold text-emerald-900 shadow-2xs">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-[10px] sm:text-[11px] font-extrabold text-emerald-900 shadow-2xs">
                     <ShieldCheck className="h-3.5 w-3.5 text-emerald-700" />
-                    <span>Verified Partner · GaavConnect</span>
+                    <span>Verified Partner</span>
                   </span>
                 ) : (
                   <>
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50/70 px-3 py-1 text-[11px] font-bold text-emerald-900">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700" />
-                      <span>Listed on GaavConnect</span>
+                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/80 bg-emerald-50/70 px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold text-emerald-900">
+                      <CheckCircle2 className="h-3 w-3 text-emerald-700" />
+                      <span>Listed</span>
                     </span>
                     <button
                       type="button"
@@ -378,17 +378,17 @@ export default function BusinessDetailView({ item, title, description, relatedBu
                         setClaimPlanCode("verified_annual");
                         setClaimOpen(true);
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 hover:bg-amber-100 px-3 py-1 text-[11px] font-extrabold text-amber-950 shadow-2xs transition cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 hover:bg-amber-100 px-2.5 py-0.5 text-[10px] sm:text-[11px] font-extrabold text-amber-950 shadow-2xs transition cursor-pointer"
                     >
-                      <Award className="h-3.5 w-3.5 text-amber-700" />
-                      <span>Owner? Verify Website (₹699/yr)</span>
+                      <Award className="h-3 w-3 text-amber-700" />
+                      <span>Verify (₹699/yr)</span>
                       <ArrowUpRight className="h-3 w-3" />
                     </button>
                   </>
                 )}
 
                 {isFeaturedListing && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#1c3d2e] to-emerald-800 px-3 py-1 text-[11px] font-extrabold text-[#d8ed91] shadow-xs ring-1 ring-[#d8ed91]/40">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#1c3d2e] to-emerald-800 px-2.5 py-0.5 text-[10px] sm:text-[11px] font-extrabold text-[#d8ed91] shadow-xs ring-1 ring-[#d8ed91]/40">
                     <Sparkles className="h-3 w-3" />
                     <span>
                       {item.isSponsored && item.sponsoredBadge && item.sponsoredBadge !== "Sponsored"
@@ -399,15 +399,15 @@ export default function BusinessDetailView({ item, title, description, relatedBu
                 )}
 
                 {!isFeaturedListing && item.isSponsored && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 border border-amber-300 px-3 py-1 text-[11px] font-extrabold text-amber-950">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 border border-amber-300 px-2.5 py-0.5 text-[10px] sm:text-[11px] font-extrabold text-amber-950">
                     <Sparkles className="h-3 w-3" />
                     <span>{item.sponsoredBadge || "Featured Stay"}</span>
                   </span>
                 )}
               </div>
 
-              {/* Brand Logo + Monumental Title */}
-              <div className="flex items-start gap-4 sm:gap-5">
+              {/* Seamless Side-by-Side Brand Logo + Monumental Title (Zero Awkward Empty Gap on Mobile) */}
+              <div className="flex items-center gap-3.5 sm:gap-5">
                 {item.logo?.url && (
                   <button
                     type="button"
@@ -418,110 +418,103 @@ export default function BusinessDetailView({ item, title, description, relatedBu
                       if (lIdx !== -1) setLightboxIndex(lIdx);
                     }}
                     title={`${title} Official Brand Logo`}
-                    className="group relative h-16 w-16 sm:h-20 sm:w-20 shrink-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-md ring-4 ring-slate-50 transition hover:scale-105 cursor-pointer"
+                    className="group relative h-14 w-14 sm:h-20 sm:w-20 shrink-0 overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 shadow-md ring-2 ring-white transition hover:scale-105 cursor-pointer"
                   >
                     <img
                       src={toDomainImageUrl(item.logo.url)}
                       alt={getCleanImageAlt(item.logo.alt, `${title} - Official Brand Logo`)}
-                      className="h-full w-full object-contain rounded-xl"
+                      className="h-full w-full object-cover"
                       loading="eager"
                       decoding="async"
                       width="80"
                       height="80"
                     />
-                    <span className="absolute inset-0 flex items-center justify-center bg-slate-950/35 opacity-0 transition group-hover:opacity-100 rounded-2xl">
+                    <span className="absolute inset-0 flex items-center justify-center bg-slate-950/35 opacity-0 transition group-hover:opacity-100">
                       <Maximize2 className="h-4 w-4 text-white" />
                     </span>
                   </button>
                 )}
 
-                <div className="min-w-0 space-y-1.5">
-                  <h1 className="text-2xl sm:text-4xl lg:text-[2.6rem] font-black tracking-tight text-slate-950 leading-[1.12]">
+                <div className="min-w-0 flex-1 space-y-1">
+                  <h1 className="text-xl sm:text-4xl lg:text-[2.55rem] font-black tracking-tight text-slate-950 leading-[1.15]">
                     {title}
                   </h1>
-                  {item.tagline && (
-                    <p className="text-sm sm:text-base font-medium text-slate-600 leading-relaxed max-w-2xl">
-                      {item.tagline}
-                    </p>
+                  {todayHoursSummary && (
+                    <div className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-slate-600">
+                      <span
+                        className={cn(
+                          "h-2 w-2 rounded-full",
+                          liveOpenStatus === true ? "bg-emerald-500 animate-pulse" : "bg-slate-400"
+                        )}
+                      />
+                      <span className={liveOpenStatus === true ? "text-emerald-800" : ""}>
+                        {liveOpenStatus === true ? `Open Now · ${todayHoursSummary}` : `Today: ${todayHoursSummary}`}
+                      </span>
+                    </div>
                   )}
                 </div>
               </div>
 
-              {/* Crisp Metadata Chips */}
-              <div className="flex flex-wrap items-center gap-2">
+              {item.tagline && (
+                <p className="text-xs sm:text-base font-medium text-slate-600 leading-relaxed max-w-2xl">
+                  {item.tagline}
+                </p>
+              )}
+
+              {/* Compact Metadata Chips */}
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                 {item.location?.name && (
                   <Link
                     href={`/locations/${item.location.slug}`}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/80 hover:bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-950 transition"
+                    className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50/80 hover:bg-emerald-100 px-2.5 py-1 text-[11px] sm:text-xs font-bold text-emerald-950 transition"
                   >
-                    <MapPin className="h-3.5 w-3.5 text-emerald-700" />
+                    <MapPin className="h-3 w-3 text-emerald-700" />
                     <span>{item.location.name}</span>
-                    <span className="text-emerald-700/70 font-medium">· Nashik District</span>
                   </Link>
                 )}
 
                 {item.category?.name && (
                   <Link
                     href={`/categories/${item.category.slug}`}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition"
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 px-2.5 py-1 text-[11px] sm:text-xs font-semibold text-slate-700 transition"
                   >
-                    <FolderOpen className="h-3.5 w-3.5 text-slate-500" />
+                    <FolderOpen className="h-3 w-3 text-slate-500" />
                     <span>{item.category.name}</span>
                   </Link>
                 )}
 
                 {item.establishedYear && (
-                  <span className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700">
-                    <Award className="h-3.5 w-3.5 text-emerald-700" />
+                  <span className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] sm:text-xs font-semibold text-slate-700">
+                    <Award className="h-3 w-3 text-emerald-700" />
                     <span>
                       Est. {item.establishedYear}
-                      {yearsInBusiness ? ` (${yearsInBusiness}+ Yrs)` : ""}
+                      {yearsInBusiness ? ` · ${yearsInBusiness}+ Yrs` : ""}
                     </span>
                   </span>
                 )}
 
                 {item.priceRange && item.priceRange !== "not_applicable" && (
-                  <span className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700">
+                  <span className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] sm:text-xs font-bold text-slate-700">
                     {item.priceRange === "budget"
-                      ? "₹ Budget Friendly"
+                      ? "₹ Budget"
                       : item.priceRange === "moderate"
-                      ? "₹₹ Moderate Pricing"
+                      ? "₹₹ Moderate"
                       : item.priceRange === "premium"
                       ? "₹₹₹ Premium"
                       : "₹₹₹₹ Luxury"}
                   </span>
                 )}
-
-                {todayHoursSummary && (
-                  <span
-                    className={cn(
-                      "inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold",
-                      liveOpenStatus === true
-                        ? "border-emerald-300 bg-emerald-50 text-emerald-900"
-                        : "border-slate-200 bg-white text-slate-700"
-                    )}
-                  >
-                    {liveOpenStatus === true ? (
-                      <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                    ) : (
-                      <Clock className="h-3.5 w-3.5 text-slate-500" />
-                    )}
-                    <span>
-                      {liveOpenStatus === true ? `Open Now · ${todayHoursSummary}` : `Today: ${todayHoursSummary}`}
-                    </span>
-                  </span>
-                )}
               </div>
 
-              {/* Hero Action Buttons Toolbar */}
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              {/* Compact Action Buttons: Strictly 2-Per-Row Grid on Mobile, Sleek Row on Desktop */}
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 pt-1">
                 {item.contact?.phone && (
                   <a
                     href={`tel:${item.contact.phone.replace(/[^+\d]/g, "")}`}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1c3d2e] hover:bg-[#132c20] px-4 py-3 text-xs sm:text-sm font-extrabold text-white shadow-sm transition"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1c3d2e] hover:bg-[#132c20] px-3 py-2.5 sm:px-4 sm:py-2.5 text-xs font-extrabold text-white shadow-xs transition"
                   >
-                    <Phone className="h-4 w-4 text-[#d8ed91]" />
-                    <span>Call {item.contact.phone}</span>
+                    <Phone className="h-3.5 w-3.5 text-[#d8ed91] shrink-0" />
+                    <span className="truncate">Call Now</span>
                   </a>
                 )}
 
@@ -530,20 +523,30 @@ export default function BusinessDetailView({ item, title, description, relatedBu
                     href={getBusinessWhatsAppUrl(item.contact.whatsapp, item.name)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-4 py-3 text-xs sm:text-sm font-extrabold text-white shadow-sm transition"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3 py-2.5 sm:px-4 sm:py-2.5 text-xs font-extrabold text-white shadow-xs transition"
                   >
-                    <MessageCircle className="h-4 w-4" />
-                    <span>WhatsApp Chat</span>
+                    <MessageCircle className="h-3.5 w-3.5 shrink-0" />
+                    <span>WhatsApp</span>
                   </a>
                 )}
 
                 <button
                   type="button"
                   onClick={() => setQrModalOpen(true)}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-4 py-3 text-xs sm:text-sm font-bold text-slate-800 shadow-2xs transition cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3 py-2.5 sm:px-4 sm:py-2.5 text-xs font-extrabold text-slate-900 shadow-2xs transition cursor-pointer"
                 >
-                  <QrCode className="h-4 w-4 text-[#1c3d2e]" />
-                  <span>QR Visiting Card</span>
+                  <QrCode className="h-3.5 w-3.5 text-[#1c3d2e] shrink-0" />
+                  <span>QR Card</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => openBusinessWhatsAppShare(item)}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/80 hover:bg-emerald-100 px-3 py-2.5 sm:px-4 sm:py-2.5 text-xs font-extrabold text-emerald-900 transition cursor-pointer"
+                  aria-label={`Share ${title} on WhatsApp`}
+                >
+                  <Share2 className="h-3.5 w-3.5 shrink-0" />
+                  <span>Share</span>
                 </button>
 
                 {item.contact?.website && !isGoogleMapsUrl(item.contact.website) && (
@@ -551,23 +554,12 @@ export default function BusinessDetailView({ item, title, description, relatedBu
                     href={item.contact.website}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 px-3.5 py-3 text-xs font-bold text-slate-700 transition"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 px-3 py-2.5 text-xs font-bold text-slate-700 transition"
                   >
-                    <Globe className="h-4 w-4" />
+                    <Globe className="h-3.5 w-3.5 shrink-0" />
                     <span>Website</span>
-                    <ExternalLink className="h-3 w-3" />
                   </a>
                 )}
-
-                <button
-                  type="button"
-                  onClick={() => openBusinessWhatsAppShare(item)}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 px-3.5 py-3 text-xs font-bold text-emerald-900 transition cursor-pointer"
-                  aria-label={`Share ${title} on WhatsApp`}
-                >
-                  <Share2 className="h-3.5 w-3.5" />
-                  <span>Share</span>
-                </button>
 
                 <button
                   type="button"
@@ -578,16 +570,20 @@ export default function BusinessDetailView({ item, title, description, relatedBu
                       setTimeout(() => setCopiedShare(false), 2200);
                     }
                   }}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3.5 py-3 text-xs font-bold text-slate-700 transition cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-700 transition cursor-pointer"
                 >
-                  {copiedShare ? <Check className="h-3.5 w-3.5 text-emerald-700" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copiedShare ? (
+                    <Check className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5 shrink-0" />
+                  )}
                   <span>{copiedShare ? "Copied!" : "Copy Link"}</span>
                 </button>
               </div>
             </div>
 
-            {/* Right Framed Storefront Visual Stage */}
-            <div className="lg:col-span-5">
+            {/* Framed Storefront Visual Banner (Shows FIRST on Mobile for Instant Website Look!) */}
+            <div className="order-first lg:order-last lg:col-span-5">
               {displayCover ? (
                 <div
                   role="button"
@@ -597,7 +593,7 @@ export default function BusinessDetailView({ item, title, description, relatedBu
                     if (e.key === "Enter" || e.key === " ") setLightboxIndex(0);
                   }}
                   className={cn(
-                    "group relative aspect-[16/10] w-full overflow-hidden rounded-3xl bg-slate-900 shadow-xl cursor-pointer transition hover:shadow-2xl",
+                    "group relative aspect-[16/9] sm:aspect-[16/10] w-full overflow-hidden rounded-2xl sm:rounded-3xl bg-slate-900 shadow-lg cursor-pointer transition hover:shadow-2xl",
                     isFeaturedListing
                       ? "ring-2 ring-amber-400/60"
                       : "ring-1 ring-slate-200"
@@ -615,22 +611,22 @@ export default function BusinessDetailView({ item, title, description, relatedBu
                   />
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/65 via-slate-950/10 to-transparent" />
                   <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 backdrop-blur-md px-3 py-1 text-[11px] font-bold text-white border border-white/15">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 backdrop-blur-md px-3 py-1 text-[10px] sm:text-[11px] font-bold text-white border border-white/15">
                       <Images className="h-3.5 w-3.5 text-[#d8ed91]" />
                       <span>
                         {allPhotos.length > 1
-                          ? `Explore ${allPhotos.length} Photos`
-                          : "Storefront Showcase"}
+                          ? `${allPhotos.length} Photos`
+                          : "Official Storefront"}
                       </span>
                     </span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-extrabold text-slate-900 shadow-sm">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[10px] sm:text-[11px] font-extrabold text-slate-900 shadow-sm">
                       <Maximize2 className="h-3 w-3" />
                       <span>Expand</span>
                     </span>
                   </div>
                 </div>
               ) : (
-                <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#132c20] via-[#1c3d2e] to-[#0f241a] p-6 text-white shadow-xl border border-[#d8ed91]/20 aspect-[16/10] flex flex-col justify-between">
+                <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-[#132c20] via-[#1c3d2e] to-[#0f241a] p-5 sm:p-6 text-white shadow-lg border border-[#d8ed91]/20 aspect-[16/9] sm:aspect-[16/10] flex flex-col justify-between">
                   <div className="flex items-center justify-between">
                     <span className="rounded-full bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#d8ed91]">
                       Official Digital Storefront
@@ -638,7 +634,9 @@ export default function BusinessDetailView({ item, title, description, relatedBu
                     <ShieldCheck className="h-5 w-5 text-[#d8ed91]" />
                   </div>
                   <div>
-                    <p className="text-2xl font-black tracking-tight text-white line-clamp-2">{title}</p>
+                    <p className="text-xl sm:text-2xl font-black tracking-tight text-white line-clamp-2">
+                      {title}
+                    </p>
                     <p className="mt-1 text-xs text-emerald-100/80">
                       {locationLabel}, Maharashtra · Direct Customer Connect
                     </p>
@@ -648,8 +646,48 @@ export default function BusinessDetailView({ item, title, description, relatedBu
             </div>
           </div>
 
-          {/* 3. Bento Highlights Credibility Strip */}
-          <div className="mt-7 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {/* 3. One-Page Website Smooth Section Tabs */}
+          <div className="mt-5 flex items-center gap-2 overflow-x-auto pb-1 text-xs font-bold text-slate-600">
+            <a
+              href="#about"
+              className="shrink-0 rounded-full border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:text-emerald-900 hover:border-emerald-200 px-3.5 py-1.5 transition"
+            >
+              Overview
+            </a>
+            {servicesList.length > 0 && (
+              <a
+                href="#services"
+                className="shrink-0 rounded-full border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:text-emerald-900 hover:border-emerald-200 px-3.5 py-1.5 transition"
+              >
+                Services ({servicesList.length})
+              </a>
+            )}
+            {item.address && (
+              <a
+                href="#location"
+                className="shrink-0 rounded-full border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:text-emerald-900 hover:border-emerald-200 px-3.5 py-1.5 transition"
+              >
+                Location &amp; Maps
+              </a>
+            )}
+            {(hasWeeklyHours(item.openingHours?.weekly) || item.openingHours?.notes) && (
+              <a
+                href="#hours"
+                className="shrink-0 rounded-full border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:text-emerald-900 hover:border-emerald-200 px-3.5 py-1.5 transition"
+              >
+                Hours
+              </a>
+            )}
+            <a
+              href="#faq"
+              className="shrink-0 rounded-full border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:text-emerald-900 hover:border-emerald-200 px-3.5 py-1.5 transition"
+            >
+              FAQs
+            </a>
+          </div>
+
+          {/* 3.5 Bento Highlights Credibility Strip */}
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
             <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 px-4 py-3">
               <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
                 Experience
@@ -718,7 +756,10 @@ export default function BusinessDetailView({ item, title, description, relatedBu
           {/* Left Primary Website Sections */}
           <div className="space-y-6 lg:col-span-8">
             {/* About & Highlights */}
-            <article className="rounded-3xl border border-slate-200/90 bg-white p-5 sm:p-7 shadow-2xs space-y-5">
+            <article
+              id="about"
+              className="scroll-mt-20 rounded-3xl border border-slate-200/90 bg-white p-5 sm:p-7 shadow-2xs space-y-5"
+            >
               <div>
                 <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">
                   About Us
@@ -753,7 +794,10 @@ export default function BusinessDetailView({ item, title, description, relatedBu
 
             {/* Interactive Services Bento Cards (with 1-Tap WhatsApp Quote!) */}
             {servicesList.length > 0 && (
-              <article className="rounded-3xl border border-slate-200/90 bg-white p-5 sm:p-7 shadow-2xs space-y-4">
+              <article
+                id="services"
+                className="scroll-mt-20 rounded-3xl border border-slate-200/90 bg-white p-5 sm:p-7 shadow-2xs space-y-4"
+              >
                 <div className="flex flex-wrap items-end justify-between gap-2">
                   <div>
                     <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">
@@ -823,7 +867,10 @@ export default function BusinessDetailView({ item, title, description, relatedBu
 
             {/* Physical Location & Google Maps Spotlight Card */}
             {item.address && (
-              <article className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#10261b] via-[#1c3d2e] to-[#0f241a] p-5 sm:p-7 text-white shadow-lg border border-[#d8ed91]/20 space-y-4">
+              <article
+                id="location"
+                className="scroll-mt-20 relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#10261b] via-[#1c3d2e] to-[#0f241a] p-5 sm:p-7 text-white shadow-lg border border-[#d8ed91]/20 space-y-4"
+              >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-[#d8ed91] border border-white/15">
@@ -890,7 +937,10 @@ export default function BusinessDetailView({ item, title, description, relatedBu
 
             {/* Operating Hours Timetable */}
             {(hasWeeklyHours(item.openingHours?.weekly) || item.openingHours?.notes) && (
-              <article className="rounded-3xl border border-slate-200/90 bg-white p-5 sm:p-7 shadow-2xs space-y-4">
+              <article
+                id="hours"
+                className="scroll-mt-20 rounded-3xl border border-slate-200/90 bg-white p-5 sm:p-7 shadow-2xs space-y-4"
+              >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">
@@ -1087,7 +1137,10 @@ export default function BusinessDetailView({ item, title, description, relatedBu
             )}
 
             {/* Interactive FAQ Accordion Card (SEO + Customer Answers) */}
-            <article className="rounded-3xl border border-slate-200/90 bg-white p-5 sm:p-7 shadow-2xs space-y-4">
+            <article
+              id="faq"
+              className="scroll-mt-20 rounded-3xl border border-slate-200/90 bg-white p-5 sm:p-7 shadow-2xs space-y-4"
+            >
               <div>
                 <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">
                   Quick Answers
