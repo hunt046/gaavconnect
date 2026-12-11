@@ -1,5 +1,6 @@
 import { connectDB } from "@/lib/db";
 import Location from "@/models/Location";
+import Business from "@/models/Business";
 import StructuredData from "@/components/structured-data";
 import PublicNavbar from "@/components/public-navbar";
 import PublicFooter from "@/components/public-footer";
@@ -66,6 +67,7 @@ export async function generateMetadata() {
 
 export default async function LocationsPage() {
   let locations = [];
+  let upcomingLocations = [];
   const settings = await getGlobalSeoSettings();
   const siteUrl = settings.siteUrl || "https://www.gaavconnect.in";
 
@@ -89,9 +91,15 @@ export default async function LocationsPage() {
       if (c._id) countMap[c._id.toString()] = c.count;
     });
 
-    // Only surface locations that have active, published listings to prevent empty crawl pages
-    const populated = rawLocations.filter((l) => (countMap[l._id.toString()] || 0) > 0);
+    // Surface populated locations in the browsable directory (and list upcoming hubs for business onboarding)
+    const populated = rawLocations
+      .filter((l) => (countMap[l._id.toString()] || 0) > 0)
+      .map((l) => ({ ...l, businessCount: countMap[l._id.toString()] || 0 }));
+    const unpopulated = rawLocations
+      .filter((l) => (countMap[l._id.toString()] || 0) === 0);
+
     locations = JSON.parse(JSON.stringify(populated));
+    upcomingLocations = JSON.parse(JSON.stringify(unpopulated));
   } catch (error) {
     console.error("[LOCATION DIRECTORY]", error.message);
   }
@@ -130,7 +138,7 @@ export default async function LocationsPage() {
     <main className="locations-page-wrapper">
       <StructuredData data={structuredData} />
       <PublicNavbar activePath="/locations" />
-      <LocationsDirectoryClient initialLocations={locations} />
+      <LocationsDirectoryClient initialLocations={locations} upcomingLocations={upcomingLocations} />
       <PublicFooter />
     </main>
   );

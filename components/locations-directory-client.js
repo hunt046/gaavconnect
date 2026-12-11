@@ -150,7 +150,7 @@ function renderLocationIcon(slug, type, size = 20) {
   return <Compass {...common} />;
 }
 
-export default function LocationsDirectoryClient({ initialLocations = [] }) {
+export default function LocationsDirectoryClient({ initialLocations = [], upcomingLocations = [] }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState("all");
 
@@ -186,10 +186,11 @@ export default function LocationsDirectoryClient({ initialLocations = [] }) {
 
       const displayName = item.name;
       const marathiName = meta?.marathi || item.name;
+      const stateLabel = item.address?.state?.trim() || "India";
       const displayDesc =
         item.description?.trim() ||
         meta?.description ||
-        `Explore verified local businesses, trade centers, and places in ${item.name}, Maharashtra.`;
+        `Explore verified local businesses, trade centers, and places in ${item.name}, ${stateLabel}.`;
 
       const tagline =
         item.seo?.title?.trim() ||
@@ -216,7 +217,7 @@ export default function LocationsDirectoryClient({ initialLocations = [] }) {
         ? item.address.district.toLowerCase().includes("district")
           ? item.address.district
           : `${item.address.district} District`
-        : "Nashik District";
+        : stateLabel;
 
       const categoryType = meta?.categoryType || defaultCategory;
       const typeBadge = meta?.typeBadge || defaultTypeBadge;
@@ -275,30 +276,30 @@ export default function LocationsDirectoryClient({ initialLocations = [] }) {
         <div className="locations-hero-content">
           <div className="locations-eyebrow-pill">
             <span className="eyebrow-dot" />
-            <span>NASHIK DISTRICT LOCAL DIRECTORY</span>
-            <span className="eyebrow-badge">MAHARASHTRA</span>
+            <span>PAN-INDIA LOCAL DIRECTORY</span>
+            <span className="eyebrow-badge">ALL INDIA</span>
           </div>
 
           <h1 className="locations-main-title">
-            Explore Towns, Cities &amp; Villages{" "}
-            <em>Across Maharashtra</em>
+            Explore Cities, Towns &amp; Commercial Hubs{" "}
+            <em>Across India</em>
           </h1>
 
           <p className="locations-hero-sub">
-            Find trusted dhabas, hill resorts, agricultural supply centers, clinics, and village provisions
-            across highway corridors and rural belts in Nashik district.
+            Find trusted local shops, highway dhabas, stays, clinics, and essential neighborhood services
+            across cities, towns, and rural hubs throughout India.
           </p>
 
           {/* Metric Stats Banner */}
           <div className="locations-stats-ribbon">
             <div className="stat-item">
-              <span className="stat-val">{enrichedLocations.length || 8}</span>
-              <span className="stat-lbl">Connected Towns &amp; Gaavs</span>
+              <span className="stat-val">{enrichedLocations.length}</span>
+              <span className="stat-lbl">Live Hubs With Listings</span>
             </div>
             <div className="stat-sep" />
             <div className="stat-item">
-              <span className="stat-val">100%</span>
-              <span className="stat-lbl">Verified Places</span>
+              <span className="stat-val">{enrichedLocations.length + upcomingLocations.length}</span>
+              <span className="stat-lbl">Active Directory Regions</span>
             </div>
             <div className="stat-sep" />
             <div className="stat-item">
@@ -307,8 +308,8 @@ export default function LocationsDirectoryClient({ initialLocations = [] }) {
             </div>
             <div className="stat-sep" />
             <div className="stat-item">
-              <span className="stat-val">NH-160</span>
-              <span className="stat-lbl">Highway &amp; Rural Belt</span>
+              <span className="stat-val">Pan-India</span>
+              <span className="stat-lbl">Cities, Towns &amp; Highways</span>
             </div>
           </div>
         </div>
@@ -324,7 +325,7 @@ export default function LocationsDirectoryClient({ initialLocations = [] }) {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by town, village, PIN code or keyword (e.g. Igatpuri, Ghoti, Waterfalls, 422403)..."
+              placeholder="Search by city, town, village, PIN code or keyword (e.g. Pune, Igatpuri, Ghoti, Mumbai)..."
               aria-label="Search local areas"
               className="locations-search-input"
             />
@@ -439,7 +440,9 @@ export default function LocationsDirectoryClient({ initialLocations = [] }) {
                       <span>{item.taluka}</span>
                     </span>
                     <span className="explore-action-text">
-                      <span>Browse Places</span>
+                      <span>
+                        {item.businessCount ? `${item.businessCount} Places` : "Browse Places"}
+                      </span>
                       <ArrowRight size={13} aria-hidden="true" />
                     </span>
                   </div>
@@ -468,13 +471,66 @@ export default function LocationsDirectoryClient({ initialLocations = [] }) {
         )}
       </section>
 
+      {/* Upcoming / Expanding Locations Accepting First Business Listings */}
+      {upcomingLocations.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 lg:px-8">
+          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:p-7">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">
+                  Expanding Regions · Open for Onboarding
+                </span>
+                <h2 className="mt-1 text-xl font-black tracking-tight text-slate-950 sm:text-2xl">
+                  Upcoming Cities &amp; Towns Ready for First Listings
+                </h2>
+                <p className="mt-1 text-xs text-slate-600 sm:text-sm">
+                  These regions are active in our network and ready for verified local shops, stays, and services. Be the first business listed in your city.
+                </p>
+              </div>
+              <Link
+                href="/add-business"
+                className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#10261b] px-4 text-xs font-extrabold text-white transition hover:bg-[#193b2a]"
+              >
+                <span>+ List Your Business</span>
+                <ArrowUpRight size={14} />
+              </Link>
+            </div>
+
+            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {upcomingLocations.map((loc) => (
+                <Link
+                  key={loc._id || loc.slug}
+                  href={`/add-business?location=${encodeURIComponent(loc.slug)}`}
+                  className="group flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 transition hover:border-emerald-300 hover:bg-emerald-50/50"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-800 border border-slate-200">
+                      <MapPin size={16} />
+                    </span>
+                    <div className="min-w-0">
+                      <strong className="block truncate text-sm font-black text-slate-900 group-hover:text-emerald-900">
+                        {loc.name}
+                      </strong>
+                      <span className="block truncate text-[11px] font-medium text-slate-500">
+                        {loc.address?.district || loc.address?.state || "India"} · Add first business
+                      </span>
+                    </div>
+                  </div>
+                  <ArrowUpRight size={15} className="shrink-0 text-slate-400 group-hover:text-emerald-800" />
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Bottom Conversion & Founder Helpline Banner */}
       <section className="locations-founder-cta">
         <div className="founder-cta-container">
           <div className="founder-cta-text">
             <div className="cta-kicker">
               <Sparkles size={14} className="kicker-spark-icon" aria-hidden="true" />
-              <span>EXPANDING ACROSS MAHARASHTRA</span>
+              <span>EXPANDING ACROSS INDIA</span>
             </div>
             <h2>Missing your village or want your business listed?</h2>
             <p>
