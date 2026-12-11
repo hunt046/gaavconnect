@@ -1083,34 +1083,47 @@ export default function BusinessSubmissionForm({ resumePayment = null }) {
                 </div>
               </div>
 
-              {/* Sample Verified Card Preview */}
+              {/* Sample Verified Mini-Website Preview */}
               <div className="lg:col-span-5">
-                <div className="rounded-2xl border border-slate-200 bg-gradient-to-b from-slate-50 to-white p-4 shadow-sm">
-                  <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
-                      Sample Live Storefront Preview
+                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-md">
+                  <div className="bg-gradient-to-r from-[#132c20] via-[#1c3d2e] to-[#0f241a] px-4 py-3 text-white flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-100/80">
+                      Your Business Mini-Website
                     </span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-900">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#d8ed91]/20 border border-[#d8ed91]/40 px-2 py-0.5 text-[10px] font-extrabold text-[#d8ed91]">
                       ✓ Verified Partner
                     </span>
                   </div>
-                  <div className="pt-3 space-y-2">
+                  <div className="p-4 space-y-3">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-sm font-extrabold text-slate-900">Your Shop / Business Name</p>
-                        <p className="text-[11px] text-slate-500">📍 Ghoti / Igatpuri / Nashik · Open Today 9 AM – 9 PM</p>
+                        <p className="text-sm font-black text-slate-950">Your Shop / Business Name</p>
+                        <p className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1.5">
+                          <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                          <span>Open Now · Ghoti / Igatpuri / Nashik</span>
+                        </p>
                       </div>
                       <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-[9px] font-extrabold text-amber-900 shrink-0">
-                        ✦ Top Rank
+                        ✦ Featured Rank
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-600 leading-relaxed">
-                      Shareable link: <code className="text-emerald-800 font-semibold">gaavconnect.in/businesses/your-shop</code>
+
+                    <div className="rounded-xl border border-slate-100 bg-slate-50 p-2.5 flex items-center justify-between gap-2 text-[11px]">
+                      <span className="font-bold text-slate-700 truncate">01 · Your Top Service / Package</span>
+                      <span className="rounded-lg bg-emerald-600 text-white px-2 py-0.5 text-[10px] font-bold shrink-0">
+                        💬 Quote
+                      </span>
+                    </div>
+
+                    <p className="text-[11px] text-slate-600">
+                      Website Link: <code className="text-emerald-800 font-bold">gaavconnect.in/businesses/your-shop</code>
                     </p>
-                    <div className="grid grid-cols-3 gap-1.5 pt-1 text-center text-[10px] font-bold">
-                      <span className="rounded-lg bg-[#1c3d2e] text-white py-1.5">📞 Call Now</span>
-                      <span className="rounded-lg bg-emerald-100 text-emerald-900 py-1.5">💬 WhatsApp</span>
-                      <span className="rounded-lg bg-slate-100 text-slate-700 py-1.5">📍 Maps</span>
+
+                    <div className="grid grid-cols-4 gap-1.5 pt-0.5 text-center text-[10px] font-extrabold">
+                      <span className="rounded-lg bg-[#1c3d2e] text-white py-1.5">Call</span>
+                      <span className="rounded-lg bg-emerald-600 text-white py-1.5">WhatsApp</span>
+                      <span className="rounded-lg bg-slate-900 text-[#d8ed91] py-1.5">QR Card</span>
+                      <span className="rounded-lg bg-slate-100 text-slate-700 py-1.5">Maps</span>
                     </div>
                   </div>
                 </div>
