@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { BUSINESS_PLANS } from "../lib/payments/plans.js";
 import { resolveAuthorizedPlan } from "../lib/payments/membership.js";
 import { buildUnpaidLeadWhatsAppUrl } from "../lib/payments/whatsapp-reminder.js";
+import { wrapCanvasLines } from "../lib/business/qr-standee-poster.js";
 
 test("resolveAuthorizedPlan enforces authoritative paid amount over tampered planCode", () => {
   assert.equal(
@@ -39,4 +40,12 @@ test("buildUnpaidLeadWhatsAppUrl includes 1-click resume payment link and normal
   assert.ok(decoded.includes("https://www.gaavconnect.in/add-business?pay=6b1aea0ee0b51f4fd52c9a15"));
   assert.ok(decoded.includes("Sai Dhaba"));
   assert.ok(decoded.includes("₹699/वर्ष"));
+});
+
+test("wrapCanvasLines splits long business names cleanly within maxWidth and maxLines", () => {
+  const mockCtx = { measureText: (s) => ({ width: s.length * 10 }) };
+  const lines = wrapCanvasLines(mockCtx, "Shree Swami Samartha Tours & Travels Pvt Ltd", 200, 2);
+  assert.equal(lines.length, 2);
+  assert.ok(lines[0].length <= 20);
+  assert.ok(lines[1].endsWith("…"));
 });
