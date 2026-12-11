@@ -261,7 +261,7 @@ function BusinessCard({ item, index }) {
             />
             <img
               src={image}
-              alt={getCleanImageAlt(item.coverImage?.alt, `${item.name} in ${item.location?.name || "Nashik"}`)}
+              alt={getCleanImageAlt(item.coverImage?.alt, `${item.name} in ${item.location?.name || "India"}`)}
               loading={index < 3 ? "eager" : "lazy"}
               className="saas-card-img"
             />
@@ -360,8 +360,8 @@ function BusinessCard({ item, index }) {
         ) : (
           <p className="saas-card-description fallback-desc">
             {item.services && item.services.length > 0
-              ? `Specialized in ${item.services.slice(0, 2).join(", ")} & more in ${location || "Nashik District"}.`
-              : `Verified local business serving customers in ${location || "Nashik District"}.`}
+              ? `Specialized in ${item.services.slice(0, 2).join(", ")} & more in ${location || "India"}.`
+              : `Verified local business serving customers in ${location || "India"}.`}
           </p>
         )}
 
@@ -439,7 +439,7 @@ function BusinessCard({ item, index }) {
         <div className="saas-card-footer">
           <span className="saas-location-tag" title={location || "Local area"}>
             <HomeIcon name="pin" size={14} />
-            <span>{location || "Nashik District"}</span>
+            <span>{location || "India"}</span>
           </span>
 
           <div className="card-footer-actions">
@@ -875,7 +875,7 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
 
           {/* Hero Lifetime Social Proof Pill */}
           {metrics.isVisible && (
-            <div className="home-hero-metrics-pill" title="Verified lifetime reach across Maharashtra">
+            <div className="home-hero-metrics-pill" title="Verified lifetime reach across India">
               <span className="live-pulse-dot" aria-hidden="true" />
               <span className="metrics-pill-highlight">
                 {Number(metrics.lifetimeViews).toLocaleString()}+
@@ -1384,10 +1384,10 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
             <div className="impact-showcase-header">
               <div className="impact-live-pill">
                 <span className="live-pulse-dot" aria-hidden="true" />
-                <span>LIVE COMMUNITY REACH · MAHARASHTRA</span>
+                <span>LIVE COMMUNITY REACH · ALL INDIA</span>
               </div>
               <h2 className="impact-showcase-title">
-                Trusted by <em>Thousands</em> Across Maharashtra &amp; Highway Corridors
+                Trusted by <em>Thousands</em> Across India &amp; Highway Corridors
               </h2>
               <p className="impact-showcase-sub">
                 Real-time platform activity connecting locals, travelers, and commuters with verified neighborhood businesses and everyday services.
@@ -1563,14 +1563,14 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
       </section>
 
       {/* Popular Local Searches & Keyword Hub */}
-      <section className="home-keyword-hub" aria-label="Popular Local Searches across Maharashtra">
+      <section className="home-keyword-hub" aria-label="Popular Local Searches across India">
         <div className="keyword-hub-header">
           <span className="keyword-hub-badge">
             <HomeIcon name="spark" size={13} />
             <span>TRENDING SEARCHES · लोकप्रिय स्थानिक शोध</span>
           </span>
           <h2 className="keyword-hub-title">
-            Popular Searches across Maharashtra &amp; Highway Corridors
+            Popular Searches across India &amp; Highway Corridors
           </h2>
           <p className="keyword-hub-sub">
             Instant 1-click discovery for verified local businesses, dhabas, farmstays, and essential services on GaavConnect (गाव कनेक्ट).
