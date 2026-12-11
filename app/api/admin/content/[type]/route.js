@@ -298,8 +298,8 @@ export async function GET(request, context) {
                 if (!item.siteName || ["seo-product", "nearfolk"].includes(String(item.siteName).toLowerCase())) item.siteName = "GaavConnect";
                 if (!item.siteUrl) item.siteUrl = "https://www.gaavconnect.in";
                 if (!item.titleTemplate || /seo-product|nearfolk/i.test(item.titleTemplate)) item.titleTemplate = "%s | GaavConnect";
-                if (!item.defaultTitle || /seo-product|nearfolk|discover local businesses\s*&\s*places/i.test(item.defaultTitle)) item.defaultTitle = "GaavConnect — Discover Local Businesses in Nashik District";
-                if (!item.defaultDescription || /seo-product|nearfolk/i.test(item.defaultDescription)) item.defaultDescription = "Discover local businesses, shops, restaurants and services across Ghoti, Igatpuri and Nashik, Maharashtra.";
+                if (!item.defaultTitle || /seo-product|nearfolk|discover local businesses\s*&\s*places/i.test(item.defaultTitle)) item.defaultTitle = "GaavConnect (गाव कनेक्ट) — Verified Local Businesses, Shops & Services Across India";
+                if (!item.defaultDescription || /seo-product|nearfolk/i.test(item.defaultDescription)) item.defaultDescription = "Discover verified local businesses, shops, stays, dhabas, clinics & essential services across India with direct Call & WhatsApp access.";
                 if (!item.organizationName || ["seo-product", "nearfolk"].includes(String(item.organizationName).toLowerCase())) item.organizationName = "GaavConnect";
             }
             return apiSuccess({

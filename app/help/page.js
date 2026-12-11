@@ -14,12 +14,12 @@ export default function HelpPage() {
         eyebrow="HELP CENTRE & FAQS"
         title="Everything you need to know about"
         highlight="GaavConnect."
-        description="Quick guidance for finding listings, adding a business, advertising, and contacting support across Nashik District."
+        description="Quick guidance for finding listings, adding your business, promoting your storefront, and contacting support across India."
         breadcrumbs={[{ label: "Help centre" }]}
         sections={[
           {
             title: "How do I find a business?",
-            body: "Open the business directory and search by business name, town, or service. You can also browse categories and locations to explore verified listings available in Ghoti, Igatpuri, and Nashik district.",
+            body: "Open the business directory and search by business name, city, town, or service. You can also browse categories and locations to explore verified listings across India.",
             link: { href: "/businesses", label: "Browse businesses" },
           },
           {
@@ -30,7 +30,7 @@ export default function HelpPage() {
           {
             title: "How do I add a business?",
             body: "Use the business submission form at gaavconnect.in/add-business and provide your details. Listings are verified and published rapidly with Google structured data.",
-            link: { href: "/add-business", label: "Add a business free" },
+            link: { href: "/add-business", label: "List your business" },
           },
           {
             title: "How do I contact the founder or customer care?",

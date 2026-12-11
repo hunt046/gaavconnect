@@ -36,13 +36,13 @@ export async function GET() {
     const [settings, businesses, locations, places, guides, categories, properties] = await Promise.all([
       SEOSettings.findOne({ key: "global" }).select("siteUrl sitemapEnabled robotsIndex").lean().exec(),
       Business.find({ status: "published", "seo.noIndex": { $ne: true } })
-        .populate({ path: "location", select: "name slug", match: { status: "active" } })
+        .populate({ path: "location", select: "name slug address", match: { status: "active" } })
         .populate({ path: "category", select: "name slug", match: { status: "active" } })
-        .select("name slug tagline description coverImage logo images location category updatedAt")
+        .select("name slug tagline description address coverImage logo images location category updatedAt")
         .lean()
         .exec(),
       Location.find({ status: "active", "seo.noIndex": { $ne: true } })
-        .select("name slug description coverImage updatedAt")
+        .select("name slug description address coverImage updatedAt")
         .lean()
         .exec(),
       ContentItem.find({ kind: "place", status: "published", "seo.noIndex": { $ne: true } })
@@ -75,26 +75,29 @@ export async function GET() {
     xml += `    <loc>${xmlEscape(base)}/</loc>\n`;
     xml += `    <image:image>\n`;
     xml += `      <image:loc>${xmlEscape(base)}/logo-512x512.png</image:loc>\n`;
-    xml += `      <image:title>GaavConnect Official Logo — Local Business Discovery</image:title>\n`;
-    xml += `      <image:caption>Official brand logo of GaavConnect (गाव कनेक्ट), connecting verified businesses, shops, and places across Nashik district, Ghoti, and Igatpuri</image:caption>\n`;
-    xml += `      <image:geo_location>Nashik, Maharashtra, India</image:geo_location>\n`;
+    xml += `      <image:title>GaavConnect Official Logo — All-India Local Business Discovery</image:title>\n`;
+    xml += `      <image:caption>Official brand logo of GaavConnect (गाव कनेक्ट), connecting verified businesses, shops, and services across India</image:caption>\n`;
+    xml += `      <image:geo_location>India</image:geo_location>\n`;
     xml += `      <image:license>${xmlEscape(base)}/terms</image:license>\n`;
     xml += `    </image:image>\n`;
     xml += `    <image:image>\n`;
     xml += `      <image:loc>${xmlEscape(base)}/apple-touch-icon.png</image:loc>\n`;
     xml += `      <image:title>GaavConnect App Icon</image:title>\n`;
-    xml += `      <image:caption>GaavConnect mobile application icon</image:caption>\n`;
-    xml += `      <image:geo_location>Nashik, Maharashtra, India</image:geo_location>\n`;
+    xml += `      <image:caption>GaavConnect local discovery icon</image:caption>\n`;
+    xml += `      <image:geo_location>India</image:geo_location>\n`;
     xml += `    </image:image>\n`;
 
     // Featured business cover images rendered directly on homepage
     const featuredBiz = businesses.filter((b) => b.category && b.location && b.coverImage?.url).slice(0, 8);
     for (const fb of featuredBiz) {
+      const locName = fb.location?.name || fb.address?.city || "India";
+      const stateName = fb.address?.state || fb.location?.address?.state || "";
+      const geo = [locName, stateName, "India"].filter((v, i, a) => v && a.indexOf(v) === i).join(", ");
       xml += `    <image:image>\n`;
       xml += `      <image:loc>${xmlEscape(toDomainImageUrl(fb.coverImage.url, base))}</image:loc>\n`;
-      xml += `      <image:title>${xmlEscape(fb.name + " — Verified Local Business in " + (fb.location?.name || "Maharashtra"))}</image:title>\n`;
+      xml += `      <image:title>${xmlEscape(fb.name + " — Verified Local Business in " + locName)}</image:title>\n`;
       xml += `      <image:caption>${xmlEscape(cleanCaption(fb.coverImage.alt, fb.name + " on GaavConnect Local Platform"))}</image:caption>\n`;
-      xml += `      <image:geo_location>${xmlEscape((fb.location?.name || "Nashik") + ", Maharashtra, India")}</image:geo_location>\n`;
+      xml += `      <image:geo_location>${xmlEscape(geo)}</image:geo_location>\n`;
       xml += `      <image:license>${xmlEscape(base)}/terms</image:license>\n`;
       xml += `    </image:image>\n`;
     }
@@ -104,24 +107,28 @@ export async function GET() {
     for (const b of businesses) {
       if (!b.category || !b.location) continue;
       const bUrl = `${base}/businesses/${b.slug}`;
-      const locName = b.location?.name || "Nashik District";
+      const locName = b.location?.name || b.address?.city || "India";
+      const districtName = b.address?.district || b.location?.address?.district || "";
+      const stateName = b.address?.state || b.location?.address?.state || "";
       const catName = b.category?.name || "Local Services";
+      const geo = [locName, districtName, stateName, "India"].filter((v, i, a) => v && a.indexOf(v) === i).join(", ");
+      const regionPhrase = [locName, districtName].filter((v, i, a) => v && a.indexOf(v) === i).join(", ");
 
       const photos = [];
       if (b.coverImage?.url) {
         photos.push({
           url: b.coverImage.url,
           title: `${b.name} - Storefront & Premises in ${locName}`,
-          caption: `${b.name} (${b.tagline || catName}) on Old Agra Road, ${locName}, Nashik District — Verified on GaavConnect`,
-          geo: `${locName}, Nashik, Maharashtra, India`,
+          caption: `${b.name} (${b.tagline || catName}) in ${regionPhrase} — Verified on GaavConnect`,
+          geo,
         });
       }
       if (b.logo?.url && (!b.coverImage?.url || b.logo.url !== b.coverImage.url)) {
         photos.push({
           url: b.logo.url,
           title: `${b.name} - Official Verified Brand Logo`,
-          caption: `${b.name} business logo in ${locName}, Nashik District`,
-          geo: `${locName}, Nashik, Maharashtra, India`,
+          caption: `${b.name} verified business logo in ${regionPhrase}`,
+          geo,
         });
       }
       if (Array.isArray(b.images)) {
@@ -130,8 +137,8 @@ export async function GET() {
             photos.push({
               url: img.url,
               title: `${b.name} - Photo ${idx + 1} in ${locName}`,
-              caption: cleanCaption(img.alt, `${b.name} products, services & facility in ${locName}`),
-              geo: `${locName}, Nashik, Maharashtra, India`,
+              caption: cleanCaption(img.alt, `${b.name} products, services & facility in ${regionPhrase}`),
+              geo,
             });
           }
         });
@@ -153,33 +160,35 @@ export async function GET() {
       }
     }
 
-    // 3. Locations (Ghoti, Igatpuri, Nashik, etc.)
+    // 3. Locations
     for (const loc of locations) {
       if (!loc.coverImage?.url) continue;
       const lUrl = `${base}/locations/${loc.slug}`;
+      const stateName = loc.address?.state || "";
+      const geo = [loc.name, stateName, "India"].filter((v, i, a) => v && a.indexOf(v) === i).join(", ");
       xml += `  <url>\n`;
       xml += `    <loc>${xmlEscape(lUrl)}</loc>\n`;
       xml += `    <image:image>\n`;
       xml += `      <image:loc>${xmlEscape(toDomainImageUrl(loc.coverImage.url, base))}</image:loc>\n`;
-      xml += `      <image:title>${xmlEscape(loc.name + " Hub — Businesses & Places in Nashik District")}</image:title>\n`;
-      xml += `      <image:caption>${xmlEscape(loc.description || `Explore verified shops, dhabas, farmstays, and services in ${loc.name}, Maharashtra`)}</image:caption>\n`;
-      xml += `      <image:geo_location>${xmlEscape(loc.name + ", Maharashtra, India")}</image:geo_location>\n`;
+      xml += `      <image:title>${xmlEscape(loc.name + " Directory — Verified Businesses & Places")}</image:title>\n`;
+      xml += `      <image:caption>${xmlEscape(loc.description || `Explore verified shops, dhabas, stays, and services in ${loc.name}`)}</image:caption>\n`;
+      xml += `      <image:geo_location>${xmlEscape(geo)}</image:geo_location>\n`;
       xml += `    </image:image>\n`;
       xml += `  </url>\n`;
     }
 
-    // 4. Places & Attractions (Bhandardara, Kalsubai, Harihar Fort, etc.)
+    // 4. Places & Attractions
     for (const pl of places) {
       if (!pl.coverImage?.url) continue;
       const plUrl = `${base}/places/${pl.slug}`;
-      const locName = pl.location?.name || "Nashik District";
+      const locName = pl.location?.name || "India";
       xml += `  <url>\n`;
       xml += `    <loc>${xmlEscape(plUrl)}</loc>\n`;
       xml += `    <image:image>\n`;
       xml += `      <image:loc>${xmlEscape(toDomainImageUrl(pl.coverImage.url, base))}</image:loc>\n`;
-      xml += `      <image:title>${xmlEscape(pl.title + " — " + locName + ", Nashik District")}</image:title>\n`;
-      xml += `      <image:caption>${xmlEscape(pl.summary || `${pl.title} tourist destination and scenic attraction in ${locName}`)}</image:caption>\n`;
-      xml += `      <image:geo_location>${xmlEscape(locName + ", Maharashtra, India")}</image:geo_location>\n`;
+      xml += `      <image:title>${xmlEscape(pl.title + " — " + locName)}</image:title>\n`;
+      xml += `      <image:caption>${xmlEscape(pl.summary || `${pl.title} destination and local highlight in ${locName}`)}</image:caption>\n`;
+      xml += `      <image:geo_location>${xmlEscape(locName + ", India")}</image:geo_location>\n`;
       xml += `    </image:image>\n`;
       xml += `  </url>\n`;
     }
@@ -194,7 +203,7 @@ export async function GET() {
       xml += `      <image:loc>${xmlEscape(toDomainImageUrl(g.coverImage.url, base))}</image:loc>\n`;
       xml += `      <image:title>${xmlEscape(g.title + " | Local Guide")}</image:title>\n`;
       xml += `      <image:caption>${xmlEscape(g.summary || `GaavConnect local business discovery guide: ${g.title}`)}</image:caption>\n`;
-      xml += `      <image:geo_location>Nashik District, Maharashtra, India</image:geo_location>\n`;
+      xml += `      <image:geo_location>India</image:geo_location>\n`;
       xml += `    </image:image>\n`;
       xml += `  </url>\n`;
     }
@@ -208,9 +217,9 @@ export async function GET() {
       xml += `    <loc>${xmlEscape(cUrl)}</loc>\n`;
       xml += `    <image:image>\n`;
       xml += `      <image:loc>${xmlEscape(toDomainImageUrl(cImg, base))}</image:loc>\n`;
-      xml += `      <image:title>${xmlEscape(c.name + " in Nashik District")}</image:title>\n`;
-      xml += `      <image:caption>${xmlEscape(c.description || `Browse top verified ${c.name} in Ghoti, Igatpuri, and Nashik`)}</image:caption>\n`;
-      xml += `      <image:geo_location>Nashik, Maharashtra, India</image:geo_location>\n`;
+      xml += `      <image:title>${xmlEscape(c.name + " Across India | GaavConnect")}</image:title>\n`;
+      xml += `      <image:caption>${xmlEscape(c.description || `Browse verified ${c.name} businesses across cities and towns in India`)}</image:caption>\n`;
+      xml += `      <image:geo_location>India</image:geo_location>\n`;
       xml += `    </image:image>\n`;
       xml += `  </url>\n`;
     }

@@ -7,9 +7,9 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   const settings = await getGlobalSeoSettings();
   const siteUrl = settings.siteUrl || "https://www.gaavconnect.in";
-  const title = "Explore Verified Businesses in Nashik District (Ghoti, Igatpuri) | GaavConnect";
+  const title = "Explore Verified Businesses Across India | GaavConnect (गाव कनेक्ट)";
   const description =
-    "Search verified local shops, highway dhabas, farmstays, medical stores, mechanics, and agro services across Ghoti, Igatpuri, and Nashik district on GaavConnect.";
+    "Search verified local shops, highway dhabas, farmstays, clinics, sales & service centers, tours & travels, and essential services across India on GaavConnect.";
   const canonical = `${siteUrl}/businesses`;
   const logoUrl = `${siteUrl}/logo-512x512.png`;
 
@@ -17,12 +17,12 @@ export async function generateMetadata() {
     title: { absolute: title },
     description,
     keywords: [
-      "businesses in Nashik",
-      "Igatpuri businesses",
-      "Ghoti local shops",
-      "highway dhabas NH-160",
-      "farmstays in Nashik",
-      "local directory Nashik district",
+      "verified local businesses India",
+      "business directory India",
+      "local shops and services India",
+      "highway dhabas India",
+      "farmstays and resorts India",
+      "tours and travels directory",
       "GaavConnect",
     ],
     alternates: { canonical },
@@ -67,8 +67,8 @@ export default async function BusinessesPage() {
       {
         "@type": "CollectionPage",
         "@id": `${siteUrl}/businesses#page`,
-        name: "Verified Businesses in Nashik District (Ghoti, Igatpuri)",
-        description: "Browse verified local listings, food spots, stays, and services in Nashik district.",
+        name: "Verified Local Businesses Across India | GaavConnect",
+        description: "Browse verified local businesses, food spots, stays, and services across India with direct Call & WhatsApp.",
         url: `${siteUrl}/businesses`,
         isPartOf: { "@type": "WebSite", name: "GaavConnect", url: siteUrl },
       },

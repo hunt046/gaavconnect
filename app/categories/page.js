@@ -10,9 +10,9 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   const settings = await getGlobalSeoSettings();
   const siteUrl = settings.siteUrl || "https://www.gaavconnect.in";
-  const title = "Browse Business Categories in Nashik District (Ghoti, Igatpuri) | GaavConnect";
+  const title = "Browse Business Categories Across India | GaavConnect (गाव कनेक्ट)";
   const description =
-    "Explore business categories across Nashik district — from highway dhabas and misal joints to agro farmstays, medical stores, mechanics, and shops on GaavConnect.";
+    "Explore verified business categories across India — from restaurants, stays, tours & travels, healthcare, and retail shops to sales & service centers on GaavConnect.";
   const canonical = `${siteUrl}/categories`;
   const logoUrl = `${siteUrl}/logo-512x512.png`;
 
@@ -20,11 +20,11 @@ export async function generateMetadata() {
     title: { absolute: title },
     description,
     keywords: [
-      "business categories Nashik",
-      "Igatpuri restaurants and dhabas",
-      "Ghoti local shops",
-      "agro resorts Nashik",
-      "mechanics NH-160",
+      "business categories India",
+      "local service directory India",
+      "restaurants and dhabas directory",
+      "stays and resorts India",
+      "tours and travels directory",
       "GaavConnect directory",
     ],
     alternates: { canonical },
@@ -99,8 +99,8 @@ export default async function CategoriesPage() {
       {
         "@type": "CollectionPage",
         "@id": `${siteUrl}/categories#page`,
-        name: "Local Business Categories in Nashik District",
-        description: "Explore all business categories across Nashik, Ghoti, and Igatpuri.",
+        name: "Local Business Categories Across India",
+        description: "Explore verified business categories across Indian cities, towns, and rural markets.",
         url: `${siteUrl}/categories`,
         isPartOf: { "@type": "WebSite", name: "GaavConnect", url: siteUrl },
         mainEntity: {

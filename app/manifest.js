@@ -2,7 +2,7 @@ export default function manifest() {
   return {
     name: "GaavConnect — Local Businesses & Places",
     short_name: "GaavConnect",
-    description: "Discover verified local businesses, highway dhabas, farmstays, shops, healthcare, and trusted services across Ghoti, Igatpuri, and Nashik District.",
+    description: "Discover verified local businesses, highway dhabas, farmstays, shops, healthcare, and trusted services across India.",
     start_url: "/",
     display: "standalone",
     background_color: "#081811",

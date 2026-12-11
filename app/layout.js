@@ -129,6 +129,8 @@ export default async function RootLayout({ children }) {
         <meta name="google-adsense-account" content="ca-pub-7778964423995383" />
         <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
         <link rel="sitemap" type="application/xml" title="Image Sitemap" href="/sitemap-images.xml" />
+        <link rel="alternate" type="text/markdown" title="LLMs Knowledge Index" href="/llms.txt" />
+        <link rel="alternate" type="text/markdown" title="LLMs Full Directory" href="/llms-full.txt" />
         <script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7778964423995383"

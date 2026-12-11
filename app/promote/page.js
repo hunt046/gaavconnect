@@ -12,8 +12,8 @@ export default function PromotePage() {
       {
         "@type": "WebPage",
         "@id": `${siteUrl}/promote#page`,
-        name: "Promote Your Business with Sponsored Ads | GaavConnect",
-        description: "Feature your business as a #1 Top Sponsored Ad on GaavConnect across Nashik District, Ghoti, and Igatpuri.",
+        name: "Promote Your Business with Sponsored Ads Across India | GaavConnect",
+        description: "Feature your business as a #1 Top Sponsored Ad on GaavConnect across Indian cities, towns, and highways with direct Call & WhatsApp leads.",
         url: `${siteUrl}/promote`,
       },
       {

@@ -217,9 +217,9 @@ export default function ContactPage() {
                 <span className="contact-metric-sub">Strict verification SLA</span>
               </div>
               <div className="contact-metric-item">
-                <span className="contact-metric-val">50+ Towns</span>
-                <span className="contact-metric-label">Nashik District Focus</span>
-                <span className="contact-metric-sub">Ghoti, Igatpuri, Sinnar & more</span>
+                <span className="contact-metric-val">All India</span>
+                <span className="contact-metric-label">Pan-India Directory</span>
+                <span className="contact-metric-sub">Cities, towns &amp; highway hubs</span>
               </div>
             </div>
           </div>
@@ -244,7 +244,7 @@ export default function ContactPage() {
                 </div>
                 <h3 className="contact-channel-title">1. List Your Business on GaavConnect</h3>
                 <p className="contact-channel-desc">
-                  Are you a local shopkeeper, garage mechanic, dhaba owner, or clinic doctor in Nashik District? Get your business indexed on Google with full phone numbers and WhatsApp access.
+                  Are you a local shopkeeper, service center, hotel, dhaba owner, or clinic anywhere in India? Get your business indexed on Google with full phone numbers, WhatsApp chat &amp; a printable QR card.
                 </p>
                 <div className="contact-channel-footer">
                   <Link href="/add-business" className="contact-channel-link">

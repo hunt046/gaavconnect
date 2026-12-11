@@ -193,18 +193,41 @@ export default async function Home() {
         description: settings.defaultDescription,
         isPartOf: { "@id": `${siteUrl}/#website` },
         about: {
-          "@type": "Place",
-          name: "Maharashtra",
-          address: {
-            "@type": "PostalAddress",
-            addressRegion: "Maharashtra",
-            addressCountry: "IN",
-          },
-          geo: {
-            "@type": "GeoCoordinates",
-            latitude: 19.7515,
-            longitude: 75.7139,
-          },
+          "@type": "Country",
+          name: "India",
+        },
+      },
+      {
+        "@type": "Service",
+        "@id": `${siteUrl}/#merchant-directory-service`,
+        name: "GaavConnect Verified Business Storefront & Local SEO Directory",
+        serviceType: "Local Business Directory, Mini-Website & QR Visiting Card Platform",
+        provider: { "@id": `${siteUrl}/#organization` },
+        areaServed: { "@type": "Country", name: "India" },
+        url: `${siteUrl}/for-businesses`,
+        description:
+          "Affordable one-page business website, Google-indexed storefront, direct Call & WhatsApp inquiry buttons, and printable QR code standee for Indian shops, restaurants, clinics, stays, and service providers with 0% commission.",
+        hasOfferCatalog: {
+          "@type": "OfferCatalog",
+          name: "GaavConnect Merchant Visibility Plans (INR)",
+          itemListElement: [
+            {
+              "@type": "Offer",
+              name: "Verified Annual Business Listing",
+              url: `${siteUrl}/add-business`,
+              priceCurrency: "INR",
+              price: "699",
+              description: "1-year verified digital storefront on GaavConnect with Google structured data, Call/WhatsApp links, hours, photos, and downloadable QR card.",
+            },
+            {
+              "@type": "Offer",
+              name: "Featured Spotlight Annual Plan",
+              url: `${siteUrl}/add-business`,
+              priceCurrency: "INR",
+              price: "1499",
+              description: "1-year top Featured badge placement across homepage, categories & search results plus full digital storefront and QR standee.",
+            },
+          ],
         },
       },
       {
