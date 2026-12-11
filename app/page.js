@@ -13,10 +13,10 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   const settings = await getGlobalSeoSettings();
   const siteUrl = settings.siteUrl || "https://www.gaavconnect.in";
-  const title = settings.defaultTitle || "GaavConnect (गाव कनेक्ट) — Local Businesses, Places & Free Tools across Maharashtra";
+  const title = settings.defaultTitle || "GaavConnect (गाव कनेक्ट) — Local Businesses, Places & Tools across India";
   const description =
     settings.defaultDescription ||
-    "Discover verified local businesses, highway dhabas, farmstays, shops, healthcare, and free public utilities across Nashik, Pune, Mumbai, Thane, and all of Maharashtra with GaavConnect (गाव कनेक्ट).";
+    "Discover verified local businesses, highway dhabas, farmstays, shops, healthcare, and everyday local utilities across cities, towns, and communities throughout India with GaavConnect (गाव कनेक्ट).";
   const image = settings.defaultImage || `${siteUrl}/logo-512x512.png`;
 
   return {
@@ -142,7 +142,7 @@ export default async function Home() {
           "GaavConnect Maharashtra",
           "GaavConnect Nashik",
         ],
-        disambiguatingDescription: "Official website for GaavConnect (गाव कनेक्ट) — Maharashtra's premier hyper-local business discovery platform and digital utility suite connecting Nashik, Pune, Mumbai, Thane, and rural towns. Independent directory, not a vehicle booking or transport service.",
+        disambiguatingDescription: "Official website for GaavConnect (गाव कनेक्ट) — India's hyper-local business discovery platform and digital utility suite connecting cities, towns, highways, and villages nationwide. Independent directory, not a vehicle booking or transport service.",
         url: siteUrl,
         description: settings.defaultDescription,
         inLanguage: ["en-IN", "mr-IN"],
@@ -157,7 +157,7 @@ export default async function Home() {
         "@id": `${siteUrl}/#organization`,
         name: settings.organizationName || "GaavConnect",
         alternateName: ["गाव कनेक्ट", "Gav Connect", "Gaav Connect", "GaavConnect India", "GaavConnect Maharashtra", "GaavConnect Nashik"],
-        disambiguatingDescription: "GaavConnect is Maharashtra's hyper-local discovery platform for verified businesses, shops, and digital utilities across Nashik, Pune, Mumbai, Thane, and rural Maharashtra, founded by Om Vilas Shinde. It is not affiliated with vehicle booking or transport services.",
+        disambiguatingDescription: "GaavConnect is India's hyper-local discovery platform for verified businesses, shops, and digital utilities across cities, towns, and rural India, founded by Om Vilas Shinde. It is not affiliated with vehicle booking or transport services.",
         url: siteUrl,
         logo: {
           "@type": "ImageObject",

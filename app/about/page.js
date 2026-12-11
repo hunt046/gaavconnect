@@ -151,7 +151,7 @@ export default async function AboutPage() {
         "@id": "https://www.gaavconnect.in/about#page",
         name: "About GaavConnect — Founded by Om Vilas Shinde",
         description:
-          "GaavConnect is Maharashtra's premier local discovery platform and digital utility suite, founded by Om Vilas Shinde to empower local businesses, dhabas, farmstays, and essential services across Nashik, Pune, Mumbai, Thane, and rural towns.",
+          "GaavConnect is India's hyper-local business discovery platform and digital utility suite, founded by Om Vilas Shinde to empower local businesses, dhabas, farmstays, clinics, and essential services across cities, towns, and rural communities nationwide.",
         url: "https://www.gaavconnect.in/about",
         mainEntity: {
           "@type": "Person",
@@ -211,21 +211,21 @@ export default async function AboutPage() {
               <div className="about-badge-wrap">
                 <span className="about-hero-pill">
                   <span className="about-pulse-dot" />
-                  OUR STORY & REGIONAL MISSION · GAAVCONNECT.IN
+                  OUR STORY & PAN-INDIA MISSION · GAAVCONNECT.IN
                 </span>
                 <span className="about-geo-pill">
                   <MapPin className="w-3.5 h-3.5 text-emerald-600" />
-                  Maharashtra · Nashik District & Beyond
+                  All India · Cities, Towns & Beyond
                 </span>
               </div>
 
               <h1 className="about-hero-title">
-                Good Local Businesses in Maharashtra Deserve to Be{" "}
+                Great Local Businesses Across India Deserve to Be{" "}
                 <span className="about-title-highlight">Discovered.</span>
               </h1>
 
               <p className="about-hero-lead">
-                Founded by <strong>Om Vilas Shinde</strong>, GaavConnect (गाव कनेक्ट) is the dedicated regional search and discovery directory built to connect grassroots rural enterprises, highway family dhabas, essential clinics, tourist farmstays, and local businesses across <strong>Nashik</strong>, <strong>Pune</strong>, <strong>Mumbai</strong>, <strong>Thane</strong>, and across Maharashtra directly with customers — with <strong>0% commission</strong> and <strong>100% direct access</strong>.
+                Founded by <strong>Om Vilas Shinde</strong>, GaavConnect (गाव कनेक्ट) is India&apos;s hyper-local search and discovery directory built to connect neighborhood enterprises, highway family dhabas, essential clinics, farmstays, and local businesses across <strong>cities</strong>, <strong>towns</strong>, and <strong>rural belts across India</strong> directly with customers — with <strong>0% commission</strong> and <strong>100% direct access</strong>.
               </p>
 
               {/* Action Buttons */}
@@ -370,7 +370,7 @@ export default async function AboutPage() {
                 <div className="about-founder-narrative-col">
                   <div className="about-founder-eyebrow-row">
                     <span className="about-section-eyebrow">FOUNDER&apos;S MISSION & VISION</span>
-                    <span className="about-founder-origin-badge">Proudly Built in Maharashtra</span>
+                    <span className="about-founder-origin-badge">Built in India · For Every Town</span>
                   </div>
 
                   <h3 className="about-founder-heading">
@@ -488,9 +488,9 @@ export default async function AboutPage() {
           <div className="about-container">
             <div className="about-section-header text-center">
               <span className="about-section-eyebrow">THE LOCAL COMMERCE GAP</span>
-              <h2 className="about-section-title">Why Traditional Aggregator Apps Fail Rural Towns</h2>
+              <h2 className="about-section-title">Why Traditional Aggregator Apps Fail Local Businesses</h2>
               <p className="about-section-subtitle">
-                How GaavConnect provides a fair, direct, and sustainable alternative for businesses in Nashik District.
+                How GaavConnect provides a fair, direct, and sustainable alternative for businesses across India.
               </p>
             </div>
 
@@ -518,7 +518,7 @@ export default async function AboutPage() {
                   </li>
                   <li>
                     <XCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
-                    <span><strong>Ghoti & Igatpuri neglected</strong> as &ldquo;out of service area&rdquo; or unviable.</span>
+                    <span><strong>Smaller towns & rural belts neglected</strong> as &ldquo;out of service area&rdquo; or unviable.</span>
                   </li>
                   <li>
                     <XCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
@@ -550,7 +550,7 @@ export default async function AboutPage() {
                   </li>
                   <li>
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                    <span><strong>Hyper-targeted</strong> to Ghoti, Igatpuri, NH-160 highway commuters & Nashik.</span>
+                    <span><strong>Hyper-targeted</strong> to city neighborhoods, towns, highway corridors & local buyers across India.</span>
                   </li>
                   <li>
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
@@ -621,10 +621,10 @@ export default async function AboutPage() {
         <section className="about-regions-section">
           <div className="about-container">
             <div className="about-section-header">
-              <span className="about-section-eyebrow">REGIONAL REACH</span>
-              <h2 className="about-section-title">Towns & Corridors Covered in Nashik District</h2>
+              <span className="about-section-eyebrow">PAN-INDIA REACH</span>
+              <h2 className="about-section-title">Cities, Towns & Corridors Featured on GaavConnect</h2>
               <p className="about-section-subtitle">
-                We are actively listing and promoting local establishments across these vibrant regional hubs:
+                From fast-growing towns to metro neighborhoods and national highway corridors, explore active hubs on GaavConnect:
               </p>
             </div>
 
@@ -683,10 +683,10 @@ export default async function AboutPage() {
                     OFFICIAL COMMUNITY · @GAAVCONNECT.IN
                   </span>
                   <h3 className="about-insta-title">
-                    Follow Our Journey Across Nashik District on Instagram
+                    Follow Our Journey Across India on Instagram
                   </h3>
                   <p className="about-insta-desc">
-                    We regularly feature authentic highway dhabas, misty viewpoints in Igatpuri, hidden rural campsites, and hardworking entrepreneurs. Join our local explorers and help us champion local Maharashtra businesses.
+                    We regularly feature authentic local shops, highway dhabas, scenic retreats, and hardworking entrepreneurs. Join our explorers and help us champion local Indian businesses.
                   </p>
                 </div>
                 <div className="about-insta-cta-wrap">
@@ -713,7 +713,7 @@ export default async function AboutPage() {
               <div className="about-cta-header">
                 <span className="about-cta-badge">GET LISTED TODAY</span>
                 <h2 className="about-cta-title">
-                  Ready to Put Your Business on the Nashik District Map?
+                  Ready to Put Your Business on India&apos;s Local Discovery Map?
                 </h2>
                 <p className="about-cta-desc">
                   Submit your shop, dhaba, clinic, or service in under 2 minutes, or feature your business at the very top with a Sponsored Ad.

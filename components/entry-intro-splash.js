@@ -9,19 +9,19 @@ function useIsClient() {
 
 const PHASES = [
     {
-        tag: "आपला महाराष्ट्र • LOCAL ROOTS",
-        title: "Connecting Every Corner of Maharashtra…",
-        sub: "From Sahyadri ghats & highway dhabas to Pune, Mumbai & beyond",
+        tag: "LOCAL ROOTS • PAN-INDIA REACH",
+        title: "Connecting Every Corner of India…",
+        sub: "From metro cities & highways to every town & village",
     },
     {
-        tag: "HYPER-LOCAL DIRECTORY & UTILITIES",
-        title: "Verified Businesses, Stays & Local Utilities…",
-        sub: "Direct contacts, 0% commission & trusted local services",
+        tag: "VERIFIED DIRECTORY & DIGITAL UTILITIES",
+        title: "Trusted Businesses, Stays & Digital Tools…",
+        sub: "Direct contacts, 0% commission & everyday services across India",
     },
     {
         tag: "WELCOME TO GAAVCONNECT • गाव कनेक्ट",
-        title: "Maharashtra’s Own Local Platform.",
-        sub: "Every village, town & city. In one place.",
+        title: "India’s Local Discovery Platform.",
+        sub: "Every village, town & city across India. In one place.",
     },
 ];
 

@@ -11,9 +11,9 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   const settings = await getGlobalSeoSettings();
   const siteUrl = settings.siteUrl || "https://www.gaavconnect.in";
-  const title = "Explore Towns, Cities & Commercial Hubs in Maharashtra | GaavConnect (गाव कनेक्ट)";
+  const title = "Explore Cities, Towns & Commercial Hubs Across India | GaavConnect (गाव कनेक्ट)";
   const description =
-    "Discover verified local businesses, highway dhabas, farmstays, manufacturers, and services across Ghoti, Igatpuri, Nashik, Pune, Mumbai, Thane, Shirdi, Sinnar, and Maharashtra on GaavConnect.";
+    "Discover verified local businesses, highway dhabas, farmstays, manufacturers, and services across cities, towns, commercial hubs, and rural regions throughout India on GaavConnect.";
   const canonical = `${siteUrl}/locations`;
   const logoUrl = `${siteUrl}/logo-512x512.png`;
 
@@ -21,15 +21,14 @@ export async function generateMetadata() {
     title: { absolute: title },
     description,
     keywords: [
-      "locations in Maharashtra",
-      "Nashik district directory",
-      "Igatpuri directory",
-      "Ghoti local area",
-      "Pune business directory",
-      "Mumbai wholesale trade",
-      "Thane highway corridor",
-      "Shirdi hotels and stays",
-      "Sinnar MIDC businesses",
+      "locations in India",
+      "city business directory India",
+      "town directory India",
+      "local area guide",
+      "pan-India business directory",
+      "tier 2 tier 3 cities India",
+      "highway corridors India",
+      "commercial hubs India",
       "गाव कनेक्ट शहरे",
       "GaavConnect locations",
     ],
@@ -103,8 +102,8 @@ export default async function LocationsPage() {
       {
         "@type": "CollectionPage",
         "@id": `${siteUrl}/locations#page`,
-        name: "Towns, Cities & Commercial Hubs in Maharashtra",
-        description: "Explore verified local businesses, trade hubs, and services across Ghoti, Igatpuri, Nashik, Pune, Mumbai, Thane, Shirdi, and Maharashtra on GaavConnect (गाव कनेक्ट).",
+        name: "Cities, Towns & Commercial Hubs Across India",
+        description: "Explore verified local businesses, trade hubs, and services across cities, towns, and rural markets throughout India on GaavConnect (गाव कनेक्ट).",
         url: `${siteUrl}/locations`,
         isPartOf: { "@type": "WebSite", name: "GaavConnect", url: siteUrl },
         mainEntity: {

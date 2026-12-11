@@ -8,10 +8,10 @@ import { HOMEPAGE_KEYWORDS } from "@/lib/seo/keywords";
 export async function generateMetadata() {
   const settings = await getGlobalSeoSettings();
   const siteUrl = settings.siteUrl || "https://www.gaavconnect.in";
-  const title = settings.defaultTitle || "GaavConnect (गाव कनेक्ट) — Local Businesses, Places & Tools across Maharashtra";
+  const title = settings.defaultTitle || "GaavConnect (गाव कनेक्ट) — Local Businesses, Places & Tools across India";
   const description =
     settings.defaultDescription ||
-    "Discover verified local businesses, highway dhabas, farmstays, shops, healthcare, and public utilities across Nashik, Pune, Mumbai, Thane, and all of Maharashtra with GaavConnect (गाव कनेक्ट).";
+    "Discover verified local businesses, highway dhabas, farmstays, shops, healthcare, and public utilities across cities, towns, and rural hubs throughout India with GaavConnect (गाव कनेक्ट).";
   const image = settings.defaultImage || `${siteUrl}/logo-512x512.png`;
   const allowIndex = settings.robotsIndex !== false;
 
@@ -78,8 +78,8 @@ export async function generateMetadata() {
     },
     other: {
       "google-adsense-account": "ca-pub-7778964423995383",
-      "geo.region": "IN-MH",
-      "geo.placename": "Maharashtra, Nashik, Pune, Mumbai, Igatpuri, Ghoti, India",
+      "geo.region": "IN",
+      "geo.placename": "India, Mumbai, Delhi, Bengaluru, Pune, Nashik, Jaipur",
       "geo.position": "19.9975;73.7898",
       "ICBM": "19.9975, 73.7898",
     },
@@ -106,7 +106,7 @@ export default async function RootLayout({ children }) {
       "GaavConnect Maharashtra",
       "GaavConnect Nashik",
     ],
-    disambiguatingDescription: "Official website for GaavConnect (गाव कनेक्ट) — Maharashtra's premier hyper-local business discovery platform and digital utility suite connecting Nashik, Pune, Mumbai, Thane, and rural towns. Independent directory, not a vehicle booking or transport service.",
+    disambiguatingDescription: "Official website for GaavConnect (गाव कनेक्ट) — India's hyper-local business discovery platform and digital utility suite connecting cities, towns, highways, and villages nationwide. Independent directory, not a vehicle booking or transport service.",
     url: siteUrl,
     description: settings.defaultDescription,
     inLanguage: ["en-IN", "mr-IN"],

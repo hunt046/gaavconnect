@@ -75,8 +75,8 @@ const initial = {
   line2: "",
   area: "",
   taluka: "",
-  district: "Nashik",
-  state: "Maharashtra",
+  district: "",
+  state: "",
   postalCode: "",
   contactName: "",
   phone: "",
@@ -334,7 +334,10 @@ export default function BusinessSubmissionForm({ resumePayment = null }) {
             next.taluka = found.address?.taluka || found.taluka || "";
           }
           if (!prev.district && (found.address?.district || found.district)) {
-            next.district = found.address?.district || found.district || "Nashik";
+            next.district = found.address?.district || found.district || "";
+          }
+          if (!prev.state && (found.address?.state || found.state)) {
+            next.state = found.address?.state || found.state || "";
           }
           if (!prev.postalCode && (found.address?.postalCode || found.postalCode)) {
             next.postalCode = found.address?.postalCode || found.postalCode || "";
@@ -557,8 +560,8 @@ export default function BusinessSubmissionForm({ resumePayment = null }) {
         area: form.area.trim(),
         city: form.locationName || form.area.trim(),
         taluka: form.taluka.trim(),
-        district: form.district.trim() || "Nashik",
-        state: form.state.trim() || "Maharashtra",
+        district: form.district.trim(),
+        state: form.state.trim(),
         country: "India",
         postalCode: form.postalCode.trim(),
         formatted: formattedAddress,
@@ -835,8 +838,8 @@ export default function BusinessSubmissionForm({ resumePayment = null }) {
             Let the right people <em>find you.</em>
           </h1>
           <p>
-            Connect directly with travelers, local families, and daily customers across Ghoti, Igatpuri, Nashik City,
-            Trimbakeshwar, Sinnar and Maharashtra rural townships.
+            Connect directly with travelers, local families, and daily customers across cities, towns,
+            highways, and rural hubs all across India.
           </p>
 
           <div className="submission-benefits-row">
@@ -897,7 +900,7 @@ export default function BusinessSubmissionForm({ resumePayment = null }) {
               Have Land, Farmhouse Plots, or Property to Sell?
             </h3>
             <p style={{ fontSize: "13px", color: "rgba(255, 255, 255, 0.85)", margin: 0, lineHeight: 1.5 }}>
-              Just like GaavConnect lists local businesses, you can showcase and feature your genuine land parcels on our dedicated Real Estate portal to connect with verified buyers from Mumbai, Pune, and Nashik.
+              Just like GaavConnect lists local businesses, you can showcase and feature your genuine land parcels on our dedicated Real Estate portal to connect with verified buyers across India.
             </p>
           </div>
           <Link
@@ -1100,7 +1103,7 @@ export default function BusinessSubmissionForm({ resumePayment = null }) {
                         <p className="text-sm font-black text-slate-950">Your Shop / Business Name</p>
                         <p className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1.5">
                           <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                          <span>Open Now · Ghoti / Igatpuri / Nashik</span>
+                          <span>Open Now · Your City / Town</span>
                         </p>
                       </div>
                       <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-[9px] font-extrabold text-amber-900 shrink-0">
@@ -1322,7 +1325,7 @@ export default function BusinessSubmissionForm({ resumePayment = null }) {
                     value={form.taluka}
                     onChange={update}
                     maxLength="120"
-                    placeholder="e.g. Igatpuri, Trimbakeshwar, Nashik, Sinnar"
+                    placeholder="e.g. Pune, Jaipur, Igatpuri, Surat"
                   />
                 </label>
 
@@ -1333,7 +1336,7 @@ export default function BusinessSubmissionForm({ resumePayment = null }) {
                     value={form.area}
                     onChange={update}
                     maxLength="120"
-                    placeholder="e.g. Old Agra Road, Ghoti Center, Highway Bypass"
+                    placeholder="e.g. MG Road, Station Chowk, Highway Bypass"
                   />
                 </label>
 
@@ -1366,7 +1369,7 @@ export default function BusinessSubmissionForm({ resumePayment = null }) {
                     value={form.line2}
                     onChange={update}
                     maxLength="200"
-                    placeholder="e.g. Right opposite Mayabazar, Near Ghoti Taxi Stand"
+                    placeholder="e.g. Opposite Railway Station, Near Main Market"
                   />
                 </label>
 
@@ -1377,7 +1380,7 @@ export default function BusinessSubmissionForm({ resumePayment = null }) {
                     value={form.serviceAreas}
                     onChange={update}
                     maxLength="300"
-                    placeholder="e.g. Ghoti, Bhavali, Kavnai, Igatpuri, Vaitarna (comma-separated)"
+                    placeholder="e.g. Surrounding neighborhoods, nearby towns, highway belt (comma-separated)"
                   />
                 </label>
               </div>

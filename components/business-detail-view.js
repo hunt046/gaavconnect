@@ -167,7 +167,10 @@ export default function BusinessDetailView({ item, title, description, relatedBu
   const viewsCount =
     Number(item?.metrics?.lifetimeViews || 0) + Number(item?.metrics?.baselineViewsOffset || 0);
 
-  const locationLabel = item?.location?.name || "Nashik";
+  const locationLabel = item?.location?.name || item?.address?.city || item?.address?.district || "India";
+  const districtLabel = item?.address?.district || item?.location?.address?.district || "";
+  const stateLabel = item?.address?.state || item?.location?.address?.state || "";
+  const regionSuffix = [districtLabel, stateLabel].filter(Boolean).join(", ");
   const todayKey = getTodayDayKeyIst();
 
   useEffect(() => {
@@ -181,7 +184,7 @@ export default function BusinessDetailView({ item, title, description, relatedBu
         url: toDomainImageUrl(item.coverImage.url),
         alt: getCleanImageAlt(
           item.coverImage.alt,
-          `${title} - Storefront & Premises in ${locationLabel}, Nashik`
+          `${title} - Storefront & Premises in ${locationLabel}${regionSuffix ? `, ${regionSuffix}` : ""}`
         ),
         isCover: true,
       }
@@ -245,7 +248,7 @@ export default function BusinessDetailView({ item, title, description, relatedBu
     ]
       .filter(Boolean)
       .join(", ") ||
-    `${locationLabel}, Maharashtra`;
+    [locationLabel, regionSuffix || "India"].filter(Boolean).join(", ");
 
   const ownGoogleMapsLink = [
     item.contact?.website,
@@ -648,7 +651,7 @@ export default function BusinessDetailView({ item, title, description, relatedBu
                       {title}
                     </p>
                     <p className="mt-1 text-xs text-emerald-100/80">
-                      {locationLabel}, Maharashtra · Direct Customer Connect
+                      {regionSuffix ? `${locationLabel}, ${regionSuffix}` : locationLabel} · Direct Customer Connect
                     </p>
                   </div>
                 </div>
@@ -891,7 +894,9 @@ export default function BusinessDetailView({ item, title, description, relatedBu
                         Visit Storefront / Office
                       </span>
                       <h3 className="text-lg sm:text-xl font-black text-white">
-                        {item.location?.name ? `${item.location.name}, Nashik District` : "Physical Address"}
+                        {item.location?.name
+                          ? `${item.location.name}${districtLabel ? `, ${districtLabel}` : ""}`
+                          : "Physical Address"}
                       </h3>
                     </div>
                   </div>
@@ -1297,7 +1302,7 @@ export default function BusinessDetailView({ item, title, description, relatedBu
               <div className="rounded-2xl bg-slate-50 border border-slate-100 p-3 flex items-start gap-2 text-xs text-slate-600">
                 <MapPin className="h-4 w-4 text-emerald-700 shrink-0 mt-0.5" />
                 <span className="leading-relaxed">
-                  {formattedAddress || `${locationLabel}, Nashik District, Maharashtra`}
+                  {formattedAddress || [locationLabel, regionSuffix || "India"].filter(Boolean).join(", ")}
                 </span>
               </div>
 
@@ -1439,14 +1444,14 @@ export default function BusinessDetailView({ item, title, description, relatedBu
       {relatedBusinesses && relatedBusinesses.length > 0 && (
         <section
           className="mx-auto mt-10 max-w-7xl px-4 sm:px-6 lg:px-8"
-          aria-label="Explore Related Businesses in Nashik District"
+          aria-label={`Explore Related Businesses in ${locationLabel}`}
         >
           <div className="mb-5">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-900">
-              Explore {item.location?.name || "Nashik District"}
+              Explore {item.location?.name || districtLabel || "Nearby"}
             </span>
             <h3 className="mt-2 text-xl sm:text-2xl font-black text-slate-950">
-              More Verified Businesses in {item.location?.name || "Nashik District"}
+              More Verified Businesses in {item.location?.name || districtLabel || "This Area"}
             </h3>
             <p className="mt-1 text-xs sm:text-sm text-slate-500">
               Discover trusted local shops, resorts, agro suppliers, and services near {item.name}.
@@ -1487,14 +1492,14 @@ export default function BusinessDetailView({ item, title, description, relatedBu
                       {rel.tagline ||
                         (rel.description
                           ? rel.description.slice(0, 90) + "…"
-                          : `Verified service in ${rel.location?.name || "Nashik"}.`)}
+                          : `Verified service in ${rel.location?.name || locationLabel}.`)}
                     </p>
                   </div>
 
                   <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
                     <span className="inline-flex items-center gap-1 font-semibold text-slate-500">
                       <MapPin className="h-3.5 w-3.5 text-emerald-700" />
-                      {rel.location?.name || "Nashik"}
+                      {rel.location?.name || locationLabel}
                     </span>
                     <span className="font-extrabold text-emerald-800 group-hover:underline">
                       Visit Storefront →

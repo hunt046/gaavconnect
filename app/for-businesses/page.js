@@ -12,9 +12,9 @@ export default function ForBusinessesPage() {
       <StructuredData data={structuredData} />
       <PublicInfoPage
         eyebrow="FOR LOCAL BUSINESS OWNERS & PARTNERS"
-        title="Grow Your Reach Across Maharashtra"
-        highlight="on Google & Highway Maps."
-        description="Connect your shop, dhaba, farmstay, garage, or service directly with thousands of highway travelers and local customers searching every day across Nashik, Pune, Mumbai, Thane, and Maharashtra."
+        title="Grow Your Reach Across India"
+        highlight="on Google & Local Maps."
+        description="Connect your shop, dhaba, farmstay, garage, or service directly with thousands of local customers and travelers searching every day across cities, towns, and communities throughout India."
         breadcrumbs={[{ label: "For businesses" }]}
         sections={[
           {
@@ -28,7 +28,7 @@ export default function ForBusinessesPage() {
           },
           {
             title: "Before GaavConnect: The Struggle of Local Family Businesses",
-            body: "Most local businesses are invisible to the thousands of travelers passing by on the Mumbai-Nashik NH-160 highway every single day.",
+            body: "Most local businesses remain invisible to thousands of local buyers and highway travelers searching nearby every single day.",
             points: [
               "❌ Highway travelers drive right past your shop without knowing you exist.",
               "❌ WhatsApp stories and status updates disappear in 24 hours.",
@@ -48,8 +48,8 @@ export default function ForBusinessesPage() {
             ],
           },
           {
-            title: "Supported Business Categories Across Maharashtra",
-            body: "GaavConnect is built for authentic local establishments across Nashik, Pune, Mumbai, Thane, Ghoti, and Igatpuri.",
+            title: "Supported Business Categories Across India",
+            body: "GaavConnect is built for authentic local establishments across metro cities, tier-2/tier-3 towns, highways, and rural hubs throughout India.",
             points: [
               "🍽️ Highway Dhabas & Family Restaurants",
               "🏡 Farmstays, Agro-Tourism, Villas & Resorts",
@@ -83,8 +83,8 @@ export default function ForBusinessesPage() {
         ]}
         cta={{
           eyebrow: "GET DISCOVERED TODAY",
-          title: "Put your business on the local map.",
-          description: "Join verified local businesses across Maharashtra. Share your details for review in under 2 minutes.",
+          title: "Put your business on the map.",
+          description: "Join verified local businesses across India. Share your details for review in under 2 minutes.",
           href: "/add-business",
           label: "List your business",
         }}

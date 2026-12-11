@@ -354,7 +354,7 @@ export default function PublicNavbar({ activePath = "" }) {
               <span className="item-icon">⌖</span>
               <span className="item-text">
                 <strong>Locations</strong>
-                <small>Nashik, Pune, Mumbai, Thane &amp; towns</small>
+                <small>Cities, towns &amp; local hubs across India</small>
               </span>
               <span className="item-arrow">→</span>
             </Link>
@@ -607,7 +607,7 @@ export default function PublicNavbar({ activePath = "" }) {
                 </a>
               </div>
             </div>
-            <p className="mobile-cta-note">Empowering local businesses across Nashik, Pune, Mumbai &amp; Maharashtra.</p>
+            <p className="mobile-cta-note">Empowering local businesses across every city &amp; town in India.</p>
           </div>
         </div>
 

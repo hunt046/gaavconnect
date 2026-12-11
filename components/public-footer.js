@@ -118,7 +118,7 @@ export default function PublicFooter({ className = "" }) {
                 <source type="image/svg+xml" srcSet="/gaavconnect-logo.svg" />
                 <img
                   src="/logo-512x512.png"
-                  alt="GaavConnect — Local Discovery across Maharashtra"
+                  alt="GaavConnect — Local Business Discovery across India"
                   width="240"
                   height="65"
                   className="saas-footer-logo-img"
@@ -129,14 +129,14 @@ export default function PublicFooter({ className = "" }) {
             </Link>
 
             <p className="saas-footer-brand-copy">
-              GaavConnect (<strong>gaavconnect.in</strong>) is the dedicated local discovery platform and digital utility suite for Maharashtra — connecting people to verified businesses, highway dhabas, farmstays, and essential services across Nashik, Pune, Mumbai, Thane, and rural towns.
+              GaavConnect (<strong>gaavconnect.in</strong>) is India&apos;s local discovery platform and digital utility suite — connecting people to verified businesses, highway dhabas, hotels, real estate, and essential services across every city, town, and village in India.
             </p>
 
             {/* Region & Verification Badges */}
             <div className="saas-footer-pill-row">
               <span className="saas-footer-pill">
                 <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                <span>Maharashtra · MH</span>
+                <span>All India · Pan-India</span>
               </span>
               <span className="saas-footer-pill">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
@@ -191,7 +191,7 @@ export default function PublicFooter({ className = "" }) {
 
           {/* Navigation Column 1: Discover */}
           <div className="saas-footer-nav-col">
-            <h4 className="saas-footer-heading">Discover Maharashtra</h4>
+            <h4 className="saas-footer-heading">Discover India</h4>
             <ul className="saas-footer-link-list">
               <li>
                 <Link href="/businesses" className="saas-footer-link">
@@ -200,7 +200,7 @@ export default function PublicFooter({ className = "" }) {
               </li>
               <li>
                 <Link href="/locations" className="saas-footer-link">
-                  Nashik, Pune, Mumbai &amp; Towns
+                  Cities, Towns &amp; Regions
                 </Link>
               </li>
               <li>

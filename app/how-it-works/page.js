@@ -29,7 +29,7 @@ export default function HowItWorksPage() {
           },
           {
             title: "Browse by location",
-            body: "Location pages help you focus your discovery on a specific area across Nashik, Pune, Mumbai, Thane, Ghoti, Igatpuri, or rural Maharashtra.",
+            body: "Location pages help you focus your discovery on a specific city, town, commercial hub, or highway corridor across India.",
             link: { href: "/locations", label: "Explore locations" },
           },
           {
