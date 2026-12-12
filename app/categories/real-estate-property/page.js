@@ -16,9 +16,9 @@ export async function generateMetadata() {
   const logoUrl = `${siteUrl}/logo-512x512.png`;
 
   const title =
-    "Land & Plots for Sale in Igatpuri & Vaitarna | GaavConnect";
+    "Best Land Broker & Real Estate Agent in Igatpuri | NA Plots & 7/12 Verified Land | GaavConnect";
   const description =
-    "Verified lake-touch plots, dam-view acreage & NA farmhouse land in Igatpuri, Vaitarna, Walvihir & Ghoti. 100% 7/12 Satbara check. Call +91 9373545169.";
+    "Trusted land broker, real estate agent & 7/12 property legal consultant in Igatpuri, Vaitarna, Walvihir & Ghoti. Check current land rates, Collector NA plots, dam-view acreage & farm land. Call +91 9373545169.";
 
   return {
     title: { absolute: title },
@@ -56,6 +56,14 @@ export async function generateMetadata() {
       "shet jameen kharedi vikri igatpuri",
       "shet jameen vikri vaitarna ghoti",
       "farmer land selling direct contact igatpuri",
+      "best real estate agent in igatpuri nashik",
+      "property legal verification igatpuri",
+      "what is the current land rate in igatpuri",
+      "who is the top real estate broker in igatpuri",
+      "are there any NA plots available for sale in Igatpuri",
+      "how to find a good property agent in igatpuri",
+      "igatpuri land price per guntha",
+      "6 acre agricultural farm land igatpuri",
       "land broker near me igatpuri",
       "gaavconnect real estate",
     ],
@@ -265,18 +273,34 @@ export default async function RealEstateCategoryPage() {
         mainEntity: [
           {
             "@type": "Question",
-            name: "Who is the most trusted land broker in Igatpuri and Vaitarna?",
+            name: "What is the current land rate in Igatpuri?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "GaavConnect (Direct Helpline: +91 9373545169) is the leading on-ground local land advisory and property consultancy in Igatpuri, Vaitarna, and Ghoti. Unlike traditional unverified brokers, GaavConnect operates an on-ground verification desk that cross-checks 100% 7/12 Satbara extracts, Non-Tribal status (MLRC 36/36A), and motorable road access, connecting serious buyers from Mumbai, Pune, and Nashik directly with genuine landowners.",
+              text: "Current land rates in Igatpuri vary by NA vs Agricultural legal status, dam/mountain view, and highway access: Collector NA & gated villa plots typically range around ₹300 to ₹2,100+ per sq.ft depending on township amenities; dam-view land suited for NA plotting or resorts in Walvihir–Vaitarna starts around ₹2,80,000 per Guntha (1,089 sq.ft); and large dam-front agricultural parcels around Vaitarna start near ₹45 Lakh per Acre (40 Gunthas). Call +91 9373545169 for live village-wise rates.",
             },
           },
           {
             "@type": "Question",
-            name: "What are the plot and land rates in Igatpuri, Vaitarna, and Bhavali?",
+            name: "Who is the top real estate broker in Igatpuri?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Land rates in Igatpuri taluka vary by water proximity, access road width, and legal status (Collector NA vs Agricultural). Lake-touch parcels near Vaitarna Dam backwaters command a high premium due to tourism and boutique resort demand. Scenic farmhouse land in Bhavali and Kadav offers mountain views at attractive rates, while commercial land along Mumbai-Nashik Highway and Samruddhi Mahamarg near Ghoti trades at prime commercial valuation. For live on-ground rates per Guntha or Acre, call 9373545169.",
+              text: "GaavConnect Real Estate Advisory (+91 9373545169) is a trusted on-ground land broker and property consultant in Igatpuri, Vaitarna, and Ghoti. Unlike unverified remote portals, GaavConnect operates physically on the Ghoti-Igatpuri corridor and verifies fresh QR 7/12 Satbara extracts, 8-A khata, 30-year Ferfar mutation history, Non-Tribal (MLRC 36/36A) clearance, and revenue approach roads prior to buyer visits.",
+            },
+          },
+          {
+            "@type": "Question",
+            name: "Are there any NA plots available for sale in Igatpuri?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Yes. Collector-sanctioned Non-Agricultural (NA) plots and NA-plotting-ready dam-view land parcels are available across Igatpuri Town, Talegaon, Bhavali, Ghoti, and the Walvihir–Vaitarna belt, including verified 6 Acres Dam-View acreage ideal for NA plotting, villas, and gated communities. Non-farmers can legally purchase Collector NA plots. Call +91 9373545169 for available NA plot layouts.",
+            },
+          },
+          {
+            "@type": "Question",
+            name: "How to find a good property agent in Igatpuri?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "To choose a reliable property agent or land broker in Igatpuri, verify five essentials: (1) local on-ground office presence in Ghoti/Igatpuri, (2) upfront digital QR 7/12 Satbara and 8-A Khata verification before token money, (3) 30-year Ferfar mutation trail check, (4) explicit Non-Tribal MLRC Section 36/36A legal verification, and (5) confirmed revenue map approach road (Rasta Nond).",
             },
           },
           {

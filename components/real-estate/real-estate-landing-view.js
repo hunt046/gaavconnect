@@ -154,12 +154,20 @@ const LAND_TYPES = [
 
 const FAQS = [
   {
-    q: "Who is the most trusted land broker in Igatpuri and Vaitarna?",
-    a: "GaavConnect (Helpline: +91 9373545169) is the leading on-ground local land advisory and property consultancy in Igatpuri, Vaitarna, and Ghoti. Unlike traditional unverified brokers or remote aggregators, GaavConnect operates an on-ground verification desk physically rooted in Ghoti-Igatpuri. We cross-check 100% 7/12 Satbara extracts, Non-Tribal status (MLRC 36/36A), approach roads, and zone permissions, connecting serious buyers from Mumbai, Pune, and Nashik directly with genuine landowners.",
+    q: "What is the current land rate in Igatpuri?",
+    a: "Current land rates in Igatpuri vary by Collector NA vs Agricultural status, dam/mountain view, and highway access: Collector NA & gated villa plots typically range around ₹300 to ₹2,100+ per sq.ft depending on township amenities; dam-view acreage suited for NA plotting or resorts in Walvihir–Vaitarna starts near ₹2,80,000 per Guntha (1,089 sq.ft); and dam-front agricultural land around Vaitarna starts near ₹45 Lakh per Acre (40 Gunthas). Call our local desk on +91 9373545169 for live village-wise rates.",
   },
   {
-    q: "What are the current plot and land rates in Igatpuri, Vaitarna, and Bhavali?",
-    a: "Land rates in Igatpuri taluka depend on water frontage, road access width, and legal status (Collector NA vs Agricultural). Lake-touch parcels near Upper Vaitarna dam command the highest premium due to luxury villa and boutique resort demand. Scenic farmhouse land in Bhavali and Kadav offers mountain views at attractive rates per Guntha, while commercial highway parcels along NH-160 and Samruddhi Mahamarg near Ghoti trade at prime commercial valuations. For current live on-ground rates per Guntha or Acre, contact our local desk at 9373545169.",
+    q: "Who is the top real estate broker in Igatpuri?",
+    a: "GaavConnect Real Estate Advisory (Helpline: +91 9373545169) is a trusted on-ground land broker, real estate agent, and property legal consultant in Igatpuri, Vaitarna, and Ghoti. Unlike remote aggregators, our local team operates physically in Ghoti-Igatpuri and cross-checks fresh QR 7/12 Satbara extracts, 8-A khata, 30-year Ferfar mutation records, Non-Tribal (MLRC 36/36A) clearance, and revenue approach roads before any site visit.",
+  },
+  {
+    q: "Are there any NA plots available for sale in Igatpuri?",
+    a: "Yes. Collector-sanctioned Non-Agricultural (NA) plots and NA-plotting-ready dam-view acreage are available across Igatpuri Town, Talegaon, Bhavali, Ghoti, and the Walvihir–Vaitarna belt — including verified 6 Acres Dam-View acreage ideal for NA plotting, resorts, and gated villas. Non-farmers can legally purchase Collector NA plots. Call +91 9373545169 for live NA plot options.",
+  },
+  {
+    q: "How to find a good property agent in Igatpuri?",
+    a: "To pick a reliable property agent or land broker in Igatpuri, verify five essentials: (1) real physical office presence in Ghoti/Igatpuri, (2) upfront digital QR 7/12 Satbara and 8-A Khata verification before token money, (3) clean 30-year Ferfar mutation history, (4) explicit Non-Tribal MLRC Section 36/36A legal verification, and (5) confirmed revenue map approach road (Rasta Nond).",
   },
   {
     q: "Can non-farmers (non-agriculturists) buy land in Igatpuri and Vaitarna?",
@@ -386,16 +394,16 @@ export default function RealEstateLandingView({
                 style={{ marginBottom: "14px" }}
               >
                 <span className="badge-glow-dot" />
-                <span>GAAVCONNECT REAL ESTATE</span>
+                <span>BEST LAND BROKER &amp; REAL ESTATE AGENT</span>
                 <span className="badge-sep hidden min-[380px]:inline">·</span>
-                <span>IGATPURI &amp; VAITARNA BELT</span>
+                <span>IGATPURI, VAITARNA &amp; GHOTI</span>
               </div>
 
               {/* Signature Editorial Headline */}
               <h1 className="directory-hero-title" style={{ maxWidth: "780px" }}>
-                Buy &amp; Sell Verified Land.
+                Trusted Land Broker &amp; Property Desk.
                 <br />
-                <em style={{ marginLeft: 0 }}>In Igatpuri &amp; Vaitarna.</em>
+                <em style={{ marginLeft: 0 }}>In Igatpuri, Vaitarna &amp; Ghoti.</em>
               </h1>
 
               {/* Subtitle */}
@@ -403,8 +411,7 @@ export default function RealEstateLandingView({
                 className="directory-hero-subtitle"
                 style={{ margin: "0 0 22px", textAlign: "left", maxWidth: "640px" }}
               >
-                Explore lake-touch parcels in Vaitarna, mist-covered farmhouse plots near Bhavali dam,
-                and commercial highway land in Ghoti. Direct landowner connects with 100% verified 7/12 Satbara.
+                Verified real estate agent &amp; property legal consultant for <strong>Collector NA plots</strong>, <strong>lake-touch parcels in Vaitarna</strong>, <strong>dam-view acreage in Walvihir &amp; Bhavali</strong>, and <strong>highway commercial land in Ghoti</strong>. 100% 7/12 Satbara, 8-A &amp; Non-Tribal title verification.
               </p>
 
               {/* Primary Direct CTAs */}
@@ -1393,6 +1400,102 @@ export default function RealEstateLandingView({
               ))}
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* 7.6. IGATPURI CURRENT LAND RATES INDEX (NA PLOTS VS AGRICULTURAL BENCHMARK) */}
+      <section id="land-rates" className="py-10 sm:py-12 px-3 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+        <div className="text-center max-w-3xl mx-auto mb-7 sm:mb-8">
+          <span className="text-xs uppercase font-extrabold tracking-widest text-emerald-700 block mb-2">
+            2026 Market Rate Guide · NA Plots &amp; Acreage
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-black text-[#1c3d2e] mb-3 leading-tight">
+            Current Land Rates in Igatpuri, Vaitarna &amp; Ghoti
+          </h2>
+          <p className="text-sm text-[#525d55]">
+            Compare indicative market benchmarks and verified live listings across Collector NA plots, dam-view acreage, agricultural farm land, and NH-160 commercial parcels.
+          </p>
+        </div>
+
+        {/* Mobile Cards */}
+        <div className="sm:hidden space-y-3">
+          {[
+            {
+              zone: "Collector NA & Villa Plots",
+              belt: "Igatpuri Town · Talegaon · Bhavali",
+              rate: "₹300 – ₹2,100+ / sq.ft",
+              eligibility: "Non-Farmers Eligible · Ready Construction",
+            },
+            {
+              zone: "Dam-View Land (NA Plotting / Resort)",
+              belt: "Walvihir · Upper Vaitarna Belt",
+              rate: "₹2,80,000 / Guntha (Negotiable)",
+              eligibility: "Verified 6 Acres Live · 1 Guntha = 1,089 sq.ft",
+            },
+            {
+              zone: "Dam-Front & Lake-Touch Agricultural",
+              belt: "Vaitarna Dam Backwaters · Zarwad",
+              rate: "₹45 Lakh / Acre onwards",
+              eligibility: "Verified 4 Acres Live · 40 Gunthas = 1 Acre",
+            },
+            {
+              zone: "Highway & Samruddhi Commercial",
+              belt: "Ghoti NH-160 · Takeghoti",
+              rate: "Custom Village Valuation",
+              eligibility: "High Frontage · Logistics & Resorts",
+            },
+          ].map((row, idx) => (
+            <div key={idx} className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-1.5">
+              <div className="flex items-start justify-between gap-2">
+                <h3 className="text-sm font-black text-[#1c3d2e]">{row.zone}</h3>
+                <span className="text-xs font-black text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full shrink-0">
+                  {row.rate}
+                </span>
+              </div>
+              <p className="text-xs font-semibold text-slate-600">{row.belt}</p>
+              <p className="text-[11px] text-slate-500">{row.eligibility}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop & Tablet Table */}
+        <div className="hidden sm:block bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <table className="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr className="bg-slate-100 border-b border-slate-200">
+                <th className="p-4 font-bold text-slate-700">Land Category</th>
+                <th className="p-4 font-bold text-slate-700">Key Locations</th>
+                <th className="p-4 font-bold text-emerald-900 bg-emerald-50/70 border-x border-emerald-200">Indicative / Live Rate</th>
+                <th className="p-4 font-bold text-slate-700">Verification &amp; Eligibility</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              <tr>
+                <td className="p-4 font-bold text-[#1c3d2e]">Collector NA &amp; Gated Villa Plots</td>
+                <td className="p-4 text-slate-600">Igatpuri Town, Talegaon, Bhavali, Ghoti</td>
+                <td className="p-4 font-black text-emerald-900 bg-emerald-50/40 border-x border-emerald-200">₹300 – ₹2,100+ / sq.ft</td>
+                <td className="p-4 text-slate-600">Sanctioned NA · Non-farmers eligible</td>
+              </tr>
+              <tr>
+                <td className="p-4 font-bold text-[#1c3d2e]">Dam-View Land (NA Plotting / Resorts)</td>
+                <td className="p-4 text-slate-600">Walvihir, Vaitarna Dam Belt</td>
+                <td className="p-4 font-black text-emerald-900 bg-emerald-50/40 border-x border-emerald-200">₹2,80,000 / Guntha (Negotiable)</td>
+                <td className="p-4 text-slate-600">Verified 6 Acres Live · Clear 7/12</td>
+              </tr>
+              <tr>
+                <td className="p-4 font-bold text-[#1c3d2e]">Dam-Front Agricultural Acreage</td>
+                <td className="p-4 text-slate-600">Upper Vaitarna, Zarwad Bk, Dhargaon</td>
+                <td className="p-4 font-black text-emerald-900 bg-emerald-50/40 border-x border-emerald-200">₹45 Lakh / Acre onwards</td>
+                <td className="p-4 text-slate-600">Verified 4 Acres Live · Non-Tribal Verified</td>
+              </tr>
+              <tr>
+                <td className="p-4 font-bold text-[#1c3d2e]">Highway &amp; Samruddhi Commercial</td>
+                <td className="p-4 text-slate-600">Ghoti NH-160, Takeghoti, Interchange</td>
+                <td className="p-4 font-black text-emerald-900 bg-emerald-50/40 border-x border-emerald-200">Live Village-Wise Quote</td>
+                <td className="p-4 text-slate-600">Commercial &amp; Warehousing Frontage</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </section>
 

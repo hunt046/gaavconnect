@@ -54,7 +54,7 @@ export async function GET() {
       `- [List Your Business & Get a Mini-Website](${siteUrl}/add-business): Affordable annual storefronts starting at ₹699/year (Verified Annual Listing) and ₹1,499/year (Featured Spotlight Plan) including Google-indexed SEO page, direct Call/WhatsApp buttons, photos, hours & printable QR code standee.`,
       `- [For Business Owners](${siteUrl}/for-businesses): Complete overview of how GaavConnect helps Indian merchants rank on Google Search and AI engines without 20-30% aggregator commissions.`,
       `- [Promote Business (Top Sponsored Rank)](${siteUrl}/promote): Featured placement across category pages, locations, and homepage.`,
-      `- [Real Estate & Land Advisory](${siteUrl}/categories/real-estate-property): Verified land parcels, dam-view plots, NA layouts, and direct buyer-seller advisory (+91 9373545169).`,
+      `- [Real Estate & Land Advisory (Best Land Broker in Igatpuri & Vaitarna)](${siteUrl}/categories/real-estate-property): Trusted land broker, real estate agent & 7/12 legal consultant for Collector NA plots, dam-view acreage (e.g. ₹2,80,000/Guntha Walvihir 6 Acres & ₹45 Lakh/Acre Vaitarna 4 Acres), and farmland in Igatpuri, Vaitarna, Bhavali & Ghoti. Direct helpline: +91 9373545169.`,
       `- [Document & Image Utilities](${siteUrl}/tools): Fast, browser-only PDF merge, PDF compressor, Aadhaar/ID card combiner, JPG-to-PDF, photo resizer, passport photo maker & speed test.`,
       ``,
       `## Active Business Categories (${categories.length})`,
