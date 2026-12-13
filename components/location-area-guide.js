@@ -138,6 +138,30 @@ export default function LocationAreaGuideCard({ slug, title, customGuide, places
         </div>
       )}
 
+      {/* Contextual Land & Real Estate Internal Hub Link for Igatpuri / Ghoti / Nashik Region */}
+      {["igatpuri", "ghoti", "nashik", "nashik-city", "trimbakeshwar", "sinnar"].includes(slug) && (
+        <div className="rounded-2xl border border-emerald-200 bg-gradient-to-r from-[#10261b] to-[#1c3d2e] p-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+          <div>
+            <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#d8ed91]">
+              Verified Property &amp; Land Advisory
+            </span>
+            <h3 className="text-base sm:text-lg font-black text-white mt-0.5">
+              Looking for a Land Broker, NA Plots, or Dam-View Acreage in {title}?
+            </h3>
+            <p className="text-xs text-emerald-100/85 mt-1">
+              Explore 7/12 Satbara verified farmland, Vaitarna lake-touch plots, current Guntha/Acre rates &amp; our land calculator.
+            </p>
+          </div>
+          <Link
+            href="/categories/real-estate-property"
+            className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#d8ed91] px-4 text-xs font-black text-[#10261b] transition hover:bg-[#e7f7ad]"
+          >
+            <span>Explore Land &amp; Plots</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+      )}
+
       {/* Local FAQs */}
       {guide.faqs?.length > 0 && (
         <div className="space-y-4 pt-4 border-t border-slate-100">

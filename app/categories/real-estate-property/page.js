@@ -64,6 +64,13 @@ export async function generateMetadata() {
       "how to find a good property agent in igatpuri",
       "igatpuri land price per guntha",
       "6 acre agricultural farm land igatpuri",
+      "10 guntha plot igatpuri",
+      "1 acre land price igatpuri",
+      "walvihir dam view land igatpuri",
+      "samruddhi mahamarg land appreciation igatpuri",
+      "guntha to sq ft calculator maharashtra",
+      "इगतपुरी जमीन विक्री",
+      "शेतजमीन खरेदी विक्री इगतपुरी वैतरणा",
       "land broker near me igatpuri",
       "gaavconnect real estate",
     ],
@@ -138,8 +145,19 @@ export default async function RealEstateCategoryPage() {
         ],
         url: canonical,
         telephone: "+91-9373545169",
+        email: "omshinde0412@gmail.com",
         priceRange: "₹₹ - ₹₹₹₹",
         image: `${siteUrl}/logo-512x512.png`,
+        founder: {
+          "@type": "Person",
+          name: "Om Vilas Shinde",
+          url: `${siteUrl}/about`,
+        },
+        sameAs: [
+          "https://www.instagram.com/gaavconnect.in/",
+          "https://instagram.com/gaavconnect.in",
+        ],
+        hasMap: "https://maps.google.com/?q=19.6967,73.5629",
         description:
           "Top local land broker and property advisory for buying, selling, and verifying agricultural land, lake-touch plots, and farmhouse land across Vaitarna, Bhavali, Igatpuri, Ghoti, and Bhandardara.",
         address: {
@@ -367,13 +385,37 @@ export default async function RealEstateCategoryPage() {
               text: "In Maharashtra revenue records, 1 Guntha equals 1,089 square feet (101.17 sq. meters), and 40 Gunthas equal 1 Acre (43,560 sq.ft). 1 Hectare equals approximately 2.47 Acres or 98.8 Gunthas.",
             },
           },
+          {
+            "@type": "Question",
+            name: "How does Samruddhi Mahamarg Expressway affect Igatpuri & Ghoti land prices?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "With the Hindu Hrudaysamrat Balasaheb Thackeray Maharashtra Samruddhi Mahamarg interchange at Ghoti–Igatpuri slashing travel time from Mumbai/Thane to under 90 minutes and Nashik City to ~35 minutes, demand for NA layouts, weekend villas, resort acreage, and highway commercial plots across Ghoti, Walvihir, and Vaitarna has accelerated rapidly.",
+            },
+          },
+          {
+            "@type": "Question",
+            name: "What are Stamp Duty and Registration charges for buying land in Igatpuri?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "In rural and municipal limits of Igatpuri Taluka (Nashik District, Maharashtra), standard Stamp Duty typically ranges between 5% to 6% (with 1% concession for eligible female sole owners under state rules) plus 1% Registration Fee (capped at ₹30,000 for properties above ₹30 Lakh), based on transaction value or Government Ready Reckoner rate whichever is higher.",
+            },
+          },
+          {
+            "@type": "Question",
+            name: "Is 6 Acres Dam-View Land in Walvihir suitable for NA Plotting, Resorts, or Villas?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Yes. Verified 6 Acres (240 Gunthas) mountain- and dam-view acreage in Walvihir near the Vaitarna Dam belt (listed at ₹2,80,000/Guntha, negotiable) offers scenic water views and road connectivity suited for Collector NA plotting townships, boutique hill resorts, and luxury gated villa communities. Call +91 9373545169 for site visits and 7/12 records.",
+            },
+          },
         ],
       },
       {
         "@type": "WebPage",
         "@id": `${canonical}#webpage`,
         url: canonical,
-        name: "Land & Plots for Sale in Igatpuri & Vaitarna | GaavConnect",
+        name: "Best Land Broker & Real Estate Agent in Igatpuri | NA Plots & 7/12 Verified Land | GaavConnect",
         inLanguage: ["en-IN", "mr-IN"],
         isPartOf: { "@id": `${siteUrl}/#website` },
         about: { "@id": `${canonical}#agency` },
@@ -381,6 +423,20 @@ export default async function RealEstateCategoryPage() {
           "@type": "SpeakableSpecification",
           cssSelector: ["h1", ".directory-hero-subtitle", "summary"],
         },
+      },
+      {
+        "@type": "WebApplication",
+        "@id": `${canonical}#land-calculator`,
+        name: "Igatpuri Land Area & Budget Calculator (Guntha to Acre & Sq.Ft)",
+        url: `${canonical}#calculator`,
+        applicationCategory: "FinanceApplication",
+        operatingSystem: "Any",
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "INR",
+        },
+        description: "Interactive Maharashtra land unit converter and budget estimator across Walvihir, Vaitarna, Igatpuri NA plots, and Ghoti.",
       },
       ...(properties.length > 0
         ? [

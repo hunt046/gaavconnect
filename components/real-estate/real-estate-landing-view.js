@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import VerifiedPropertiesSection from "./verified-properties-section";
+import LandRateCalculator from "./land-rate-calculator";
 import {
   Phone,
   MessageSquare,
@@ -204,6 +205,18 @@ const FAQS = [
   {
     q: "How many square feet is 1 Guntha and 1 Acre in Igatpuri land deals?",
     a: "In Maharashtra land measurement (7/12 Satbara records), 1 Guntha equals 1,089 square feet (101.17 sq. meters), and 40 Gunthas equal 1 Acre (43,560 sq.ft). 1 Hectare equals approximately 2.47 Acres or 98.8 Gunthas.",
+  },
+  {
+    q: "How does Samruddhi Mahamarg Expressway affect Igatpuri & Ghoti land prices?",
+    a: "With the Samruddhi Mahamarg interchange at Ghoti–Igatpuri cutting travel time from Mumbai/Thane to under 90 minutes and Nashik City to ~35 minutes, demand for Collector NA layouts, weekend villas, resort acreage, and highway commercial plots across Ghoti, Walvihir, and Vaitarna has climbed steadily.",
+  },
+  {
+    q: "What are Stamp Duty and Registration charges for buying land in Igatpuri?",
+    a: "In Igatpuri Taluka (Nashik District, Maharashtra), standard Stamp Duty typically ranges between 5% to 6% (1% concession available for eligible women sole buyers under Maharashtra rules) plus 1% Registration Fee (capped at ₹30,000 above ₹30 Lakh), computed on sale price or Government Ready Reckoner value whichever is higher.",
+  },
+  {
+    q: "Is 6 Acres Dam-View Land in Walvihir suitable for NA Plotting, Resorts, or Villas?",
+    a: "Yes. Verified 6 Acres (240 Gunthas) mountain- and dam-view acreage in Walvihir near Vaitarna Dam (listed at ₹2,80,000/Guntha, negotiable) combines water views and motorable connectivity tailored for NA plotting townships, boutique resorts, and gated villa communities. Call +91 9373545169 for site inspection and 7/12 verification.",
   },
 ];
 
@@ -504,6 +517,24 @@ export default function RealEstateLandingView({
                     Display Your Property Here
                   </span>
                 </a>
+              </div>
+
+              {/* Topic Jump Links for High Crawlability & User Navigation */}
+              <div className="flex flex-wrap items-center gap-2 mb-6 text-xs">
+                {[
+                  { href: "#land-rates", label: "2026 Land Rates" },
+                  { href: "#calculator", label: "Guntha & Budget Calculator" },
+                  { href: "#legal-checklist", label: "7/12 Legal Check" },
+                ].map((jump) => (
+                  <a
+                    key={jump.href}
+                    href={jump.href}
+                    className="rounded-full border border-[#d6e0d4] bg-white px-3 py-1 font-bold text-[#274b38] hover:border-[#1c3d2e] hover:bg-[#f2f7ef] transition"
+                    style={{ textDecoration: "none" }}
+                  >
+                    {jump.label} ↓
+                  </a>
+                ))}
               </div>
 
               {/* Trust Pillars */}
@@ -1220,7 +1251,7 @@ export default function RealEstateLandingView({
       </section>
 
       {/* 7. THE 7/12 & LEGAL DUE DILIGENCE BLUEPRINT */}
-      <section className="py-10 sm:py-14 px-3 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+      <section id="legal-checklist" className="scroll-mt-20 py-10 sm:py-14 px-3 sm:px-6 lg:px-8 max-w-6xl mx-auto">
         <div className="bg-[#1c3d2e] rounded-2xl sm:rounded-3xl p-5 sm:p-8 lg:p-10 text-white relative overflow-hidden shadow-2xl">
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[#d8ed91] text-xs font-bold uppercase tracking-wider mb-4">
@@ -1499,6 +1530,9 @@ export default function RealEstateLandingView({
         </div>
       </section>
 
+      {/* 7.7. INTERACTIVE IGATPURI LAND AREA & BUDGET CALCULATOR */}
+      <LandRateCalculator whatsappNumber={WHATSAPP_NUMBER} />
+
       {/* 8. COMPETITIVE ADVANTAGE TABLE */}
       <section className="py-10 sm:py-12 px-3 sm:px-6 lg:px-8 max-w-5xl mx-auto">
         <div className="text-center max-w-3xl mx-auto mb-7 sm:mb-8">
@@ -1640,6 +1674,49 @@ export default function RealEstateLandingView({
               </div>
             </details>
           ))}
+        </div>
+      </section>
+
+      {/* 9.5. TOPICAL PROPERTY DIRECTORY & MICRO-MARKET INTERNAL LINKS */}
+      <section className="py-6 sm:py-8 px-3 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+        <div className="bg-white rounded-2xl border border-[#dce5db] p-5 sm:p-6 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 block">
+                Igatpuri &amp; Vaitarna Property Directory · शेतजमीन व एन.ए. प्लॉट्स
+              </span>
+              <h3 className="text-base sm:text-lg font-black text-[#1c3d2e]">
+                Explore Verified Acreage, Local Hubs &amp; Real Estate Resources
+              </h3>
+            </div>
+            <a
+              href={`tel:${PHONE_NUMBER}`}
+              className="text-xs font-extrabold text-[#1c3d2e] hover:underline shrink-0"
+            >
+              Helpline: {PHONE_DISPLAY} ↗
+            </a>
+          </div>
+          <div className="flex flex-wrap gap-2 text-xs">
+            {[
+              { label: "6 Acres Dam-View Land Walvihir (₹2.80L/Guntha)", href: "/properties/dam-view-land-for-sale-walvihir-vaitarna-6-acres" },
+              { label: "4 Acres Dam-Front Land Vaitarna (₹45L/Acre)", href: "/properties/land-for-sale-vaitarna-4-acres-dam-front" },
+              { label: "Igatpuri Businesses & Stays", href: "/locations/igatpuri" },
+              { label: "Ghoti Highway Hub", href: "/locations/ghoti" },
+              { label: "Nashik District Directory", href: "/locations/nashik" },
+              { label: "Current Igatpuri Land Rates", href: "#land-rates" },
+              { label: "Guntha to Sq.Ft Calculator", href: "#calculator" },
+              { label: "7/12 Satbara Checklist", href: "#legal-checklist" },
+            ].map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                className="rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 font-bold text-[#1c3d2e] hover:border-emerald-300 hover:bg-emerald-50 transition"
+                style={{ textDecoration: "none" }}
+              >
+                {item.label} →
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
