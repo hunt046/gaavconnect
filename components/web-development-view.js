@@ -152,13 +152,74 @@ const INDUSTRIES = [
   },
 ];
 
-const FAQS = [
+const COST_COMPARISON = [
   {
-    q: "How much does a custom website or mobile app cost with GaavConnect Studio?",
-    a: "Fixed packages start at ₹14,999 for a fast Next.js business website on your own domain, ₹24,999 for a Razorpay booking/admin website, ₹29,999 for a full Real Estate / Plotting Showcase portal, and ₹55,000+ for custom SaaS platforms or Android/mobile applications. Call +91 9373545169 or +91 9850461763 for an exact scope quote.",
+    category: "Business / Corporate Next.js Website",
+    agencyRange: "₹40,000 – ₹1,80,000",
+    gaavConnect: "₹14,999 fixed",
+    timeline: "5–7 Days",
+    note: "Includes domain setup, Google Schema.org & /llms.txt AI SEO",
   },
   {
-    q: "How fast can you launch my website?",
+    category: "E-Commerce / Razorpay Booking Website",
+    agencyRange: "₹40,000 – ₹3,50,000+",
+    gaavConnect: "₹24,999 fixed",
+    timeline: "7–10 Days",
+    note: "0% order commission, admin dashboard & WhatsApp alerts",
+  },
+  {
+    category: "Real Estate & NA Plotting Portal",
+    agencyRange: "₹75,000 – ₹2,50,000+",
+    gaavConnect: "₹29,999 fixed",
+    timeline: "10 Days",
+    note: "Property pages, Guntha/Sq.Ft calculator, video & Maps",
+  },
+  {
+    category: "Custom SaaS / Web & Mobile App (Android)",
+    agencyRange: "₹75,000 – ₹5,00,000+",
+    gaavConnect: "₹55,000+",
+    timeline: "2–5 Weeks",
+    note: "Full-stack database, role-based admin & weekly live builds",
+  },
+  {
+    category: "Annual Maintenance (AMC) & Hosting",
+    agencyRange: "12%–15% / yr + ₹15,000",
+    gaavConnect: "₹0 Mandatory AMC",
+    timeline: "You Own 100%",
+    note: "Source code, domain & Razorpay account stay in your name",
+  },
+];
+
+const SERVICE_CITIES = [
+  "Nashik",
+  "Pune",
+  "Mumbai",
+  "Thane",
+  "Bengaluru",
+  "Delhi NCR",
+  "Surat",
+  "Nagpur",
+];
+
+const FAQS = [
+  {
+    q: "What is the website development cost in India in 2026?",
+    a: "In India, typical agencies charge ₹40,000 to ₹1,80,000+ for custom Next.js business websites plus 12%–15% annual maintenance. GaavConnect Studio builds high-speed, server-rendered Next.js websites at transparent fixed rates: ₹14,999 for a Launch Business Website, ₹24,999 for a Razorpay Booking/Storefront portal, ₹29,999 for a Real Estate & Plotting Portal, and ₹55,000+ for custom SaaS or Mobile Apps.",
+  },
+  {
+    q: "How much does an e-commerce or Razorpay booking website cost?",
+    a: "While standard Indian agencies quote ₹40,000 to ₹3,50,000+ for custom e-commerce, GaavConnect Studio delivers a complete Razorpay-integrated booking or e-commerce website with admin dashboard, order tracking, and Google + AI SEO for ₹24,999 fixed in 7–10 days — with 0% commission per order.",
+  },
+  {
+    q: "How much does mobile app development cost in Pune, Nashik or Mumbai?",
+    a: "Hybrid mobile apps in Pune, Nashik, and Mumbai typically cost ₹75,000–₹1,50,000 at agencies and ₹2,00,000–₹5,00,000+ for custom native builds. GaavConnect Studio starts custom web + Android companion apps at ₹55,000+ with direct database backend, push/WhatsApp alerts, and weekly live staging builds.",
+  },
+  {
+    q: "What is the difference between WordPress templates and custom Next.js websites?",
+    a: "Generic WordPress templates rely on heavy plugins that slow down mobile Core Web Vitals, get hacked easily, and struggle in modern AI search. Custom Next.js App Router websites load in under 1 second, output clean Schema.org JSON-LD + /llms.txt feeds, and rank higher on Google and ChatGPT/Perplexity without bloated plugin fees.",
+  },
+  {
+    q: "How fast can you launch my website or portal?",
     a: "Standard business websites go live in 5–7 days, Razorpay booking & real estate portals take 7–10 days, and custom full-stack apps ship with weekly live staging previews from week 1.",
   },
   {
@@ -167,11 +228,11 @@ const FAQS = [
   },
   {
     q: "Can I see real live examples of your work before paying?",
-    a: "Yes — you are browsing one right now. Explore /categories/real-estate-property (custom Real Estate portal + Land Calculator), /businesses/shree-swami-samartha-tours-travels (Storefront + QR Standee), and /tools/pdf (browser web app) live on your phone.",
+    a: "Yes — explore https://www.gaavconnect.in/categories/real-estate-property (custom Real Estate portal + Land Calculator), https://www.gaavconnect.in/businesses/shree-swami-samartha-tours-travels (Storefront + QR Standee), and https://www.gaavconnect.in/tools/pdf live on your phone.",
   },
   {
-    q: "Do I own my domain, code, and customer leads?",
-    a: "100%. Your domain, brand, Google Analytics, Razorpay merchant account, and every customer lead stay directly in your control with zero middleman cut.",
+    q: "Do I own my domain, source code, and customer leads with zero AMC lock-in?",
+    a: "100%. Your domain, source code repository, Google Analytics, Razorpay merchant account, and every customer lead stay directly in your control with zero middleman cut and zero mandatory annual AMC lock-in.",
   },
 ];
 
@@ -281,6 +342,38 @@ export default function WebDevelopmentView() {
                 </a>
               </div>
 
+              {/* Quick Jump Anchor Pills for SEO & UX */}
+              <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
+                <a
+                  href="#packages"
+                  className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 font-bold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-900"
+                  style={{ textDecoration: "none" }}
+                >
+                  Fixed Packages (₹14,999+)
+                </a>
+                <a
+                  href="#cost-comparison"
+                  className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 font-bold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-900"
+                  style={{ textDecoration: "none" }}
+                >
+                  2026 Cost Comparison
+                </a>
+                <a
+                  href="#proof"
+                  className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 font-bold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-900"
+                  style={{ textDecoration: "none" }}
+                >
+                  Live Work
+                </a>
+                <a
+                  href="#faqs"
+                  className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 font-bold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-900"
+                  style={{ textDecoration: "none" }}
+                >
+                  FAQs
+                </a>
+              </div>
+
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-slate-200/80 text-xs">
                 <div className="flex items-center gap-2 font-semibold text-slate-700">
                   <Zap className="h-4 w-4 text-emerald-700 shrink-0" />
@@ -357,7 +450,7 @@ export default function WebDevelopmentView() {
 
       <div className="mx-auto max-w-7xl space-y-14 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
         {/* 2. LIVE WORKING PROOFS */}
-        <section>
+        <section id="proof" className="scroll-mt-20">
           <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">
@@ -497,6 +590,70 @@ export default function WebDevelopmentView() {
                 </button>
               </div>
             ))}
+          </div>
+        </section>
+
+        {/* 3B. 2026 WEBSITE & APP DEVELOPMENT COST COMPARISON IN INDIA */}
+        <section id="cost-comparison" className="scroll-mt-20">
+          <div className="mb-6 text-center max-w-3xl mx-auto">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 block mb-2">
+              2026 India Market Benchmark
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-950">
+              Website &amp; Mobile App Development Cost in India: Agency vs GaavConnect Studio
+            </h2>
+            <p className="mt-2 text-sm text-slate-600">
+              Compare typical Pune, Nashik &amp; Mumbai agency quotes against our direct fixed-price Next.js &amp; Android builds.
+            </p>
+          </div>
+
+          {/* Mobile Card Layout */}
+          <div className="grid grid-cols-1 gap-4 md:hidden">
+            {COST_COMPARISON.map((row) => (
+              <div key={row.category} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs space-y-2">
+                <div className="font-black text-slate-950 text-sm">{row.category}</div>
+                <div className="grid grid-cols-2 gap-2 text-xs pt-1">
+                  <div className="rounded-xl bg-slate-50 p-2.5">
+                    <span className="block text-[10px] font-bold uppercase text-slate-500">Typical Agency</span>
+                    <span className="font-bold text-slate-700">{row.agencyRange}</span>
+                  </div>
+                  <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-2.5">
+                    <span className="block text-[10px] font-bold uppercase text-emerald-800">GaavConnect Studio</span>
+                    <span className="font-black text-emerald-950">{row.gaavConnect}</span>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between text-xs text-slate-600 pt-1">
+                  <span className="font-bold text-slate-800">{row.timeline}</span>
+                  <span>{row.note}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Comparison Table */}
+          <div className="hidden md:block overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200 bg-slate-50/90 text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
+                  <th className="py-4 px-5">Project Scope</th>
+                  <th className="py-4 px-5">Typical India Agency</th>
+                  <th className="py-4 px-5 bg-emerald-50/80 text-emerald-950">GaavConnect Studio</th>
+                  <th className="py-4 px-5">Launch Timeline</th>
+                  <th className="py-4 px-5">What&apos;s Included</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-sm">
+                {COST_COMPARISON.map((row) => (
+                  <tr key={row.category} className="hover:bg-slate-50/60 transition">
+                    <td className="py-4 px-5 font-bold text-slate-950">{row.category}</td>
+                    <td className="py-4 px-5 text-slate-600">{row.agencyRange}</td>
+                    <td className="py-4 px-5 bg-emerald-50/40 font-black text-emerald-900">{row.gaavConnect}</td>
+                    <td className="py-4 px-5 font-semibold text-slate-800">{row.timeline}</td>
+                    <td className="py-4 px-5 text-xs text-slate-600">{row.note}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </section>
 
@@ -656,7 +813,7 @@ export default function WebDevelopmentView() {
         </section>
 
         {/* 6. FAQS */}
-        <section className="max-w-4xl mx-auto">
+        <section id="faqs" className="max-w-4xl mx-auto scroll-mt-20">
           <div className="text-center mb-7">
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 block mb-1">
               Frequently Asked Questions
@@ -685,6 +842,70 @@ export default function WebDevelopmentView() {
                 </div>
               </details>
             ))}
+          </div>
+        </section>
+
+        {/* 7. CITIES & HIGH-ROI SERVICES SEO HUB */}
+        <section className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
+            <div className="lg:col-span-7 space-y-3">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">
+                Serving Businesses Across India
+              </span>
+              <h2 className="text-xl sm:text-2xl font-black text-slate-950">
+                Website, App &amp; SEO Development for Nashik, Pune, Mumbai &amp; All India
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Whether you run a real estate plotting project in Igatpuri or Nashik, a resort in Lonavala or Pune,
+                or a growing e-commerce brand in Mumbai, Bengaluru or Delhi NCR, we ship fast Next.js builds engineered
+                to rank on Google Search and AI assistants.
+              </p>
+              <div className="flex flex-wrap gap-2 pt-1">
+                {SERVICE_CITIES.map((city) => (
+                  <span
+                    key={city}
+                    className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-bold text-slate-700"
+                  >
+                    {city}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 flex flex-col gap-2.5 text-xs font-bold">
+              <Link
+                href="/categories/real-estate-property"
+                className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 hover:border-emerald-300 hover:bg-emerald-50"
+                style={{ textDecoration: "none" }}
+              >
+                <span>Live Real Estate &amp; Plotting Portal</span>
+                <ArrowUpRight className="h-4 w-4 text-emerald-700" />
+              </Link>
+              <Link
+                href="/for-businesses"
+                className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 hover:border-emerald-300 hover:bg-emerald-50"
+                style={{ textDecoration: "none" }}
+              >
+                <span>GaavConnect Business Plans &amp; Storefronts</span>
+                <ArrowUpRight className="h-4 w-4 text-emerald-700" />
+              </Link>
+              <Link
+                href="/businesses"
+                className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 hover:border-emerald-300 hover:bg-emerald-50"
+                style={{ textDecoration: "none" }}
+              >
+                <span>Explore Verified Indian Businesses</span>
+                <ArrowUpRight className="h-4 w-4 text-emerald-700" />
+              </Link>
+              <Link
+                href="/tools/pdf"
+                className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 hover:border-emerald-300 hover:bg-emerald-50"
+                style={{ textDecoration: "none" }}
+              >
+                <span>Free Browser PDF Tools (Live Web App Proof)</span>
+                <ArrowUpRight className="h-4 w-4 text-emerald-700" />
+              </Link>
+            </div>
           </div>
         </section>
       </div>

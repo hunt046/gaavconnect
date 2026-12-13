@@ -10,22 +10,24 @@ export async function generateMetadata() {
   const canonical = `${siteUrl}/web-development`;
   const logoUrl = `${siteUrl}/logo-512x512.png`;
 
-  const title = "Custom Website, Mobile App & SEO Development India | GaavConnect Studio";
+  const title = "Website Development Cost in India (₹14,999+) | Next.js, Mobile App & SEO — GaavConnect Studio";
   const description =
-    "High-speed Next.js websites (₹14,999), Razorpay booking portals (₹24,999), Real Estate platforms (₹29,999), custom Android/web apps & Google + AI SEO by Om Vilas Shinde. Call +91 9373545169 / +91 9850461763.";
+    "Compare 2026 website development cost in India: Next.js business websites from ₹14,999, Razorpay e-commerce & booking portals (₹24,999), Real Estate portals (₹29,999), and Android/web apps (₹55,000+) across Nashik, Pune, Mumbai & India. 100% ownership + Google & AI SEO. Call +91 9373545169 / +91 9850461763.";
 
   return {
     title: { absolute: title },
     description,
     keywords: [
-      "website development company India",
-      "website developer Nashik Pune Mumbai",
+      "website development cost in India",
+      "website development company in Nashik",
+      "website development company in Pune",
+      "website developer in Mumbai",
       "Next.js developer India",
-      "real estate website developer India",
-      "hotel resort booking website Razorpay",
-      "mobile app development Maharashtra",
-      "custom web app developer India",
-      "Google SEO and AI search developer",
+      "ecommerce website with Razorpay cost India",
+      "real estate website development India",
+      "mobile app development cost India",
+      "WordPress vs Next.js website India",
+      "Google SEO and AI llms.txt developer",
       "Om Vilas Shinde developer",
       "GaavConnect Studio",
     ],
@@ -70,6 +72,25 @@ export default async function WebDevelopmentPage() {
     "@context": "https://schema.org",
     "@graph": [
       {
+        "@type": "WebPage",
+        "@id": `${canonical}#webpage`,
+        url: canonical,
+        name: "Website Development Cost in India (₹14,999+) | Next.js, Mobile App & SEO — GaavConnect Studio",
+        description:
+          "Transparent 2026 India website & mobile app development pricing comparison, fixed-price Next.js & Razorpay packages, live production proofs, and SEO + AI search engineering.",
+        inLanguage: "en-IN",
+        isPartOf: { "@id": `${siteUrl}/#website` },
+        about: { "@id": `${canonical}#service` },
+        primaryImageOfPage: {
+          "@type": "ImageObject",
+          url: `${siteUrl}/logo-512x512.png`,
+        },
+        speakable: {
+          "@type": "SpeakableSpecification",
+          cssSelector: ["h1", "#cost-comparison", "#faqs"],
+        },
+      },
+      {
         "@type": "ProfessionalService",
         "@id": `${canonical}#service`,
         name: "GaavConnect Studio — Custom Website, App & SEO Development",
@@ -78,7 +99,35 @@ export default async function WebDevelopmentPage() {
         telephone: ["+91-9373545169", "+91-9850461763"],
         email: "omshinde0412@gmail.com",
         priceRange: "₹14,999 - ₹1,50,000+",
-        areaServed: { "@type": "Country", name: "India" },
+        serviceType: [
+          "Next.js Website Development",
+          "E-Commerce & Razorpay Integration",
+          "Real Estate Portal Development",
+          "Mobile & Android App Development",
+          "Technical Google & AI SEO (/llms.txt)",
+        ],
+        knowsAbout: [
+          "Next.js App Router",
+          "React",
+          "Razorpay Payment Gateway",
+          "PostgreSQL",
+          "Schema.org JSON-LD",
+          "Technical SEO",
+          "AI Search Optimization (GEO / llms.txt)",
+          "Android & Mobile App Development",
+        ],
+        areaServed: [
+          { "@type": "Country", name: "India" },
+          { "@type": "State", name: "Maharashtra" },
+          { "@type": "City", name: "Nashik" },
+          { "@type": "City", name: "Pune" },
+          { "@type": "City", name: "Mumbai" },
+          { "@type": "City", name: "Thane" },
+          { "@type": "City", name: "Bengaluru" },
+          { "@type": "City", name: "Delhi NCR" },
+          { "@type": "City", name: "Surat" },
+          { "@type": "City", name: "Nagpur" },
+        ],
         founder: {
           "@type": "Person",
           name: "Om Vilas Shinde",
@@ -130,15 +179,39 @@ export default async function WebDevelopmentPage() {
         mainEntity: [
           {
             "@type": "Question",
-            name: "How much does a custom website or mobile app cost with GaavConnect Studio?",
+            name: "What is the website development cost in India in 2026?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Fixed packages start at ₹14,999 for a fast Next.js business website on your own domain, ₹24,999 for a Razorpay booking/admin website, ₹29,999 for a full Real Estate / Plotting Showcase portal, and ₹55,000+ for custom SaaS platforms or Android/mobile applications. Call +91 9373545169 or +91 9850461763 for an exact scope quote.",
+              text: "In India, typical agencies charge ₹40,000 to ₹1,80,000+ for custom Next.js business websites plus 12%–15% annual maintenance. GaavConnect Studio builds high-speed, server-rendered Next.js websites at transparent fixed rates: ₹14,999 for a Launch Business Website, ₹24,999 for a Razorpay Booking/Storefront portal, ₹29,999 for a Real Estate & Plotting Portal, and ₹55,000+ for custom SaaS or Mobile Apps.",
             },
           },
           {
             "@type": "Question",
-            name: "How fast can you launch my website?",
+            name: "How much does an e-commerce or Razorpay booking website cost?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "While standard Indian agencies quote ₹40,000 to ₹3,50,000+ for custom e-commerce, GaavConnect Studio delivers a complete Razorpay-integrated booking or e-commerce website with admin dashboard, order tracking, and Google + AI SEO for ₹24,999 fixed in 7–10 days — with 0% commission per order.",
+            },
+          },
+          {
+            "@type": "Question",
+            name: "How much does mobile app development cost in Pune, Nashik or Mumbai?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Hybrid mobile apps in Pune, Nashik, and Mumbai typically cost ₹75,000–₹1,50,000 at agencies and ₹2,00,000–₹5,00,000+ for custom native builds. GaavConnect Studio starts custom web + Android companion apps at ₹55,000+ with direct database backend, push/WhatsApp alerts, and weekly live staging builds.",
+            },
+          },
+          {
+            "@type": "Question",
+            name: "What is the difference between WordPress templates and custom Next.js websites?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Generic WordPress templates rely on heavy plugins that slow down mobile Core Web Vitals, get hacked easily, and struggle in modern AI search. Custom Next.js App Router websites load in under 1 second, output clean Schema.org JSON-LD + /llms.txt feeds, and rank higher on Google and ChatGPT/Perplexity without bloated plugin fees.",
+            },
+          },
+          {
+            "@type": "Question",
+            name: "How fast can you launch my website or portal?",
             acceptedAnswer: {
               "@type": "Answer",
               text: "Standard business websites go live in 5–7 days, Razorpay booking & real estate portals take 7–10 days, and custom full-stack apps ship with weekly live staging previews from week 1.",
@@ -162,10 +235,10 @@ export default async function WebDevelopmentPage() {
           },
           {
             "@type": "Question",
-            name: "Do I own my domain, code, and customer leads?",
+            name: "Do I own my domain, source code, and customer leads with zero AMC lock-in?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "100%. Your domain, brand, Google Analytics, Razorpay merchant account, and every customer lead stay directly in your control with zero middleman cut.",
+              text: "100%. Your domain, source code repository, Google Analytics, Razorpay merchant account, and every customer lead stay directly in your control with zero middleman cut and zero mandatory annual AMC lock-in.",
             },
           },
         ],
