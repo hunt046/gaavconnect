@@ -191,7 +191,7 @@ export default async function PropertyDetailPage({ params }) {
             "@type": "RealEstateAgent",
             "@id": `${siteUrl}/categories/real-estate-property#agency`,
             name: "GaavConnect Real Estate Advisory",
-            telephone: `+91-${property.contactPhone || "9373545169"}`,
+            telephone: [`+91-${property.contactPhone || "9373545169"}`, "+91-9850461763"],
           },
         },
       },

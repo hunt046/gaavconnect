@@ -365,6 +365,15 @@ export default function ContactPage() {
                     </a>
 
                     <a
+                      href="tel:+919850461763"
+                      className="contact-founder-link contact-flink-email"
+                    >
+                      <Phone className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span>Helpline 2: +91 9850461763</span>
+                      <ArrowUpRight className="w-3.5 h-3.5 ml-auto text-emerald-500" />
+                    </a>
+
+                    <a
                       href={`mailto:${founderEmail}`}
                       className="contact-founder-link contact-flink-email"
                     >

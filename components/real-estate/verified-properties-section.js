@@ -322,13 +322,24 @@ export default function VerifiedPropertiesSection({
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <a
-                      href={`tel:${phone}`}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-[#1c3d2e] font-bold hover:bg-slate-100 whitespace-nowrap"
-                    >
-                      <Phone className="w-3.5 h-3.5 flex-shrink-0" />
-                      <span>+91 {phone}</span>
-                    </a>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <a
+                        href={`tel:${phone}`}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-[#1c3d2e] font-bold hover:bg-slate-100 whitespace-nowrap"
+                      >
+                        <Phone className="w-3.5 h-3.5 flex-shrink-0" />
+                        <span>+91 {phone}</span>
+                      </a>
+                      {phone !== "9850461763" && (
+                        <a
+                          href="tel:9850461763"
+                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-[#1c3d2e] font-bold hover:bg-slate-100 whitespace-nowrap"
+                        >
+                          <Phone className="w-3.5 h-3.5 flex-shrink-0" />
+                          <span>+91 9850461763</span>
+                        </a>
+                      )}
+                    </div>
 
                     <div className="flex flex-wrap items-center gap-1.5">
                       {mapsHref && (

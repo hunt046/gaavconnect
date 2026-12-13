@@ -289,6 +289,17 @@ export default function PropertyDetailView({
               <span>Call: {phoneDisplay}</span>
             </a>
 
+            {phone !== "9850461763" && (
+              <a
+                href="tel:9850461763"
+                className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 rounded-xl font-bold text-xs sm:text-sm shadow-xs border border-[#1c3d2e] bg-white text-[#1c3d2e] hover:bg-emerald-50 transition active:scale-95 whitespace-nowrap"
+                style={{ textDecoration: "none" }}
+              >
+                <Phone className="w-4 h-4 flex-shrink-0 text-emerald-700" />
+                <span>Call: +91 9850461763</span>
+              </a>
+            )}
+
             <a
               href={inquiryWaUrl}
               target="_blank"
@@ -653,6 +664,17 @@ export default function PropertyDetailView({
                   <Phone className="w-4 h-4" style={{ color: "#d8ed91" }} />
                   <span>Call {phoneDisplay}</span>
                 </a>
+
+                {phone !== "9850461763" && (
+                  <a
+                    href="tel:9850461763"
+                    className="flex items-center justify-center gap-2 w-full py-3 rounded-xl font-bold text-sm border border-[#1c3d2e] bg-white text-[#1c3d2e] hover:bg-emerald-50 transition active:scale-95"
+                    style={{ textDecoration: "none" }}
+                  >
+                    <Phone className="w-4 h-4 text-emerald-700" />
+                    <span>Alt. Call +91 9850461763</span>
+                  </a>
+                )}
 
                 <a
                   href={inquiryWaUrl}

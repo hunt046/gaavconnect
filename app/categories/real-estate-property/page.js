@@ -144,7 +144,7 @@ export default async function RealEstateCategoryPage() {
           "Ghoti Real Estate Advisory Desk",
         ],
         url: canonical,
-        telephone: "+91-9373545169",
+        telephone: ["+91-9373545169", "+91-9850461763"],
         email: "omshinde0412@gmail.com",
         priceRange: "₹₹ - ₹₹₹₹",
         image: `${siteUrl}/logo-512x512.png`,

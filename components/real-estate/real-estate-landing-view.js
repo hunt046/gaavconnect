@@ -32,6 +32,8 @@ import {
 
 const PHONE_NUMBER = "9373545169";
 const PHONE_DISPLAY = "+91 9373545169";
+const ALT_PHONE_NUMBER = "9850461763";
+const ALT_PHONE_DISPLAY = "+91 9850461763";
 const WHATSAPP_NUMBER = "919373545169";
 
 const MICRO_MARKETS = [
@@ -431,7 +433,7 @@ export default function RealEstateLandingView({
               <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:flex lg:flex-wrap items-stretch lg:items-center gap-2.5 sm:gap-3 mb-3">
                 <a
                   href={`tel:${PHONE_NUMBER}`}
-                  className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3 sm:py-3.5 rounded-xl shadow-lg transition-all active:scale-95 w-full lg:w-auto"
+                  className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 sm:py-3.5 rounded-xl shadow-lg transition-all active:scale-95 w-full lg:w-auto"
                   style={{
                     backgroundColor: "#1c3d2e",
                     color: "#ffffff",
@@ -446,12 +448,28 @@ export default function RealEstateLandingView({
                 </a>
 
                 <a
+                  href={`tel:${ALT_PHONE_NUMBER}`}
+                  className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 sm:py-3.5 rounded-xl shadow-sm transition-all active:scale-95 hover:bg-emerald-50 w-full lg:w-auto"
+                  style={{
+                    backgroundColor: "#ffffff",
+                    color: "#1c3d2e",
+                    border: "1.5px solid #1c3d2e",
+                    textDecoration: "none",
+                  }}
+                >
+                  <Phone className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" style={{ color: "#1c3d2e" }} />
+                  <span style={{ color: "#1c3d2e", fontWeight: 800, fontSize: "14px", letterSpacing: "0.01em" }}>
+                    Call: {ALT_PHONE_DISPLAY}
+                  </span>
+                </a>
+
+                <a
                   href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
                     "Hello GaavConnect, I want to inquire about available land parcels in Igatpuri, Vaitarna, or Bhavali belt. Please share details."
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3 sm:py-3.5 rounded-xl shadow-md transition-all active:scale-95 hover:brightness-105 w-full lg:w-auto"
+                  className="min-[420px]:col-span-2 lg:col-span-1 inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3 sm:py-3.5 rounded-xl shadow-md transition-all active:scale-95 hover:brightness-105 w-full lg:w-auto"
                   style={{
                     backgroundColor: "#25D366",
                     color: "#052e16",
@@ -591,13 +609,22 @@ export default function RealEstateLandingView({
 
                 <div className="bg-[#f7f9f6] rounded-xl p-3.5 sm:p-4 border border-[#e2e8df] mb-4 sm:mb-5 space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
-                    <span className="text-[#68736b]">Direct Helpline:</span>
-                    <a
-                      href={`tel:${PHONE_NUMBER}`}
-                      className="font-black text-sm text-[#1c3d2e] hover:underline"
-                    >
-                      {PHONE_DISPLAY}
-                    </a>
+                    <span className="text-[#68736b]">Direct Helplines:</span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <a
+                        href={`tel:${PHONE_NUMBER}`}
+                        className="font-black text-sm text-[#1c3d2e] hover:underline"
+                      >
+                        {PHONE_DISPLAY}
+                      </a>
+                      <span className="text-slate-300">|</span>
+                      <a
+                        href={`tel:${ALT_PHONE_NUMBER}`}
+                        className="font-black text-sm text-[#1c3d2e] hover:underline"
+                      >
+                        {ALT_PHONE_DISPLAY}
+                      </a>
+                    </div>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
                     <span className="text-[#68736b]">WhatsApp Fast Response:</span>
@@ -1097,6 +1124,15 @@ export default function RealEstateLandingView({
               >
                 <Phone className="w-5 h-5 flex-shrink-0" style={{ color: "#1c3d2e" }} />
                 <span>Call: {PHONE_DISPLAY}</span>
+              </a>
+
+              <a
+                href={`tel:${ALT_PHONE_NUMBER}`}
+                className="flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl font-black text-sm border border-[#d8ed91]/45 bg-white/10 text-white hover:bg-white/15 transition-all active:scale-95"
+                style={{ textDecoration: "none" }}
+              >
+                <Phone className="w-4 h-4 flex-shrink-0 text-[#d8ed91]" />
+                <span>Alt. Call: {ALT_PHONE_DISPLAY}</span>
               </a>
 
               <a
@@ -1689,12 +1725,21 @@ export default function RealEstateLandingView({
                 Explore Verified Acreage, Local Hubs &amp; Real Estate Resources
               </h3>
             </div>
-            <a
-              href={`tel:${PHONE_NUMBER}`}
-              className="text-xs font-extrabold text-[#1c3d2e] hover:underline shrink-0"
-            >
-              Helpline: {PHONE_DISPLAY} ↗
-            </a>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <a
+                href={`tel:${PHONE_NUMBER}`}
+                className="text-xs font-extrabold text-[#1c3d2e] hover:underline"
+              >
+                {PHONE_DISPLAY} ↗
+              </a>
+              <span className="text-slate-300">|</span>
+              <a
+                href={`tel:${ALT_PHONE_NUMBER}`}
+                className="text-xs font-extrabold text-[#1c3d2e] hover:underline"
+              >
+                {ALT_PHONE_DISPLAY} ↗
+              </a>
+            </div>
           </div>
           <div className="flex flex-wrap gap-2 text-xs">
             {[
@@ -1747,8 +1792,17 @@ export default function RealEstateLandingView({
             >
               <Phone className="w-5 h-5 flex-shrink-0" style={{ color: "#1c3d2e" }} />
               <span style={{ color: "#1c3d2e", fontWeight: 900, fontSize: "15px" }}>
-                Direct Call: {PHONE_DISPLAY}
+                Call: {PHONE_DISPLAY}
               </span>
+            </a>
+
+            <a
+              href={`tel:${ALT_PHONE_NUMBER}`}
+              className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl border border-[#d8ed91]/45 bg-white/10 text-white hover:bg-white/15 active:scale-95 transition-all w-full sm:w-auto"
+              style={{ textDecoration: "none", fontWeight: 900, fontSize: "15px" }}
+            >
+              <Phone className="w-5 h-5 flex-shrink-0 text-[#d8ed91]" />
+              <span>Call: {ALT_PHONE_DISPLAY}</span>
             </a>
 
             <a

@@ -96,7 +96,7 @@ export async function GET() {
       `- Website: ${siteUrl}`,
       `- Founder & CEO: Om Vilas Shinde`,
       `- Email: omshinde0412@gmail.com`,
-      `- Direct Business & Property Helpline: +91 9373545169`,
+      `- Direct Business & Property Helplines: +91 9373545169 | +91 9850461763`,
       `- Instagram: https://www.instagram.com/gaavconnect.in/`,
       ``,
       `## Complete Structured Knowledge Base`,

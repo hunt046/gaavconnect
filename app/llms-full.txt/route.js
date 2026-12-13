@@ -54,7 +54,7 @@ export async function GET() {
       `Entity Name: GaavConnect (गाव कनेक्ट / Gav Connect / Gaav Connect)`,
       `Category: All-India Hyper-Local Business Discovery Engine, Digital Business Website Builder & Real Estate Advisory`,
       `Founder & CEO: Om Vilas Shinde (omshinde0412@gmail.com)`,
-      `Advisory & Onboarding Helpline: +91 9373545169 (Phone & WhatsApp)`,
+      `Advisory & Onboarding Helplines: +91 9373545169 | +91 9850461763 (Phone & WhatsApp)`,
       `Instagram: https://www.instagram.com/gaavconnect.in/`,
       ``,
       `---`,
