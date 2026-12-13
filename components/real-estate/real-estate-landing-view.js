@@ -1832,6 +1832,21 @@ export default function RealEstateLandingView({
             <span>Helpline Hours: 8:00 AM – 9:00 PM (All 7 Days)</span>
           </div>
         </div>
+
+        {/* B2B Web/Portal Client Loop for Developers & Builders */}
+        <div className="mt-5 rounded-2xl border border-[#dce5db] bg-white px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs shadow-2xs">
+          <span className="text-slate-600 text-center sm:text-left">
+            <strong className="text-[#1c3d2e]">Are you a Builder, Developer or Agency?</strong> Want a custom Real Estate Website, Plot Showcase Portal &amp; Calculator like this?
+          </span>
+          <Link
+            href="/web-development"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#10261b] px-4 py-2 font-extrabold text-white shrink-0 hover:bg-[#193b2a] transition"
+            style={{ textDecoration: "none" }}
+          >
+            <span>Build Your Website</span>
+            <ArrowRight className="w-3.5 h-3.5 text-[#d8ed91]" />
+          </Link>
+        </div>
       </section>
     </div>
   );

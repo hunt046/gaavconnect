@@ -284,6 +284,15 @@ export default function PublicFooter({ className = "" }) {
                 </Link>
               </li>
               <li>
+                <Link
+                  href="/web-development"
+                  className="saas-footer-link"
+                  style={{ color: "#166534", fontWeight: 700 }}
+                >
+                  💻 Custom Websites &amp; Apps
+                </Link>
+              </li>
+              <li>
                 <Link href="/how-it-works" className="saas-footer-link">
                   How Discovery Works
                 </Link>

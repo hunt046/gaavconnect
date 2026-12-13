@@ -334,6 +334,19 @@ export default function PublicNavbar({ activePath = "" }) {
             </Link>
 
             <Link
+              href="/web-development"
+              onClick={() => setMenuOpen(false)}
+              className={`mobile-nav-item ${activePath === "/web-development" ? "active" : ""}`}
+            >
+              <span className="item-icon">💻</span>
+              <span className="item-text">
+                <strong>Website &amp; App Development</strong>
+                <small>Custom Next.js sites, apps &amp; SEO from ₹14,999</small>
+              </span>
+              <span className="item-arrow">→</span>
+            </Link>
+
+            <Link
               href="/categories"
               onClick={() => setMenuOpen(false)}
               className={`mobile-nav-item ${activePath === "/categories" ? "active" : ""}`}

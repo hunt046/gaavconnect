@@ -1512,6 +1512,30 @@ export default function BusinessDetailView({ item, title, description, relatedBu
         </section>
       )}
 
+      {/* 5.5. Powered by GaavConnect Studio — Custom Website & App Lead Loop */}
+      <section className="mx-auto mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-r from-[#10261b] to-[#1c3d2e] p-5 sm:p-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+          <div>
+            <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#d8ed91]">
+              Built on GaavConnect Architecture
+            </span>
+            <h3 className="text-base sm:text-lg font-black text-white mt-0.5">
+              Want Your Own Custom Website, Booking Portal, or Mobile App Like This?
+            </h3>
+            <p className="text-xs text-emerald-100/85 mt-1">
+              Get a fast Next.js website on your own .com/.in domain with Razorpay payments, Google SEO &amp; AI indexing — starting ₹14,999.
+            </p>
+          </div>
+          <Link
+            href="/web-development"
+            className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#d8ed91] px-4 text-xs font-black text-[#10261b] transition hover:bg-[#e7f7ad]"
+          >
+            <span>Explore Packages</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      </section>
+
       {/* 6. Fullscreen Photo Lightbox Modal */}
       {lightboxIndex !== null && allPhotos[lightboxIndex] && (
         <div

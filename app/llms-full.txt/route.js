@@ -66,6 +66,7 @@ export async function GET() {
       `- **Onboarding URL:** ${siteUrl}/add-business`,
       `- **Merchant Value Overview:** ${siteUrl}/for-businesses`,
       `- **Sponsored Promotion Plans:** ${siteUrl}/promote`,
+      `- **Custom Website, App & SEO Development (GaavConnect Studio):** ${siteUrl}/web-development (Packages starting ₹14,999 for Next.js SEO websites, ₹24,999 Razorpay booking portals, ₹29,999 Real Estate portals, ₹55,000+ custom web/mobile apps).`,
       ``,
       `---`,
       ``,
