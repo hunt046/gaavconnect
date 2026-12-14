@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
 import { downloadFileOnAnyDevice } from "@/lib/device-download";
+import { useToolProGate, ToolProPassModal } from "@/components/tools/tool-pro-gate";
 import { trackToolUsage } from "@/lib/tools-tracker";
 
 // Available Layout Presets
@@ -84,6 +85,7 @@ const TARGET_IMAGE_SIZES = [
 ];
 
 export default function IdCardCombinerTool() {
+  const { showModal, setShowModal, checkAndConsumeQuota, handleUnlocked } = useToolProGate();
   // Input states
   const [frontFile, setFrontFile] = useState(null);
   const [frontImgUrl, setFrontImgUrl] = useState(null);
@@ -429,6 +431,8 @@ export default function IdCardCombinerTool() {
   // Download Print-Ready A4 PDF via pdf-lib
   const handleDownloadPdf = async () => {
     if (!canvasRef.current) return;
+    const allowed = await checkAndConsumeQuota();
+    if (!allowed) return;
     setIsProcessing(true);
 
     try {
@@ -494,6 +498,8 @@ export default function IdCardCombinerTool() {
   // Download Image with target size optimization
   const handleDownloadImage = async () => {
     if (!canvasRef.current) return;
+    const allowed = await checkAndConsumeQuota();
+    if (!allowed) return;
     setIsProcessing(true);
 
     try {
@@ -1049,6 +1055,11 @@ export default function IdCardCombinerTool() {
           </div>
 
           {/* Target Size Select Option for Government Portals */}
+          <ToolProPassModal
+            open={showModal}
+            onClose={() => setShowModal(false)}
+            onUnlocked={handleUnlocked}
+          />
           <div className="flex flex-wrap items-center gap-2 pt-3 text-xs text-slate-600">
             <span className="font-semibold text-slate-700 flex items-center gap-1">
               <Info className="w-3.5 h-3.5 text-slate-400" /> Image Size Optimization:
