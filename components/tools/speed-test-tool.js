@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useRef, useEffect, useCallback } from "react";
 import {
   Wifi,
@@ -380,6 +381,13 @@ export default function SpeedTestTool() {
             )}
           </div>
         </div>
+
+        <p className="mt-2 text-xs text-slate-600 text-center">
+          Want your business website to load under 1 second?{" "}
+          <Link href="/web-development" className="font-bold text-emerald-700 hover:underline">
+            Custom Next.js websites &amp; SEO from ₹14,999 →
+          </Link>
+        </p>
 
         {/* Start / Retry Action Button */}
         <div className="mt-4 mb-8">

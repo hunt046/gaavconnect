@@ -39,6 +39,18 @@ export default function MerchantListingPromo() {
           </Link>
         </div>
       </div>
+
+      <div className="mt-4 pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span className="text-emerald-100/90">
+          Want your business website to load under 1 second? Custom Next.js websites &amp; SEO from <strong className="text-[#d8ed91]">₹14,999</strong>
+        </span>
+        <Link
+          href="/web-development"
+          className="font-black text-[#d8ed91] hover:underline whitespace-nowrap"
+        >
+          Explore Web &amp; App Studio →
+        </Link>
+      </div>
     </section>
   );
 }
