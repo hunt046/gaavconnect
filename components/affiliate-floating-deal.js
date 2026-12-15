@@ -1,29 +1,32 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { X, ExternalLink, Sparkles } from "lucide-react";
 
-const DISMISS_KEY = "gc_aff_toast_dismissed_v1";
-
 export default function AffiliateFloatingDeal() {
-  const [product, setProduct] = useState(null);
+  const [products, setProducts] = useState([]);
+  const [index, setIndex] = useState(0);
   const [visible, setVisible] = useState(false);
+  const reopenTimerRef = useRef(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (window.location.pathname.startsWith("/admin")) return;
-    if (sessionStorage.getItem(DISMISS_KEY) === "1") return;
 
     let cancelled = false;
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch("/api/sponsored-products?placement=universal&limit=5");
+        const res = await fetch("/api/sponsored-products?placement=universal&limit=10");
         if (!res.ok) return;
         const data = await res.json();
-        const items = Array.isArray(data.items) ? data.items : Array.isArray(data.products) ? data.products : [];
+        const items = Array.isArray(data.items)
+          ? data.items
+          : Array.isArray(data.products)
+          ? data.products
+          : [];
         if (!cancelled && items.length > 0) {
-          const pick = items[Math.floor(Math.random() * items.length)];
-          setProduct(pick);
+          setProducts(items);
+          setIndex(Math.floor(Math.random() * items.length));
           requestAnimationFrame(() => setVisible(true));
         }
       } catch {
@@ -34,21 +37,22 @@ export default function AffiliateFloatingDeal() {
     return () => {
       cancelled = true;
       clearTimeout(timer);
+      if (reopenTimerRef.current) clearTimeout(reopenTimerRef.current);
     };
   }, []);
 
+  const product = products[index] || null;
   if (!product) return null;
 
   const handleDismiss = (e) => {
     e.preventDefault();
     e.stopPropagation();
     setVisible(false);
-    try {
-      sessionStorage.setItem(DISMISS_KEY, "1");
-    } catch {
-      // Ignore storage errors
-    }
-    setTimeout(() => setProduct(null), 300);
+    if (reopenTimerRef.current) clearTimeout(reopenTimerRef.current);
+    reopenTimerRef.current = setTimeout(() => {
+      setIndex((prev) => (prev + 1) % products.length);
+      requestAnimationFrame(() => setVisible(true));
+    }, 6000);
   };
 
   const handleClick = () => {
