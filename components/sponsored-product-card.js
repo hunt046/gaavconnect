@@ -120,20 +120,22 @@ export function SponsoredProductCard({ product, variant = "standard" }) {
             </div>
 
             {/* Price & Action Footer */}
-            <div className="p-4 pt-2 border-t border-slate-100 bg-slate-50/50">
-                <div className="flex items-baseline gap-2 mb-3">
-                    <span className="text-base font-extrabold text-slate-900">
-                        ₹{product.price.toLocaleString("en-IN")}
-                    </span>
+            <div className="p-2.5 sm:p-4 pt-2 border-t border-slate-100 bg-slate-50/50">
+                <div className="mb-2.5 space-y-0.5">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="text-sm sm:text-base font-extrabold text-slate-900 whitespace-nowrap">
+                            ₹{product.price.toLocaleString("en-IN")}
+                        </span>
+                        {discountPercent && (
+                            <span className="text-[10px] sm:text-xs font-bold text-emerald-700 bg-emerald-100/80 px-1.5 py-0.5 rounded whitespace-nowrap">
+                                {discountPercent}% OFF
+                            </span>
+                        )}
+                    </div>
                     {product.originalPrice && (
-                        <span className="text-xs text-slate-400 line-through">
-                            ₹{product.originalPrice.toLocaleString("en-IN")}
-                        </span>
-                    )}
-                    {discountPercent && (
-                        <span className="text-xs font-bold text-emerald-600 bg-emerald-100/60 px-1.5 py-0.5 rounded">
-                            {discountPercent}% OFF
-                        </span>
+                        <div className="text-[11px] text-slate-400 line-through whitespace-nowrap">
+                            M.R.P.: ₹{product.originalPrice.toLocaleString("en-IN")}
+                        </div>
                     )}
                 </div>
 
@@ -142,10 +144,11 @@ export function SponsoredProductCard({ product, variant = "standard" }) {
                     target="_blank"
                     rel="sponsored nofollow noopener"
                     onClick={handleClick}
-                    className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white text-xs font-bold shadow-sm hover:shadow-md transition-all active:scale-[0.98]"
+                    className="w-full inline-flex items-center justify-center gap-1 py-2 sm:py-2.5 px-2.5 sm:px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white text-[11px] sm:text-xs font-bold shadow-sm hover:shadow-md transition-all active:scale-[0.98] whitespace-nowrap"
                 >
-                    <span>View on Amazon.in</span>
-                    <span aria-hidden="true" className="text-sm">↗</span>
+                    <span className="sm:hidden">View Deal</span>
+                    <span className="hidden sm:inline">View on Amazon.in</span>
+                    <span aria-hidden="true" className="text-xs sm:text-sm">↗</span>
                 </a>
             </div>
         </div>
