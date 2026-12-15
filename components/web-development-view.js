@@ -431,26 +431,30 @@ export default function WebDevelopmentView() {
         </div>
       </header>
 
-      {/* Seamless Dark Tech-Stack Bar */}
-      <div className="bg-[#0b1811] border-b border-emerald-950/80 py-4 px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-6xl flex flex-wrap items-center justify-center gap-2">
-          <span
-            className="text-[10px] font-bold uppercase tracking-wider text-emerald-400/90 mr-2"
-            style={{ fontFamily: "var(--font-mono), monospace" }}
-          >
-            STACK:
-          </span>
-          {TECH_STACK.map((tech) => (
-            <span
-              key={tech}
-              className="rounded-md border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-slate-300"
-              style={{ fontFamily: "var(--font-mono), monospace" }}
+      {/* Clean Section Quick-Jump Bar */}
+      <nav
+        aria-label="Studio Sections"
+        className="bg-[#0b1811] border-b border-emerald-950/80 py-3.5 px-4 sm:px-6 lg:px-8"
+      >
+        <div className="mx-auto max-w-6xl flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-xs font-semibold text-slate-300">
+          {[
+            { href: "#proof", label: "Case Studies" },
+            { href: "#packages", label: "Packages (₹14,999+)" },
+            { href: "#cost-comparison", label: "2026 Cost Benchmark" },
+            { href: "#project-quote", label: "Scope Estimator" },
+            { href: "#faqs", label: "FAQs" },
+          ].map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              className="rounded-lg px-2.5 py-1 transition hover:bg-white/10 hover:text-[#d8ed91]"
+              style={{ textDecoration: "none" }}
             >
-              {tech}
-            </span>
+              {item.label}
+            </a>
           ))}
         </div>
-      </div>
+      </nav>
 
       <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
         {/* 2. 4-STEP ENGINEERING PROCESS */}
