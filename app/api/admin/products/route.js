@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { connectDB } from "@/lib/db";
 import AffiliateProduct from "@/models/AffiliateProduct";
 import { requireAdmin } from "@/lib/api/require-admin";
