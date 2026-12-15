@@ -83,13 +83,13 @@ export function SponsoredProductCard({ product, variant = "standard" }) {
     return (
         <div className="relative group flex flex-col justify-between rounded-2xl bg-white border border-slate-200/90 hover:border-emerald-300 shadow-xs hover:shadow-lg transition-all duration-200 overflow-hidden">
             {/* Top Badge */}
-            <div className="p-4 pb-2">
-                <div className="flex items-center justify-between gap-2 mb-2">
-                    <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded-full">
+            <div className="p-2.5 sm:p-4 pb-2">
+                <div className="flex items-center justify-between gap-1 mb-2">
+                    <span className="inline-flex items-center gap-1 text-[9px] sm:text-[10.5px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200/70 px-1.5 sm:px-2 py-0.5 rounded-full whitespace-nowrap">
                         <span>✦</span> {product.badge || "Verified Pick"}
                     </span>
-                    <span className="text-[10px] font-semibold text-slate-400 tracking-wider uppercase">
-                        Sponsored
+                    <span className="text-[8.5px] sm:text-[10px] font-semibold text-slate-400 tracking-wider uppercase whitespace-nowrap">
+                        Ad
                     </span>
                 </div>
 
