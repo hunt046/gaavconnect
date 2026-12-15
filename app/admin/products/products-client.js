@@ -167,17 +167,23 @@ export default function ProductsClient({ user }) {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(payload),
             });
-            const data = await res.json();
+            const rawText = await res.text();
+            let data = {};
+            try {
+                data = rawText ? JSON.parse(rawText) : {};
+            } catch {
+                data = { message: `Server returned ${res.status}: ${rawText.slice(0, 120)}` };
+            }
 
-            if (data.success) {
+            if (res.ok && data.success) {
                 showToast(editingProduct ? "Product updated successfully!" : "Product created successfully!");
                 setIsModalOpen(false);
                 fetchProducts();
             } else {
-                setFormError(data.message || "Failed to save product");
+                setFormError(data.message || data.error || `Failed to save product (${res.status})`);
             }
         } catch (err) {
-            setFormError("Network error saving product");
+            setFormError(err?.message ? `Network error: ${err.message}` : "Network error saving product");
         } finally {
             setFormSubmitting(false);
         }
