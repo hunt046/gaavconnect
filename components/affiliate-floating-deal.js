@@ -76,7 +76,7 @@ export default function AffiliateFloatingDeal() {
   return (
     <aside
       aria-label="Sponsored Deal"
-      className={`fixed bottom-3 sm:bottom-auto sm:top-20 right-3 sm:right-5 z-40 w-[calc(100vw-1.5rem)] max-w-[340px] transition-all duration-500 ease-out ${
+      className={`fixed top-20 right-3 sm:right-5 z-40 w-[calc(100vw-1.5rem)] max-w-[340px] transition-all duration-500 ease-out ${
         visible ? "translate-x-0 opacity-100" : "translate-x-8 opacity-0 pointer-events-none"
       }`}
     >

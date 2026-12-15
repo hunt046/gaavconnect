@@ -350,7 +350,7 @@ export default function WebDevelopmentView() {
           <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-950/70 px-3.5 py-1 text-[11px] font-semibold tracking-wide text-[#d8ed91]">
             <Terminal className="h-3.5 w-3.5" />
             <span style={{ fontFamily: "var(--font-mono), monospace" }}>
-              GAAVCONNECT DIGITAL STUDIO · NASHIK · PUNE · MUMBAI
+              GAAVCONNECT DIGITAL STUDIO
             </span>
           </div>
 
