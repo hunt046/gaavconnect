@@ -386,10 +386,10 @@ export default function WebDevelopmentView() {
           </p>
 
           {/* Centered CTAs */}
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
             <a
               href={`tel:${PHONE_1}`}
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#d8ed91] px-6 text-sm font-extrabold text-[#10261b] shadow-lg transition hover:bg-[#e5f5ad]"
+              className="inline-flex h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#d8ed91] px-6 text-sm font-extrabold text-[#10261b] shadow-lg transition hover:bg-[#e5f5ad]"
               style={{ textDecoration: "none" }}
             >
               <Phone className="h-4 w-4" />
@@ -397,7 +397,7 @@ export default function WebDevelopmentView() {
             </a>
             <a
               href="#project-quote"
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 px-6 text-sm font-bold text-white backdrop-blur-xs transition hover:bg-white/10"
+              className="inline-flex h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 px-6 text-sm font-bold text-white backdrop-blur-xs transition hover:bg-white/10"
               style={{ textDecoration: "none" }}
             >
               <MessageSquare className="h-4 w-4 text-[#d8ed91]" />
@@ -416,8 +416,11 @@ export default function WebDevelopmentView() {
               { value: "5–7 Days", label: "Launch Timeline" },
               { value: "100%", label: "Code & Domain Ownership" },
               { value: "₹0", label: "Mandatory Annual AMC" },
-            ].map((stat) => (
-              <div key={stat.label} className="border-l border-white/15 pl-4">
+            ].map((stat, idx) => (
+              <div
+                key={stat.label}
+                className={`border-l border-white/15 pl-4 ${idx === 4 ? "col-span-2 sm:col-span-1" : ""}`}
+              >
                 <div
                   className="text-2xl font-extrabold text-white sm:text-3xl"
                   style={{ fontFamily: "var(--font-mono), monospace" }}
