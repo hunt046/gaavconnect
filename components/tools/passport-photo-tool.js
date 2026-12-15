@@ -17,7 +17,6 @@ import {
   Eye,
 } from "lucide-react";
 import { downloadFileOnAnyDevice } from "@/lib/device-download";
-import { useToolProGate, ToolProPassModal } from "@/components/tools/tool-pro-gate";
 import { trackToolUsage } from "@/lib/tools-tracker";
 
 const SHEET_LAYOUTS = [
@@ -77,7 +76,6 @@ const BG_COLORS = [
 
 
 export default function PassportPhotoTool() {
-  const { showModal, setShowModal, checkAndConsumeQuota, handleUnlocked } = useToolProGate();
   const [originalFile, setOriginalFile] = useState(null);
   const [originalImageUrl, setOriginalImageUrl] = useState(null);
   const [selectedLayoutId, setSelectedLayoutId] = useState("4x6-8");
@@ -259,8 +257,6 @@ export default function PassportPhotoTool() {
   }, [originalImageUrl, selectedLayoutId, bgColorId, showCutBorders, zoom, panX, panY, rotation]);
 
   const handleDownload = async () => {
-    const allowed = await checkAndConsumeQuota();
-    if (!allowed) return;
     let targetBlob = sheetBlob;
     if (!targetBlob && sheetUrl) {
       try {
@@ -589,11 +585,6 @@ export default function PassportPhotoTool() {
       </div>
 
       {/* Photo Specifications & Tips */}
-      <ToolProPassModal
-        open={showModal}
-        onClose={() => setShowModal(false)}
-        onUnlocked={handleUnlocked}
-      />
       <div className="resizer-instructions-card mt-8">
         <h3 className="instructions-title">Passport Photo Printing Tips &amp; Rules</h3>
         <div className="instructions-grid">
