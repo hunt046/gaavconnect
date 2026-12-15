@@ -48,7 +48,7 @@ const NAV_LINKS = [
   { href: "/locations", label: "Locations" },
   { href: "/places", label: "Places" },
   { href: "/guides", label: "Guides" },
-  { href: "/events", label: "Events" },
+  { href: "/web-development", label: "Web & App Dev" },
   { href: "/promote", label: "Promote", isPromote: true },
   { href: "/about", label: "About" },
 ];
@@ -399,14 +399,14 @@ export default function PublicNavbar({ activePath = "" }) {
             </Link>
 
             <Link
-              href="/events"
+              href="/web-development"
               onClick={() => setMenuOpen(false)}
-              className={`mobile-nav-item ${activePath === "/events" ? "active" : ""}`}
+              className={`mobile-nav-item ${activePath === "/web-development" ? "active" : ""}`}
             >
-              <span className="item-icon">📅</span>
+              <span className="item-icon">💻</span>
               <span className="item-text">
-                <strong>Events & Gatherings</strong>
-                <small>Bazaars, festivals & local happenings</small>
+                <strong>Web &amp; App Studio</strong>
+                <small>Custom Next.js sites, apps &amp; SEO</small>
               </span>
               <span className="item-arrow">→</span>
             </Link>
