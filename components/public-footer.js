@@ -239,6 +239,11 @@ export default function PublicFooter({ className = "" }) {
                 </Link>
               </li>
               <li>
+                <Link href="/deals" className="saas-footer-link" style={{ color: "#d97706", fontWeight: 700 }}>
+                  🔥 Daily Amazon Deals
+                </Link>
+              </li>
+              <li>
                 <a
                   href="https://www.zapiya.com"
                   target="_blank"

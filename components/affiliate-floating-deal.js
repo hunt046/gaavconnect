@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import { X, ExternalLink, Sparkles } from "lucide-react";
 
@@ -119,6 +120,13 @@ export default function AffiliateFloatingDeal() {
                 {discountPct > 0 ? `${discountPct}% OFF` : product.badge || "Deal"}
               </span>
               <span className="text-[9px] font-bold uppercase text-slate-400">Sponsored</span>
+              <Link
+                href="/deals"
+                className="text-[9px] font-bold text-emerald-700 hover:underline ml-auto"
+                style={{ textDecoration: "none" }}
+              >
+                All Deals →
+              </Link>
             </div>
             <p className="mt-1 line-clamp-2 text-xs font-extrabold leading-snug text-slate-950 group-hover:text-emerald-800">
               {product.title}
