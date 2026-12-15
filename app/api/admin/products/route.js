@@ -101,7 +101,8 @@ export async function POST(request) {
         return apiSuccess({ product }, 201);
     } catch (error) {
         if (error instanceof z.ZodError) {
-            return apiError(error.errors[0]?.message || "Invalid input data", 400);
+            const msg = error.issues?.[0]?.message || error.errors?.[0]?.message || "Invalid input data";
+            return apiError(msg, 400);
         }
         console.error("[ADMIN PRODUCTS POST]", error);
         return apiError(error.message || "Failed to create product", 500);
