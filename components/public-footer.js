@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AffiliateFloatingDeal from "@/components/affiliate-floating-deal";
 import {
   Mail,
   MapPin,
@@ -404,6 +405,7 @@ export default function PublicFooter({ className = "" }) {
           </div>
         </div>
       </footer>
+      <AffiliateFloatingDeal />
     </div>
   );
 }
