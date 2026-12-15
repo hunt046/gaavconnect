@@ -248,6 +248,7 @@ const FAQS = [
 
 export default function WebDevelopmentView() {
   const [selectedAddons, setSelectedAddons] = useState(["seo"]);
+  const [openFaqIdx, setOpenFaqIdx] = useState(0);
   const [form, setForm] = useState({
     name: "",
     phone: "",
@@ -891,24 +892,43 @@ export default function WebDevelopmentView() {
           </div>
 
           <div className="space-y-3">
-            {FAQS.map((faq, idx) => (
-              <details
-                key={idx}
-                open={idx === 0}
-                className="group rounded-2xl border border-slate-200 bg-white shadow-2xs overflow-hidden"
-              >
-                <summary className="flex cursor-pointer items-center justify-between gap-3 p-4 sm:p-5 text-sm sm:text-base font-bold text-slate-950 list-none hover:bg-slate-50">
-                  <span className="flex items-center gap-2.5">
-                    <HelpCircle className="h-5 w-5 text-emerald-600 shrink-0" />
-                    <span>{faq.q}</span>
-                  </span>
-                  <ChevronDown className="h-4 w-4 text-slate-400 shrink-0 transition-transform group-open:rotate-180" />
-                </summary>
-                <div className="border-t border-slate-100 bg-slate-50/70 px-4 sm:px-5 py-4 text-xs sm:text-sm leading-relaxed text-slate-600">
-                  {faq.a}
+            {FAQS.map((faq, idx) => {
+              const isOpen = openFaqIdx === idx;
+              return (
+                <div
+                  key={idx}
+                  className="rounded-2xl border border-slate-200 bg-white shadow-2xs overflow-hidden transition-colors hover:border-slate-300"
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaqIdx(isOpen ? -1 : idx)}
+                    className="flex w-full cursor-pointer items-center justify-between gap-3 p-4 sm:p-5 text-left text-sm sm:text-base font-bold text-slate-950 hover:bg-slate-50/80 transition-colors"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <HelpCircle className="h-5 w-5 text-emerald-600 shrink-0" />
+                      <span>{faq.q}</span>
+                    </span>
+                    <ChevronDown
+                      className={`h-4 w-4 text-slate-400 shrink-0 transition-transform duration-300 ease-out ${
+                        isOpen ? "rotate-180 text-emerald-700" : ""
+                      }`}
+                    />
+                  </button>
+                  <div
+                    className={`grid transition-all duration-300 ease-out ${
+                      isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <div className="border-t border-slate-100 bg-slate-50/70 px-4 sm:px-5 py-4 text-xs sm:text-sm leading-relaxed text-slate-600">
+                        {faq.a}
+                      </div>
+                    </div>
+                  </div>
                 </div>
-              </details>
-            ))}
+              );
+            })}
           </div>
         </section>
 
