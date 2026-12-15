@@ -431,6 +431,27 @@ export default function WebDevelopmentView() {
         </div>
       </header>
 
+      {/* Seamless Dark Tech-Stack Bar */}
+      <div className="bg-[#0b1811] border-b border-emerald-950/80 py-4 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl flex flex-wrap items-center justify-center gap-2">
+          <span
+            className="text-[10px] font-bold uppercase tracking-wider text-emerald-400/90 mr-2"
+            style={{ fontFamily: "var(--font-mono), monospace" }}
+          >
+            STACK:
+          </span>
+          {TECH_STACK.map((tech) => (
+            <span
+              key={tech}
+              className="rounded-md border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-slate-300"
+              style={{ fontFamily: "var(--font-mono), monospace" }}
+            >
+              {tech}
+            </span>
+          ))}
+        </div>
+      </div>
+
       <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
         {/* 2. 4-STEP ENGINEERING PROCESS */}
         <section>
