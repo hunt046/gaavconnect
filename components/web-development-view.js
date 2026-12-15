@@ -483,15 +483,15 @@ export default function WebDevelopmentView() {
             {PROCESS_STEPS.map((item) => (
               <div
                 key={item.step}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs"
+                className="group rounded-2xl border border-slate-200/90 bg-white p-6 shadow-2xs transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
               >
                 <span
-                  className="inline-block rounded-md bg-slate-900 px-2 py-0.5 text-xs font-bold text-emerald-400"
+                  className="inline-block rounded-md bg-[#07120c] px-2.5 py-1 text-[11px] font-bold text-[#d8ed91]"
                   style={{ fontFamily: "var(--font-mono), monospace" }}
                 >
                   STEP {item.step}
                 </span>
-                <h3 className="mt-3 text-base font-extrabold text-slate-950">{item.title}</h3>
+                <h3 className="mt-3.5 text-base font-extrabold text-slate-950">{item.title}</h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{item.desc}</p>
               </div>
             ))}
@@ -576,10 +576,10 @@ export default function WebDevelopmentView() {
             {PACKAGES.map((pkg) => (
               <div
                 key={pkg.id}
-                className={`flex flex-col justify-between rounded-2xl border p-6 shadow-sm transition ${
+                className={`flex flex-col justify-between rounded-2xl border p-6 shadow-sm transition hover:-translate-y-0.5 ${
                   pkg.highlighted
-                    ? "border-emerald-500 bg-[#090d16] text-white shadow-xl"
-                    : "border-slate-200 bg-white text-slate-900"
+                    ? "border-emerald-500/60 bg-[#07120c] text-white shadow-2xl ring-1 ring-emerald-500/30"
+                    : "border-slate-200 bg-white text-slate-900 hover:border-slate-300 hover:shadow-md"
                 }`}
               >
                 <div className="space-y-4">
@@ -632,8 +632,8 @@ export default function WebDevelopmentView() {
                   onClick={() => handleSelectPackage(pkg)}
                   className={`mt-6 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-bold transition cursor-pointer ${
                     pkg.highlighted
-                      ? "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
-                      : "bg-slate-900 text-white hover:bg-slate-800"
+                      ? "bg-[#d8ed91] text-[#10261b] hover:bg-[#e5f5ad]"
+                      : "bg-[#07120c] text-white hover:bg-[#10261b]"
                   }`}
                 >
                   <span>Select &amp; Get Quote</span>
@@ -689,7 +689,7 @@ export default function WebDevelopmentView() {
                 <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600">
                   <th className="py-4 px-5">Project Scope</th>
                   <th className="py-4 px-5">Typical India Agency</th>
-                  <th className="py-4 px-5 bg-emerald-50/80 text-emerald-950">GaavConnect Studio</th>
+                  <th className="py-4 px-5 bg-[#07120c] text-[#d8ed91]">GaavConnect Studio</th>
                   <th className="py-4 px-5">Launch Timeline</th>
                   <th className="py-4 px-5">What&apos;s Included</th>
                 </tr>
