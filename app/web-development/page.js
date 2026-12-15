@@ -1,8 +1,23 @@
+import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import PublicNavbar from "@/components/public-navbar";
 import PublicFooter from "@/components/public-footer";
 import StructuredData from "@/components/structured-data";
 import WebDevelopmentView from "@/components/web-development-view";
 import { getGlobalSeoSettings } from "@/lib/seo/public-metadata";
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-mono",
+  display: "swap",
+});
 
 export async function generateMetadata() {
   const settings = await getGlobalSeoSettings();
@@ -254,7 +269,10 @@ export default async function WebDevelopmentPage() {
   };
 
   return (
-    <div className="site-shell min-h-screen flex flex-col bg-[#f6f8f5]">
+    <div
+      className={`site-shell min-h-screen flex flex-col bg-[#f8fafc] ${jakarta.variable} ${jetbrainsMono.variable}`}
+      style={{ fontFamily: "var(--font-jakarta), system-ui, sans-serif" }}
+    >
       <PublicNavbar activePath="/web-development" />
       <StructuredData data={structuredData} />
       <main className="flex-1">

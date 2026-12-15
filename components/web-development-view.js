@@ -1,91 +1,127 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import Link from "next/link";
 import {
+  Phone,
   ArrowRight,
   ArrowUpRight,
-  BadgeCheck,
   CheckCircle2,
-  ChevronDown,
   Code2,
   Cpu,
   Globe,
-  HelpCircle,
   Layers,
-  LayoutDashboard,
-  MessageSquare,
-  Phone,
-  Rocket,
-  Search,
-  Send,
-  ShieldCheck,
   Smartphone,
+  ShieldCheck,
   Sparkles,
-  Zap,
+  MessageSquare,
+  Send,
+  BadgeCheck,
+  Terminal,
+  Database,
+  Gauge,
+  HelpCircle,
+  ChevronDown,
+  Lock,
 } from "lucide-react";
 
-const PHONE_1 = "9373545169";
-const PHONE_1_DISPLAY = "+91 9373545169";
-const PHONE_2 = "9850461763";
-const PHONE_2_DISPLAY = "+91 9850461763";
+const PHONE_1 = "+919373545169";
+const PHONE_1_DISPLAY = "+91 93735 45169";
+const PHONE_2 = "+919850461763";
+const PHONE_2_DISPLAY = "+91 98504 61763";
 const WHATSAPP_NUMBER = "919373545169";
+
+const TECH_STACK = [
+  "Next.js 16 (App Router)",
+  "React 19",
+  "Node.js & REST APIs",
+  "MongoDB Atlas",
+  "Razorpay Webhooks",
+  "Android / PWA",
+  "Schema.org & /llms.txt",
+  "Vercel Edge CDN",
+];
+
+const PROCESS_STEPS = [
+  {
+    step: "01",
+    title: "Architecture & Scope",
+    desc: "15-minute discovery call to lock features, domain, SEO keywords, and fixed delivery date.",
+  },
+  {
+    step: "02",
+    title: "UI/UX & Live Staging",
+    desc: "We deploy a live staging URL within 72 hours so you test every screen on your own phone.",
+  },
+  {
+    step: "03",
+    title: "Production & SEO",
+    desc: "Full Next.js SSR, Schema.org JSON-LD, XML sitemaps, Razorpay, and Core Web Vitals tuning.",
+  },
+  {
+    step: "04",
+    title: "100% Code Handover",
+    desc: "Domain, Git repository, analytics, and customer leads stay 100% in your name. Zero lock-in.",
+  },
+];
 
 const LIVE_PROOFS = [
   {
-    badge: "Real Estate + Calculator",
-    title: "Igatpuri Land & Property Hub",
-    desc: "Ranked on Google next to Justdial — includes interactive Guntha-to-Sq.Ft calculator, 7/12 checklists, videos & WhatsApp lead capture.",
+    badge: "CASE STUDY 01 · REAL ESTATE",
+    title: "Real Estate & Land Portal",
+    desc: "Full-stack property showcase with interactive Guntha/Sq.Ft calculator, YouTube embeds, Maps pins, and WhatsApp lead funnels.",
     href: "/categories/real-estate-property",
-    metric: "Daily Inbound Buyer Calls",
+    metric: "99/100 SEO · Live Buyer Calls",
+    stack: "Next.js · MongoDB · JSON-LD",
   },
   {
-    badge: "Mini-Site + Counter QR",
-    title: "Verified Storefront Engine",
-    desc: "One-page business mini-website with structured Google JSON-LD, live Open Now hours, photo gallery & downloadable QR standee.",
+    badge: "CASE STUDY 02 · MERCHANT SAAS",
+    title: "1-Page Storefront & QR System",
+    desc: "High-converting business page with 1-tap Call/WhatsApp, dynamic QR standee generator, and verified Google rich snippets.",
     href: "/businesses/shree-swami-samartha-tours-travels",
-    metric: "Mobile-First · Zero Crop Media",
+    metric: "<0.8s Load · 0% Commission",
+    stack: "SSR · Canvas QR · Schema.org",
   },
   {
-    badge: "In-Browser Web App",
-    title: "SafeDocs PDF & ID Tools",
-    desc: "Zero-upload client-side PDF merge, compressor, Aadhaar combiner & speed test built cleanly for high recurring search traffic.",
+    badge: "CASE STUDY 03 · BROWSER APP",
+    title: "SafeDocs PDF & Image Engine",
+    desc: "Client-side WebAssembly document & image processing suite with Razorpay Pro Pass and server-side quota enforcement.",
     href: "/tools/pdf",
-    metric: "High Organic Tool Traffic",
+    metric: "100% In-Browser · Razorpay Pro",
+    stack: "WebAssembly · Razorpay · Edge",
   },
 ];
 
 const PACKAGES = [
   {
-    id: "launch_website",
+    id: "launch_site",
     name: "Launch Business Website",
     price: "₹14,999",
     timeline: "5–7 Days Delivery",
-    bestFor: "Shops, Clinics, Consultants, Showrooms & Startups",
+    bestFor: "Clinics, Consultants, CA Firms, Architects & Local Brands",
     features: [
-      "Custom Next.js Website on your .com / .in Domain",
-      "Google Search SEO + Schema.org + Sitemap",
-      "Direct Call & WhatsApp Lead Conversion UI",
-      "Mobile-First Responsive Design & SSL Hosting",
-      "Google Business Profile Setup Guidance",
+      "Custom Next.js Website on Your Own Domain (.in / .com)",
+      "Google Schema.org JSON-LD + Technical SEO Setup",
+      "1-Tap Call, WhatsApp & Inquiry Lead Capture",
+      "Mobile-First Core Web Vitals (<1s Load)",
+      "100% Source Code & Domain Ownership",
     ],
     highlighted: false,
   },
   {
-    id: "booking_razorpay",
+    id: "growth_booking",
     name: "Booking & Razorpay Store",
     price: "₹24,999",
     timeline: "7–10 Days Delivery",
-    bestFor: "Hotels, Villas, Tours & Travels, Gyms & Service Brands",
+    bestFor: "Hotels, Resorts, Clinics, Coaching & E-Commerce Brands",
     features: [
-      "Everything in Launch Website",
-      "Razorpay Payment Gateway + Order Verification",
-      "Live Admin Dashboard to Edit Listings / Packages",
-      "Service / Tour / Room Catalog with WhatsApp Quotes",
-      "AI Search Feed (/llms.txt) for ChatGPT & Gemini",
+      "Everything in Launch + Razorpay Payment Checkout",
+      "Custom Admin Dashboard to Manage Orders & Leads",
+      "Automated WhatsApp & Email Booking Confirmations",
+      "AI Search (/llms.txt) + Dynamic XML Sitemap",
+      "0% Commission Per Order — Direct Merchant Payout",
     ],
     highlighted: true,
-    badge: "MOST POPULAR",
   },
   {
     id: "real_estate_portal",
@@ -96,7 +132,7 @@ const PACKAGES = [
     features: [
       "Dedicated Property Pages + YouTube Walkthrough Embeds",
       "Interactive Guntha / Sq.Ft / EMI Budget Calculator",
-      "Google Maps Pins + Downloadable Brochure Text",
+      "Google Maps Pins + Downloadable Brochure",
       "Micro-Market & Village SEO Optimization",
       "Buyer & Seller Inquiry Forms Linked to WhatsApp",
     ],
@@ -107,7 +143,7 @@ const PACKAGES = [
     name: "Custom App / SaaS Platform",
     price: "₹55,000+",
     timeline: "2–5 Weeks Delivery",
-    bestFor: "Custom Startups, Android/Web Apps, Multi-Vendor Portals & CRMs",
+    bestFor: "Startups, Android/Web Apps, Multi-Vendor Portals & CRMs",
     features: [
       "Full-Stack Web App + Mobile Companion App (Android/Web)",
       "Custom Role-Based Admin Panel & Database Architecture",
@@ -116,39 +152,6 @@ const PACKAGES = [
       "Optional Ongoing Scaling & Feature Retainer",
     ],
     highlighted: false,
-  },
-];
-
-const INDUSTRIES = [
-  {
-    icon: Layers,
-    title: "Real Estate & NA Plotting",
-    desc: "Project showcase portals, unit availability, video walkthroughs, interactive plot calculators & WhatsApp site-visit funnels.",
-  },
-  {
-    icon: Globe,
-    title: "Hotels, Villas & Farmstays",
-    desc: "Direct room/villa booking websites with Razorpay advance payments so you stop losing 20% commission to OTAs.",
-  },
-  {
-    icon: Smartphone,
-    title: "Tours, Travels & Fleet Operators",
-    desc: "Fleet galleries, route estimators, outstation cab quote forms & instant 1-tap WhatsApp inquiries.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Clinics, Hospitals & Labs",
-    desc: "Doctor profiles, treatment landing pages, local Google Map Pack SEO & fast appointment booking.",
-  },
-  {
-    icon: LayoutDashboard,
-    title: "Custom SaaS & Admin Dashboards",
-    desc: "Inventory, billing, payment logs, analytics dashboards, API integrations & client portals built from scratch.",
-  },
-  {
-    icon: Search,
-    title: "Google & AI Search SEO Systems",
-    desc: "Technical Core Web Vitals, Schema.org Knowledge Graphs, image sitemaps & /llms.txt for ChatGPT & Perplexity visibility.",
   },
 ];
 
@@ -188,6 +191,13 @@ const COST_COMPARISON = [
     timeline: "You Own 100%",
     note: "Source code, domain & Razorpay account stay in your name",
   },
+];
+
+const ESTIMATOR_ADDONS = [
+  { id: "seo", label: "Google + AI (/llms.txt) SEO", price: 0, included: true },
+  { id: "razorpay", label: "Razorpay Checkout", price: 6000 },
+  { id: "admin", label: "Custom Admin Dashboard", price: 5000 },
+  { id: "android", label: "Android Companion App", price: 25000 },
 ];
 
 const SERVICE_CITIES = [
@@ -237,15 +247,32 @@ const FAQS = [
 ];
 
 export default function WebDevelopmentView() {
+  const [selectedAddons, setSelectedAddons] = useState(["seo"]);
   const [form, setForm] = useState({
     name: "",
     phone: "",
     businessName: "",
-    packageChoice: "Growth Booking & Razorpay Store (₹24,999)",
+    packageChoice: "Booking & Razorpay Store (₹24,999)",
     projectType: "Website + SEO",
     timeline: "Within 7–10 Days",
     notes: "",
   });
+
+  const estimatedTotal = useMemo(() => {
+    const base = 14999;
+    const extras = ESTIMATOR_ADDONS.reduce(
+      (sum, item) => (selectedAddons.includes(item.id) ? sum + item.price : sum),
+      0
+    );
+    return base + extras;
+  }, [selectedAddons]);
+
+  const toggleAddon = (id) => {
+    if (id === "seo") return;
+    setSelectedAddons((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+  };
 
   const handleSelectPackage = (pkg) => {
     setForm((prev) => ({
@@ -262,207 +289,276 @@ export default function WebDevelopmentView() {
       alert("Please enter your phone or WhatsApp number so we can call you back.");
       return;
     }
+    const addonLabels = ESTIMATOR_ADDONS.filter((a) => selectedAddons.includes(a.id))
+      .map((a) => a.label)
+      .join(", ");
     const text = [
-      "*New Website / App Development Inquiry (GaavConnect Studio)*",
-      "------------------------------------------",
-      `👤 *Name:* ${form.name || "Client"}`,
-      `📱 *Phone:* ${form.phone}`,
-      form.businessName ? `🏢 *Business / Startup:* ${form.businessName}` : "",
-      `📦 *Package:* ${form.packageChoice}`,
-      `🛠️ *Type:* ${form.projectType}`,
-      `⏱️ *Timeline:* ${form.timeline}`,
-      form.notes ? `📝 *Requirements:* ${form.notes}` : "",
-      "------------------------------------------",
-      "Please call me to discuss demo & project timeline.",
+      "*New Software / Website Inquiry — GaavConnect Studio*",
+      `Name: ${form.name || "Not provided"}`,
+      `Phone: ${form.phone}`,
+      `Business: ${form.businessName || "Not provided"}`,
+      `Package: ${form.packageChoice}`,
+      `Selected Modules: ${addonLabels} (Est. ₹${estimatedTotal.toLocaleString("en-IN")})`,
+      `Timeline: ${form.timeline}`,
+      form.notes ? `Details: ${form.notes}` : null,
     ]
       .filter(Boolean)
       .join("\n");
 
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, "_blank");
+    window.open(
+      `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
   };
 
   return (
-    <div className="min-h-screen w-full overflow-x-clip bg-gradient-to-b from-[#f6f8f5] via-white to-[#f6f8f5] text-slate-900">
-      {/* 1. HERO SECTION */}
-      <header className="relative overflow-hidden border-b border-slate-200/80 bg-white">
+    <div className="bg-[#f8fafc] text-slate-900">
+      {/* 1. ENTERPRISE SOFTWARE STUDIO HERO (DARK OBSIDIAN) */}
+      <header className="relative overflow-hidden bg-[#090d16] text-white border-b border-slate-800">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 left-1/2 h-80 w-[72rem] -translate-x-1/2 rounded-full bg-gradient-to-r from-emerald-200/50 via-lime-100/50 to-amber-100/40 blur-3xl opacity-70"
+          className="pointer-events-none absolute inset-0 opacity-25"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, rgba(148,163,184,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.12) 1px, transparent 1px)",
+            backgroundSize: "40px 40px",
+          }}
         />
-        <div className="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 left-1/3 h-96 w-96 rounded-full bg-emerald-500/15 blur-3xl"
+        />
+
+        <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-7 space-y-5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-emerald-900">
-                  <Code2 className="h-3.5 w-3.5 text-emerald-700" />
-                  <span>GAAVCONNECT STUDIO · BY OM VILAS SHINDE</span>
+                <span
+                  className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold tracking-wide text-emerald-300"
+                  style={{ fontFamily: "var(--font-mono), monospace" }}
+                >
+                  <Terminal className="h-3.5 w-3.5" />
+                  <span>GAAVCONNECT DIGITAL STUDIO</span>
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-bold text-slate-700">
-                  <span>All India · 7-Day Launch</span>
+                <span
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-800/80 px-3 py-1 text-[11px] font-medium text-slate-300"
+                  style={{ fontFamily: "var(--font-mono), monospace" }}
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                  <span>Nashik · Pune · Mumbai · All India</span>
                 </span>
               </div>
 
-              <h1 className="text-3xl font-black tracking-tight text-slate-950 sm:text-5xl leading-[1.08]">
-                Custom Websites, Mobile Apps &amp;{" "}
-                <span className="text-emerald-800">Google #1 SEO Systems</span> Built to Bring Clients.
+              <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-5xl leading-[1.08]">
+                Custom Next.js Websites, Mobile Apps &amp;{" "}
+                <span className="text-emerald-400">Google #1 SEO Systems</span>.
               </h1>
 
-              <p className="max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
-                Don&apos;t settle for slow templates that nobody finds on Google. We engineer high-speed{" "}
-                <strong>Next.js websites, Razorpay booking portals, Real Estate platforms, Android/web apps</strong>,
-                and <strong>Google + ChatGPT AI SEO</strong> — proven live right here on GaavConnect.in.
+              <p className="max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
+                We engineer production-grade software—not bloated WordPress templates. Get{" "}
+                <strong className="text-white">sub-second load speeds</strong>,{" "}
+                <strong className="text-white">Razorpay payment gateways</strong>,{" "}
+                <strong className="text-white">Real Estate portals</strong>, and{" "}
+                <strong className="text-white">Google + AI Search SEO</strong> with 100% source code ownership.
               </p>
 
               {/* Hero CTAs */}
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <a
                   href={`tel:${PHONE_1}`}
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#10261b] px-5 text-sm font-extrabold text-white shadow-md transition hover:bg-[#193b2a]"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400"
                   style={{ textDecoration: "none" }}
                 >
-                  <Phone className="h-4 w-4 text-[#d8ed91]" />
-                  <span>Call: {PHONE_1_DISPLAY}</span>
+                  <Phone className="h-4 w-4" />
+                  <span>Call {PHONE_1_DISPLAY}</span>
                 </a>
                 <a
                   href={`tel:${PHONE_2}`}
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border-2 border-[#10261b] bg-white px-5 text-sm font-extrabold text-[#10261b] shadow-2xs transition hover:bg-emerald-50"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900/90 px-5 text-sm font-bold text-white transition hover:border-slate-500 hover:bg-slate-800"
                   style={{ textDecoration: "none" }}
                 >
-                  <Phone className="h-4 w-4 text-emerald-800" />
-                  <span>Call: {PHONE_2_DISPLAY}</span>
+                  <Phone className="h-4 w-4 text-emerald-400" />
+                  <span>Call {PHONE_2_DISPLAY}</span>
                 </a>
                 <a
                   href="#project-quote"
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#25D366] border border-[#16a34a] px-5 text-sm font-black text-[#052e16] shadow-sm transition hover:brightness-105"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-5 text-sm font-bold text-emerald-300 transition hover:bg-emerald-500/20"
                   style={{ textDecoration: "none" }}
                 >
                   <MessageSquare className="h-4 w-4" />
-                  <span>Get Project Quote</span>
+                  <span>Book Discovery Call</span>
                   <ArrowRight className="h-4 w-4" />
                 </a>
               </div>
 
-              {/* Quick Jump Anchor Pills for SEO & UX */}
-              <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
-                <a
-                  href="#packages"
-                  className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 font-bold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-900"
-                  style={{ textDecoration: "none" }}
-                >
-                  Fixed Packages (₹14,999+)
-                </a>
-                <a
-                  href="#cost-comparison"
-                  className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 font-bold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-900"
-                  style={{ textDecoration: "none" }}
-                >
-                  2026 Cost Comparison
-                </a>
-                <a
-                  href="#proof"
-                  className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 font-bold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-900"
-                  style={{ textDecoration: "none" }}
-                >
-                  Live Work
-                </a>
-                <a
-                  href="#faqs"
-                  className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 font-bold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-900"
-                  style={{ textDecoration: "none" }}
-                >
-                  FAQs
-                </a>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-slate-200/80 text-xs">
-                <div className="flex items-center gap-2 font-semibold text-slate-700">
-                  <Zap className="h-4 w-4 text-emerald-700 shrink-0" />
-                  <span>95+ Speed &amp; Core Web Vitals</span>
-                </div>
-                <div className="flex items-center gap-2 font-semibold text-slate-700">
-                  <Search className="h-4 w-4 text-emerald-700 shrink-0" />
-                  <span>Schema.org + /llms.txt SEO</span>
-                </div>
-                <div className="flex items-center gap-2 font-semibold text-slate-700">
-                  <ShieldCheck className="h-4 w-4 text-emerald-700 shrink-0" />
-                  <span>Razorpay &amp; Custom Admin</span>
-                </div>
-                <div className="flex items-center gap-2 font-semibold text-slate-700">
-                  <Rocket className="h-4 w-4 text-emerald-700 shrink-0" />
-                  <span>5–10 Days Fast Launch</span>
-                </div>
+              {/* Quick Jump Pills */}
+              <div className="flex flex-wrap items-center gap-2 pt-2 text-xs">
+                {[
+                  { href: "#proof", label: "Case Studies" },
+                  { href: "#packages", label: "Fixed Packages (₹14,999+)" },
+                  { href: "#cost-comparison", label: "2026 Cost Benchmark" },
+                  { href: "#faqs", label: "FAQs" },
+                ].map((item) => (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    className="rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-1.5 font-medium text-slate-300 transition hover:border-emerald-500/40 hover:text-white"
+                    style={{ textDecoration: "none" }}
+                  >
+                    {item.label}
+                  </a>
+                ))}
               </div>
             </div>
 
-            {/* Right Card: Instant Consultation Card */}
+            {/* Right: Live Engineering Architecture & Telemetry Card */}
             <div className="lg:col-span-5">
-              <div className="rounded-3xl border border-[#d8ed91]/30 bg-gradient-to-br from-[#10261b] via-[#1c3d2e] to-[#0f241a] p-6 sm:p-7 text-white shadow-xl space-y-5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#d8ed91]">
-                    <Sparkles className="h-3 w-3" />
-                    <span>Direct Founder Consultation</span>
+              <div className="rounded-2xl border border-slate-800 bg-[#0f1623] p-5 sm:p-6 shadow-2xl">
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <div className="flex items-center gap-2">
+                    <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+                    <span
+                      className="ml-2 text-xs text-slate-400"
+                      style={{ fontFamily: "var(--font-mono), monospace" }}
+                    >
+                      gaavconnect.studio — production
+                    </span>
+                  </div>
+                  <span
+                    className="rounded bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-400"
+                    style={{ fontFamily: "var(--font-mono), monospace" }}
+                  >
+                    99.9% SLA
                   </span>
-                  <span className="text-[11px] font-bold text-emerald-200">Free 15-Min Audit</span>
                 </div>
 
-                <div>
-                  <h2 className="text-xl sm:text-2xl font-black text-white leading-snug">
-                    Want a Custom Website or App Generating Daily Leads Like GaavConnect?
-                  </h2>
-                  <p className="mt-2 text-xs sm:text-sm text-emerald-100/85 leading-relaxed">
-                    Talk directly with Lead Architect <strong>Om Vilas Shinde</strong> — no sales agents, zero bloated agency fees. Get a live demo, clear fixed pricing, and a launch roadmap on call.
-                  </p>
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3.5">
+                    <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                      <Gauge className="h-3.5 w-3.5 text-emerald-400" />
+                      <span>Core Web Vitals</span>
+                    </div>
+                    <div
+                      className="mt-1 text-xl font-bold text-white"
+                      style={{ fontFamily: "var(--font-mono), monospace" }}
+                    >
+                      99 / 100
+                    </div>
+                    <div className="text-[11px] text-emerald-400">&lt;0.8s mobile load</div>
+                  </div>
+                  <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3.5">
+                    <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                      <Database className="h-3.5 w-3.5 text-emerald-400" />
+                      <span>Code &amp; Domain</span>
+                    </div>
+                    <div
+                      className="mt-1 text-xl font-bold text-white"
+                      style={{ fontFamily: "var(--font-mono), monospace" }}
+                    >
+                      100% Yours
+                    </div>
+                    <div className="text-[11px] text-slate-400">Zero AMC lock-in</div>
+                  </div>
                 </div>
 
-                <div className="rounded-2xl bg-white/10 border border-white/10 p-4 space-y-2 text-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="text-emerald-100/75">Packages Starting From:</span>
-                    <strong className="text-sm font-black text-[#d8ed91]">₹14,999 Only</strong>
+                <div className="mt-4 space-y-2.5 rounded-xl border border-slate-800 bg-slate-900/50 p-3.5 text-xs">
+                  <div className="flex items-center justify-between text-slate-300">
+                    <span>Lead Systems Architect</span>
+                    <span className="font-bold text-white">Om Vilas Shinde</span>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-emerald-100/75">Direct Developer Lines:</span>
-                    <span className="font-bold text-white">9373545169 / 9850461763</span>
+                  <div className="flex items-center justify-between text-slate-300">
+                    <span>Direct Staging Preview</span>
+                    <span className="font-semibold text-emerald-400">Within 72 Hours</span>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-emerald-100/75">Live Production Proof:</span>
-                    <span className="font-bold text-[#d8ed91]">75+ Ranked Pages &amp; Tools</span>
+                  <div className="flex items-center justify-between text-slate-300">
+                    <span>Payment &amp; SEO Stack</span>
+                    <span className="font-semibold text-slate-200">Razorpay + /llms.txt</span>
                   </div>
                 </div>
-
-                <a
-                  href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-                    "Hi Om & GaavConnect Studio, I want a custom website / app / SEO built for my business. Please call me to discuss."
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#d8ed91] px-4 text-xs font-black text-[#10261b] shadow-sm transition hover:bg-[#e5f5ad]"
-                  style={{ textDecoration: "none" }}
-                >
-                  <MessageSquare className="h-4 w-4" />
-                  <span>Book Consultation on WhatsApp</span>
-                  <ArrowUpRight className="h-4 w-4" />
-                </a>
               </div>
+            </div>
+          </div>
+
+          {/* Tech Stack Strip */}
+          <div className="mt-10 border-t border-slate-800/80 pt-6">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span
+                className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mr-2"
+                style={{ fontFamily: "var(--font-mono), monospace" }}
+              >
+                ENGINEERING STACK:
+              </span>
+              {TECH_STACK.map((tech) => (
+                <span
+                  key={tech}
+                  className="rounded-md border border-slate-800 bg-slate-900/80 px-2.5 py-1 text-xs font-medium text-slate-300"
+                  style={{ fontFamily: "var(--font-mono), monospace" }}
+                >
+                  {tech}
+                </span>
+              ))}
             </div>
           </div>
         </div>
       </header>
 
-      <div className="mx-auto max-w-7xl space-y-14 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-        {/* 2. LIVE WORKING PROOFS */}
-        <section id="proof" className="scroll-mt-20">
-          <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+        {/* 2. 4-STEP ENGINEERING PROCESS */}
+        <section>
+          <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">
-                Real Live Proof — Not Screenshots
+              <span
+                className="text-[11px] font-bold uppercase tracking-wider text-emerald-700"
+                style={{ fontFamily: "var(--font-mono), monospace" }}
+              >
+                How We Deliver
               </span>
-              <h2 className="mt-1 text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">
-                Test What We Build Live Right Now
+              <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">
+                Transparent 4-Step Software Engineering Process
               </h2>
-              <p className="mt-1 text-sm text-slate-600">
-                Click any live module on GaavConnect to test our speed, SEO structure, and mobile UX directly on your phone.
-              </p>
             </div>
+            <p className="text-xs sm:text-sm text-slate-600 max-w-md">
+              Built like a product engineering team—clear milestones, live staging URLs, and full handover.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {PROCESS_STEPS.map((item) => (
+              <div
+                key={item.step}
+                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs"
+              >
+                <span
+                  className="inline-block rounded-md bg-slate-900 px-2 py-0.5 text-xs font-bold text-emerald-400"
+                  style={{ fontFamily: "var(--font-mono), monospace" }}
+                >
+                  STEP {item.step}
+                </span>
+                <h3 className="mt-3 text-base font-extrabold text-slate-950">{item.title}</h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 3. ENGINEERING CASE STUDIES */}
+        <section id="proof" className="scroll-mt-20">
+          <div className="mb-7">
+            <span
+              className="text-[11px] font-bold uppercase tracking-wider text-emerald-700"
+              style={{ fontFamily: "var(--font-mono), monospace" }}
+            >
+              Production Case Studies
+            </span>
+            <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">
+              Test Our Live Production Systems
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">
+              Don&apos;t rely on mockups. Open any live module below to inspect our speed, UI, and SEO architecture.
+            </p>
           </div>
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
@@ -470,43 +566,55 @@ export default function WebDevelopmentView() {
               <Link
                 key={proof.href}
                 href={proof.href}
-                className="group flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-6 shadow-2xs transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
+                className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs transition hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md"
                 style={{ textDecoration: "none" }}
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-900">
+                    <span
+                      className="rounded-md bg-slate-100 px-2.5 py-1 text-[10px] font-bold tracking-wider text-slate-700"
+                      style={{ fontFamily: "var(--font-mono), monospace" }}
+                    >
                       {proof.badge}
                     </span>
-                    <ArrowUpRight className="h-4 w-4 text-slate-400 group-hover:text-emerald-800" />
+                    <ArrowUpRight className="h-4 w-4 text-slate-400 group-hover:text-emerald-700" />
                   </div>
-                  <h3 className="text-lg font-black text-slate-950 group-hover:text-emerald-900">
+                  <h3 className="text-lg font-extrabold text-slate-950 group-hover:text-emerald-800">
                     {proof.title}
                   </h3>
-                  <p className="text-xs sm:text-sm leading-relaxed text-slate-600">
-                    {proof.desc}
-                  </p>
+                  <p className="text-xs sm:text-sm leading-relaxed text-slate-600">{proof.desc}</p>
                 </div>
-                <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
-                  <span className="font-bold text-emerald-800">{proof.metric}</span>
-                  <span className="font-black text-slate-900 group-hover:underline">Open Live →</span>
+                <div className="mt-5 space-y-2 border-t border-slate-100 pt-3 text-xs">
+                  <div
+                    className="text-[11px] text-slate-500"
+                    style={{ fontFamily: "var(--font-mono), monospace" }}
+                  >
+                    {proof.stack}
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-emerald-700">{proof.metric}</span>
+                    <span className="font-bold text-slate-900 group-hover:underline">Inspect Live →</span>
+                  </div>
                 </div>
               </Link>
             ))}
           </div>
         </section>
 
-        {/* 3. FIXED-PRICE TRANSPARENT PACKAGES */}
+        {/* 4. FIXED-PRICE TRANSPARENT PACKAGES */}
         <section id="packages" className="scroll-mt-20">
           <div className="text-center max-w-3xl mx-auto mb-8">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 block mb-2">
-              Transparent Fixed Pricing (INR)
+            <span
+              className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 block mb-2"
+              style={{ fontFamily: "var(--font-mono), monospace" }}
+            >
+              Fixed-Scope Engineering Packages (INR)
             </span>
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-950">
-              Choose a Package Built for Your Business Stage
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950">
+              Transparent Pricing Built for ROI
             </h2>
             <p className="mt-2 text-sm text-slate-600">
-              Clear pricing, rapid launch timelines, 100% ownership of your domain &amp; leads.
+              Clear deliverables, fast staging previews, and 100% ownership of your code, domain &amp; customer leads.
             </p>
           </div>
 
@@ -514,48 +622,37 @@ export default function WebDevelopmentView() {
             {PACKAGES.map((pkg) => (
               <div
                 key={pkg.id}
-                className={`flex flex-col justify-between rounded-3xl border p-6 shadow-sm transition ${
+                className={`flex flex-col justify-between rounded-2xl border p-6 shadow-sm transition ${
                   pkg.highlighted
-                    ? "border-[#10261b] bg-gradient-to-b from-[#10261b] to-[#1a3a2a] text-white shadow-xl"
+                    ? "border-emerald-500 bg-[#090d16] text-white shadow-xl"
                     : "border-slate-200 bg-white text-slate-900"
                 }`}
               >
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-2">
+                  <div>
                     <span
-                      className={`text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full ${
+                      className={`inline-block rounded-md px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
                         pkg.highlighted
-                          ? "bg-[#d8ed91] text-[#10261b]"
+                          ? "bg-emerald-500/20 text-emerald-300"
                           : "bg-slate-100 text-slate-700"
                       }`}
+                      style={{ fontFamily: "var(--font-mono), monospace" }}
                     >
-                      {pkg.badge || pkg.timeline}
+                      {pkg.timeline}
                     </span>
-                    {pkg.highlighted && (
-                      <span className="text-[11px] font-bold text-emerald-200">{pkg.timeline}</span>
-                    )}
-                  </div>
-
-                  <div>
-                    <h3
-                      className={`text-lg font-black ${
-                        pkg.highlighted ? "text-white" : "text-slate-950"
-                      }`}
-                    >
-                      {pkg.name}
-                    </h3>
-                    <div
-                      className={`mt-1 text-3xl font-black tracking-tight ${
-                        pkg.highlighted ? "text-[#d8ed91]" : "text-emerald-900"
-                      }`}
-                    >
-                      {pkg.price}
+                    <h3 className="mt-2.5 text-lg font-extrabold">{pkg.name}</h3>
+                    <div className="mt-1 flex items-baseline gap-1">
+                      <span
+                        className="text-3xl font-extrabold tracking-tight"
+                        style={{ fontFamily: "var(--font-mono), monospace" }}
+                      >
+                        {pkg.price}
+                      </span>
+                      <span className={`text-xs ${pkg.highlighted ? "text-slate-400" : "text-slate-500"}`}>
+                        one-time
+                      </span>
                     </div>
-                    <p
-                      className={`mt-1 text-xs ${
-                        pkg.highlighted ? "text-emerald-100/80" : "text-slate-500"
-                      }`}
-                    >
+                    <p className={`mt-2 text-xs ${pkg.highlighted ? "text-slate-300" : "text-slate-600"}`}>
                       {pkg.bestFor}
                     </p>
                   </div>
@@ -565,10 +662,10 @@ export default function WebDevelopmentView() {
                       <li key={idx} className="flex items-start gap-2">
                         <CheckCircle2
                           className={`h-4 w-4 shrink-0 mt-0.5 ${
-                            pkg.highlighted ? "text-[#d8ed91]" : "text-emerald-700"
+                            pkg.highlighted ? "text-emerald-400" : "text-emerald-600"
                           }`}
                         />
-                        <span className={pkg.highlighted ? "text-emerald-50/95" : "text-slate-700"}>
+                        <span className={pkg.highlighted ? "text-slate-200" : "text-slate-700"}>
                           {feat}
                         </span>
                       </li>
@@ -579,10 +676,10 @@ export default function WebDevelopmentView() {
                 <button
                   type="button"
                   onClick={() => handleSelectPackage(pkg)}
-                  className={`mt-6 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-black transition cursor-pointer ${
+                  className={`mt-6 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-bold transition cursor-pointer ${
                     pkg.highlighted
-                      ? "bg-[#d8ed91] text-[#10261b] hover:bg-[#e7f7ad]"
-                      : "bg-[#10261b] text-white hover:bg-[#193b2a]"
+                      ? "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
+                      : "bg-slate-900 text-white hover:bg-slate-800"
                   }`}
                 >
                   <span>Select &amp; Get Quote</span>
@@ -593,13 +690,16 @@ export default function WebDevelopmentView() {
           </div>
         </section>
 
-        {/* 3B. 2026 WEBSITE & APP DEVELOPMENT COST COMPARISON IN INDIA */}
+        {/* 5. 2026 WEBSITE & APP DEVELOPMENT COST COMPARISON IN INDIA */}
         <section id="cost-comparison" className="scroll-mt-20">
           <div className="mb-6 text-center max-w-3xl mx-auto">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 block mb-2">
+            <span
+              className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 block mb-2"
+              style={{ fontFamily: "var(--font-mono), monospace" }}
+            >
               2026 India Market Benchmark
             </span>
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-950">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950">
               Website &amp; Mobile App Development Cost in India: Agency vs GaavConnect Studio
             </h2>
             <p className="mt-2 text-sm text-slate-600">
@@ -607,11 +707,10 @@ export default function WebDevelopmentView() {
             </p>
           </div>
 
-          {/* Mobile Card Layout */}
           <div className="grid grid-cols-1 gap-4 md:hidden">
             {COST_COMPARISON.map((row) => (
               <div key={row.category} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs space-y-2">
-                <div className="font-black text-slate-950 text-sm">{row.category}</div>
+                <div className="font-extrabold text-slate-950 text-sm">{row.category}</div>
                 <div className="grid grid-cols-2 gap-2 text-xs pt-1">
                   <div className="rounded-xl bg-slate-50 p-2.5">
                     <span className="block text-[10px] font-bold uppercase text-slate-500">Typical Agency</span>
@@ -619,7 +718,7 @@ export default function WebDevelopmentView() {
                   </div>
                   <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-2.5">
                     <span className="block text-[10px] font-bold uppercase text-emerald-800">GaavConnect Studio</span>
-                    <span className="font-black text-emerald-950">{row.gaavConnect}</span>
+                    <span className="font-extrabold text-emerald-950">{row.gaavConnect}</span>
                   </div>
                 </div>
                 <div className="flex items-center justify-between text-xs text-slate-600 pt-1">
@@ -630,11 +729,10 @@ export default function WebDevelopmentView() {
             ))}
           </div>
 
-          {/* Desktop Comparison Table */}
-          <div className="hidden md:block overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+          <div className="hidden md:block overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/90 text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
+                <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600">
                   <th className="py-4 px-5">Project Scope</th>
                   <th className="py-4 px-5">Typical India Agency</th>
                   <th className="py-4 px-5 bg-emerald-50/80 text-emerald-950">GaavConnect Studio</th>
@@ -644,10 +742,10 @@ export default function WebDevelopmentView() {
               </thead>
               <tbody className="divide-y divide-slate-100 text-sm">
                 {COST_COMPARISON.map((row) => (
-                  <tr key={row.category} className="hover:bg-slate-50/60 transition">
+                  <tr key={row.category} className="hover:bg-slate-50/70 transition">
                     <td className="py-4 px-5 font-bold text-slate-950">{row.category}</td>
                     <td className="py-4 px-5 text-slate-600">{row.agencyRange}</td>
-                    <td className="py-4 px-5 bg-emerald-50/40 font-black text-emerald-900">{row.gaavConnect}</td>
+                    <td className="py-4 px-5 bg-emerald-50/40 font-extrabold text-emerald-900">{row.gaavConnect}</td>
                     <td className="py-4 px-5 font-semibold text-slate-800">{row.timeline}</td>
                     <td className="py-4 px-5 text-xs text-slate-600">{row.note}</td>
                   </tr>
@@ -657,168 +755,173 @@ export default function WebDevelopmentView() {
           </div>
         </section>
 
-        {/* 4. INDUSTRIES & CAPABILITIES */}
-        <section>
-          <div className="mb-6 text-center max-w-2xl mx-auto">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 block mb-1.5">
-              Full-Stack Expertise
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-950">
-              High-ROI Industries &amp; Apps We Engineer
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {INDUSTRIES.map((ind, idx) => {
-              const Icon = ind.icon;
-              return (
-                <div
-                  key={idx}
-                  className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs space-y-2.5"
-                >
-                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <h3 className="text-base font-black text-slate-950">{ind.title}</h3>
-                  <p className="text-xs sm:text-sm leading-relaxed text-slate-600">{ind.desc}</p>
+        {/* 6. INTERACTIVE SCOPE ESTIMATOR + PROJECT BRIEF */}
+        <section id="project-quote" className="scroll-mt-20">
+          <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-10 shadow-sm">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+              {/* Left: Interactive Estimator */}
+              <div className="lg:col-span-5 space-y-5">
+                <div>
+                  <span
+                    className="text-[11px] font-bold uppercase tracking-wider text-emerald-700"
+                    style={{ fontFamily: "var(--font-mono), monospace" }}
+                  >
+                    Interactive Scope Estimator
+                  </span>
+                  <h2 className="mt-1 text-2xl font-extrabold text-slate-950">
+                    Configure Your Build &amp; Get an Instant Quote
+                  </h2>
+                  <p className="mt-1.5 text-xs sm:text-sm text-slate-600">
+                    Toggle the modules you need to estimate your build, then send your brief directly to Lead Architect Om Vilas Shinde.
+                  </p>
                 </div>
-              );
-            })}
-          </div>
-        </section>
 
-        {/* 5. INTERACTIVE PROJECT BRIEF / LEAD INTAKE */}
-        <section id="project-quote" className="scroll-mt-20 max-w-4xl mx-auto">
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-lg">
-            <div className="mb-6">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-emerald-900">
-                <Cpu className="h-3.5 w-3.5" />
-                <span>Start Your Project</span>
-              </span>
-              <h2 className="mt-2 text-2xl sm:text-3xl font-black text-slate-950">
-                Tell Us What You Want to Build
-              </h2>
-              <p className="mt-1 text-sm text-slate-600">
-                Send your requirement in 30 seconds — Om Shinde will review your industry competitors and call you directly with a concrete plan.
-              </p>
+                <div className="space-y-2.5">
+                  {ESTIMATOR_ADDONS.map((addon) => {
+                    const active = selectedAddons.includes(addon.id);
+                    return (
+                      <button
+                        key={addon.id}
+                        type="button"
+                        onClick={() => toggleAddon(addon.id)}
+                        className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left text-xs font-bold transition cursor-pointer ${
+                          active
+                            ? "border-emerald-500 bg-emerald-50/70 text-emerald-950"
+                            : "border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300"
+                        }`}
+                      >
+                        <span className="flex items-center gap-2">
+                          <CheckCircle2
+                            className={`h-4 w-4 ${active ? "text-emerald-600" : "text-slate-400"}`}
+                          />
+                          <span>{addon.label}</span>
+                        </span>
+                        <span style={{ fontFamily: "var(--font-mono), monospace" }}>
+                          {addon.included ? "Included" : `+₹${addon.price.toLocaleString("en-IN")}`}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="rounded-2xl bg-[#090d16] p-4 text-white flex items-center justify-between">
+                  <div>
+                    <span className="text-[11px] text-slate-400 block">Estimated Project Total</span>
+                    <span
+                      className="text-2xl font-extrabold text-emerald-400"
+                      style={{ fontFamily: "var(--font-mono), monospace" }}
+                    >
+                      ₹{estimatedTotal.toLocaleString("en-IN")}
+                    </span>
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-[11px] text-slate-300">
+                    <Lock className="h-3.5 w-3.5 text-emerald-400" />
+                    100% Ownership
+                  </span>
+                </div>
+              </div>
+
+              {/* Right: Quote Form */}
+              <form onSubmit={handleSubmit} className="lg:col-span-7 space-y-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <label className="block">
+                    <span className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                      Your Name
+                    </span>
+                    <input
+                      type="text"
+                      value={form.name}
+                      onChange={(e) => setForm({ ...form, name: e.target.value })}
+                      placeholder="e.g. Rajesh Patil"
+                      className="w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 py-2.5 text-sm font-medium focus:border-emerald-600 focus:bg-white focus:outline-none"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                      Phone / WhatsApp *
+                    </span>
+                    <input
+                      type="tel"
+                      required
+                      value={form.phone}
+                      onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                      placeholder="10-digit mobile number"
+                      className="w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 py-2.5 text-sm font-medium focus:border-emerald-600 focus:bg-white focus:outline-none"
+                    />
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <label className="block">
+                    <span className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                      Business / Company Name
+                    </span>
+                    <input
+                      type="text"
+                      value={form.businessName}
+                      onChange={(e) => setForm({ ...form, businessName: e.target.value })}
+                      placeholder="e.g. Sahyadri Developers"
+                      className="w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 py-2.5 text-sm font-medium focus:border-emerald-600 focus:bg-white focus:outline-none"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                      Target Timeline
+                    </span>
+                    <select
+                      value={form.timeline}
+                      onChange={(e) => setForm({ ...form, timeline: e.target.value })}
+                      className="w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 py-2.5 text-sm font-medium focus:border-emerald-600 focus:bg-white focus:outline-none"
+                    >
+                      <option value="Urgent (Within 7 Days)">Urgent (Within 7 Days)</option>
+                      <option value="Within 7–10 Days">Within 7–10 Days</option>
+                      <option value="2–4 Weeks">2–4 Weeks</option>
+                      <option value="Just Exploring Demo & Rates">Just Exploring Demo &amp; Rates</option>
+                    </select>
+                  </label>
+                </div>
+
+                <label className="block">
+                  <span className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                    Project Details / Reference Website
+                  </span>
+                  <textarea
+                    rows={3}
+                    value={form.notes}
+                    onChange={(e) => setForm({ ...form, notes: e.target.value })}
+                    placeholder="Tell us what you sell, features needed (e.g. Razorpay, Admin Panel, Android App, Real Estate Portal), or your city..."
+                    className="w-full rounded-xl border border-slate-300 bg-slate-50/70 p-3.5 text-sm font-medium focus:border-emerald-600 focus:bg-white focus:outline-none"
+                  />
+                </label>
+
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+                  <span className="text-xs text-slate-500 flex items-center gap-1.5">
+                    <BadgeCheck className="h-4 w-4 text-emerald-600" />
+                    Direct conversation with Lead Architect · Zero middleman
+                  </span>
+                  <button
+                    type="submit"
+                    className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-slate-900 px-6 text-sm font-bold text-white shadow-md transition hover:bg-slate-800 cursor-pointer"
+                  >
+                    <Send className="h-4 w-4 text-emerald-400" />
+                    <span>Send Project Brief on WhatsApp</span>
+                  </button>
+                </div>
+              </form>
             </div>
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <label className="block">
-                  <span className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                    Your Name
-                  </span>
-                  <input
-                    type="text"
-                    value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    placeholder="e.g. Rajesh Patil"
-                    className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 text-sm font-medium focus:border-emerald-700 focus:bg-white focus:outline-none"
-                  />
-                </label>
-
-                <label className="block">
-                  <span className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                    Phone / WhatsApp Number *
-                  </span>
-                  <input
-                    type="tel"
-                    required
-                    value={form.phone}
-                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                    placeholder="e.g. 98XXXXXXXX"
-                    className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 text-sm font-medium focus:border-emerald-700 focus:bg-white focus:outline-none"
-                  />
-                </label>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <label className="block">
-                  <span className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                    Business / Brand Name
-                  </span>
-                  <input
-                    type="text"
-                    value={form.businessName}
-                    onChange={(e) => setForm({ ...form, businessName: e.target.value })}
-                    placeholder="e.g. Green Valley Villas"
-                    className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 text-sm font-medium focus:border-emerald-700 focus:bg-white focus:outline-none"
-                  />
-                </label>
-
-                <label className="block">
-                  <span className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                    Selected Package
-                  </span>
-                  <select
-                    value={form.packageChoice}
-                    onChange={(e) => setForm({ ...form, packageChoice: e.target.value })}
-                    className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 text-sm font-medium focus:border-emerald-700 focus:bg-white focus:outline-none"
-                  >
-                    {PACKAGES.map((p) => (
-                      <option key={p.id} value={`${p.name} (${p.price})`}>
-                        {p.name} ({p.price})
-                      </option>
-                    ))}
-                    <option value="SEO + AI Ranking Retainer">SEO + AI Ranking Retainer</option>
-                  </select>
-                </label>
-
-                <label className="block">
-                  <span className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                    Launch Timeline
-                  </span>
-                  <select
-                    value={form.timeline}
-                    onChange={(e) => setForm({ ...form, timeline: e.target.value })}
-                    className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 text-sm font-medium focus:border-emerald-700 focus:bg-white focus:outline-none"
-                  >
-                    <option value="Urgent (Within 7 Days)">Urgent (Within 7 Days)</option>
-                    <option value="Within 7–10 Days">Within 7–10 Days</option>
-                    <option value="2–4 Weeks">2–4 Weeks</option>
-                    <option value="Just Exploring Demo & Rates">Just Exploring Demo &amp; Rates</option>
-                  </select>
-                </label>
-              </div>
-
-              <label className="block">
-                <span className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                  Project Details / Reference Website
-                </span>
-                <textarea
-                  rows={3}
-                  value={form.notes}
-                  onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                  placeholder="Tell us what you sell, features needed (e.g. Razorpay, Admin Panel, Android App, Real Estate Portal), or your city..."
-                  className="w-full rounded-xl border border-slate-300 bg-slate-50/70 p-3.5 text-sm font-medium focus:border-emerald-700 focus:bg-white focus:outline-none"
-                />
-              </label>
-
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-                <span className="text-xs text-slate-500 flex items-center gap-1.5">
-                  <BadgeCheck className="h-4 w-4 text-emerald-700" />
-                  Direct conversation with Developer · Zero middleman commission
-                </span>
-                <button
-                  type="submit"
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#10261b] px-6 text-sm font-black text-white shadow-md transition hover:bg-[#193b2a] cursor-pointer"
-                >
-                  <Send className="h-4 w-4 text-[#d8ed91]" />
-                  <span>Send Project Brief on WhatsApp</span>
-                </button>
-              </div>
-            </form>
           </div>
         </section>
 
-        {/* 6. FAQS */}
+        {/* 7. FAQS */}
         <section id="faqs" className="max-w-4xl mx-auto scroll-mt-20">
           <div className="text-center mb-7">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 block mb-1">
+            <span
+              className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 block mb-1"
+              style={{ fontFamily: "var(--font-mono), monospace" }}
+            >
               Frequently Asked Questions
             </span>
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-950">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950">
               Website, App &amp; SEO Development FAQs
             </h2>
           </div>
@@ -832,7 +935,7 @@ export default function WebDevelopmentView() {
               >
                 <summary className="flex cursor-pointer items-center justify-between gap-3 p-4 sm:p-5 text-sm sm:text-base font-bold text-slate-950 list-none hover:bg-slate-50">
                   <span className="flex items-center gap-2.5">
-                    <HelpCircle className="h-5 w-5 text-emerald-700 shrink-0" />
+                    <HelpCircle className="h-5 w-5 text-emerald-600 shrink-0" />
                     <span>{faq.q}</span>
                   </span>
                   <ChevronDown className="h-4 w-4 text-slate-400 shrink-0 transition-transform group-open:rotate-180" />
@@ -845,14 +948,17 @@ export default function WebDevelopmentView() {
           </div>
         </section>
 
-        {/* 7. CITIES & HIGH-ROI SERVICES SEO HUB */}
+        {/* 8. CITIES & HIGH-ROI SERVICES SEO HUB */}
         <section className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-7 space-y-3">
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">
+              <span
+                className="text-[11px] font-bold uppercase tracking-wider text-emerald-700"
+                style={{ fontFamily: "var(--font-mono), monospace" }}
+              >
                 Serving Businesses Across India
               </span>
-              <h2 className="text-xl sm:text-2xl font-black text-slate-950">
+              <h2 className="text-xl sm:text-2xl font-extrabold text-slate-950">
                 Website, App &amp; SEO Development for Nashik, Pune, Mumbai &amp; All India
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
