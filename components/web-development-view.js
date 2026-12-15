@@ -584,16 +584,26 @@ export default function WebDevelopmentView() {
               >
                 <div className="space-y-4">
                   <div>
-                    <span
-                      className={`inline-block rounded-md px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                        pkg.highlighted
-                          ? "bg-emerald-500/20 text-emerald-300"
-                          : "bg-slate-100 text-slate-700"
-                      }`}
-                      style={{ fontFamily: "var(--font-mono), monospace" }}
-                    >
-                      {pkg.timeline}
-                    </span>
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`inline-block rounded-md px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                          pkg.highlighted
+                            ? "bg-emerald-500/20 text-emerald-300"
+                            : "bg-slate-100 text-slate-700"
+                        }`}
+                        style={{ fontFamily: "var(--font-mono), monospace" }}
+                      >
+                        {pkg.timeline}
+                      </span>
+                      {pkg.highlighted && (
+                        <span
+                          className="rounded-full bg-[#d8ed91] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#10261b]"
+                          style={{ fontFamily: "var(--font-mono), monospace" }}
+                        >
+                          MOST POPULAR
+                        </span>
+                      )}
+                    </div>
                     <h3 className="mt-2.5 text-lg font-extrabold">{pkg.name}</h3>
                     <div className="mt-1 flex items-baseline gap-1">
                       <span
