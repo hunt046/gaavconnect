@@ -68,7 +68,10 @@ export default function AffiliateFloatingDeal() {
       ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
       : 0;
 
-  const imageSrc = product.imageUrl || product.image || "";
+  const imageSrc =
+    product.image?.url ||
+    product.imageUrl ||
+    (typeof product.image === "string" ? product.image : "");
 
   return (
     <aside
