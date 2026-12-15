@@ -98,7 +98,7 @@ export async function POST(request) {
             updatedBy: auth.user?._id || null,
         });
 
-        return apiSuccess({ product }, "Product created successfully", 201);
+        return apiSuccess({ product }, 201);
     } catch (error) {
         if (error instanceof z.ZodError) {
             return apiError(error.errors[0]?.message || "Invalid input data", 400);
