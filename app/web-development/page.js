@@ -1,8 +1,23 @@
+import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import PublicNavbar from "@/components/public-navbar";
 import PublicFooter from "@/components/public-footer";
 import StructuredData from "@/components/structured-data";
 import WebDevelopmentView from "@/components/web-development-view";
 import { getGlobalSeoSettings } from "@/lib/seo/public-metadata";
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-mono",
+  display: "swap",
+});
 
 export async function generateMetadata() {
   const settings = await getGlobalSeoSettings();
@@ -244,6 +259,39 @@ export default async function WebDevelopmentPage() {
         ],
       },
       {
+        "@type": "HowTo",
+        name: "How GaavConnect Studio Builds & Launches Your Custom Website or App",
+        description:
+          "4-step transparent software engineering process from discovery call to 100% source code handover.",
+        totalTime: "P7D",
+        step: [
+          {
+            "@type": "HowToStep",
+            position: 1,
+            name: "Architecture & Scope",
+            text: "15-minute discovery call to lock features, domain, SEO keywords, and fixed delivery date.",
+          },
+          {
+            "@type": "HowToStep",
+            position: 2,
+            name: "UI/UX & Live Staging",
+            text: "We deploy a live staging URL within 72 hours so you test every screen on your own phone.",
+          },
+          {
+            "@type": "HowToStep",
+            position: 3,
+            name: "Production & SEO",
+            text: "Full Next.js SSR, Schema.org JSON-LD, XML sitemaps, Razorpay, and Core Web Vitals tuning.",
+          },
+          {
+            "@type": "HowToStep",
+            position: 4,
+            name: "100% Code Handover",
+            text: "Domain, Git repository, analytics, and customer leads stay 100% in your name with zero lock-in.",
+          },
+        ],
+      },
+      {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
@@ -254,7 +302,10 @@ export default async function WebDevelopmentPage() {
   };
 
   return (
-    <div className="site-shell min-h-screen flex flex-col bg-[#f6f8f5]">
+    <div
+      className={`site-shell min-h-screen flex flex-col bg-[#f8fafc] ${jakarta.variable} ${jetbrainsMono.variable}`}
+      style={{ fontFamily: "var(--font-jakarta), system-ui, sans-serif" }}
+    >
       <PublicNavbar activePath="/web-development" />
       <StructuredData data={structuredData} />
       <main className="flex-1">
