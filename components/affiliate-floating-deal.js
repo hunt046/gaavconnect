@@ -7,6 +7,7 @@ export default function AffiliateFloatingDeal() {
   const [products, setProducts] = useState([]);
   const [index, setIndex] = useState(0);
   const [visible, setVisible] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
   const reopenTimerRef = useRef(null);
 
   useEffect(() => {
@@ -50,6 +51,7 @@ export default function AffiliateFloatingDeal() {
     setVisible(false);
     if (reopenTimerRef.current) clearTimeout(reopenTimerRef.current);
     reopenTimerRef.current = setTimeout(() => {
+      setImgFailed(false);
       setIndex((prev) => (prev + 1) % products.length);
       requestAnimationFrame(() => setVisible(true));
     }, 6000);
@@ -94,10 +96,12 @@ export default function AffiliateFloatingDeal() {
           className="flex items-center gap-3 pr-4 group"
           style={{ textDecoration: "none" }}
         >
-          {imageSrc ? (
+          {imageSrc && !imgFailed ? (
             <img
               src={imageSrc}
               alt={product.title}
+              referrerPolicy="no-referrer"
+              onError={() => setImgFailed(true)}
               className="h-16 w-16 shrink-0 rounded-xl border border-slate-200/80 object-contain bg-white p-1 shadow-2xs"
             />
           ) : (
