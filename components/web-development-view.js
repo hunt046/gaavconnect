@@ -314,193 +314,119 @@ export default function WebDevelopmentView() {
 
   return (
     <div className="bg-[#f8fafc] text-slate-900">
-      {/* 1. ENTERPRISE SOFTWARE STUDIO HERO (DARK OBSIDIAN) */}
-      <header className="relative overflow-hidden bg-[#090d16] text-white border-b border-slate-800">
-        <div
+      {/* 1. ENTERPRISE SOFTWARE STUDIO HERO (CENTERED WAVE + 5-STAT BAR) */}
+      <header className="relative overflow-hidden bg-[#07120c] text-white border-b border-emerald-950">
+        {/* Flowing Silk-Wave Aurora SVG */}
+        <svg
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-25"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, rgba(148,163,184,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.12) 1px, transparent 1px)",
-            backgroundSize: "40px 40px",
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 left-1/3 h-96 w-96 rounded-full bg-emerald-500/15 blur-3xl"
-        />
+          viewBox="0 0 1440 520"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-[420px] w-full opacity-55"
+        >
+          <defs>
+            <linearGradient id="gcWave1" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#10261b" stopOpacity="0" />
+              <stop offset="35%" stopColor="#10b981" stopOpacity="0.38" />
+              <stop offset="65%" stopColor="#d8ed91" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="#10261b" stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id="gcWave2" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#07120c" stopOpacity="0" />
+              <stop offset="50%" stopColor="#34d399" stopOpacity="0.24" />
+              <stop offset="100%" stopColor="#07120c" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M0,290 C280,170 520,390 820,250 C1080,130 1280,260 1440,190 L1440,380 C1220,440 1020,290 760,380 C480,475 240,320 0,410 Z"
+            fill="url(#gcWave1)"
+          />
+          <path
+            d="M0,230 C320,340 600,140 920,270 C1160,365 1320,210 1440,250 L1440,340 C1260,300 1060,420 820,330 C540,225 280,390 0,310 Z"
+            fill="url(#gcWave2)"
+          />
+        </svg>
 
-        <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-7 space-y-5">
-              <div className="flex flex-wrap items-center gap-2">
-                <span
-                  className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold tracking-wide text-emerald-300"
-                  style={{ fontFamily: "var(--font-mono), monospace" }}
-                >
-                  <Terminal className="h-3.5 w-3.5" />
-                  <span>GAAVCONNECT DIGITAL STUDIO</span>
-                </span>
-                <span
-                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-800/80 px-3 py-1 text-[11px] font-medium text-slate-300"
-                  style={{ fontFamily: "var(--font-mono), monospace" }}
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                  <span>Nashik · Pune · Mumbai · All India</span>
-                </span>
-              </div>
-
-              <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-5xl leading-[1.08]">
-                Custom Next.js Websites, Mobile Apps &amp;{" "}
-                <span className="text-emerald-400">Google #1 SEO Systems</span>.
-              </h1>
-
-              <p className="max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-                We engineer production-grade software—not bloated WordPress templates. Get{" "}
-                <strong className="text-white">sub-second load speeds</strong>,{" "}
-                <strong className="text-white">Razorpay payment gateways</strong>,{" "}
-                <strong className="text-white">Real Estate portals</strong>, and{" "}
-                <strong className="text-white">Google + AI Search SEO</strong> with 100% source code ownership.
-              </p>
-
-              {/* Hero CTAs */}
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <a
-                  href={`tel:${PHONE_1}`}
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400"
-                  style={{ textDecoration: "none" }}
-                >
-                  <Phone className="h-4 w-4" />
-                  <span>Call {PHONE_1_DISPLAY}</span>
-                </a>
-                <a
-                  href={`tel:${PHONE_2}`}
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900/90 px-5 text-sm font-bold text-white transition hover:border-slate-500 hover:bg-slate-800"
-                  style={{ textDecoration: "none" }}
-                >
-                  <Phone className="h-4 w-4 text-emerald-400" />
-                  <span>Call {PHONE_2_DISPLAY}</span>
-                </a>
-                <a
-                  href="#project-quote"
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-5 text-sm font-bold text-emerald-300 transition hover:bg-emerald-500/20"
-                  style={{ textDecoration: "none" }}
-                >
-                  <MessageSquare className="h-4 w-4" />
-                  <span>Book Discovery Call</span>
-                  <ArrowRight className="h-4 w-4" />
-                </a>
-              </div>
-
-              {/* Quick Jump Pills */}
-              <div className="flex flex-wrap items-center gap-2 pt-2 text-xs">
-                {[
-                  { href: "#proof", label: "Case Studies" },
-                  { href: "#packages", label: "Fixed Packages (₹14,999+)" },
-                  { href: "#cost-comparison", label: "2026 Cost Benchmark" },
-                  { href: "#faqs", label: "FAQs" },
-                ].map((item) => (
-                  <a
-                    key={item.href}
-                    href={item.href}
-                    className="rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-1.5 font-medium text-slate-300 transition hover:border-emerald-500/40 hover:text-white"
-                    style={{ textDecoration: "none" }}
-                  >
-                    {item.label}
-                  </a>
-                ))}
-              </div>
-            </div>
-
-            {/* Right: Live Engineering Architecture & Telemetry Card */}
-            <div className="lg:col-span-5">
-              <div className="rounded-2xl border border-slate-800 bg-[#0f1623] p-5 sm:p-6 shadow-2xl">
-                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                  <div className="flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-                    <span
-                      className="ml-2 text-xs text-slate-400"
-                      style={{ fontFamily: "var(--font-mono), monospace" }}
-                    >
-                      gaavconnect.studio — production
-                    </span>
-                  </div>
-                  <span
-                    className="rounded bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-400"
-                    style={{ fontFamily: "var(--font-mono), monospace" }}
-                  >
-                    99.9% SLA
-                  </span>
-                </div>
-
-                <div className="mt-4 grid grid-cols-2 gap-3">
-                  <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3.5">
-                    <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
-                      <Gauge className="h-3.5 w-3.5 text-emerald-400" />
-                      <span>Core Web Vitals</span>
-                    </div>
-                    <div
-                      className="mt-1 text-xl font-bold text-white"
-                      style={{ fontFamily: "var(--font-mono), monospace" }}
-                    >
-                      99 / 100
-                    </div>
-                    <div className="text-[11px] text-emerald-400">&lt;0.8s mobile load</div>
-                  </div>
-                  <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3.5">
-                    <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
-                      <Database className="h-3.5 w-3.5 text-emerald-400" />
-                      <span>Code &amp; Domain</span>
-                    </div>
-                    <div
-                      className="mt-1 text-xl font-bold text-white"
-                      style={{ fontFamily: "var(--font-mono), monospace" }}
-                    >
-                      100% Yours
-                    </div>
-                    <div className="text-[11px] text-slate-400">Zero AMC lock-in</div>
-                  </div>
-                </div>
-
-                <div className="mt-4 space-y-2.5 rounded-xl border border-slate-800 bg-slate-900/50 p-3.5 text-xs">
-                  <div className="flex items-center justify-between text-slate-300">
-                    <span>Lead Systems Architect</span>
-                    <span className="font-bold text-white">Om Vilas Shinde</span>
-                  </div>
-                  <div className="flex items-center justify-between text-slate-300">
-                    <span>Direct Staging Preview</span>
-                    <span className="font-semibold text-emerald-400">Within 72 Hours</span>
-                  </div>
-                  <div className="flex items-center justify-between text-slate-300">
-                    <span>Payment &amp; SEO Stack</span>
-                    <span className="font-semibold text-slate-200">Razorpay + /llms.txt</span>
-                  </div>
-                </div>
-              </div>
-            </div>
+        <div className="relative mx-auto max-w-5xl px-4 pt-12 pb-10 sm:px-6 sm:pt-20 sm:pb-12 text-center">
+          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-950/70 px-3.5 py-1 text-[11px] font-semibold tracking-wide text-[#d8ed91]">
+            <Terminal className="h-3.5 w-3.5" />
+            <span style={{ fontFamily: "var(--font-mono), monospace" }}>
+              GAAVCONNECT DIGITAL STUDIO · NASHIK · PUNE · MUMBAI
+            </span>
           </div>
 
-          {/* Tech Stack Strip */}
-          <div className="mt-10 border-t border-slate-800/80 pt-6">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span
-                className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mr-2"
-                style={{ fontFamily: "var(--font-mono), monospace" }}
-              >
-                ENGINEERING STACK:
-              </span>
-              {TECH_STACK.map((tech) => (
+          <h1 className="mt-6 text-3xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[54px] leading-[1.08]">
+            End-to-End Websites, Mobile Apps &amp;{" "}
+            <span className="text-[#d8ed91]">Google #1 SEO</span>. Built to Scale.
+          </h1>
+
+          {/* 4 Minimal Icon Pills */}
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+            {[
+              { icon: Gauge, label: "Sub-Second Next.js" },
+              { icon: Cpu, label: "Architect-Led" },
+              { icon: Sparkles, label: "Google + AI SEO" },
+              { icon: ShieldCheck, label: "100% Ownership" },
+            ].map((pill) => {
+              const Icon = pill.icon;
+              return (
                 <span
-                  key={tech}
-                  className="rounded-md border border-slate-800 bg-slate-900/80 px-2.5 py-1 text-xs font-medium text-slate-300"
+                  key={pill.label}
+                  className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3.5 py-2 text-xs font-medium text-slate-200 backdrop-blur-xs"
+                >
+                  <Icon className="h-3.5 w-3.5 text-[#d8ed91]" />
+                  <span>{pill.label}</span>
+                </span>
+              );
+            })}
+          </div>
+
+          <p className="mx-auto mt-6 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
+            GaavConnect Studio delivers production-grade Next.js websites, Razorpay booking portals,
+            Real Estate platforms, and Android/web apps—engineered for speed, search dominance, and direct client calls.
+          </p>
+
+          {/* Centered CTAs */}
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <a
+              href={`tel:${PHONE_1}`}
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#d8ed91] px-6 text-sm font-extrabold text-[#10261b] shadow-lg transition hover:bg-[#e5f5ad]"
+              style={{ textDecoration: "none" }}
+            >
+              <Phone className="h-4 w-4" />
+              <span>Call {PHONE_1_DISPLAY}</span>
+            </a>
+            <a
+              href="#project-quote"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 px-6 text-sm font-bold text-white backdrop-blur-xs transition hover:bg-white/10"
+              style={{ textDecoration: "none" }}
+            >
+              <MessageSquare className="h-4 w-4 text-[#d8ed91]" />
+              <span>Speak with Lead Architect</span>
+              <ArrowRight className="h-4 w-4" />
+            </a>
+          </div>
+        </div>
+
+        {/* Bottom 5-Column Stat Strip */}
+        <div className="relative mx-auto max-w-6xl border-t border-white/10 px-4 py-7 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
+            {[
+              { value: "99/100", label: "Core Web Vitals" },
+              { value: "<0.8s", label: "Mobile Load Time" },
+              { value: "5–7 Days", label: "Launch Timeline" },
+              { value: "100%", label: "Code & Domain Ownership" },
+              { value: "₹0", label: "Mandatory Annual AMC" },
+            ].map((stat) => (
+              <div key={stat.label} className="border-l border-white/15 pl-4">
+                <div
+                  className="text-2xl font-extrabold text-white sm:text-3xl"
                   style={{ fontFamily: "var(--font-mono), monospace" }}
                 >
-                  {tech}
-                </span>
-              ))}
-            </div>
+                  {stat.value}
+                </div>
+                <div className="mt-1 text-xs text-slate-400">{stat.label}</div>
+              </div>
+            ))}
           </div>
         </div>
       </header>
