@@ -397,6 +397,18 @@ export default function WebDevelopmentView() {
               <span>Call {PHONE_1_DISPLAY}</span>
             </a>
             <a
+              href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+                "Hi Om, I saw GaavConnect Studio and want to discuss a website/app project."
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-6 text-sm font-bold text-[#d8ed91] backdrop-blur-xs transition hover:bg-emerald-500/25"
+              style={{ textDecoration: "none" }}
+            >
+              <MessageSquare className="h-4 w-4" />
+              <span>WhatsApp Quote</span>
+            </a>
+            <a
               href="#project-quote"
               className="inline-flex h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 px-6 text-sm font-bold text-white backdrop-blur-xs transition hover:bg-white/10"
               style={{ textDecoration: "none" }}
@@ -998,6 +1010,32 @@ export default function WebDevelopmentView() {
             </div>
           </div>
         </section>
+      </div>
+
+      {/* Sticky Mobile Call + WhatsApp Conversion Bar for Paid Ad Traffic */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 p-2.5 backdrop-blur-md shadow-[0_-6px_24px_rgba(15,23,42,0.1)] lg:hidden">
+        <div className="mx-auto flex max-w-md items-center gap-2.5">
+          <a
+            href={`tel:${PHONE_1}`}
+            className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#07120c] text-xs font-extrabold text-[#d8ed91] shadow-xs"
+            style={{ textDecoration: "none" }}
+          >
+            <Phone className="h-3.5 w-3.5" />
+            <span>Call Now</span>
+          </a>
+          <a
+            href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+              "Hi Om, I saw GaavConnect Studio and want to discuss a website/app project."
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#25D366] text-xs font-extrabold text-[#052e16] shadow-xs"
+            style={{ textDecoration: "none" }}
+          >
+            <MessageSquare className="h-3.5 w-3.5" />
+            <span>WhatsApp Quote</span>
+          </a>
+        </div>
       </div>
     </div>
   );
