@@ -48,6 +48,8 @@ export async function POST(request) {
     if (existing) {
       await Lead.findByIdAndUpdate(existing._id, {
         $set: {
+          personName,
+          originalPostTitle: `Web Dev Offer Wheel — ${personName}`,
           requiredService,
           requirementDescription: `${requirementDescription} Won: ${prize.label} (${prize.code}).`,
           internalNotes: `Budget / Package: ${budgetText} | Offer: ${prize.label} (Code: ${prize.code})`,
@@ -86,7 +88,7 @@ export async function POST(request) {
       ],
       leadStatus: "New",
       verificationStatus: "Contact Verified",
-      internalNotes: `Won ${prize.label} (Code: ${prize.code})`,
+      internalNotes: `Budget / Package: ${budgetText} | Offer: ${prize.label} (Code: ${prize.code})`,
     });
 
     await LeadActivity.create({
