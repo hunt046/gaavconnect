@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Gift, X, Sparkles, MessageSquare, Phone, CheckCircle2, Loader2 } from "lucide-react";
 
 const WHATSAPP_NUMBER = "919373545169";
@@ -24,6 +24,89 @@ const PACKAGE_OPTIONS = [
 ];
 
 export default function WebDevOfferWheel() {
+  const audioCtxRef = useRef(null);
+
+  const getAudioContext = () => {
+    if (typeof window === "undefined") return null;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!audioCtxRef.current) {
+      audioCtxRef.current = new AudioCtx();
+    }
+    if (audioCtxRef.current.state === "suspended") {
+      audioCtxRef.current.resume().catch(() => {});
+    }
+    return audioCtxRef.current;
+  };
+
+  const playSpinTicks = (ctx) => {
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      // 24 ticks with easing slowdown over ~3.8s matching CSS cubic-bezier
+      const totalTicks = 24;
+      for (let i = 0; i < totalTicks; i++) {
+        const progress = i / (totalTicks - 1);
+        const offset = Math.pow(progress, 1.85) * 3.85;
+        const t = now + offset;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(680 - progress * 220, t);
+        gain.gain.setValueAtTime(0.06, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.035);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.04);
+      }
+    } catch {
+      // Ignore Web Audio errors
+    }
+  };
+
+  const playWinSound = (ctx) => {
+    if (!ctx) return;
+    try {
+      if (ctx.state === "suspended") {
+        ctx.resume().catch(() => {});
+      }
+      const now = ctx.currentTime;
+      // Bright celebratory fanfare chord arpeggio (C5 -> E5 -> G5 -> C6)
+      const notes = [
+        { freq: 523.25, delay: 0, dur: 0.28 },
+        { freq: 659.25, delay: 0.09, dur: 0.28 },
+        { freq: 783.99, delay: 0.18, dur: 0.32 },
+        { freq: 1046.5, delay: 0.28, dur: 0.75 },
+      ];
+      notes.forEach(({ freq, delay, dur }) => {
+        const t = now + delay;
+        const osc = ctx.createOscillator();
+        const harmonic = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, t);
+        harmonic.type = "sine";
+        harmonic.frequency.setValueAtTime(freq * 2, t);
+
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.16, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+        osc.connect(gain);
+        harmonic.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(t);
+        harmonic.start(t);
+        osc.stop(t + dur + 0.02);
+        harmonic.stop(t + dur + 0.02);
+      });
+    } catch {
+      // Ignore Web Audio errors
+    }
+  };
   const [open, setOpen] = useState(false);
   const [claimed, setClaimed] = useState(false);
   const [name, setName] = useState("");
@@ -71,6 +154,7 @@ export default function WebDevOfferWheel() {
       return;
     }
 
+    const audioCtx = getAudioContext();
     setSubmitting(true);
     try {
       const res = await fetch("/api/web-dev-offer", {
@@ -99,11 +183,13 @@ export default function WebDevOfferWheel() {
       setSubmitting(false);
       setSpinning(true);
       setRotation(targetAngle);
+      playSpinTicks(audioCtx);
 
       setTimeout(() => {
         setSpinning(false);
         setWonPrize(data.prize || { label: SLICES[idx].full, code: "STUDIO" });
         setClaimed(true);
+        playWinSound(audioCtx);
         try {
           localStorage.setItem(STORAGE_KEY, "1");
         } catch {
@@ -116,9 +202,13 @@ export default function WebDevOfferWheel() {
     }
   };
 
+  const whatsappBudgetText = customBudget.trim()
+    ? `Custom Budget (${customBudget.trim()})`
+    : selectedPackage.label;
+
   const whatsappUrl = wonPrize
     ? `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-        `Hi Om! I spun the GaavConnect Studio Launch Wheel and won *${wonPrize.label}* (Code: ${wonPrize.code}).\nName: ${name}\nPhone: ${phone}\nService: ${service}`
+        `Hi Om! I spun the GaavConnect Studio Launch Wheel and won *${wonPrize.label}* (Code: ${wonPrize.code}).\nName: ${name}\nPhone: ${phone}\nPackage / Budget: ${whatsappBudgetText}`
       )}`
     : `https://wa.me/${WHATSAPP_NUMBER}`;
 
