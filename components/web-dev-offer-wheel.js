@@ -15,12 +15,23 @@ const SLICES = [
   { label: "72-Hr Demo", full: "Free 72-Hr Live Demo", color: "#10b981", text: "#052e16" },
 ];
 
+const PACKAGE_OPTIONS = [
+  { id: "business", label: "Business Website (₹14,999+)", service: "Website Development" },
+  { id: "ecommerce", label: "Booking / E-Commerce Store (₹24,999)", service: "E-commerce Development" },
+  { id: "realestate", label: "Real Estate / Plot Portal (₹29,999)", service: "Website Development" },
+  { id: "mobile", label: "Mobile / SaaS App (₹55,000+)", service: "Mobile Application Development" },
+  { id: "custom", label: "Custom Budget / Flexible Scope", service: "Custom Budget" },
+];
+
 export default function WebDevOfferWheel() {
   const [open, setOpen] = useState(false);
   const [claimed, setClaimed] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [service, setService] = useState("Website Development");
+  const [selectedPackageId, setSelectedPackageId] = useState("business");
+  const selectedPackage =
+    PACKAGE_OPTIONS.find((opt) => opt.id === selectedPackageId) || PACKAGE_OPTIONS[0];
+  const service = selectedPackage.service;
   const [customBudget, setCustomBudget] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -68,7 +79,8 @@ export default function WebDevOfferWheel() {
         body: JSON.stringify({
           name: name.trim(),
           phone: digits,
-          service,
+          service: selectedPackage.service,
+          packageLabel: selectedPackage.label,
           customBudget: customBudget.trim(),
         }),
       });
@@ -232,15 +244,15 @@ export default function WebDevOfferWheel() {
                         className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:border-emerald-700 focus:bg-white focus:outline-none"
                       />
                       <select
-                        value={service}
-                        onChange={(e) => setService(e.target.value)}
+                        value={selectedPackageId}
+                        onChange={(e) => setSelectedPackageId(e.target.value)}
                         className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:border-emerald-700 focus:bg-white focus:outline-none"
                       >
-                        <option value="Website Development">Business Website (₹14,999+)</option>
-                        <option value="E-commerce Development">Booking / E-Commerce Store (₹24,999)</option>
-                        <option value="Website Development">Real Estate / Plot Portal (₹29,999)</option>
-                        <option value="Mobile Application Development">Mobile / SaaS App (₹55,000+)</option>
-                        <option value="Custom Budget">Custom Budget / Flexible Scope</option>
+                        {PACKAGE_OPTIONS.map((opt) => (
+                          <option key={opt.id} value={opt.id}>
+                            {opt.label}
+                          </option>
+                        ))}
                       </select>
                       {service === "Custom Budget" && (
                         <input

@@ -22,7 +22,12 @@ export async function POST(request) {
     const rawPhone = String(body.phone || "").trim();
     const phone = normalizePhone(rawPhone);
     const requiredService = String(body.service || "Website Development").trim();
+    const packageLabel = String(body.packageLabel || requiredService).trim();
     const customBudget = String(body.customBudget || "").trim();
+    const budgetText = customBudget
+      ? `Custom Budget: ${customBudget}`
+      : packageLabel;
+    const requirementDescription = `Requested ${requiredService} (${budgetText}) via Web Dev Offer Wheel.`;
 
     if (!personName || personName.length < 2) {
       return NextResponse.json({ error: "Please enter your name." }, { status: 400 });
@@ -41,6 +46,13 @@ export async function POST(request) {
     const prize = OFFER_PRIZES[prizeIndex];
 
     if (existing) {
+      await Lead.findByIdAndUpdate(existing._id, {
+        $set: {
+          requiredService,
+          requirementDescription: `${requirementDescription} Won: ${prize.label} (${prize.code}).`,
+          internalNotes: `Budget / Package: ${budgetText} | Offer: ${prize.label} (Code: ${prize.code})`,
+        },
+      });
       return NextResponse.json({
         ok: true,
         alreadyClaimed: true,
@@ -58,7 +70,7 @@ export async function POST(request) {
       state: "Maharashtra",
       country: "India",
       requiredService,
-      requirementDescription: `Requested ${requiredService}${customBudget ? ` (Budget: ${customBudget})` : ""} via Web Dev Offer Wheel. Won: ${prize.label} (${prize.code}).`,
+      requirementDescription: `${requirementDescription} Won: ${prize.label} (${prize.code}).`,
       originalPostTitle: `Web Dev Offer Wheel — ${personName}`,
       buyingIntentEvidence: `Submitted phone & spun Launch Offer Wheel (${prize.label})`,
       intentType: "Active Buyer",
