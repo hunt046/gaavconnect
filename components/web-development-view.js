@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
+import WebDevOfferWheel from "@/components/web-dev-offer-wheel";
 import {
   Phone,
   ArrowRight,
@@ -1089,6 +1090,7 @@ export default function WebDevelopmentView() {
       </div>
 
       {/* Sticky Mobile Call + WhatsApp Conversion Bar for Paid Ad Traffic */}
+      <WebDevOfferWheel />
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 p-2.5 backdrop-blur-md shadow-[0_-6px_24px_rgba(15,23,42,0.1)] lg:hidden">
         <div className="mx-auto flex max-w-md items-center gap-2.5">
           <a
