@@ -378,6 +378,44 @@ export default function AllLeadsPage() {
               </ul>
             </div>
 
+            {(selectedLead.phone || selectedLead.requirementDescription || selectedLead.internalNotes) && (
+              <div className="rounded-xl border border-slate-200 bg-white p-3 space-y-2">
+                {selectedLead.phone && (
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-slate-900">Phone: {selectedLead.phone}</span>
+                    <div className="flex gap-1.5">
+                      <a
+                        href={`tel:${selectedLead.phone}`}
+                        className="rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-white"
+                        style={{ textDecoration: "none" }}
+                      >
+                        Call
+                      </a>
+                      <a
+                        href={`https://wa.me/91${selectedLead.phone.replace(/\D/g, "").slice(-10)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white"
+                        style={{ textDecoration: "none" }}
+                      >
+                        WhatsApp
+                      </a>
+                    </div>
+                  </div>
+                )}
+                {selectedLead.requirementDescription && (
+                  <p className="text-slate-700 leading-relaxed">
+                    <strong>Requirement &amp; Budget:</strong> {selectedLead.requirementDescription}
+                  </p>
+                )}
+                {selectedLead.internalNotes && (
+                  <p className="text-slate-600">
+                    <strong>Notes / Offer:</strong> {selectedLead.internalNotes}
+                  </p>
+                )}
+              </div>
+            )}
+
             <div className="grid grid-cols-2 gap-3">
               <label className="block">
                 <span className="font-semibold text-slate-600">Lead Status</span>
