@@ -473,6 +473,42 @@ export default function WebDevelopmentView() {
       </nav>
 
       <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+        {/* RISK-FREE ENGINEERING GUARANTEES */}
+        <section aria-label="Studio Guarantees" className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          {[
+            {
+              tag: "72-HOUR STAGING",
+              title: "Test Your Site Live Before Final Payment",
+              desc: "We deploy a private preview link within 72 hours so you test speed and mobile UX on your own phone.",
+            },
+            {
+              tag: "ZERO AGENCY BLOAT",
+              title: "Direct Architect · Fixed Milestone Pricing",
+              desc: "Speak directly with Lead Architect Om Vilas Shinde—no middlemen, no hidden AMC, 100% code ownership.",
+            },
+            {
+              tag: "GOOGLE + AI SEO READY",
+              title: "Built to Rank & Bring Client Calls",
+              desc: "Every build ships with Schema.org JSON-LD, XML sitemaps, Core Web Vitals optimization & /llms.txt.",
+            },
+          ].map((g) => (
+            <div
+              key={g.tag}
+              className="rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-2xs flex flex-col justify-between"
+            >
+              <div>
+                <span
+                  className="inline-block rounded-md bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-emerald-900"
+                  style={{ fontFamily: "var(--font-mono), monospace" }}
+                >
+                  {g.tag}
+                </span>
+                <h2 className="mt-2.5 text-base font-extrabold text-slate-950">{g.title}</h2>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600">{g.desc}</p>
+              </div>
+            </div>
+          ))}
+        </section>
         {/* 2. 4-STEP ENGINEERING PROCESS */}
         <section>
           <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
@@ -664,6 +700,46 @@ export default function WebDevelopmentView() {
                 </button>
               </div>
             ))}
+          </div>
+        </section>
+
+        {/* MID-PAGE HIGH-CONVERSION CALLOUT */}
+        <section className="rounded-3xl bg-[#07120c] p-6 sm:p-8 text-white shadow-xl border border-emerald-950 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div className="space-y-2 max-w-2xl">
+            <span
+              className="inline-block rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#d8ed91]"
+              style={{ fontFamily: "var(--font-mono), monospace" }}
+            >
+              FREE 15-MINUTE PROJECT AUDIT &amp; DEMO
+            </span>
+            <h2 className="text-xl sm:text-2xl font-extrabold">
+              Not sure which package fits your business? Let&apos;s map it in 5 minutes.
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-300">
+              Tell us your business &amp; city—we&apos;ll share a live working demo, exact timeline, and fixed cost on WhatsApp or call.
+            </p>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-3 shrink-0">
+            <a
+              href={`tel:${PHONE_1}`}
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#d8ed91] px-5 text-xs sm:text-sm font-extrabold text-[#10261b] shadow-md hover:bg-[#e5f5ad]"
+              style={{ textDecoration: "none" }}
+            >
+              <Phone className="h-4 w-4" />
+              <span>Call {PHONE_1_DISPLAY}</span>
+            </a>
+            <a
+              href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+                "Hi Om, I'd like a free 15-min project quote for my business."
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 text-xs sm:text-sm font-bold text-white hover:bg-white/15"
+              style={{ textDecoration: "none" }}
+            >
+              <MessageSquare className="h-4 w-4 text-[#d8ed91]" />
+              <span>Get Demo on WhatsApp</span>
+            </a>
           </div>
         </section>
 
