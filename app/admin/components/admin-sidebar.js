@@ -12,6 +12,12 @@ const navigation = [
         icon: "chart",
         active: true,
     },
+    {
+        label: "AI Lead Intelligence",
+        href: "/admin/leads",
+        icon: "spark",
+        active: true,
+    },
 
     {
         label: "Businesses",
@@ -146,7 +152,9 @@ export default function AdminSidebar({ open, onClose }) {
 
                     <nav aria-label="Main navigation" className="space-y-1">
                         {navigation.map((item) => {
-                            const selected = pathname === item.href;
+                            const selected =
+                                pathname === item.href ||
+                                (item.href === "/admin/leads" && pathname.startsWith("/admin/leads"));
 
                             return (
                                 <Link
