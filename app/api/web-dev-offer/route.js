@@ -41,28 +41,9 @@ export async function POST(request) {
 
     await connectDB();
 
-    const existing = await Lead.findOne({ normalizedPhone: phone }).lean();
+    const existing = await Lead.findOne({ normalizedPhone: phone }).sort({ createdAt: 1 }).lean();
     const prizeIndex = Math.floor(Math.random() * OFFER_PRIZES.length);
     const prize = OFFER_PRIZES[prizeIndex];
-
-    if (existing) {
-      await Lead.findByIdAndUpdate(existing._id, {
-        $set: {
-          personName,
-          originalPostTitle: `Web Dev Offer Wheel — ${personName}`,
-          requiredService,
-          requirementDescription: `${requirementDescription} Won: ${prize.label} (${prize.code}).`,
-          internalNotes: `Budget / Package: ${budgetText} | Offer: ${prize.label} (Code: ${prize.code})`,
-        },
-      });
-      return NextResponse.json({
-        ok: true,
-        alreadyClaimed: true,
-        prizeIndex,
-        prize,
-        leadId: existing._id,
-      });
-    }
 
     const lead = await Lead.create({
       personName,
@@ -85,22 +66,39 @@ export async function POST(request) {
         "Submitted name & phone on Web Dev Offer Wheel",
         `Won promotional offer: ${prize.label}`,
         `Requested service: ${requiredService}`,
+        ...(existing ? [`Repeat inquiry using same phone as ${existing.personName}`] : []),
       ],
       leadStatus: "New",
       verificationStatus: "Contact Verified",
       internalNotes: `Budget / Package: ${budgetText} | Offer: ${prize.label} (Code: ${prize.code})`,
+      isDuplicate: Boolean(existing),
+      duplicateOf: existing ? existing._id : null,
+      duplicateMatchReason: existing
+        ? `Same phone number as ${existing.personName} (${phone})`
+        : "",
     });
 
     await LeadActivity.create({
       leadId: lead._id,
       action: "created",
-      summary: `Captured via Web Dev Offer Wheel — Won ${prize.label} (${prize.code})`,
+      summary: existing
+        ? `Repeat Offer Wheel submission (${budgetText}) — Won ${prize.label} (${prize.code})`
+        : `Captured via Web Dev Offer Wheel — Won ${prize.label} (${prize.code})`,
       actor: "system",
     });
 
+    if (existing) {
+      await LeadActivity.create({
+        leadId: existing._id,
+        action: "updated",
+        summary: `New Offer Wheel inquiry submitted with same phone by ${personName} (${budgetText})`,
+        actor: "system",
+      });
+    }
+
     return NextResponse.json({
       ok: true,
-      alreadyClaimed: false,
+      alreadyClaimed: Boolean(existing),
       prizeIndex,
       prize,
       leadId: lead._id,
