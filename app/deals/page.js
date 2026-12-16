@@ -90,6 +90,10 @@ export default async function DealsPage() {
             "@type": "Product",
             name: p.title,
             description: p.tagline || p.title,
+            brand: {
+              "@type": "Brand",
+              name: (p.title || "Amazon India").split(/\s+/)[0],
+            },
             ...(p.image?.url ? { image: p.image.url } : {}),
             offers: {
               "@type": "Offer",
@@ -97,6 +101,24 @@ export default async function DealsPage() {
               price: String(p.price),
               availability: "https://schema.org/InStock",
               url: p.affiliateUrl,
+              shippingDetails: {
+                "@type": "OfferShippingDetails",
+                shippingRate: {
+                  "@type": "MonetaryAmount",
+                  value: "0",
+                  currency: "INR",
+                },
+                shippingDestination: {
+                  "@type": "DefinedRegion",
+                  addressCountry: "IN",
+                },
+              },
+              hasMerchantReturnPolicy: {
+                "@type": "MerchantReturnPolicy",
+                applicableCountry: "IN",
+                returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+                merchantReturnDays: 7,
+              },
             },
           },
         })),
