@@ -21,6 +21,7 @@ export default function WebDevOfferWheel() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [service, setService] = useState("Website Development");
+  const [customBudget, setCustomBudget] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [spinning, setSpinning] = useState(false);
@@ -64,7 +65,12 @@ export default function WebDevOfferWheel() {
       const res = await fetch("/api/web-dev-offer", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name.trim(), phone: digits, service }),
+        body: JSON.stringify({
+          name: name.trim(),
+          phone: digits,
+          service,
+          customBudget: customBudget.trim(),
+        }),
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
@@ -234,7 +240,17 @@ export default function WebDevOfferWheel() {
                         <option value="E-commerce Development">Booking / E-Commerce Store (₹24,999)</option>
                         <option value="Website Development">Real Estate / Plot Portal (₹29,999)</option>
                         <option value="Mobile Application Development">Mobile / SaaS App (₹55,000+)</option>
+                        <option value="Custom Budget">Custom Budget / Flexible Scope</option>
                       </select>
+                      {service === "Custom Budget" && (
+                        <input
+                          type="text"
+                          value={customBudget}
+                          onChange={(e) => setCustomBudget(e.target.value)}
+                          placeholder="Enter your budget (e.g. ₹8,000 or ₹1,00,000)"
+                          className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:border-emerald-700 focus:bg-white focus:outline-none"
+                        />
+                      )}
 
                       <button
                         type="submit"
