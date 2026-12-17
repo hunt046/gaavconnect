@@ -5,7 +5,7 @@ import { Gift, X, Sparkles, MessageSquare, Phone, CheckCircle2, Loader2 } from "
 
 const WHATSAPP_NUMBER = "919373545169";
 const PHONE_1 = "+919373545169";
-const STORAGE_KEY = "gc_webdev_wheel_claimed_v1";
+const STORAGE_KEY = "gc_webdev_quote_v2";
 
 const SLICES = [
   { label: "₹1,500 OFF", full: "₹1,500 OFF Website Build", color: "#07120c", text: "#d8ed91" },
@@ -209,8 +209,8 @@ export default function WebDevOfferWheel() {
 
   return (
     <>
-      {/* Floating Trigger Pill (shown when modal is closed & not yet claimed) */}
-      {!open && !claimed && (
+      {/* Floating Trigger Pill (always accessible when modal is closed) */}
+      {!open && (
         <button
           type="button"
           onClick={() => setOpen(true)}
