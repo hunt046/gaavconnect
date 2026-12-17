@@ -175,6 +175,14 @@ export default function WebDevOfferWheel() {
         return;
       }
 
+      if (typeof window !== "undefined" && typeof window.gtag === "function") {
+        window.gtag("event", "conversion", {
+          send_to: "AW-18636721336/mtiyCPWj184dELiZ17ZF",
+          value: 1.0,
+          currency: "INR",
+        });
+      }
+
       const idx = Number(data.prizeIndex || 0) % SLICES.length;
       const sliceAngle = 360 / SLICES.length;
       // Rotate clockwise so slice `idx` lands at top pointer (0 deg)
