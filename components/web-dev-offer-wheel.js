@@ -118,8 +118,6 @@ export default function WebDevOfferWheel() {
   const [customBudget, setCustomBudget] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [spinning, setSpinning] = useState(false);
-  const [rotation, setRotation] = useState(0);
   const [wonPrize, setWonPrize] = useState(null);
 
   useEffect(() => {
@@ -136,12 +134,12 @@ export default function WebDevOfferWheel() {
 
     const timer = setTimeout(() => {
       setOpen(true);
-    }, 2500);
+    }, 3500);
 
     return () => clearTimeout(timer);
   }, []);
 
-  const handleSpinSubmit = async (e) => {
+  const handleQuoteSubmit = async (e) => {
     e.preventDefault();
     setError("");
     const digits = phone.replace(/\D/g, "").slice(-10);
@@ -170,7 +168,7 @@ export default function WebDevOfferWheel() {
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
-        setError(data.error || "Unable to start spin. Please try again.");
+        setError(data.error || "Unable to submit request. Please try again.");
         setSubmitting(false);
         return;
       }
@@ -184,26 +182,15 @@ export default function WebDevOfferWheel() {
       }
 
       const idx = Number(data.prizeIndex || 0) % SLICES.length;
-      const sliceAngle = 360 / SLICES.length;
-      // Rotate clockwise so slice `idx` lands at top pointer (0 deg)
-      const targetAngle = 360 * 5 + (360 - (idx * sliceAngle + sliceAngle / 2));
-
       setSubmitting(false);
-      setSpinning(true);
-      setRotation(targetAngle);
-      playSpinTicks(audioCtx);
-
-      setTimeout(() => {
-        setSpinning(false);
-        setWonPrize(data.prize || { label: SLICES[idx].full, code: "STUDIO" });
-        setClaimed(true);
-        playWinSound(audioCtx);
-        try {
-          localStorage.setItem(STORAGE_KEY, "1");
-        } catch {
-          // Ignore storage errors
-        }
-      }, 4100);
+      setWonPrize(data.prize || { label: SLICES[idx].full, code: "STUDIO" });
+      setClaimed(true);
+      playWinSound(audioCtx);
+      try {
+        localStorage.setItem(STORAGE_KEY, "1");
+      } catch {
+        // Ignore storage errors
+      }
     } catch {
       setError("Network error. Please try again.");
       setSubmitting(false);
@@ -216,7 +203,7 @@ export default function WebDevOfferWheel() {
 
   const whatsappUrl = wonPrize
     ? `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-        `Hi Om! I spun the GaavConnect Studio Launch Wheel and won *${wonPrize.label}* (Code: ${wonPrize.code}).\nName: ${name}\nPhone: ${phone}\nPackage / Budget: ${whatsappBudgetText}`
+        `Hi Om! I requested a project quote on GaavConnect Studio (Launch Bonus: *${wonPrize.label}*, Code: ${wonPrize.code}).\nName: ${name}\nPhone: ${phone}\nPackage / Budget: ${whatsappBudgetText}`
       )}`
     : `https://wa.me/${WHATSAPP_NUMBER}`;
 
@@ -229,8 +216,8 @@ export default function WebDevOfferWheel() {
           onClick={() => setOpen(true)}
           className="fixed bottom-16 lg:bottom-6 left-4 z-40 inline-flex items-center gap-2 rounded-full border border-[#d8ed91]/40 bg-[#07120c] px-4 py-2.5 text-xs font-extrabold text-[#d8ed91] shadow-2xl transition hover:scale-105 cursor-pointer"
         >
-          <Gift className="h-4 w-4 animate-bounce" />
-          <span>Spin &amp; Win Launch Offer</span>
+          <Sparkles className="h-4 w-4" />
+          <span>Get Project Quote (₹14,999+)</span>
         </button>
       )}
 
@@ -238,84 +225,65 @@ export default function WebDevOfferWheel() {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Spin to Unlock Studio Offer"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs"
+          aria-label="Get Website & App Project Quote"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-xs"
         >
           <div className="relative w-full max-w-2xl overflow-hidden rounded-3xl border border-emerald-900/40 bg-white shadow-2xl">
             <button
               type="button"
               onClick={() => setOpen(false)}
-              aria-label="Close offer wheel"
+              aria-label="Close quote modal"
               className="absolute right-4 top-4 z-10 rounded-full bg-slate-100 p-1.5 text-slate-500 hover:bg-slate-200 hover:text-slate-900 cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
 
             <div className="grid grid-cols-1 md:grid-cols-12">
-              {/* Left: Wheel Visual */}
-              <div className="md:col-span-5 flex flex-col items-center justify-center bg-[#07120c] p-6 text-white relative overflow-hidden">
-                <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-950/80 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#d8ed91]">
-                  <Sparkles className="h-3 w-3" />
-                  <span>GaavConnect Launch Offer</span>
-                </div>
-
-                {/* Pointer Triangle */}
-                <div className="relative mt-1 flex flex-col items-center">
-                  <div
-                    aria-hidden="true"
-                    className="z-20 -mb-2 h-0 w-0 border-x-[10px] border-t-[16px] border-x-transparent border-t-[#d8ed91] drop-shadow"
-                  />
-
-                  {/* Spinning Wheel */}
-                  <div
-                    className="relative h-52 w-52 rounded-full border-4 border-[#d8ed91] shadow-[0_0_30px_rgba(216,237,145,0.25)] overflow-hidden"
-                    style={{
-                      transform: `rotate(${rotation}deg)`,
-                      transition: spinning
-                        ? "transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99)"
-                        : "none",
-                      background: `conic-gradient(${SLICES.map(
-                        (s, i) => `${s.color} ${i * 72}deg ${(i + 1) * 72}deg`
-                      ).join(", ")})`,
-                    }}
-                  >
-                    {SLICES.map((s, i) => {
-                      const angle = i * 72 + 36;
-                      return (
-                        <div
-                          key={s.label}
-                          className="absolute inset-0 flex items-start justify-center pt-5 text-[10px] font-black tracking-tight"
-                          style={{
-                            transform: `rotate(${angle}deg)`,
-                            color: s.text,
-                          }}
-                        >
-                          <span className="max-w-[70px] text-center leading-tight">
-                            {s.label}
-                          </span>
-                        </div>
-                      );
-                    })}
-                    <div className="absolute left-1/2 top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#d8ed91] bg-[#07120c] text-[10px] font-black text-[#d8ed91] shadow">
-                      WIN
-                    </div>
+              {/* Left: High-Trust Value Panel */}
+              <div className="md:col-span-5 flex flex-col justify-between bg-[#07120c] p-6 text-white relative overflow-hidden">
+                <div>
+                  <div className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-950/80 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#d8ed91]">
+                    <Sparkles className="h-3 w-3" />
+                    <span>GaavConnect Studio</span>
                   </div>
+
+                  <h3 className="text-lg font-extrabold leading-snug text-white">
+                    Fixed-Price Websites &amp; Apps Built to Bring Clients
+                  </h3>
+                  <p className="mt-2 text-xs text-slate-300 leading-relaxed">
+                    Transparent packages starting at <strong className="text-[#d8ed91]">₹14,999</strong> with zero hidden agency retainers.
+                  </p>
+
+                  <ul className="mt-5 space-y-2.5 text-xs text-slate-200">
+                    <li className="flex items-start gap-2">
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#d8ed91] mt-0.5" />
+                      <span>72-Hour Live Preview before final payment</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#d8ed91] mt-0.5" />
+                      <span>WhatsApp &amp; Google SEO lead capture built in</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#d8ed91] mt-0.5" />
+                      <span>Direct work with Lead Architect Om Shinde</span>
+                    </li>
+                  </ul>
                 </div>
 
-                <p className="mt-4 text-center text-[11px] text-slate-300">
-                  Every spin is a guaranteed studio bonus for Nashik, Pune, Mumbai &amp; India clients.
-                </p>
+                <div className="mt-6 rounded-2xl border border-emerald-500/20 bg-emerald-950/50 p-3 text-[11px] text-slate-200">
+                  <span className="font-bold text-[#d8ed91]">Launch Bonus Included:</span> Submit your project scope to unlock ₹1,500–₹2,500 OFF or Free 1-Yr .in Domain.
+                </div>
               </div>
 
-              {/* Right: Form or Won Prize */}
+              {/* Right: High-Intent Quote Form */}
               <div className="md:col-span-7 p-6 sm:p-7 flex flex-col justify-center">
                 {!wonPrize ? (
                   <>
                     <h2 className="text-xl sm:text-2xl font-extrabold text-slate-950 leading-tight">
-                      Spin to Unlock Your Website / App Launch Bonus
+                      Get Instant Website / App Quote
                     </h2>
                     <p className="mt-1.5 text-xs text-slate-600">
-                      Enter your name &amp; WhatsApp number to spin the wheel and lock your discount code.
+                      For business owners ready to launch (projects start at ₹14,999). Get your estimate &amp; launch bonus on WhatsApp.
                     </p>
 
                     {error && (
@@ -324,7 +292,7 @@ export default function WebDevOfferWheel() {
                       </div>
                     )}
 
-                    <form onSubmit={handleSpinSubmit} className="mt-4 space-y-3 text-xs">
+                    <form onSubmit={handleQuoteSubmit} className="mt-4 space-y-3 text-xs">
                       <input
                         type="text"
                         required
@@ -338,7 +306,7 @@ export default function WebDevOfferWheel() {
                         required
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
-                        placeholder="10-Digit Mobile / WhatsApp Number *"
+                        placeholder="10-Digit Business WhatsApp Number *"
                         className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:border-emerald-700 focus:bg-white focus:outline-none"
                       />
                       <select
@@ -357,23 +325,21 @@ export default function WebDevOfferWheel() {
                           type="text"
                           value={customBudget}
                           onChange={(e) => setCustomBudget(e.target.value)}
-                          placeholder="Enter your budget (e.g. ₹8,000 or ₹1,00,000)"
+                          placeholder="Enter your budget (e.g. ₹12,000 or ₹1,00,000)"
                           className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:border-emerald-700 focus:bg-white focus:outline-none"
                         />
                       )}
 
                       <button
                         type="submit"
-                        disabled={submitting || spinning}
+                        disabled={submitting}
                         className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#07120c] text-sm font-extrabold text-[#d8ed91] shadow-lg transition hover:bg-[#10261b] disabled:opacity-60 cursor-pointer"
                       >
-                        {(submitting || spinning) && <Loader2 className="h-4 w-4 animate-spin" />}
+                        {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
                         <span>
                           {submitting
-                            ? "Locking Your Entry..."
-                            : spinning
-                            ? "Spinning Wheel..."
-                            : "Spin & Unlock My Offer →"}
+                            ? "Submitting Request..."
+                            : "Get Project Quote & Bonus →"}
                         </span>
                       </button>
                     </form>
@@ -382,13 +348,13 @@ export default function WebDevOfferWheel() {
                   <div className="space-y-4 text-center sm:text-left">
                     <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-extrabold text-emerald-900">
                       <CheckCircle2 className="h-4 w-4 text-emerald-700" />
-                      <span>Congratulations, {name}!</span>
+                      <span>Quote Request Received, {name}!</span>
                     </div>
                     <h2 className="text-2xl font-extrabold text-slate-950">
-                      You Won: <span className="text-emerald-700">{wonPrize.label}</span>
+                      Unlocked: <span className="text-emerald-700">{wonPrize.label}</span>
                     </h2>
                     <div className="rounded-xl border border-dashed border-emerald-400 bg-emerald-50/70 p-3 text-xs text-slate-700">
-                      Promo Code: <strong className="font-mono text-emerald-950">{wonPrize.code}</strong> · Saved for <strong>{phone}</strong>
+                      Bonus Code: <strong className="font-mono text-emerald-950">{wonPrize.code}</strong> · Package: <strong>{whatsappBudgetText}</strong>
                     </div>
                     <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
                       <a
@@ -399,7 +365,7 @@ export default function WebDevOfferWheel() {
                         style={{ textDecoration: "none" }}
                       >
                         <MessageSquare className="h-4 w-4" />
-                        <span>Claim on WhatsApp</span>
+                        <span>Send on WhatsApp</span>
                       </a>
                       <a
                         href={`tel:${PHONE_1}`}
@@ -407,7 +373,7 @@ export default function WebDevOfferWheel() {
                         style={{ textDecoration: "none" }}
                       >
                         <Phone className="h-4 w-4" />
-                        <span>Call Now</span>
+                        <span>Call Om Now</span>
                       </a>
                     </div>
                   </div>
