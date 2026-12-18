@@ -27,7 +27,7 @@ export default function CookiesPage() {
           },
           {
             title: "3. Advertising cookies (Google AdSense)",
-            body: "We display ads provided by Google AdSense and third-party advertising partners to help keep local business listings free for rural shop owners across Nashik District.",
+            body: "We display ads provided by Google AdSense and third-party advertising partners to help keep local business discovery fast and accessible for residents and travelers across Nashik District.",
             points: [
               "Google uses cookies (such as DoubleClick) to serve ads based on prior visits to GaavConnect or other websites on the Internet.",
               "Advertising cookies help prevent the same ad from showing repetitively, detect click fraud, and display ads that match user interests.",
