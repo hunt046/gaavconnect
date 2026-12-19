@@ -422,9 +422,24 @@ export default function PropertiesClient() {
       highlights,
       googleMapsUrl: form.googleMapsUrl.trim(),
       coordinates: { latitude, longitude },
-      coverImage: form.coverImage,
-      images: form.images,
-      videos: form.videos,
+      coverImage: form.coverImage
+        ? {
+            url: form.coverImage.url || "",
+            publicId: form.coverImage.publicId || "",
+            alt: form.coverImage.alt || "",
+          }
+        : null,
+      images: (Array.isArray(form.images) ? form.images : []).map((img) => ({
+        url: img?.url || "",
+        publicId: img?.publicId || "",
+        alt: img?.alt || "",
+      })),
+      videos: (Array.isArray(form.videos) ? form.videos : []).map((vid) => ({
+        url: vid?.url || "",
+        publicId: vid?.publicId || "",
+        title: vid?.title || "",
+        ...(vid?.sourceType ? { sourceType: vid.sourceType } : {}),
+      })),
       contactPhone: form.contactPhone.trim() || DEFAULT_CONTACT_PHONE,
       contactWhatsapp: form.contactWhatsapp.trim() || DEFAULT_WHATSAPP_NUMBER,
       status: form.status,
