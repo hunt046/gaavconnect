@@ -49,7 +49,7 @@ const MICRO_MARKETS = [
     border: "border-sky-200",
     badge: "Most High-Demand for Lake-Touch",
     description:
-      "Covering Upper Vaitarna, Vaitarna Nagar, Zarwad Bk, Dhargaon, Khambale, and Shenit. Famous for deep blue backwaters and Sahyadri hill backdrops — ideal for luxury private villas, boutique dam-front resorts, and weekend farmhouses.",
+      "Covering Upper Vaitarna, Vaitarna Nagar, Zarwad Bk, Dhargaon, Khambale, and Shenit. Famous for deep blue backwaters and Sahyadri hill backdrops — ideal for luxury private villas, boutique dam-belt resorts, and weekend farmhouses.",
     availableTypes: ["Lake-Touch Parcels", "Scenic Farmhouse Land", "11 Gunthas to 5+ Acres"],
     suitableFor: "Private Villas, Boutique Farmstays, Off-Grid Nature Retreats",
     legalStatus: "Clear 7/12, Non-Tribal parcels available with motorable road access",
@@ -158,7 +158,7 @@ const LAND_TYPES = [
 const FAQS = [
   {
     q: "What is the current land rate in Igatpuri?",
-    a: "Current land rates in Igatpuri vary by Collector NA vs Agricultural status, dam/mountain view, and highway access: Collector NA & gated villa plots typically range around ₹300 to ₹2,100+ per sq.ft depending on township amenities; dam-view acreage suited for NA plotting or resorts in Walvihir–Vaitarna starts near ₹2,80,000 per Guntha (1,089 sq.ft); and dam-front agricultural land around Vaitarna starts near ₹45 Lakh per Acre (40 Gunthas). Call our local desk on +91 9373545169 for live village-wise rates.",
+    a: "Current land rates in Igatpuri vary by Collector NA vs Agricultural status, dam/mountain view, and highway access: Collector NA & gated villa plots typically range around ₹300 to ₹2,100+ per sq.ft depending on township amenities; dam-view acreage suited for NA plotting or resorts in Walvihir–Vaitarna starts near ₹2,80,000 per Guntha (1,089 sq.ft); and scenic agricultural parcels near Vaitarna Dam start near ₹45 Lakh per Acre (40 Gunthas). Call our local desk on +91 9373545169 for live village-wise rates.",
   },
   {
     q: "Who is the top real estate broker in Igatpuri?",
@@ -219,6 +219,14 @@ const FAQS = [
   {
     q: "Is 6 Acres Dam-View Land in Walvihir suitable for NA Plotting, Resorts, or Villas?",
     a: "Yes. Verified 6 Acres (240 Gunthas) mountain- and dam-view acreage in Walvihir near Vaitarna Dam (listed at ₹2,80,000/Guntha, negotiable) combines water views and motorable connectivity tailored for NA plotting townships, boutique resorts, and gated villa communities. Call +91 9373545169 for site inspection and 7/12 verification.",
+  },
+  {
+    q: "Can I build a farmhouse on agricultural land in Igatpuri or Vaitarna without NA?",
+    a: "In Maharashtra, a registered agriculturist owning qualifying agricultural land can apply for Gram Panchayat / local authority permission to build a single-family farmhouse within local Development Control limits (typically restricted footprint around 3%–10% depending on zone and parcel size). Commercial resorts, multiple cottages, or residential sub-plotting legally require prior Collector Non-Agricultural (NA) conversion.",
+  },
+  {
+    q: "What are High Flood Line (HFL) and dam catchment rules near Vaitarna & Bhavali?",
+    a: "Parcels bordering Vaitarna Dam, Upper Vaitarna, or Bhavali backwaters should always be checked for Irrigation Department High Flood Line (HFL) setbacks, No-Development Zone (NDZ) buffers, and Forest Eco-Sensitive Zone boundaries. GaavConnect verifies revenue maps and buffer zones before you commit to any deal.",
   },
 ];
 
@@ -416,7 +424,7 @@ export default function RealEstateLandingView({
 
               {/* Signature Editorial Headline */}
               <h1 className="directory-hero-title" style={{ maxWidth: "780px" }}>
-                Trusted Land Broker &amp; Property Desk.
+                Agricultural Land &amp; NA Plots.
                 <br />
                 <em style={{ marginLeft: 0 }}>In Igatpuri, Vaitarna &amp; Ghoti.</em>
               </h1>
@@ -426,7 +434,7 @@ export default function RealEstateLandingView({
                 className="directory-hero-subtitle"
                 style={{ margin: "0 0 22px", textAlign: "left", maxWidth: "640px" }}
               >
-                Verified real estate agent &amp; property legal consultant for <strong>Collector NA plots</strong>, <strong>lake-touch parcels in Vaitarna</strong>, <strong>dam-view acreage in Walvihir &amp; Bhavali</strong>, and <strong>highway commercial land in Ghoti</strong>. 100% 7/12 Satbara, 8-A &amp; Non-Tribal title verification.
+                Trusted local land broker &amp; 7/12 property legal consultant for <strong>Collector NA plots</strong>, <strong>lake-touch parcels in Vaitarna</strong>, <strong>dam-view acreage in Walvihir &amp; Bhavali</strong>, and <strong>highway commercial land in Ghoti</strong>. 100% 7/12 Satbara, 8-A &amp; Non-Tribal title verification.
               </p>
 
               {/* Primary Direct CTAs */}
@@ -1500,8 +1508,8 @@ export default function RealEstateLandingView({
               eligibility: "Verified 6 Acres Live · 1 Guntha = 1,089 sq.ft",
             },
             {
-              zone: "Dam-Front & Lake-Touch Agricultural",
-              belt: "Vaitarna Dam Backwaters · Zarwad",
+              zone: "Vaitarna Belt & Valley Agricultural",
+              belt: "Vaitarna Dam Belt · Zarwad · Dhargaon",
               rate: "₹45 Lakh / Acre onwards",
               eligibility: "Verified 4 Acres Live · 40 Gunthas = 1 Acre",
             },
@@ -1550,8 +1558,8 @@ export default function RealEstateLandingView({
                 <td className="p-4 text-slate-600">Verified 6 Acres Live · Clear 7/12</td>
               </tr>
               <tr>
-                <td className="p-4 font-bold text-[#1c3d2e]">Dam-Front Agricultural Acreage</td>
-                <td className="p-4 text-slate-600">Upper Vaitarna, Zarwad Bk, Dhargaon</td>
+                <td className="p-4 font-bold text-[#1c3d2e]">Vaitarna Belt Agricultural Acreage</td>
+                <td className="p-4 text-slate-600">Vaitarna Dam Belt, Zarwad Bk, Dhargaon</td>
                 <td className="p-4 font-black text-emerald-900 bg-emerald-50/40 border-x border-emerald-200">₹45 Lakh / Acre onwards</td>
                 <td className="p-4 text-slate-600">Verified 4 Acres Live · Non-Tribal Verified</td>
               </tr>
@@ -1743,11 +1751,14 @@ export default function RealEstateLandingView({
           </div>
           <div className="flex flex-wrap gap-2 text-xs">
             {[
-              { label: "6 Acres Dam-View Land Walvihir (₹2.80L/Guntha)", href: "/properties/dam-view-land-for-sale-walvihir-vaitarna-6-acres" },
-              { label: "4 Acres Dam-Front Land Vaitarna (₹45L/Acre)", href: "/properties/land-for-sale-vaitarna-4-acres-dam-front" },
+              ...properties.slice(0, 6).map((prop) => ({
+                label: prop.expectedPrice ? `${prop.title} (${prop.expectedPrice})` : prop.title,
+                href: `/properties/${prop.slug}`,
+              })),
               { label: "Igatpuri Businesses & Stays", href: "/locations/igatpuri" },
               { label: "Ghoti Highway Hub", href: "/locations/ghoti" },
               { label: "Nashik District Directory", href: "/locations/nashik" },
+              { label: "Igatpuri Travel & Local Guides", href: "/guides" },
               { label: "Current Igatpuri Land Rates", href: "#land-rates" },
               { label: "Guntha to Sq.Ft Calculator", href: "#calculator" },
               { label: "7/12 Satbara Checklist", href: "#legal-checklist" },

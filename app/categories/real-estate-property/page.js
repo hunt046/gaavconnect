@@ -11,40 +11,65 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
   const settings = await getGlobalSeoSettings();
-  const siteUrl = settings.siteUrl || "https://www.gaavconnect.in";
+  const siteUrl = (settings.siteUrl || "https://www.gaavconnect.in").replace(/\/$/, "");
   const canonical = `${siteUrl}/categories/real-estate-property`;
   const logoUrl = `${siteUrl}/logo-512x512.png`;
 
+  let featuredOgImage = logoUrl;
+  let featuredAlt = "Verified Agricultural Land & NA Plots in Igatpuri, Vaitarna — GaavConnect";
+  try {
+    await connectDB();
+    const leadProp = await Property.findOne({
+      status: { $in: ["published", "under_offer"] },
+      "coverImage.url": { $exists: true, $ne: "" },
+    })
+      .sort({ isFeatured: -1, priority: -1, createdAt: -1 })
+      .select("coverImage title")
+      .lean()
+      .exec();
+    if (leadProp?.coverImage?.url) {
+      featuredOgImage = toDomainImageUrl(leadProp.coverImage.url, siteUrl);
+      featuredAlt = leadProp.coverImage.alt || `${leadProp.title} — GaavConnect Igatpuri`;
+    }
+  } catch {
+    // Fallback cleanly to brand logo
+  }
+
   const title =
-    "Best Land Broker & Real Estate Agent in Igatpuri | NA Plots & 7/12 Verified Land | GaavConnect";
+    "Agricultural Land & NA Plots in Igatpuri, Vaitarna | GaavConnect";
   const description =
-    "Trusted land broker, real estate agent & 7/12 property legal consultant in Igatpuri, Vaitarna, Walvihir & Ghoti. Check current land rates, Collector NA plots, dam-view acreage & farm land. Call +91 9373545169.";
+    "Verified agricultural land, Collector NA plots & farmhouse acreage in Igatpuri, Vaitarna, Walvihir & Ghoti. Check 2026 rates, 7/12 status & call +91 9373545169.";
 
   return {
     title: { absolute: title },
     description,
     keywords: [
+      "agricultural land for sale in igatpuri",
+      "land for sale in igatpuri nashik",
+      "na plots in igatpuri",
       "land broker in igatpuri",
       "real estate agent in igatpuri",
       "property consultants in igatpuri",
       "property dealer in igatpuri",
-      "top estate agents for land in igatpuri",
       "best land broker vaitarna",
       "land advisory ghoti igatpuri",
-      "land for sale in igatpuri",
       "land for sale in vaitarna igatpuri",
+      "land near vaitarna dam igatpuri",
       "vaitarna lake touch plots",
-      "vaitarna dam front land for sale",
       "upper vaitarna plots for sale",
       "vaitarna nagar farmland",
       "dhargaon zarwad land igatpuri",
       "vaviharsha talegaon plots igatpuri",
       "plots for sale in vaitarna",
       "bhavali dam farmhouse plots",
-      "agricultural land for sale igatpuri",
+      "bhavali dam land for sale",
       "bhandardara land for sale",
       "ghoti plots nashik highway",
       "samruddhi mahamarg land ghoti",
+      "farmhouse plots in igatpuri",
+      "mahabhulekh 7/12 check igatpuri",
+      "igatpuri ready reckoner rate 2026",
+      "non tribal agricultural land igatpuri",
       "buy land igatpuri contact number",
       "sell agricultural land in igatpuri",
       "sell plot in vaitarna nashik",
@@ -95,11 +120,21 @@ export async function generateMetadata() {
       locale: "en_IN",
       images: [
         {
-          url: logoUrl,
-          width: 512,
-          height: 512,
-          alt: "GaavConnect Real Estate & Land Advisory Igatpuri",
+          url: featuredOgImage,
+          width: 1200,
+          height: 630,
+          alt: featuredAlt,
         },
+        ...(featuredOgImage !== logoUrl
+          ? [
+              {
+                url: logoUrl,
+                width: 512,
+                height: 512,
+                alt: "GaavConnect Real Estate & Land Advisory Igatpuri",
+              },
+            ]
+          : []),
       ],
     },
     twitter: {
@@ -108,7 +143,7 @@ export async function generateMetadata() {
       description,
       site: "@gaavconnect.in",
       creator: "@gaavconnect.in",
-      images: [logoUrl],
+      images: [featuredOgImage],
     },
   };
 }
@@ -129,6 +164,17 @@ export default async function RealEstateCategoryPage() {
   } catch (err) {
     console.error("[REAL ESTATE PAGE PROPERTIES LOAD]", err.message);
   }
+
+  const numericPricesInr = properties
+    .map((p) => Number(p?.priceNumericLakhs))
+    .filter((n) => Number.isFinite(n) && n > 0)
+    .map((lakhs) => Math.round(lakhs * 100000));
+  const latestModified =
+    properties
+      .map((p) => p?.updatedAt || p?.createdAt)
+      .filter(Boolean)
+      .sort()
+      .pop() || new Date().toISOString();
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -294,7 +340,7 @@ export default async function RealEstateCategoryPage() {
             name: "What is the current land rate in Igatpuri?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Current land rates in Igatpuri vary by NA vs Agricultural legal status, dam/mountain view, and highway access: Collector NA & gated villa plots typically range around ₹300 to ₹2,100+ per sq.ft depending on township amenities; dam-view land suited for NA plotting or resorts in Walvihir–Vaitarna starts around ₹2,80,000 per Guntha (1,089 sq.ft); and large dam-front agricultural parcels around Vaitarna start near ₹45 Lakh per Acre (40 Gunthas). Call +91 9373545169 for live village-wise rates.",
+              text: "Current land rates in Igatpuri vary by NA vs Agricultural legal status, dam/mountain view, and highway access: Collector NA & gated villa plots typically range around ₹300 to ₹2,100+ per sq.ft depending on township amenities; dam-view land suited for NA plotting or resorts in Walvihir–Vaitarna starts around ₹2,80,000 per Guntha (1,089 sq.ft); and large scenic agricultural parcels near Vaitarna Dam start near ₹45 Lakh per Acre (40 Gunthas). Call +91 9373545169 for live village-wise rates.",
             },
           },
           {
@@ -409,13 +455,30 @@ export default async function RealEstateCategoryPage() {
               text: "Yes. Verified 6 Acres (240 Gunthas) mountain- and dam-view acreage in Walvihir near the Vaitarna Dam belt (listed at ₹2,80,000/Guntha, negotiable) offers scenic water views and road connectivity suited for Collector NA plotting townships, boutique hill resorts, and luxury gated villa communities. Call +91 9373545169 for site visits and 7/12 records.",
             },
           },
+          {
+            "@type": "Question",
+            name: "Can I build a farmhouse on agricultural land in Igatpuri or Vaitarna without NA?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "In Maharashtra, a registered agriculturist owning qualifying agricultural land can apply for Gram Panchayat / local authority permission to construct a single-family farmhouse subject to local Development Control limits (typically restricted footprint around 3%–10% depending on plot size and zone). However, commercial resorts, multiple cottages, or residential plotting legally require prior Collector Non-Agricultural (NA) conversion.",
+            },
+          },
+          {
+            "@type": "Question",
+            name: "What are High Flood Line (HFL) and dam catchment rules near Vaitarna & Bhavali?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Parcels bordering Vaitarna Dam, Upper Vaitarna, or Bhavali backwaters must be checked for Irrigation Department High Flood Line (HFL) setbacks, No-Development Zone (NDZ) buffers, and Forest Eco-Sensitive Zone boundaries. GaavConnect verifies revenue maps and buffer zones before you commit to a deal.",
+            },
+          },
         ],
       },
       {
         "@type": "WebPage",
         "@id": `${canonical}#webpage`,
         url: canonical,
-        name: "Best Land Broker & Real Estate Agent in Igatpuri | NA Plots & 7/12 Verified Land | GaavConnect",
+        name: "Agricultural Land & NA Plots in Igatpuri, Vaitarna | GaavConnect",
+        dateModified: latestModified,
         inLanguage: ["en-IN", "mr-IN"],
         isPartOf: { "@id": `${siteUrl}/#website` },
         about: { "@id": `${canonical}#agency` },
@@ -450,6 +513,10 @@ export default async function RealEstateCategoryPage() {
                 const propImg = prop.coverImage?.url
                   ? toDomainImageUrl(prop.coverImage.url, siteUrl)
                   : `${siteUrl}/logo-512x512.png`;
+                const propPriceInr =
+                  Number.isFinite(Number(prop.priceNumericLakhs)) && Number(prop.priceNumericLakhs) > 0
+                    ? Math.round(Number(prop.priceNumericLakhs) * 100000)
+                    : undefined;
                 return {
                   "@type": "ListItem",
                   position: index + 1,
@@ -460,10 +527,18 @@ export default async function RealEstateCategoryPage() {
                     url: propUrl,
                     image: propImg,
                     datePosted: prop.createdAt,
+                    dateModified: prop.updatedAt || prop.createdAt,
                     description: `${prop.landForSale} for sale at ${prop.locationText} — ${prop.expectedPrice} (${prop.specialFeature || "Verified Parcel"})`,
+                    address: {
+                      "@type": "PostalAddress",
+                      addressLocality: prop.village || prop.taluka || "Igatpuri",
+                      addressRegion: "Maharashtra",
+                      addressCountry: "IN",
+                    },
                     offers: {
                       "@type": "Offer",
                       priceCurrency: "INR",
+                      ...(propPriceInr ? { price: propPriceInr } : {}),
                       availability:
                         prop.status === "sold"
                           ? "https://schema.org/SoldOut"
@@ -473,6 +548,17 @@ export default async function RealEstateCategoryPage() {
                   },
                 };
               }),
+              ...(numericPricesInr.length > 0
+                ? {
+                    about: {
+                      "@type": "AggregateOffer",
+                      priceCurrency: "INR",
+                      lowPrice: Math.min(...numericPricesInr),
+                      highPrice: Math.max(...numericPricesInr),
+                      offerCount: properties.length,
+                    },
+                  }
+                : {}),
             },
           ]
         : []),

@@ -141,6 +141,11 @@ export default async function PropertyDetailPage({ params }) {
         })
     : [];
 
+  const propPriceInr =
+    Number.isFinite(Number(property.priceNumericLakhs)) && Number(property.priceNumericLakhs) > 0
+      ? Math.round(Number(property.priceNumericLakhs) * 100000)
+      : undefined;
+
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -149,6 +154,7 @@ export default async function PropertyDetailPage({ params }) {
         "@id": `${canonical}#webpage`,
         url: canonical,
         name: property.title,
+        dateModified: property.updatedAt || property.createdAt,
         speakable: {
           "@type": "SpeakableSpecification",
           cssSelector: ["h1"],
@@ -164,6 +170,7 @@ export default async function PropertyDetailPage({ params }) {
           `${property.title} at ${property.locationText} — ${property.landForSale} for sale at ${property.expectedPrice}`,
         image: uniqueImages,
         datePosted: property.createdAt,
+        dateModified: property.updatedAt || property.createdAt,
         address: {
           "@type": "PostalAddress",
           addressLocality: property.village || property.taluka || "Vaitarna",
@@ -183,6 +190,7 @@ export default async function PropertyDetailPage({ params }) {
         offers: {
           "@type": "Offer",
           priceCurrency: "INR",
+          ...(propPriceInr ? { price: propPriceInr } : {}),
           availability:
             property.status === "sold"
               ? "https://schema.org/SoldOut"
