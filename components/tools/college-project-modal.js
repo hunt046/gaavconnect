@@ -7,8 +7,10 @@ import {
   Code2,
   GraduationCap,
   Lightbulb,
+  Loader2,
   MessageSquare,
   Phone,
+  Send,
   Sparkles,
   Users,
   X,
@@ -32,18 +34,30 @@ const DOMAINS = [
   "Mobile App / Any Custom Domain",
 ];
 
+function isValidIndianMobile(raw) {
+  const digits = String(raw || "").replace(/\D/g, "").slice(-10);
+  if (!/^[6-9]\d{9}$/.test(digits)) return false;
+  if (/^(\d)\1{9}$/.test(digits) || digits === "9876543210") return false;
+  return true;
+}
+
 /**
  * High-intent final-year college project showcase modal across all /tools pages.
- * Triggers 2.5 seconds after landing and remembers dismissal per browser tab session.
+ * Triggers 2.5 seconds after landing and supports both Admin Lead submission and instant WhatsApp.
  */
 export default function CollegeProjectModal() {
   const pathname = usePathname() || "/tools";
   const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
   const [degree, setDegree] = useState("BCS / BSc CS");
   const [teamMode, setTeamMode] = useState("Solo");
   const [ideaTrack, setIdeaTrack] = useState("our_idea");
   const [domain, setDomain] = useState("Full-Stack Web (Next.js / MERN)");
   const [topic, setTopic] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -81,6 +95,8 @@ export default function CollegeProjectModal() {
 
   const whatsappMessage = [
     "Hi Om! I need a Final-Year College Project inquiry from GaavConnect Tools.",
+    name.trim() ? `Name: ${name.trim()}` : null,
+    phone.trim() ? `Phone: ${phone.trim()}` : null,
     `Course: ${degree}`,
     `Team Format: ${teamMode}`,
     `Preference: ${selectedTrackLabel}`,
@@ -103,6 +119,70 @@ export default function CollegeProjectModal() {
     }
   };
 
+  const handleSubmitRequest = async (e) => {
+    e.preventDefault();
+    setError("");
+    if (name.trim().length < 2) {
+      setError("Please enter your full name.");
+      return;
+    }
+    if (!isValidIndianMobile(phone)) {
+      setError("Please enter a valid 10-digit Indian WhatsApp / mobile number.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/college-projects", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name.trim(),
+          phone: phone.trim(),
+          degree,
+          teamMode,
+          ideaTrack: selectedTrackLabel,
+          domain,
+          topic: topic.trim(),
+          sourcePath: pathname,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        setError(data.error || "Unable to submit request. Please try again.");
+        setSubmitting(false);
+        return;
+      }
+      setSubmitting(false);
+      setSubmitted(true);
+    } catch {
+      setError("Network error. Please try again or tap WhatsApp directly.");
+      setSubmitting(false);
+    }
+  };
+
+  const handleDirectWhatsAppClick = () => {
+    // If student already entered name and valid phone, save lead to Admin Panel in background too
+    if (!submitted && name.trim().length >= 2 && isValidIndianMobile(phone)) {
+      fetch("/api/college-projects", {
+        method: "POST",
+        keepalive: true,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name.trim(),
+          phone: phone.trim(),
+          degree,
+          teamMode,
+          ideaTrack: selectedTrackLabel,
+          domain,
+          topic: topic.trim(),
+          sourcePath: pathname,
+        }),
+      }).catch(() => {});
+    }
+    handleClose();
+  };
+
   return (
     <>
       {/* Persistent Floating Pill when modal is closed */}
@@ -110,11 +190,11 @@ export default function CollegeProjectModal() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-40 inline-flex items-center gap-2 rounded-full border border-[#d8ed91]/45 bg-[#07120c] px-4 py-2.5 text-xs font-extrabold text-[#d8ed91] shadow-2xl transition hover:scale-105 cursor-pointer"
+          className="fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-40 inline-flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-full border border-[#d8ed91]/45 bg-[#07120c] px-3.5 sm:px-4 py-2.5 text-xs font-extrabold text-[#d8ed91] shadow-2xl transition hover:scale-105 cursor-pointer"
           aria-label="Open Final-Year College Projects Inquiry"
         >
           <GraduationCap className="h-4 w-4 shrink-0 text-[#d8ed91]" />
-          <span>Final-Year College Projects (BCS / BCA / MCA)</span>
+          <span className="truncate">Final-Year College Projects (BCS / BCA / MCA)</span>
         </button>
       )}
 
@@ -148,7 +228,7 @@ export default function CollegeProjectModal() {
                     <span>Final-Year &amp; Sem Projects</span>
                   </div>
 
-                  <h2 className="text-xl font-extrabold leading-snug text-white">
+                  <h2 className="text-lg sm:text-xl font-extrabold leading-snug text-white">
                     BCS, BCA, MSc, MCA &amp; BTech Projects — Built Ready for Viva
                   </h2>
                   <p className="mt-2 text-xs leading-relaxed text-slate-300">
@@ -185,142 +265,223 @@ export default function CollegeProjectModal() {
                   </ul>
                 </div>
 
-                <div className="mt-5 rounded-2xl border border-emerald-500/25 bg-emerald-950/50 p-3 text-[11px] text-slate-200 flex items-center gap-2">
+                <div className="mt-4 rounded-2xl border border-emerald-500/25 bg-emerald-950/50 p-3 text-[11px] text-slate-200 flex items-center gap-2">
                   <Sparkles className="h-4 w-4 shrink-0 text-[#d8ed91]" />
-                  <span>Fast delivery before submission deadlines — message directly on WhatsApp.</span>
+                  <span>Fast delivery before submission deadlines — submit or WhatsApp directly.</span>
                 </div>
               </div>
 
-              {/* Right Interactive High-Intent Selector */}
+              {/* Right Interactive High-Intent Selector & Form */}
               <div className="md:col-span-7 p-5 sm:p-6 flex flex-col justify-center">
-                <h3 className="text-lg sm:text-xl font-extrabold text-slate-950 leading-tight">
-                  Need a Last-Year / Semester Project?
-                </h3>
-                <p className="mt-1 text-xs text-slate-600">
-                  Pick your course, team format &amp; domain — get working project ideas &amp; live demo directly on WhatsApp.
-                </p>
+                {!submitted ? (
+                  <>
+                    <h3 className="text-lg sm:text-xl font-extrabold text-slate-950 leading-tight pr-6">
+                      Need a Last-Year / Semester Project?
+                    </h3>
+                    <p className="mt-1 text-xs text-slate-600">
+                      Pick your details and submit your request or message us directly on WhatsApp.
+                    </p>
 
-                <div className="mt-4 space-y-3.5 text-xs">
-                  {/* Course */}
-                  <div>
-                    <label className="block font-bold text-slate-800 mb-1.5">
-                      Your Course / Degree
-                    </label>
-                    <div className="flex flex-wrap gap-1.5">
-                      {DEGREES.map((item) => (
-                        <button
-                          key={item}
-                          type="button"
-                          onClick={() => setDegree(item)}
-                          className={`rounded-lg px-2.5 py-1.5 font-bold transition cursor-pointer ${
-                            degree === item
-                              ? "bg-[#07120c] text-[#d8ed91] shadow-xs"
-                              : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                          }`}
+                    {error && (
+                      <div className="mt-2.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
+                        {error}
+                      </div>
+                    )}
+
+                    <form onSubmit={handleSubmitRequest} className="mt-3.5 space-y-3 text-xs">
+                      {/* Course */}
+                      <div>
+                        <label className="block font-bold text-slate-800 mb-1">
+                          Your Course / Degree
+                        </label>
+                        <div className="flex flex-wrap gap-1.5">
+                          {DEGREES.map((item) => (
+                            <button
+                              key={item}
+                              type="button"
+                              onClick={() => setDegree(item)}
+                              className={`rounded-lg px-2.5 py-1.5 font-bold transition cursor-pointer ${
+                                degree === item
+                                  ? "bg-[#07120c] text-[#d8ed91] shadow-xs"
+                                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                              }`}
+                            >
+                              {item}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Team Mode */}
+                      <div>
+                        <label className="flex items-center gap-1.5 font-bold text-slate-800 mb-1">
+                          <Users className="h-3.5 w-3.5 text-emerald-700" />
+                          <span>Team Type (Solo / Duo / Group)</span>
+                        </label>
+                        <div className="flex flex-wrap gap-1.5">
+                          {TEAM_MODES.map((item) => (
+                            <button
+                              key={item}
+                              type="button"
+                              onClick={() => setTeamMode(item)}
+                              className={`rounded-lg px-3 py-1.5 font-bold transition cursor-pointer ${
+                                teamMode === item
+                                  ? "bg-[#07120c] text-[#d8ed91] shadow-xs"
+                                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                              }`}
+                            >
+                              {item}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Idea Mode */}
+                      <div>
+                        <label className="block font-bold text-slate-800 mb-1">
+                          Project Approach
+                        </label>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {IDEA_TRACKS.map((item) => (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => setIdeaTrack(item.id)}
+                              className={`rounded-xl border px-3 py-2 text-left font-bold transition cursor-pointer ${
+                                ideaTrack === item.id
+                                  ? "border-emerald-700 bg-emerald-50 text-emerald-950"
+                                  : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                              }`}
+                            >
+                              {item.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Domain */}
+                      <div>
+                        <label className="block font-bold text-slate-800 mb-1">
+                          Tech Stack / Category
+                        </label>
+                        <select
+                          value={domain}
+                          onChange={(e) => setDomain(e.target.value)}
+                          className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-900 focus:border-emerald-700 focus:bg-white focus:outline-none"
                         >
-                          {item}
+                          {DOMAINS.map((item) => (
+                            <option key={item} value={item}>
+                              {item}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {/* Student Name + WhatsApp Number */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input
+                          type="text"
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          placeholder="Your Full Name *"
+                          className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-medium text-slate-900 focus:border-emerald-700 focus:bg-white focus:outline-none"
+                        />
+                        <input
+                          type="tel"
+                          value={phone}
+                          onChange={(e) => setPhone(e.target.value)}
+                          placeholder="10-Digit WhatsApp Number *"
+                          className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-medium text-slate-900 focus:border-emerald-700 focus:bg-white focus:outline-none"
+                        />
+                      </div>
+
+                      {/* Optional Topic */}
+                      <input
+                        type="text"
+                        value={topic}
+                        onChange={(e) => setTopic(e.target.value)}
+                        placeholder="Optional: Topic / idea or college name (leave blank for suggestions)"
+                        className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-medium text-slate-900 focus:border-emerald-700 focus:bg-white focus:outline-none"
+                      />
+
+                      {/* Responsive Dual Action Grid: Submit to Admin + Instant WhatsApp */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                        <button
+                          type="submit"
+                          disabled={submitting}
+                          className="flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#07120c] px-4 py-2.5 text-xs sm:text-sm font-extrabold text-[#d8ed91] shadow-md transition hover:bg-[#10261b] disabled:opacity-60 cursor-pointer"
+                        >
+                          {submitting ? (
+                            <Loader2 className="h-4 w-4 animate-spin shrink-0" />
+                          ) : (
+                            <Send className="h-4 w-4 shrink-0" />
+                          )}
+                          <span>{submitting ? "Submitting..." : "Submit Request"}</span>
                         </button>
-                      ))}
+
+                        <a
+                          href={whatsappHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={handleDirectWhatsAppClick}
+                          className="flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#25D366] px-4 py-2.5 text-xs sm:text-sm font-black text-[#052e16] shadow-md transition hover:brightness-105"
+                          style={{ textDecoration: "none" }}
+                        >
+                          <MessageSquare className="h-4 w-4 shrink-0" />
+                          <span>WhatsApp for Project</span>
+                        </a>
+                      </div>
+
+                      <div className="pt-0.5 text-center sm:text-left">
+                        <a
+                          href={`tel:${PHONE_TEL}`}
+                          className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-[#07120c]"
+                          style={{ textDecoration: "none" }}
+                        >
+                          <Phone className="h-3.5 w-3.5 text-emerald-700" />
+                          <span>Or call directly: {PHONE_DISPLAY}</span>
+                        </a>
+                      </div>
+                    </form>
+                  </>
+                ) : (
+                  <div className="space-y-4 py-2 text-center sm:text-left">
+                    <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-extrabold text-emerald-900">
+                      <CheckCircle2 className="h-4 w-4 text-emerald-700" />
+                      <span>Project Request Received, {name}!</span>
+                    </div>
+                    <h3 className="text-xl sm:text-2xl font-extrabold text-slate-950 leading-snug">
+                      Our team has received your {degree} ({teamMode}) inquiry.
+                    </h3>
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                      We will contact you on <strong>{phone}</strong> with project ideas, architecture &amp; live demo. Need instant suggestions right now? Tap WhatsApp below.
+                    </p>
+                    <div className="rounded-xl border border-dashed border-emerald-400 bg-emerald-50/70 p-3 text-xs text-slate-700">
+                      Selected: <strong>{selectedTrackLabel}</strong> · <strong>{domain}</strong>
+                      {topic.trim() ? ` · ${topic.trim()}` : ""}
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                      <a
+                        href={whatsappHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#25D366] px-4 py-2.5 text-xs sm:text-sm font-black text-[#052e16] shadow-md transition hover:brightness-105"
+                        style={{ textDecoration: "none" }}
+                      >
+                        <MessageSquare className="h-4 w-4 shrink-0" />
+                        <span>Chat on WhatsApp Now</span>
+                      </a>
+                      <a
+                        href={`tel:${PHONE_TEL}`}
+                        className="flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#07120c] px-4 py-2.5 text-xs sm:text-sm font-bold text-[#d8ed91]"
+                        style={{ textDecoration: "none" }}
+                      >
+                        <Phone className="h-4 w-4 shrink-0" />
+                        <span>Call {PHONE_DISPLAY}</span>
+                      </a>
                     </div>
                   </div>
-
-                  {/* Team Mode */}
-                  <div>
-                    <label className="flex items-center gap-1.5 font-bold text-slate-800 mb-1.5">
-                      <Users className="h-3.5 w-3.5 text-emerald-700" />
-                      <span>Team Type (Solo / Duo / Group)</span>
-                    </label>
-                    <div className="flex flex-wrap gap-1.5">
-                      {TEAM_MODES.map((item) => (
-                        <button
-                          key={item}
-                          type="button"
-                          onClick={() => setTeamMode(item)}
-                          className={`rounded-lg px-3 py-1.5 font-bold transition cursor-pointer ${
-                            teamMode === item
-                              ? "bg-[#07120c] text-[#d8ed91] shadow-xs"
-                              : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                          }`}
-                        >
-                          {item}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Idea Mode */}
-                  <div>
-                    <label className="block font-bold text-slate-800 mb-1.5">
-                      Project Approach
-                    </label>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {IDEA_TRACKS.map((item) => (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => setIdeaTrack(item.id)}
-                          className={`rounded-xl border px-3 py-2 text-left font-bold transition cursor-pointer ${
-                            ideaTrack === item.id
-                              ? "border-emerald-700 bg-emerald-50 text-emerald-950"
-                              : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
-                          }`}
-                        >
-                          {item.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Domain */}
-                  <div>
-                    <label className="block font-bold text-slate-800 mb-1.5">
-                      Tech Stack / Category
-                    </label>
-                    <select
-                      value={domain}
-                      onChange={(e) => setDomain(e.target.value)}
-                      className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-900 focus:border-emerald-700 focus:bg-white focus:outline-none"
-                    >
-                      {DOMAINS.map((item) => (
-                        <option key={item} value={item}>
-                          {item}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Optional Topic */}
-                  <input
-                    type="text"
-                    value={topic}
-                    onChange={(e) => setTopic(e.target.value)}
-                    placeholder="Optional: Type your project idea / topic (or leave blank)"
-                    className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-medium text-slate-900 focus:border-emerald-700 focus:bg-white focus:outline-none"
-                  />
-
-                  {/* Primary WhatsApp CTA */}
-                  <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
-                    <a
-                      href={whatsappHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={handleClose}
-                      className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 text-sm font-black text-[#052e16] shadow-lg transition hover:brightness-105"
-                      style={{ textDecoration: "none" }}
-                    >
-                      <MessageSquare className="h-4 w-4 shrink-0" />
-                      <span>WhatsApp Here for Project</span>
-                    </a>
-                    <a
-                      href={`tel:${PHONE_TEL}`}
-                      className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#07120c] px-4 text-xs sm:text-sm font-bold text-[#d8ed91] transition hover:bg-[#10261b]"
-                      style={{ textDecoration: "none" }}
-                    >
-                      <Phone className="h-4 w-4 shrink-0" />
-                      <span>{PHONE_DISPLAY}</span>
-                    </a>
-                  </div>
-                </div>
+                )}
               </div>
             </div>
           </div>
