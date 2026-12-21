@@ -27,11 +27,14 @@ const IDEA_TRACKS = [
   { id: "our_idea", label: "Our Idea + Full Code" },
   { id: "your_idea", label: "Your Idea → Our Code" },
 ];
+const CUSTOM_TECH_OPTION = "Custom Language / Tech Stack";
+
 const DOMAINS = [
   "Full-Stack Web (Next.js / MERN)",
   "AI / ML / Chatbot / GenAI",
   "Python / Java / Spring / PHP",
-  "Mobile App / Any Custom Domain",
+  "Mobile App (Android / Flutter / React Native)",
+  CUSTOM_TECH_OPTION,
 ];
 
 function isValidIndianMobile(raw) {
@@ -54,6 +57,7 @@ export default function CollegeProjectModal() {
   const [teamMode, setTeamMode] = useState("Solo");
   const [ideaTrack, setIdeaTrack] = useState("our_idea");
   const [domain, setDomain] = useState("Full-Stack Web (Next.js / MERN)");
+  const [customLanguage, setCustomLanguage] = useState("");
   const [topic, setTopic] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -92,6 +96,12 @@ export default function CollegeProjectModal() {
 
   const selectedTrackLabel =
     IDEA_TRACKS.find((item) => item.id === ideaTrack)?.label || "Our Idea + Full Code";
+  const effectiveDomain =
+    domain === CUSTOM_TECH_OPTION
+      ? customLanguage.trim()
+        ? `Custom: ${customLanguage.trim()}`
+        : CUSTOM_TECH_OPTION
+      : domain;
 
   const whatsappMessage = [
     "Hi Om! I need a Final-Year College Project inquiry from GaavConnect Tools.",
@@ -100,7 +110,7 @@ export default function CollegeProjectModal() {
     `Course: ${degree}`,
     `Team Format: ${teamMode}`,
     `Preference: ${selectedTrackLabel}`,
-    `Project Type: ${domain}`,
+    `Project Type: ${effectiveDomain}`,
     topic.trim() ? `Topic / Idea: ${topic.trim()}` : null,
     `Page: ${pathname}`,
     "Please share project ideas, demo & complete details.",
@@ -122,6 +132,10 @@ export default function CollegeProjectModal() {
   const handleSubmitRequest = async (e) => {
     e.preventDefault();
     setError("");
+    if (domain === CUSTOM_TECH_OPTION && customLanguage.trim().length < 2) {
+      setError("Please type your custom language or tech stack (e.g. Flutter, C#, Go, IoT).");
+      return;
+    }
     if (name.trim().length < 2) {
       setError("Please enter your full name.");
       return;
@@ -142,7 +156,7 @@ export default function CollegeProjectModal() {
           degree,
           teamMode,
           ideaTrack: selectedTrackLabel,
-          domain,
+          domain: effectiveDomain,
           topic: topic.trim(),
           sourcePath: pathname,
         }),
@@ -174,7 +188,7 @@ export default function CollegeProjectModal() {
           degree,
           teamMode,
           ideaTrack: selectedTrackLabel,
-          domain,
+          domain: effectiveDomain,
           topic: topic.trim(),
           sourcePath: pathname,
         }),
@@ -362,7 +376,7 @@ export default function CollegeProjectModal() {
                       {/* Domain */}
                       <div>
                         <label className="block font-bold text-slate-800 mb-1">
-                          Tech Stack / Category
+                          Tech Stack / Language
                         </label>
                         <select
                           value={domain}
@@ -375,6 +389,15 @@ export default function CollegeProjectModal() {
                             </option>
                           ))}
                         </select>
+                        {domain === CUSTOM_TECH_OPTION && (
+                          <input
+                            type="text"
+                            value={customLanguage}
+                            onChange={(e) => setCustomLanguage(e.target.value)}
+                            placeholder="Enter custom language / tech (e.g. Flutter, Kotlin, C#, Rust, IoT) *"
+                            className="mt-2 w-full rounded-xl border border-emerald-600 bg-emerald-50/40 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-900 focus:border-emerald-800 focus:bg-white focus:outline-none"
+                          />
+                        )}
                       </div>
 
                       {/* Student Name + WhatsApp Number */}
@@ -457,7 +480,7 @@ export default function CollegeProjectModal() {
                       We will contact you on <strong>{phone}</strong> with project ideas, architecture &amp; live demo. Need instant suggestions right now? Tap WhatsApp below.
                     </p>
                     <div className="rounded-xl border border-dashed border-emerald-400 bg-emerald-50/70 p-3 text-xs text-slate-700">
-                      Selected: <strong>{selectedTrackLabel}</strong> · <strong>{domain}</strong>
+                      Selected: <strong>{selectedTrackLabel}</strong> · <strong>{effectiveDomain}</strong>
                       {topic.trim() ? ` · ${topic.trim()}` : ""}
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
