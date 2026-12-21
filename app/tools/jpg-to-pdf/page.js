@@ -7,64 +7,23 @@ import {
   JPG_TO_PDF_HOWTO,
   JPG_TO_PDF_FAQS,
 } from "@/lib/seo/keywords";
+import { buildToolMetadata, buildToolWebPageSchema } from "@/lib/seo/tool-page-seo";
 
 export const dynamic = "force-static";
 
-export function generateMetadata() {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.gaavconnect.in";
-  const title = "JPG to PDF Converter — Convert Photos to A4 PDF Online [Fast & Private]";
-  const description =
-    "Convert mobile photos, JPG, and PNG images into a clean standardized A4 PDF document in seconds. Perfect for Aadhaar front & back, marksheets & certificates. Zero server uploads.";
+const JPG_TO_PDF_TITLE = "JPG to PDF Converter Free — A4 Print Ready | GaavConnect";
+const JPG_TO_PDF_DESCRIPTION =
+  "Free JPG & PNG to A4 PDF converter. Turn phone camera photos of Aadhaar, marksheets & certificates into crisp multi-page A4 PDF in seconds. Zero server uploads.";
 
-  return {
-    title: { absolute: title },
-    description,
+export function generateMetadata() {
+  return buildToolMetadata({
+    path: "/tools/jpg-to-pdf",
+    title: JPG_TO_PDF_TITLE,
+    description: JPG_TO_PDF_DESCRIPTION,
     keywords: JPG_TO_PDF_KEYWORDS,
-    alternates: {
-      canonical: `${siteUrl}/tools/jpg-to-pdf`,
-      languages: {
-        "en-IN": `${siteUrl}/tools/jpg-to-pdf`,
-        "mr-IN": `${siteUrl}/tools/jpg-to-pdf`,
-        "x-default": `${siteUrl}/tools/jpg-to-pdf`,
-      },
-    },
-    openGraph: {
-      title,
-      description,
-      type: "website",
-      url: `${siteUrl}/tools/jpg-to-pdf`,
-      siteName: "GaavConnect SafeDocs",
-      locale: "en_IN",
-      images: [
-        {
-          url: `${siteUrl}/logo-512x512.png`,
-          width: 512,
-          height: 512,
-          alt: "GaavConnect SafeDocs — Convert JPG to PDF Online",
-          type: "image/png",
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      site: "@gaavconnect.in",
-      creator: "@gaavconnect.in",
-      images: [`${siteUrl}/logo-512x512.png`],
-    },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-image-preview": "large",
-        "max-snippet": -1,
-        "max-video-preview": -1,
-      },
-    },
-  };
+    siteName: "GaavConnect SafeDocs",
+    imageAlt: "GaavConnect SafeDocs — Convert JPG to PDF Online Free",
+  });
 }
 
 export default function JpgToPdfPage() {
@@ -73,6 +32,12 @@ export default function JpgToPdfPage() {
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
+      buildToolWebPageSchema({
+        siteUrl,
+        path: "/tools/jpg-to-pdf",
+        title: JPG_TO_PDF_TITLE,
+        description: JPG_TO_PDF_DESCRIPTION,
+      }),
       {
         "@type": "WebApplication",
         "@id": `${siteUrl}/tools/jpg-to-pdf#app`,

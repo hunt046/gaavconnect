@@ -7,64 +7,23 @@ import {
   MERGE_PDF_HOWTO,
   MERGE_PDF_FAQS,
 } from "@/lib/seo/keywords";
+import { buildToolMetadata, buildToolWebPageSchema } from "@/lib/seo/tool-page-seo";
 
 export const dynamic = "force-static";
 
-export function generateMetadata() {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.gaavconnect.in";
-  const title = "Merge PDF Files Online — Fast & Private PDF Combiner [No Watermark]";
-  const description =
-    "Combine multiple PDF files into one clean document in seconds. Fast online PDF merger. Zero server uploads, no file limits, no watermark, 100% private in-browser tool.";
+const MERGE_PDF_TITLE = "Merge PDF Files Online Free — No Watermark | GaavConnect";
+const MERGE_PDF_DESCRIPTION =
+  "Free online PDF merger to combine multiple PDF files into one document in seconds. No watermark, no file limit, zero server uploads — 100% browser private.";
 
-  return {
-    title: { absolute: title },
-    description,
+export function generateMetadata() {
+  return buildToolMetadata({
+    path: "/tools/merge-pdf",
+    title: MERGE_PDF_TITLE,
+    description: MERGE_PDF_DESCRIPTION,
     keywords: MERGE_PDF_KEYWORDS,
-    alternates: {
-      canonical: `${siteUrl}/tools/merge-pdf`,
-      languages: {
-        "en-IN": `${siteUrl}/tools/merge-pdf`,
-        "mr-IN": `${siteUrl}/tools/merge-pdf`,
-        "x-default": `${siteUrl}/tools/merge-pdf`,
-      },
-    },
-    openGraph: {
-      title,
-      description,
-      type: "website",
-      url: `${siteUrl}/tools/merge-pdf`,
-      siteName: "GaavConnect SafeDocs",
-      locale: "en_IN",
-      images: [
-        {
-          url: `${siteUrl}/logo-512x512.png`,
-          width: 512,
-          height: 512,
-          alt: "GaavConnect SafeDocs — Merge PDF Files Online",
-          type: "image/png",
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      site: "@gaavconnect.in",
-      creator: "@gaavconnect.in",
-      images: [`${siteUrl}/logo-512x512.png`],
-    },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-image-preview": "large",
-        "max-snippet": -1,
-        "max-video-preview": -1,
-      },
-    },
-  };
+    siteName: "GaavConnect SafeDocs",
+    imageAlt: "GaavConnect SafeDocs — Merge PDF Files Online Free",
+  });
 }
 
 export default function MergePdfPage() {
@@ -73,6 +32,12 @@ export default function MergePdfPage() {
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
+      buildToolWebPageSchema({
+        siteUrl,
+        path: "/tools/merge-pdf",
+        title: MERGE_PDF_TITLE,
+        description: MERGE_PDF_DESCRIPTION,
+      }),
       {
         "@type": "WebApplication",
         "@id": `${siteUrl}/tools/merge-pdf#app`,

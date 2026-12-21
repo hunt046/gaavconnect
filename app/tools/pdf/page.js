@@ -3,64 +3,23 @@ import PublicFooter from "@/components/public-footer";
 import StructuredData from "@/components/structured-data";
 import PdfToolkit from "@/components/pdf-toolkit";
 import { PDF_TOOL_KEYWORDS, PDF_TOOL_FAQS } from "@/lib/seo/keywords";
+import { buildToolMetadata, buildToolWebPageSchema } from "@/lib/seo/tool-page-seo";
 
 export const dynamic = "force-static";
 
-export function generateMetadata() {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.gaavconnect.in";
-  const title = "Online PDF Tools — Merge, Compress & Photos to PDF [Fast & Private]";
-  const description =
-    "Online PDF tools to merge multiple PDFs, convert photos to A4 PDF, and compress file size under 2MB for Police Bharti & MPSC. No limits, no watermarks, zero server uploads.";
+const PDF_SUITE_TITLE = "Free Online PDF Tools — Merge, Compress & JPG | GaavConnect";
+const PDF_SUITE_DESCRIPTION =
+  "Free SafeDocs PDF toolkit to merge multiple PDFs, convert JPG photos to A4 PDF, and compress PDF under 2MB for Police Bharti & MPSC. No watermark, zero uploads.";
 
-  return {
-    title: { absolute: title },
-    description,
+export function generateMetadata() {
+  return buildToolMetadata({
+    path: "/tools/pdf",
+    title: PDF_SUITE_TITLE,
+    description: PDF_SUITE_DESCRIPTION,
     keywords: PDF_TOOL_KEYWORDS,
-    alternates: {
-      canonical: `${siteUrl}/tools/pdf`,
-      languages: {
-        "en-IN": `${siteUrl}/tools/pdf`,
-        "mr-IN": `${siteUrl}/tools/pdf`,
-        "x-default": `${siteUrl}/tools/pdf`,
-      },
-    },
-    openGraph: {
-      title,
-      description,
-      type: "website",
-      url: `${siteUrl}/tools/pdf`,
-      siteName: "GaavConnect SafeDocs",
-      locale: "en_IN",
-      images: [
-        {
-          url: `${siteUrl}/logo-512x512.png`,
-          width: 512,
-          height: 512,
-          alt: "GaavConnect SafeDocs — Private PDF Toolkit",
-          type: "image/png",
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      site: "@gaavconnect.in",
-      creator: "@gaavconnect.in",
-      images: [`${siteUrl}/logo-512x512.png`],
-    },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-image-preview": "large",
-        "max-snippet": -1,
-        "max-video-preview": -1,
-      },
-    },
-  };
+    siteName: "GaavConnect SafeDocs",
+    imageAlt: "GaavConnect SafeDocs — Free Online PDF Toolkit",
+  });
 }
 
 export default function SafeDocsPdfPage() {
@@ -69,6 +28,12 @@ export default function SafeDocsPdfPage() {
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
+      buildToolWebPageSchema({
+        siteUrl,
+        path: "/tools/pdf",
+        title: PDF_SUITE_TITLE,
+        description: PDF_SUITE_DESCRIPTION,
+      }),
       {
         "@type": "WebApplication",
         "@id": `${siteUrl}/tools/pdf#app`,
@@ -194,7 +159,7 @@ export default function SafeDocsPdfPage() {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
-          { "@type": "ListItem", position: 2, name: "Tools", item: `${siteUrl}/tools/pdf` },
+          { "@type": "ListItem", position: 2, name: "Tools", item: `${siteUrl}/tools` },
           { "@type": "ListItem", position: 3, name: "SafeDocs PDF Toolkit", item: `${siteUrl}/tools/pdf` },
         ],
       },

@@ -9,65 +9,24 @@ import {
   ID_CARD_COMBINER_FAQS,
   ID_CARD_COMBINER_HOWTO,
 } from "@/lib/seo/keywords";
+import { buildToolMetadata, buildToolWebPageSchema } from "@/lib/seo/tool-page-seo";
 import Link from "next/link";
 
 export const dynamic = "force-static";
 
-export function generateMetadata() {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.gaavconnect.in";
-  const title = "Aadhaar Card Front & Back 1-Page Combiner — Merge ID Cards on Single A4 Sheet for Xerox & KYC | Fast & Private";
-  const description =
-    "Online Aadhaar Card Front & Back Combiner. Merge two sides of Aadhaar, PAN Card, Voter ID & Driving License onto a single A4 page or image for ₹5 Xerox printout and government portal KYC. Zero server uploads.";
+const ID_COMBINER_TITLE = "Aadhaar & ID Card Front Back Combiner Free | GaavConnect";
+const ID_COMBINER_DESCRIPTION =
+  "Free Aadhaar Card front and back 1-page combiner. Merge Aadhaar, PAN Card, Voter ID & Driving License onto A4 for Xerox print or KYC upload. 100% browser safe.";
 
-  return {
-    title: { absolute: title },
-    description,
+export function generateMetadata() {
+  return buildToolMetadata({
+    path: "/tools/id-card-combiner",
+    title: ID_COMBINER_TITLE,
+    description: ID_COMBINER_DESCRIPTION,
     keywords: ID_CARD_COMBINER_KEYWORDS,
-    alternates: {
-      canonical: `${siteUrl}/tools/id-card-combiner`,
-      languages: {
-        "en-IN": `${siteUrl}/tools/id-card-combiner`,
-        "mr-IN": `${siteUrl}/tools/id-card-combiner`,
-        "x-default": `${siteUrl}/tools/id-card-combiner`,
-      },
-    },
-    openGraph: {
-      title,
-      description,
-      type: "website",
-      url: `${siteUrl}/tools/id-card-combiner`,
-      siteName: "GaavConnect Tools",
-      locale: "en_IN",
-      images: [
-        {
-          url: `${siteUrl}/logo-512x512.png`,
-          width: 512,
-          height: 512,
-          alt: "GaavConnect Online Tools — Aadhaar & ID Card Front & Back Combiner",
-          type: "image/png",
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      site: "@gaavconnect.in",
-      creator: "@gaavconnect.in",
-      images: [`${siteUrl}/logo-512x512.png`],
-    },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-image-preview": "large",
-        "max-snippet": -1,
-        "max-video-preview": -1,
-      },
-    },
-  };
+    siteName: "GaavConnect Tools",
+    imageAlt: "GaavConnect Free Aadhaar & ID Card Front Back Combiner",
+  });
 }
 
 export default function IdCardCombinerPage() {
@@ -76,6 +35,12 @@ export default function IdCardCombinerPage() {
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
+      buildToolWebPageSchema({
+        siteUrl,
+        path: "/tools/id-card-combiner",
+        title: ID_COMBINER_TITLE,
+        description: ID_COMBINER_DESCRIPTION,
+      }),
       {
         "@type": "WebApplication",
         "@id": `${siteUrl}/tools/id-card-combiner#app`,

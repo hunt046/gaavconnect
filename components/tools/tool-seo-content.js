@@ -141,6 +141,34 @@ export default function ToolSeoContent({
             </Link>
           ))}
         </div>
+
+        <div className="mt-5 pt-4 border-t border-slate-100">
+          <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 block mb-2">
+            Popular Document &amp; Exam Workflows (लोकप्रिय शोध)
+          </span>
+          <div className="flex flex-wrap gap-2 text-[11px]">
+            {[
+              { label: "Aadhaar Front & Back 1-Page Combine", href: "/tools/id-card-combiner" },
+              { label: "MPSC & Police Bharti Photo (<50KB)", href: "/tools/photo-resizer" },
+              { label: "Resize Signature Under 20KB", href: "/tools/photo-resizer" },
+              { label: "Compress Image to 20KB / 50KB / 100KB", href: "/tools/image-compressor" },
+              { label: "4x6 Passport Photo Sheet (8 Photos)", href: "/tools/passport-photo" },
+              { label: "Merge PDF Certificates Online", href: "/tools/merge-pdf" },
+              { label: "Compress PDF Under 2MB / 500KB", href: "/tools/compress-pdf" },
+              { label: "Convert Photos / Marksheets to A4 PDF", href: "/tools/jpg-to-pdf" },
+              { label: "Jio & Airtel 5G Speed Test", href: "/tools/speed-test" },
+              { label: "All Free Browser Tools", href: "/tools" },
+            ].map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-bold text-emerald-900 hover:border-emerald-300 hover:bg-emerald-50 transition"
+              >
+                {item.label} →
+              </Link>
+            ))}
+          </div>
+        </div>
       </section>
 
       {/* 5. Local Xerox & Stationery Support */}

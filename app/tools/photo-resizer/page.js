@@ -9,65 +9,24 @@ import {
   PHOTO_RESIZER_FAQS,
   PHOTO_RESIZER_HOWTO,
 } from "@/lib/seo/keywords";
+import { buildToolMetadata, buildToolWebPageSchema } from "@/lib/seo/tool-page-seo";
 import Link from "next/link";
 
 export const dynamic = "force-static";
 
-export function generateMetadata() {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.gaavconnect.in";
-  const title = "Govt Exam Photo & Signature Resizer Online — MPSC, Police Bharti, SSC & UPSC (<50KB / <20KB) | Fast & Private";
-  const description =
-    "Private Online Photo and Signature Resizer for Govt Exams. Resize candidate photo (<50KB) and signature (<20KB) for Maharashtra Police Bharti, MPSC, SSC CGL/CHSL, UPSC, IBPS, and Talathi with exact pixel dimensions. Zero server uploads.";
+const PHOTO_RESIZER_TITLE = "Govt Exam Photo & Sign Resizer Free (50KB/20KB) | GaavConnect";
+const PHOTO_RESIZER_DESCRIPTION =
+  "Free photo (<50KB) & signature (<20KB) resizer for MPSC, Police Bharti, SSC CGL/CHSL, UPSC, IBPS & Talathi forms with exact pixel sizes. 100% in-browser.";
 
-  return {
-    title: { absolute: title },
-    description,
+export function generateMetadata() {
+  return buildToolMetadata({
+    path: "/tools/photo-resizer",
+    title: PHOTO_RESIZER_TITLE,
+    description: PHOTO_RESIZER_DESCRIPTION,
     keywords: PHOTO_RESIZER_KEYWORDS,
-    alternates: {
-      canonical: `${siteUrl}/tools/photo-resizer`,
-      languages: {
-        "en-IN": `${siteUrl}/tools/photo-resizer`,
-        "mr-IN": `${siteUrl}/tools/photo-resizer`,
-        "x-default": `${siteUrl}/tools/photo-resizer`,
-      },
-    },
-    openGraph: {
-      title,
-      description,
-      type: "website",
-      url: `${siteUrl}/tools/photo-resizer`,
-      siteName: "GaavConnect Tools",
-      locale: "en_IN",
-      images: [
-        {
-          url: `${siteUrl}/logo-512x512.png`,
-          width: 512,
-          height: 512,
-          alt: "GaavConnect Online Tools — Govt Exam Photo & Signature Resizer",
-          type: "image/png",
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      site: "@gaavconnect.in",
-      creator: "@gaavconnect.in",
-      images: [`${siteUrl}/logo-512x512.png`],
-    },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-image-preview": "large",
-        "max-snippet": -1,
-        "max-video-preview": -1,
-      },
-    },
-  };
+    siteName: "GaavConnect Tools",
+    imageAlt: "GaavConnect Free Govt Exam Photo & Signature Resizer",
+  });
 }
 
 export default function PhotoResizerPage() {
@@ -76,6 +35,12 @@ export default function PhotoResizerPage() {
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
+      buildToolWebPageSchema({
+        siteUrl,
+        path: "/tools/photo-resizer",
+        title: PHOTO_RESIZER_TITLE,
+        description: PHOTO_RESIZER_DESCRIPTION,
+      }),
       {
         "@type": "WebApplication",
         "@id": `${siteUrl}/tools/photo-resizer#app`,

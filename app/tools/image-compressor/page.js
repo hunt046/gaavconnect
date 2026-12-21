@@ -9,65 +9,24 @@ import {
   IMAGE_COMPRESSOR_FAQS,
   IMAGE_COMPRESSOR_HOWTO,
 } from "@/lib/seo/keywords";
+import { buildToolMetadata, buildToolWebPageSchema } from "@/lib/seo/tool-page-seo";
 import Link from "next/link";
 
 export const dynamic = "force-static";
 
-export function generateMetadata() {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.gaavconnect.in";
-  const title = "Compress Image to Exact KB Online (20KB, 50KB, 100KB, 200KB) | Fast & Private";
-  const description =
-    "Online Target KB Image Compressor. Compress JPG, PNG, and WebP to an exact file size: 20KB, 50KB, 100KB, or 200KB without quality loss. Runs 100% in your browser, zero server uploads.";
+const IMAGE_COMPRESSOR_TITLE = "Compress Image to 20KB, 50KB, 100KB Free | GaavConnect";
+const IMAGE_COMPRESSOR_DESCRIPTION =
+  "Free target KB image compressor. Shrink JPG, PNG & WebP photos to exact 20KB, 50KB, 100KB, or 200KB for govt portals & college forms without quality loss.";
 
-  return {
-    title: { absolute: title },
-    description,
+export function generateMetadata() {
+  return buildToolMetadata({
+    path: "/tools/image-compressor",
+    title: IMAGE_COMPRESSOR_TITLE,
+    description: IMAGE_COMPRESSOR_DESCRIPTION,
     keywords: IMAGE_COMPRESSOR_KEYWORDS,
-    alternates: {
-      canonical: `${siteUrl}/tools/image-compressor`,
-      languages: {
-        "en-IN": `${siteUrl}/tools/image-compressor`,
-        "mr-IN": `${siteUrl}/tools/image-compressor`,
-        "x-default": `${siteUrl}/tools/image-compressor`,
-      },
-    },
-    openGraph: {
-      title,
-      description,
-      type: "website",
-      url: `${siteUrl}/tools/image-compressor`,
-      siteName: "GaavConnect Tools",
-      locale: "en_IN",
-      images: [
-        {
-          url: `${siteUrl}/logo-512x512.png`,
-          width: 512,
-          height: 512,
-          alt: "GaavConnect Online Tools — Target KB Image Compressor",
-          type: "image/png",
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      site: "@gaavconnect.in",
-      creator: "@gaavconnect.in",
-      images: [`${siteUrl}/logo-512x512.png`],
-    },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-image-preview": "large",
-        "max-snippet": -1,
-        "max-video-preview": -1,
-      },
-    },
-  };
+    siteName: "GaavConnect Tools",
+    imageAlt: "GaavConnect Free Target KB Image Compressor",
+  });
 }
 
 export default function ImageCompressorPage() {
@@ -76,6 +35,12 @@ export default function ImageCompressorPage() {
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
+      buildToolWebPageSchema({
+        siteUrl,
+        path: "/tools/image-compressor",
+        title: IMAGE_COMPRESSOR_TITLE,
+        description: IMAGE_COMPRESSOR_DESCRIPTION,
+      }),
       {
         "@type": "WebApplication",
         "@id": `${siteUrl}/tools/image-compressor#app`,

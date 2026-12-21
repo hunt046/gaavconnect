@@ -9,65 +9,24 @@ import {
   SPEED_TEST_FAQS,
   SPEED_TEST_HOWTO,
 } from "@/lib/seo/keywords";
+import { buildToolMetadata, buildToolWebPageSchema } from "@/lib/seo/tool-page-seo";
 import Link from "next/link";
 
 export const dynamic = "force-static";
 
-export function generateMetadata() {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.gaavconnect.in";
-  const title = "Wi-Fi & 5G Internet Speed Test Online (Download, Upload & Ping) | 100% Accurate";
-  const description =
-    "Accurate Online Internet Speed Test. Check real-time Download Mbps, Upload Mbps, Ping, and Jitter on Jio 5G, Airtel 5G, Vi, and Fiber Wi-Fi Broadband. Zero fake data, zero app download.";
+const SPEED_TEST_TITLE = "Wi-Fi & 5G Internet Speed Test Free Online | GaavConnect";
+const SPEED_TEST_DESCRIPTION =
+  "Free real-time internet speed test for Jio 5G, Airtel 5G, Vi & Wi-Fi broadband. Check exact Download Mbps, Upload Mbps, Ping & Jitter with no app download.";
 
-  return {
-    title: { absolute: title },
-    description,
+export function generateMetadata() {
+  return buildToolMetadata({
+    path: "/tools/speed-test",
+    title: SPEED_TEST_TITLE,
+    description: SPEED_TEST_DESCRIPTION,
     keywords: SPEED_TEST_KEYWORDS,
-    alternates: {
-      canonical: `${siteUrl}/tools/speed-test`,
-      languages: {
-        "en-IN": `${siteUrl}/tools/speed-test`,
-        "mr-IN": `${siteUrl}/tools/speed-test`,
-        "x-default": `${siteUrl}/tools/speed-test`,
-      },
-    },
-    openGraph: {
-      title,
-      description,
-      type: "website",
-      url: `${siteUrl}/tools/speed-test`,
-      siteName: "GaavConnect Tools",
-      locale: "en_IN",
-      images: [
-        {
-          url: `${siteUrl}/logo-512x512.png`,
-          width: 512,
-          height: 512,
-          alt: "GaavConnect Online Tools — 5G & Wi-Fi Internet Speed Test",
-          type: "image/png",
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      site: "@gaavconnect.in",
-      creator: "@gaavconnect.in",
-      images: [`${siteUrl}/logo-512x512.png`],
-    },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-image-preview": "large",
-        "max-snippet": -1,
-        "max-video-preview": -1,
-      },
-    },
-  };
+    siteName: "GaavConnect Tools",
+    imageAlt: "GaavConnect Free 5G & Wi-Fi Internet Speed Test",
+  });
 }
 
 export default function SpeedTestPage() {
@@ -76,6 +35,12 @@ export default function SpeedTestPage() {
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
+      buildToolWebPageSchema({
+        siteUrl,
+        path: "/tools/speed-test",
+        title: SPEED_TEST_TITLE,
+        description: SPEED_TEST_DESCRIPTION,
+      }),
       {
         "@type": "WebApplication",
         "@id": `${siteUrl}/tools/speed-test#app`,

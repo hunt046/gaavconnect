@@ -7,64 +7,23 @@ import {
   COMPRESS_PDF_HOWTO,
   COMPRESS_PDF_FAQS,
 } from "@/lib/seo/keywords";
+import { buildToolMetadata, buildToolWebPageSchema } from "@/lib/seo/tool-page-seo";
 
 export const dynamic = "force-static";
 
-export function generateMetadata() {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.gaavconnect.in";
-  const title = "Compress PDF Online — Reduce PDF File Size (Under 2MB / 500KB) [Fast & Private]";
-  const description =
-    "Reduce PDF file size online without losing quality. Compress PDF under 2MB, 500KB, or 200KB for Police Bharti, MPSC, college admissions & job forms. Zero server uploads.";
+const COMPRESS_PDF_TITLE = "Compress PDF Under 2MB / 500KB Free Online | GaavConnect";
+const COMPRESS_PDF_DESCRIPTION =
+  "Free online PDF compressor to reduce PDF size under 2MB, 500KB, or 200KB for Police Bharti, MPSC, college admissions & job portals. Zero server uploads.";
 
-  return {
-    title: { absolute: title },
-    description,
+export function generateMetadata() {
+  return buildToolMetadata({
+    path: "/tools/compress-pdf",
+    title: COMPRESS_PDF_TITLE,
+    description: COMPRESS_PDF_DESCRIPTION,
     keywords: COMPRESS_PDF_KEYWORDS,
-    alternates: {
-      canonical: `${siteUrl}/tools/compress-pdf`,
-      languages: {
-        "en-IN": `${siteUrl}/tools/compress-pdf`,
-        "mr-IN": `${siteUrl}/tools/compress-pdf`,
-        "x-default": `${siteUrl}/tools/compress-pdf`,
-      },
-    },
-    openGraph: {
-      title,
-      description,
-      type: "website",
-      url: `${siteUrl}/tools/compress-pdf`,
-      siteName: "GaavConnect SafeDocs",
-      locale: "en_IN",
-      images: [
-        {
-          url: `${siteUrl}/logo-512x512.png`,
-          width: 512,
-          height: 512,
-          alt: "GaavConnect SafeDocs — Compress PDF Online",
-          type: "image/png",
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      site: "@gaavconnect.in",
-      creator: "@gaavconnect.in",
-      images: [`${siteUrl}/logo-512x512.png`],
-    },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-image-preview": "large",
-        "max-snippet": -1,
-        "max-video-preview": -1,
-      },
-    },
-  };
+    siteName: "GaavConnect SafeDocs",
+    imageAlt: "GaavConnect SafeDocs — Compress PDF Online Free",
+  });
 }
 
 export default function CompressPdfPage() {
@@ -73,6 +32,12 @@ export default function CompressPdfPage() {
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
+      buildToolWebPageSchema({
+        siteUrl,
+        path: "/tools/compress-pdf",
+        title: COMPRESS_PDF_TITLE,
+        description: COMPRESS_PDF_DESCRIPTION,
+      }),
       {
         "@type": "WebApplication",
         "@id": `${siteUrl}/tools/compress-pdf#app`,

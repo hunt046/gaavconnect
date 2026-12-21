@@ -9,65 +9,24 @@ import {
   PASSPORT_PHOTO_FAQS,
   PASSPORT_PHOTO_HOWTO,
 } from "@/lib/seo/keywords";
+import { buildToolMetadata, buildToolWebPageSchema } from "@/lib/seo/tool-page-seo";
 import Link from "next/link";
 
 export const dynamic = "force-static";
 
-export function generateMetadata() {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.gaavconnect.in";
-  const title = "Passport Photo Sheet Maker Online (4x6 & A4 Sheet) — Print 8 Photos for ₹10 | Fast & Private";
-  const description =
-    "Online Passport Photo Maker. Generate a high-resolution 300 DPI printable sheet with 6, 8, or 12 passport photos on 4x6 photo paper. Print at any Xerox shop for ₹10. Zero server uploads.";
+const PASSPORT_TITLE = "Passport Photo Sheet Maker Free (4x6 & A4) | GaavConnect";
+const PASSPORT_DESCRIPTION =
+  "Free online passport size photo sheet maker in 300 DPI. Arrange 6, 8, or 12 photos on 4x6 or A4 sheet to print for ₹10 at any Xerox center. Zero server uploads.";
 
-  return {
-    title: { absolute: title },
-    description,
+export function generateMetadata() {
+  return buildToolMetadata({
+    path: "/tools/passport-photo",
+    title: PASSPORT_TITLE,
+    description: PASSPORT_DESCRIPTION,
     keywords: PASSPORT_PHOTO_KEYWORDS,
-    alternates: {
-      canonical: `${siteUrl}/tools/passport-photo`,
-      languages: {
-        "en-IN": `${siteUrl}/tools/passport-photo`,
-        "mr-IN": `${siteUrl}/tools/passport-photo`,
-        "x-default": `${siteUrl}/tools/passport-photo`,
-      },
-    },
-    openGraph: {
-      title,
-      description,
-      type: "website",
-      url: `${siteUrl}/tools/passport-photo`,
-      siteName: "GaavConnect Tools",
-      locale: "en_IN",
-      images: [
-        {
-          url: `${siteUrl}/logo-512x512.png`,
-          width: 512,
-          height: 512,
-          alt: "GaavConnect Online Tools — Passport Photo Sheet Maker",
-          type: "image/png",
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      site: "@gaavconnect.in",
-      creator: "@gaavconnect.in",
-      images: [`${siteUrl}/logo-512x512.png`],
-    },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-image-preview": "large",
-        "max-snippet": -1,
-        "max-video-preview": -1,
-      },
-    },
-  };
+    siteName: "GaavConnect Tools",
+    imageAlt: "GaavConnect Free Passport Photo Sheet Maker (4x6 & A4)",
+  });
 }
 
 export default function PassportPhotoPage() {
@@ -76,6 +35,12 @@ export default function PassportPhotoPage() {
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
+      buildToolWebPageSchema({
+        siteUrl,
+        path: "/tools/passport-photo",
+        title: PASSPORT_TITLE,
+        description: PASSPORT_DESCRIPTION,
+      }),
       {
         "@type": "WebApplication",
         "@id": `${siteUrl}/tools/passport-photo#app`,

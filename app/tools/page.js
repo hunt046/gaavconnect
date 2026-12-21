@@ -19,6 +19,7 @@ import {
 import { ONLINE_TOOLS } from "@/lib/tools-data";
 import ToolsHubTracker from "@/components/tools/tools-hub-tracker";
 import { TOOLS_HUB_KEYWORDS, TOOLS_HUB_FAQS } from "@/lib/seo/keywords";
+import { buildToolMetadata, buildToolWebPageSchema } from "@/lib/seo/tool-page-seo";
 import { SponsoredProductsShelf } from "@/components/sponsored-product-card";
 
 const ICON_MAP = {
@@ -32,61 +33,19 @@ const ICON_MAP = {
 
 export const dynamic = "force-static";
 
-export function generateMetadata() {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.gaavconnect.in";
-  const title = "Online Web Tools Suite — Govt Exam Resizer, Aadhaar Combiner, Speed Test & PDF | GaavConnect";
-  const description =
-    "Explore GaavConnect's suite of fast, private client-side web tools. Govt exam photo resizer, Aadhaar & ID card combiner, 5G speed test, target KB compressor, passport photo maker, and SafeDocs PDF toolkit. 100% private, zero server uploads.";
+const TOOLS_HUB_TITLE = "Free Online PDF, Photo & Govt Exam Tools | GaavConnect";
+const TOOLS_HUB_DESCRIPTION =
+  "Free in-browser online tools for PDF merge & compress, Aadhaar ID combiner, 50KB/20KB exam photo resizer, 4x6 passport sheet & 5G speed test. Zero uploads.";
 
-  return {
-    title: { absolute: title },
-    description,
+export function generateMetadata() {
+  return buildToolMetadata({
+    path: "/tools",
+    title: TOOLS_HUB_TITLE,
+    description: TOOLS_HUB_DESCRIPTION,
     keywords: TOOLS_HUB_KEYWORDS,
-    alternates: {
-      canonical: `${siteUrl}/tools`,
-      languages: {
-        "en-IN": `${siteUrl}/tools`,
-        "mr-IN": `${siteUrl}/tools`,
-        "x-default": `${siteUrl}/tools`,
-      },
-    },
-    openGraph: {
-      title,
-      description,
-      type: "website",
-      url: `${siteUrl}/tools`,
-      siteName: "GaavConnect Tools",
-      locale: "en_IN",
-      images: [
-        {
-          url: `${siteUrl}/logo-512x512.png`,
-          width: 512,
-          height: 512,
-          alt: "GaavConnect Online Web Tools Suite",
-          type: "image/png",
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      site: "@gaavconnect.in",
-      creator: "@gaavconnect.in",
-      images: [`${siteUrl}/logo-512x512.png`],
-    },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-image-preview": "large",
-        "max-snippet": -1,
-        "max-video-preview": -1,
-      },
-    },
-  };
+    siteName: "GaavConnect Tools",
+    imageAlt: "GaavConnect Free Online PDF, Photo & Govt Exam Tools",
+  });
 }
 
 export default function ToolsHubPage() {
@@ -95,6 +54,13 @@ export default function ToolsHubPage() {
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
+      buildToolWebPageSchema({
+        siteUrl,
+        path: "/tools",
+        title: TOOLS_HUB_TITLE,
+        description: TOOLS_HUB_DESCRIPTION,
+        speakableSelectors: ["h1", ".tools-hub-lead"],
+      }),
       {
         "@type": "CollectionPage",
         "@id": `${siteUrl}/tools#directory`,
@@ -160,9 +126,9 @@ export default function ToolsHubPage() {
               <Zap className="w-4 h-4 text-emerald-600 fill-emerald-600" />
               <span>PRIVATE CLIENT-SIDE UTILITIES · ZERO SERVER STORAGE</span>
             </div>
-            <h1 className="tools-hub-title">Daily Web Utilities Built for Speed &amp; Privacy</h1>
+            <h1 className="tools-hub-title">Free Online PDF, Photo &amp; Govt Exam Tools</h1>
             <p className="tools-hub-lead">
-              Powerful, lightweight online tools that process everything in your browser. No files are ever uploaded or saved on our servers.
+              Fast, browser-only utilities for Aadhaar &amp; ID cards, MPSC/SSC photo &amp; signature sizing, PDF compression, and 5G speed checks — zero server uploads.
             </p>
           </div>
         </section>
