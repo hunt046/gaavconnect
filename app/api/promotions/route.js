@@ -49,7 +49,10 @@ export async function GET(request) {
         const cacheKey = `promo:list:${createQueryHash({ limit, category, location })}`;
         const cached = await getCache(cacheKey);
         if (cached) {
-            return apiSuccess(cached, 200, { "X-Cache": "HIT" });
+            return apiSuccess(cached, 200, {
+                "X-Cache": "HIT",
+                "Cache-Control": "public, s-maxage=120, stale-while-revalidate=600",
+            });
         }
 
         await connectDB();
@@ -115,7 +118,10 @@ export async function GET(request) {
 
         setCache(cacheKey, responseData, CACHE_TTL.SHORT).catch(() => {});
 
-        return apiSuccess(responseData, 200, { "X-Cache": "MISS" });
+        return apiSuccess(responseData, 200, {
+            "X-Cache": "MISS",
+            "Cache-Control": "public, s-maxage=120, stale-while-revalidate=600",
+        });
     } catch (error) {
         console.error("[PROMOTIONS] Failed to fetch active promotions:", error.message);
         return apiError("Could not retrieve active promotions.", 500);

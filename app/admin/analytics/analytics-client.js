@@ -620,19 +620,35 @@ export default function AnalyticsClient({ user }) {
         };
     }, [fetchData, fetchPlatformMetrics]);
 
-    // Live real-time polling every 25 seconds
+    // Live real-time polling every 60 seconds only while browser tab is visible
     useEffect(() => {
-        const interval = setInterval(async () => {
+        let lastPollAt = Date.now();
+        const pollRealtime = async () => {
+            if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+                return;
+            }
             try {
                 const res = await fetch("/api/admin/analytics/realtime");
                 if (res.ok) {
                     const data = await res.json();
                     setRealtime(data);
+                    lastPollAt = Date.now();
                 }
             } catch {}
-        }, 25000);
+        };
 
-        return () => clearInterval(interval);
+        const interval = setInterval(pollRealtime, 60000);
+        const onVisibilityChange = () => {
+            if (document.visibilityState === "visible" && Date.now() - lastPollAt > 30000) {
+                pollRealtime();
+            }
+        };
+        document.addEventListener("visibilitychange", onVisibilityChange);
+
+        return () => {
+            clearInterval(interval);
+            document.removeEventListener("visibilitychange", onVisibilityChange);
+        };
     }, []);
 
     const metrics = overview?.current || {
@@ -719,7 +735,7 @@ export default function AnalyticsClient({ user }) {
                     </div>
                 </div>
                 <div className="text-xs text-slate-500">
-                    Auto-refreshes every 25s · Last synced: {formatDateTime(lastRefreshed)}
+                    Auto-refreshes every 60s when active · Last synced: {formatDateTime(lastRefreshed)}
                 </div>
             </div>
 

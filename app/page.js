@@ -8,7 +8,7 @@ import Category from "@/models/Category";
 import Location from "@/models/Location";
 import { getPlatformMetrics } from "@/lib/metrics/platform-metrics";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata() {
   const settings = await getGlobalSeoSettings();

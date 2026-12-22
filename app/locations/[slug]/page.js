@@ -6,6 +6,8 @@ import { connectDB } from "@/lib/db";
 import Location from "@/models/Location";
 import Business from "@/models/Business";
 
+export const revalidate = 300;
+
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   return buildEntityMetadata({ type: "location", slug, path: "locations" });

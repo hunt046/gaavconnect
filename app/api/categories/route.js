@@ -165,7 +165,10 @@ export async function GET(request) {
 
         const cached = await getCache(cacheKey);
         if (cached) {
-            return apiSuccess(cached, 200, { "X-Cache": "HIT" });
+            return apiSuccess(cached, 200, {
+                "X-Cache": "HIT",
+                "Cache-Control": "public, s-maxage=300, stale-while-revalidate=1800",
+            });
         }
 
         await connectDB();
@@ -241,7 +244,10 @@ export async function GET(request) {
 
         setCache(cacheKey, responseData, CACHE_TTL.LONG).catch(() => {});
 
-        return apiSuccess(responseData, 200, { "X-Cache": "MISS" });
+        return apiSuccess(responseData, 200, {
+            "X-Cache": "MISS",
+            "Cache-Control": "public, s-maxage=300, stale-while-revalidate=1800",
+        });
     } catch (error) {
         console.error(
             "[PUBLIC CATEGORIES] List failed:",

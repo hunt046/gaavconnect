@@ -146,7 +146,10 @@ export async function GET(request) {
         if (memorySearchCache.has(queryHash)) {
             const entry = memorySearchCache.get(queryHash);
             if (Date.now() - entry.timestamp < MEMORY_SEARCH_TTL) {
-                return apiSuccess(entry.data, 200, { "X-Cache": "MEM-HIT" });
+                return apiSuccess(entry.data, 200, {
+                    "X-Cache": "MEM-HIT",
+                    "Cache-Control": "public, s-maxage=120, stale-while-revalidate=600",
+                });
             }
             memorySearchCache.delete(queryHash);
         }
@@ -157,7 +160,10 @@ export async function GET(request) {
             if (memorySearchCache.size < MAX_SEARCH_CACHE_SIZE) {
                 memorySearchCache.set(queryHash, { data: cached, timestamp: Date.now() });
             }
-            return apiSuccess(cached, 200, { "X-Cache": "HIT" });
+            return apiSuccess(cached, 200, {
+                "X-Cache": "HIT",
+                "Cache-Control": "public, s-maxage=120, stale-while-revalidate=600",
+            });
         }
 
         await connectDB();
@@ -341,7 +347,10 @@ export async function GET(request) {
         }
         setCache(cacheKey, responseData, CACHE_TTL.STANDARD).catch(() => {});
 
-        return apiSuccess(responseData, 200, { "X-Cache": "MISS" });
+        return apiSuccess(responseData, 200, {
+            "X-Cache": "MISS",
+            "Cache-Control": "public, s-maxage=120, stale-while-revalidate=600",
+        });
     } catch (error) {
         console.error("[PUBLIC BUSINESSES] List failed:", error.message);
         return apiError("Unable to retrieve businesses.", 500);

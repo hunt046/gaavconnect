@@ -7,7 +7,7 @@ import Property from "@/models/Property";
 import { SEOSettings, SEOTemplate } from "@/models/SEOConfig";
 import { toDomainImageUrl } from "@/lib/cloudinary/url";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 function safeSitemapImageUrl(url, base) {
   if (!url || typeof url !== "string") return null;

@@ -11,7 +11,7 @@ import RichMarkdownRenderer from "@/components/rich-markdown-renderer";
 import { buildEntityMetadata, getEntityStructuredData } from "@/lib/seo/public-metadata";
 import { toDomainImageUrl } from "@/lib/cloudinary/url";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 600;
 
 const staticGuides = {
   "choosing-a-local-service": {

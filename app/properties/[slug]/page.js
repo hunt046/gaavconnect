@@ -9,7 +9,7 @@ import { getGlobalSeoSettings } from "@/lib/seo/public-metadata";
 import { toDomainImageUrl } from "@/lib/cloudinary/url";
 import { getYouTubeEmbedUrl } from "@/lib/properties/helpers";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 function serializeProperty(doc) {
   if (!doc) return null;

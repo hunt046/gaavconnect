@@ -4,7 +4,7 @@ import Category from "@/models/Category";
 import Location from "@/models/Location";
 import Property from "@/models/Property";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 function cleanLine(text, max = 260) {
   if (!text || typeof text !== "string") return "";

@@ -7,6 +7,8 @@ import Business from "@/models/Business";
 import Category from "@/models/Category";
 import Location from "@/models/Location";
 
+export const revalidate = 300;
+
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   return buildEntityMetadata({ type: "business", slug, path: "businesses" });

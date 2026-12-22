@@ -8,7 +8,7 @@ import StructuredData from "@/components/structured-data";
 import { getStaticPageMetadata, getStaticPageStructuredData } from "@/lib/seo/static-pages";
 import { toDomainImageUrl } from "@/lib/cloudinary/url";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 600;
 
 export const generateMetadata = () => getStaticPageMetadata("/events");
 

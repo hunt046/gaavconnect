@@ -11,7 +11,11 @@ export async function GET(request) {
         const limit = Math.min(20, Math.max(1, parseInt(searchParams.get("limit") || "6", 10)));
 
         const products = await getSponsoredProducts({ placement, limit });
-        return apiSuccess({ products });
+        return apiSuccess(
+            { products },
+            200,
+            { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=1800" }
+        );
     } catch (error) {
         return apiError("Unable to fetch recommendations", 500);
     }

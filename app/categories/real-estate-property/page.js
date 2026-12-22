@@ -7,7 +7,7 @@ import Property from "@/models/Property";
 import { getGlobalSeoSettings } from "@/lib/seo/public-metadata";
 import { toDomainImageUrl } from "@/lib/cloudinary/url";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata() {
   const settings = await getGlobalSeoSettings();

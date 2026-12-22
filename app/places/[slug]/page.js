@@ -13,7 +13,7 @@ import { findLandmarkBySlug } from "@/lib/data/town-guides";
 import { toDomainImageUrl } from "@/lib/cloudinary/url";
 import { SponsoredProductsShelf } from "@/components/sponsored-product-card";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 600;
 
 async function getPlace(slug) {
   try {

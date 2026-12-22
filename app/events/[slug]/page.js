@@ -10,7 +10,7 @@ import StructuredData from "@/components/structured-data";
 import { buildEntityMetadata, getEntityStructuredData } from "@/lib/seo/public-metadata";
 import { toDomainImageUrl } from "@/lib/cloudinary/url";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 600;
 
 function formatFullDate(dateString) {
   if (!dateString) return null;

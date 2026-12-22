@@ -7,7 +7,7 @@ import Category from "@/models/Category";
 import Business from "@/models/Business";
 import Location from "@/models/Location";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;

@@ -8,7 +8,7 @@ import StructuredData from "@/components/structured-data";
 import PlacesDirectoryClient from "@/components/places-directory-client";
 import { getStaticPageMetadata, getStaticPageStructuredData } from "@/lib/seo/static-pages";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 600;
 
 export const generateMetadata = () => getStaticPageMetadata("/places");
 

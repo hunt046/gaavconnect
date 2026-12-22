@@ -2,7 +2,7 @@ import BusinessDirectory from "@/components/business-directory";
 import StructuredData from "@/components/structured-data";
 import { getGlobalSeoSettings } from "@/lib/seo/public-metadata";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 600;
 
 export async function generateMetadata() {
   const settings = await getGlobalSeoSettings();

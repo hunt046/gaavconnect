@@ -5,7 +5,7 @@ import StructuredData from "@/components/structured-data";
 import { getGlobalSeoSettings } from "@/lib/seo/public-metadata";
 import CategoryBrowser from "@/components/category-browser";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 600;
 
 export async function generateMetadata() {
   const settings = await getGlobalSeoSettings();

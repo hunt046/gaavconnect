@@ -1,7 +1,7 @@
 import { connectDB } from "@/lib/db";
 import { SEOSettings } from "@/models/SEOConfig";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export default async function robots() {
   let base = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.gaavconnect.in").replace(/\/$/, "");

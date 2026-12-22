@@ -4,7 +4,7 @@ import Category from "@/models/Category";
 import Location from "@/models/Location";
 import Property from "@/models/Property";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export async function GET() {
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.gaavconnect.in").replace(/\/$/, "");
