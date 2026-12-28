@@ -196,6 +196,7 @@ export default function ToolsDropdownMenu({
                     onClick={onClose}
                     target={tool.external ? "_blank" : undefined}
                     rel={tool.external ? "noopener noreferrer" : undefined}
+                    data-fitledger-placement={tool.id === "fitledger-gym" ? "navbar_dropdown" : undefined}
                     className="tools-dropdown-item group"
                     role="menuitem"
                   >

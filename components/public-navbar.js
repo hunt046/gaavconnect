@@ -537,6 +537,7 @@ export default function PublicNavbar({ activePath = "" }) {
                     href="https://fitledger.gaavconnect.in/"
                     target="_blank"
                     rel="noopener noreferrer"
+                    data-fitledger-placement="navbar_mobile"
                     onClick={() => setMenuOpen(false)}
                     className="mobile-tools-subitem"
                     style={{ borderLeft: "3px solid #2563eb" }}

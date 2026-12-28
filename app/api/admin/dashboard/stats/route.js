@@ -6,6 +6,7 @@ import ContentItem from "@/models/ContentItem";
 import BusinessSubmission from "@/models/BusinessSubmission";
 import ToolDailyMetric from "@/models/ToolDailyMetric";
 import ZapiyaDailyMetric from "@/models/ZapiyaDailyMetric";
+import FitLedgerDailyMetric from "@/models/FitLedgerDailyMetric";
 import { requireAdmin } from "@/lib/api/require-admin";
 import { apiError, apiSuccess } from "@/lib/api/response";
 import { getOrSetCache, delCache, CACHE_TTL } from "@/lib/cache/redis";
@@ -62,6 +63,8 @@ export async function GET(request) {
                     platformMetricsData,
                     zapiyaAgg,
                     zapiyaRecent,
+                    fitledgerAgg,
+                    fitledgerRecent,
                 ] = await Promise.all([
                     Business.countDocuments({}),
                     Business.countDocuments({ status: "published" }),
@@ -172,6 +175,23 @@ export async function GET(request) {
                         .limit(7)
                         .lean()
                         .catch(() => []),
+                    FitLedgerDailyMetric.aggregate([
+                        {
+                            $group: {
+                                _id: null,
+                                totalReferralClicks: { $sum: "$gaavconnectClicks" },
+                                totalPricingClicks: { $sum: "$pricingClicks" },
+                                totalViews: { $sum: "$pageViews" },
+                                totalSignups: { $sum: "$signups" },
+                                totalDemos: { $sum: "$demos" },
+                            },
+                        },
+                    ]).catch(() => []),
+                    FitLedgerDailyMetric.find({})
+                        .sort({ date: -1 })
+                        .limit(7)
+                        .lean()
+                        .catch(() => []),
                 ]);
 
                 const toolStats = toolAgg[0] || {
@@ -184,6 +204,14 @@ export async function GET(request) {
                     totalViews: 0,
                     totalDownloads: 0,
                     totalEdits: 0,
+                };
+
+                const fitledgerSummary = fitledgerAgg[0] || {
+                    totalReferralClicks: 0,
+                    totalPricingClicks: 0,
+                    totalViews: 0,
+                    totalSignups: 0,
+                    totalDemos: 0,
                 };
 
                 // Continuous 7-day timeline generation
@@ -259,6 +287,14 @@ export async function GET(request) {
                             totalEdits: zapiyaSummary.totalEdits || 0,
                             recent: Array.isArray(zapiyaRecent) ? zapiyaRecent.reverse() : [],
                         },
+                        fitledger: {
+                            totalReferralClicks: fitledgerSummary.totalReferralClicks || 0,
+                            totalPricingClicks: fitledgerSummary.totalPricingClicks || 0,
+                            totalViews: fitledgerSummary.totalViews || 0,
+                            totalSignups: fitledgerSummary.totalSignups || 0,
+                            totalDemos: fitledgerSummary.totalDemos || 0,
+                            recent: Array.isArray(fitledgerRecent) ? fitledgerRecent.reverse() : [],
+                        },
                     },
                     recentBusinesses,
                     categoryBreakdown: Array.isArray(categoryBreakdown) ? categoryBreakdown : [],
@@ -274,6 +310,14 @@ export async function GET(request) {
                         totalDownloads: zapiyaSummary.totalDownloads || 0,
                         totalEdits: zapiyaSummary.totalEdits || 0,
                         recent: Array.isArray(zapiyaRecent) ? zapiyaRecent : [],
+                    },
+                    fitledgerStats: {
+                        totalReferralClicks: fitledgerSummary.totalReferralClicks || 0,
+                        totalPricingClicks: fitledgerSummary.totalPricingClicks || 0,
+                        totalViews: fitledgerSummary.totalViews || 0,
+                        totalSignups: fitledgerSummary.totalSignups || 0,
+                        totalDemos: fitledgerSummary.totalDemos || 0,
+                        recent: Array.isArray(fitledgerRecent) ? fitledgerRecent : [],
                     },
                 };
             }

@@ -21,6 +21,7 @@ const initialStats = {
     submissions: { pending: 0 },
     tools: { totalViews: 0, totalOperations: 0, totalDownloads: 0 },
     zapiya: { totalViews: 0, totalDownloads: 0, totalEdits: 0, recent: [] },
+    fitledger: { totalReferralClicks: 0, totalPricingClicks: 0, totalViews: 0, totalSignups: 0, totalDemos: 0, recent: [] },
 };
 
 function formatDate(value) {
@@ -955,6 +956,10 @@ export default function DashboardClient({ user }) {
                     ...initialStats.zapiya,
                     ...(responseData.stats?.zapiya || responseData.zapiyaStats || {}),
                 },
+                fitledger: {
+                    ...initialStats.fitledger,
+                    ...(responseData.stats?.fitledger || responseData.fitledgerStats || {}),
+                },
             });
 
             setBusinesses(
@@ -1090,6 +1095,16 @@ export default function DashboardClient({ user }) {
             badge: "zapiya.com Live",
             sparkline: [2, 5, 8, 12, 17, 24, 30],
             href: "/admin/analytics?tab=zapiya",
+        },
+        {
+            title: "FitLedger Gym Billing OS",
+            value: stats.fitledger?.totalReferralClicks || 0,
+            description: `${stats.fitledger?.totalPricingClicks || 0} pricing clicks · ${stats.fitledger?.totalViews || 0} app views`,
+            icon: "spark",
+            tone: "green",
+            badge: "fitledger.gaavconnect.in",
+            sparkline: [1, 2, 4, 5, 7, 9, stats.fitledger?.totalReferralClicks || 10],
+            href: "/admin/analytics?tab=fitledger",
         },
         {
             title: "Pending Submissions",
@@ -1511,6 +1526,90 @@ export default function DashboardClient({ user }) {
                         </div>
                     </section>
 
+                    {/* Multi-Product Engine: FitLedger Gym Billing OS (fitledger.gaavconnect.in) */}
+                    <section className="mt-6 rounded-3xl border border-blue-200/80 bg-gradient-to-br from-[#05070B] via-[#0f172a] to-[#172554] p-6 text-white shadow-2xl shadow-blue-950/20 sm:p-7">
+                        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                            <div className="flex items-center gap-3.5">
+                                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-500/20 text-sky-400 ring-1 ring-blue-500/30">
+                                    <span className="text-2xl">🏋️</span>
+                                </div>
+                                <div>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <h2 className="text-base font-extrabold text-white">
+                                            FitLedger Gym Billing OS (fitledger.gaavconnect.in)
+                                        </h2>
+                                        <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-sky-300 ring-1 ring-blue-500/40">
+                                            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+                                            Referral Tracking Live
+                                        </span>
+                                    </div>
+                                    <p className="mt-0.5 text-xs text-slate-300">
+                                        GaavConnect promo clicks across /tools, homepage, nav &amp; footer plus optional FitLedger app telemetry.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2">
+                                <Link
+                                    href="/admin/analytics?tab=fitledger"
+                                    className="rounded-xl bg-slate-800/90 px-3.5 py-2 text-xs font-semibold text-slate-200 ring-1 ring-slate-700/80 transition hover:bg-slate-700 hover:text-white"
+                                >
+                                    Detailed Metrics →
+                                </Link>
+                                <a
+                                    href="https://fitledger.gaavconnect.in/"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-500"
+                                >
+                                    Open FitLedger ↗
+                                </a>
+                            </div>
+                        </div>
+
+                        <div className="mt-6 grid grid-cols-2 gap-3 border-t border-slate-800/80 pt-5 sm:grid-cols-4">
+                            <div className="rounded-2xl bg-slate-800/40 p-3.5 ring-1 ring-slate-700/40">
+                                <span className="text-[11px] font-semibold text-slate-400">
+                                    GaavConnect Clicks
+                                </span>
+                                <p className="mt-1 text-xl font-black text-sky-300">
+                                    {stats.fitledger?.totalReferralClicks || 0} clicks
+                                </p>
+                                <span className="text-[10px] text-slate-500">All promo placements</span>
+                            </div>
+
+                            <div className="rounded-2xl bg-slate-800/40 p-3.5 ring-1 ring-slate-700/40">
+                                <span className="text-[11px] font-semibold text-slate-400">
+                                    Pricing Plan Clicks
+                                </span>
+                                <p className="mt-1 text-xl font-black text-amber-300">
+                                    {stats.fitledger?.totalPricingClicks || 0} clicks
+                                </p>
+                                <span className="text-[10px] text-slate-500">₹4,999/Yr Plan Details</span>
+                            </div>
+
+                            <div className="rounded-2xl bg-slate-800/40 p-3.5 ring-1 ring-slate-700/40">
+                                <span className="text-[11px] font-semibold text-slate-400">
+                                    FitLedger App Views
+                                </span>
+                                <p className="mt-1 text-xl font-black text-emerald-400">
+                                    {stats.fitledger?.totalViews || 0} views
+                                </p>
+                                <span className="text-[10px] text-slate-500">Direct app telemetry</span>
+                            </div>
+
+                            <div className="rounded-2xl bg-slate-800/40 p-3.5 ring-1 ring-slate-700/40">
+                                <span className="text-[11px] font-semibold text-slate-400">
+                                    Signups &amp; Demos
+                                </span>
+                                <p className="mt-1 text-xl font-black text-violet-300">
+                                    {(stats.fitledger?.totalSignups || 0) + (stats.fitledger?.totalDemos || 0)} leads
+                                </p>
+                                <span className="text-[10px] text-slate-500">Gym trials &amp; inquiries</span>
+                            </div>
+                        </div>
+                    </section>
+
                     {/* Recently Added Businesses Table */}
                     <div className="mt-8">
                         <RecentBusinesses
@@ -1612,6 +1711,12 @@ export default function DashboardClient({ user }) {
                             >
                                 📄 Zapiya ATS Resume (zapiya.com ↗)
                             </a>
+                            <Link
+                                href="/admin/analytics?tab=fitledger"
+                                className="rounded-xl border border-blue-200 bg-blue-50/70 px-4 py-2.5 text-xs font-bold text-blue-800 shadow-sm transition hover:bg-blue-100"
+                            >
+                                🏋️ FitLedger Gym OS Metrics
+                            </Link>
                         </div>
                     </section>
                 </>

@@ -1219,6 +1219,7 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
             href="https://fitledger.gaavconnect.in/"
             target="_blank"
             rel="noopener noreferrer"
+            data-fitledger-placement="home_tools_card"
             className="home-tool-card group"
             style={{ borderColor: "#bfdbfe" }}
           >

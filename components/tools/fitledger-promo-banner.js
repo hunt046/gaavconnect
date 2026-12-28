@@ -36,6 +36,7 @@ export default function FitLedgerPromoBanner() {
             href={FITLEDGER_URL}
             target="_blank"
             rel="noopener noreferrer"
+            data-fitledger-placement="tools_banner_cta"
             className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 px-5 py-3 text-xs sm:text-sm font-black text-white shadow-md shadow-blue-600/30 transition whitespace-nowrap"
             style={{ textDecoration: "none" }}
           >
@@ -46,6 +47,7 @@ export default function FitLedgerPromoBanner() {
             href={`${FITLEDGER_URL}#pricing`}
             target="_blank"
             rel="noopener noreferrer"
+            data-fitledger-placement="tools_banner_pricing"
             className="inline-flex items-center justify-center rounded-xl border border-white/25 bg-white/5 hover:bg-white/10 px-4 py-2 text-[11px] font-bold text-sky-200 transition whitespace-nowrap"
             style={{ textDecoration: "none" }}
           >

@@ -77,6 +77,23 @@ function hasAnalyticsConsent() {
     }
 }
 
+function postBeacon(url, payload) {
+    try {
+        const body = JSON.stringify(payload);
+        if (typeof navigator !== "undefined" && navigator.sendBeacon) {
+            const blob = new Blob([body], { type: "application/json" });
+            const success = navigator.sendBeacon(url, blob);
+            if (success) return;
+        }
+        fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body,
+            keepalive: true,
+        }).catch(() => {});
+    } catch {}
+}
+
 function sendEvent(payload) {
     if (!hasAnalyticsConsent()) return;
 
@@ -87,28 +104,13 @@ function sendEvent(payload) {
             ...payload,
         };
         delete mergedPayload.capturedAt;
-
-        const body = JSON.stringify(mergedPayload);
-        if (typeof navigator !== "undefined" && navigator.sendBeacon) {
-            const blob = new Blob([body], { type: "application/json" });
-            const success = navigator.sendBeacon("/api/analytics/collect", blob);
-            if (!success) {
-                fetch("/api/analytics/collect", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body,
-                    keepalive: true,
-                }).catch(() => {});
-            }
-        } else {
-            fetch("/api/analytics/collect", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body,
-                keepalive: true,
-            }).catch(() => {});
-        }
+        postBeacon("/api/analytics/collect", mergedPayload);
     } catch {}
+}
+
+function sendFitLedgerEvent(payload) {
+    if (!hasAnalyticsConsent()) return;
+    postBeacon("/api/external-metrics/fitledger", payload);
 }
 
 export default function AnalyticsTracker() {
@@ -220,7 +222,41 @@ export default function AnalyticsTracker() {
                 return;
             }
 
-            // 4. External website click
+            // 4. FitLedger Ecosystem Referral Clicks
+            if (href.includes("fitledger.gaavconnect.in") || target.dataset.fitledgerPlacement) {
+                if (currentPath.startsWith("/admin")) return;
+                const placement = target.dataset.fitledgerPlacement || "site_link";
+                const isPricing = href.includes("#pricing") || placement.includes("pricing");
+                let tz = "";
+                try {
+                    tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+                } catch {}
+
+                sendEvent({
+                    eventType: "cta_click",
+                    pagePath: currentPath,
+                    pageTitle: document.title,
+                    sessionId,
+                    entitySlug: "fitledger",
+                    metadata: {
+                        actionLabel: `FitLedger: ${placement}`,
+                        targetUrl: href,
+                    },
+                });
+                sendFitLedgerEvent({
+                    action: isPricing ? "pricing_click" : "gaavconnect_click",
+                    placement,
+                    sourcePage: currentPath,
+                    path: href,
+                    sessionId,
+                    referrer: window.location.href,
+                    timezone: tz,
+                    language: typeof navigator !== "undefined" ? (navigator.language || "") : "",
+                });
+                return;
+            }
+
+            // 5. External website click
             if (target.dataset.analyticsAction === "website" || (href.startsWith("http") && !href.includes(window.location.hostname))) {
                 if (currentPath.startsWith("/businesses/")) {
                     sendEvent({

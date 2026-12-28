@@ -259,6 +259,7 @@ export default function PublicFooter({ className = "" }) {
                   href="https://fitledger.gaavconnect.in/"
                   target="_blank"
                   rel="noopener noreferrer"
+                  data-fitledger-placement="footer_ecosystem"
                   className="saas-footer-link"
                   style={{ color: "#2563eb", fontWeight: 600 }}
                 >
