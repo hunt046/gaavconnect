@@ -62,7 +62,10 @@ export default function FitLedgerAnalyticsTab() {
         setError("");
 
         try {
-            const res = await fetch("/api/external-metrics/fitledger", {
+            const url = isRefresh
+                ? "/api/external-metrics/fitledger?refresh=true"
+                : "/api/external-metrics/fitledger";
+            const res = await fetch(url, {
                 cache: "no-store",
             });
             const json = await res.json();
@@ -113,17 +116,24 @@ export default function FitLedgerAnalyticsTab() {
     const mobilePct = totalDeviceHits > 0 ? Math.round(((devices.mobile || 0) / totalDeviceHits) * 100) : 0;
     const tabletPct = totalDeviceHits > 0 ? Math.max(0, 100 - desktopPct - mobilePct) : 0;
 
-    const appSnippet = `fetch("https://www.gaavconnect.in/api/external-metrics/fitledger", {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  keepalive: true,
-  body: JSON.stringify({
-    action: "view", // or "signup" | "demo" | "pricing_click" | "billing_action"
-    path: window.location.pathname,
-    referrer: document.referrer,
-    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
-  })
-});`;
+    const appSnippet = `// Already hardened with bot/localhost/sessionStorage guards if using metrics.js
+const host = window.location.hostname.toLowerCase();
+const isLocal = host === "localhost" || host === "127.0.0.1" || host === "::1" || host.endsWith(".local");
+const isBot = navigator.webdriver || /Googlebot|Lighthouse|PageSpeed|HeadlessChrome|bot|crawler|spider/i.test(navigator.userAgent);
+if (!isLocal && !isBot && !sessionStorage.getItem("fl_view_sent")) {
+  sessionStorage.setItem("fl_view_sent", "1");
+  fetch("https://www.gaavconnect.in/api/external-metrics/fitledger", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    keepalive: true,
+    body: JSON.stringify({
+      action: "view", // or "signup" | "demo" | "pricing_click" | "billing_action"
+      path: window.location.pathname,
+      referrer: document.referrer,
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+    })
+  }).catch(() => {});
+}`;
 
     const handleCopySnippet = async () => {
         try {

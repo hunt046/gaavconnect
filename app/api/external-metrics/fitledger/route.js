@@ -1,25 +1,97 @@
 import { NextResponse } from "next/server.js";
 import { z } from "zod";
-import { connectDB } from "../../../../lib/db.js";
-import FitLedgerDailyMetric from "../../../../models/FitLedgerDailyMetric.js";
-import { parseUserAgent } from "../../../../lib/analytics/user-agent.js";
+import { connectDB } from "@/lib/db";
+import FitLedgerDailyMetric from "@/models/FitLedgerDailyMetric";
+import { parseUserAgent } from "@/lib/analytics/user-agent";
+import { requireAdmin } from "@/lib/api/require-admin";
+import { getOrSetCache, delCache } from "@/lib/cache/redis";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
+
+const CACHE_KEY = "admin:external-metrics:fitledger";
+const CACHE_TTL_SECONDS = 60;
+const MAX_PAYLOAD_BYTES = 2048;
 
 const ALLOWED_ORIGINS = new Set([
     "https://fitledger.gaavconnect.in",
     "https://www.gaavconnect.in",
     "https://gaavconnect.in",
-    "http://localhost:3000",
-    "http://localhost:3001",
-    "http://localhost:3002",
 ]);
+
+// Bounded in-memory burst & session dedupe guard (runs BEFORE connectDB so spam/loops cost zero DB ops)
+const RATE_WINDOW_MS = 60 * 1000;
+const MAX_HITS_PER_IP_PER_MIN = 20;
+const MAX_GUARD_ENTRIES = 1500;
+const ipHitsMap = new Map();
+const sessionDedupeMap = new Map();
+
+const BOT_UA_REGEX =
+    /Googlebot|Bingbot|Slurp|DuckDuckBot|Baiduspider|YandexBot|PageSpeed|Lighthouse|GTmetrix|Pingdom|HeadlessChrome|Playwright|Puppeteer|Selenium|Cypress|bot|crawler|spider|curl|wget|node-fetch|python-requests|Go-http-client|axios|undici/i;
+
+function pruneBoundedMap(map, maxAgeMs) {
+    const now = Date.now();
+    if (map.size < MAX_GUARD_ENTRIES) return;
+    for (const [k, v] of map.entries()) {
+        const ts = typeof v === "number" ? v : v.windowStart;
+        if (now - ts > maxAgeMs) {
+            map.delete(k);
+        }
+    }
+    while (map.size >= MAX_GUARD_ENTRIES) {
+        const firstKey = map.keys().next().value;
+        if (firstKey === undefined) break;
+        map.delete(firstKey);
+    }
+}
+
+function isRateLimitedOrDuplicate(ip, sessionId, action, placement, ua) {
+    const now = Date.now();
+
+    if (ip) {
+        pruneBoundedMap(ipHitsMap, RATE_WINDOW_MS);
+        const rec = ipHitsMap.get(ip);
+        if (!rec || now - rec.windowStart > RATE_WINDOW_MS) {
+            ipHitsMap.set(ip, { windowStart: now, count: 1 });
+        } else {
+            rec.count += 1;
+            if (rec.count > MAX_HITS_PER_IP_PER_MIN) {
+                return "rate_limited";
+            }
+        }
+    }
+
+    // Deduplicate repeat view/demo/pricing_click/gaavconnect_click BEFORE hitting MongoDB
+    const dedupable = action !== "signup" && action !== "billing_action";
+    if (dedupable) {
+        if (sessionId) {
+            pruneBoundedMap(sessionDedupeMap, 15 * 60 * 1000);
+            const dedupeKey = `sid|${sessionId}|${action}|${placement || ""}`;
+            const seenAt = sessionDedupeMap.get(dedupeKey);
+            if (seenAt && now - seenAt < 15 * 60 * 1000) {
+                return "duplicate_session_event";
+            }
+            sessionDedupeMap.set(dedupeKey, now);
+        } else if (ip) {
+            // Short 5s burst dedupe when sessionId is omitted (protects against tight loops without blocking shared Wi-Fi/CGNAT)
+            pruneBoundedMap(sessionDedupeMap, 15 * 60 * 1000);
+            const burstKey = `burst|${ip}|${(ua || "").slice(0, 60)}|${action}|${placement || ""}`;
+            const seenAt = sessionDedupeMap.get(burstKey);
+            if (seenAt && now - seenAt < 5000) {
+                return "burst_duplicate";
+            }
+            sessionDedupeMap.set(burstKey, now);
+        }
+    }
+
+    return null;
+}
 
 function getCorsHeaders(request) {
     const origin = request?.headers?.get("origin") || "";
     const isAllowed =
-        ALLOWED_ORIGINS.has(origin) || origin.endsWith(".gaavconnect.in");
+        ALLOWED_ORIGINS.has(origin) ||
+        origin.endsWith(".gaavconnect.in");
 
     return {
         "Access-Control-Allow-Origin": isAllowed ? origin : "https://fitledger.gaavconnect.in",
@@ -78,6 +150,19 @@ function isDeveloperIp(ip) {
         ? process.env.FITLEDGER_DEV_IPS.split(",").map((s) => s.trim())
         : [];
     return envIps.includes(ip);
+}
+
+function isLocalhostValue(value) {
+    if (!value || typeof value !== "string") return false;
+    const v = value.toLowerCase();
+    return (
+        v.includes("localhost") ||
+        v.includes("127.0.0.1") ||
+        v.includes("::1") ||
+        v.endsWith(".local") ||
+        v.includes(".local/") ||
+        v.includes(".local:")
+    );
 }
 
 function getTodayDateString() {
@@ -175,59 +260,101 @@ export async function POST(request) {
     const corsHeaders = getCorsHeaders(request);
 
     try {
-        let rawBody;
-        const contentType = request.headers.get("content-type") || "";
-
-        if (contentType.includes("application/json") || contentType.includes("text/plain")) {
-            const text = await request.text();
-            if (!text) {
-                return NextResponse.json({ error: "Empty payload" }, { status: 400, headers: corsHeaders });
-            }
-            try {
-                rawBody = JSON.parse(text);
-            } catch {
-                return NextResponse.json({ error: "Malformed JSON" }, { status: 400, headers: corsHeaders });
-            }
-        } else {
-            return NextResponse.json({ error: "Unsupported Content-Type" }, { status: 415, headers: corsHeaders });
+        // 1. Pre-DB Prerender / Prefetch Guard
+        const purpose =
+            request.headers.get("sec-purpose") ||
+            request.headers.get("purpose") ||
+            request.headers.get("x-purpose") ||
+            request.headers.get("x-moz") ||
+            "";
+        if (/prefetch|preview|prerender/i.test(purpose)) {
+            return new NextResponse(null, { status: 204, headers: corsHeaders });
         }
 
-        const parseResult = trackSchema.safeParse(rawBody);
-        if (!parseResult.success) {
-            return NextResponse.json({ error: "Invalid payload schema" }, { status: 400, headers: corsHeaders });
-        }
-
-        const { action, placement, sourcePage, path, referrer } = parseResult.data;
-        const today = getTodayDateString();
-
+        // 2. Pre-DB Bot / Empty UA Guard
         const userAgent = request.headers.get("user-agent") || "";
-        const clientIp = getClientIp(request);
-        const isDevIp = isDeveloperIp(clientIp);
-        const isBotOrTestAgent =
-            /HeadlessChrome|Playwright|Puppeteer|Selenium|Cypress|Lighthouse|bot|crawler|spider|curl|wget|node-fetch/i.test(
-                userAgent
-            );
-        const isAdminSource = sourcePage.startsWith("/admin");
-        const isDevFlag =
-            parseResult.data.isDev || request.headers.get("x-fitledger-dev") === "true";
-
-        if (isBotOrTestAgent || isDevIp || isDevFlag || isAdminSource) {
+        if (!userAgent || BOT_UA_REGEX.test(userAgent)) {
             return NextResponse.json(
-                {
-                    success: true,
-                    filtered: true,
-                    reason: isDevIp
-                        ? "developer_ip"
-                        : isBotOrTestAgent
-                        ? "automated_test_agent"
-                        : isAdminSource
-                        ? "admin_route"
-                        : "dev_flag",
-                },
+                { ok: true, filtered: "bot" },
                 { status: 200, headers: corsHeaders }
             );
         }
 
+        // 3. Pre-DB Localhost / Dev Origin Guard
+        const origin = request.headers.get("origin") || "";
+        const headerRef = request.headers.get("referer") || "";
+        const clientIp = getClientIp(request);
+        if (
+            isLocalhostValue(origin) ||
+            isLocalhostValue(headerRef) ||
+            isDeveloperIp(clientIp) ||
+            request.headers.get("x-fitledger-dev") === "true"
+        ) {
+            return NextResponse.json(
+                { ok: true, filtered: "dev" },
+                { status: 200, headers: corsHeaders }
+            );
+        }
+
+        // 4. Content-Type & Size Guard before parsing
+        const contentType = request.headers.get("content-type") || "";
+        if (!contentType.includes("application/json") && !contentType.includes("text/plain")) {
+            return NextResponse.json(
+                { error: "Unsupported Content-Type" },
+                { status: 415, headers: corsHeaders }
+            );
+        }
+
+        const text = await request.text();
+        if (!text || text.length > MAX_PAYLOAD_BYTES) {
+            return NextResponse.json(
+                { error: text ? "Payload too large" : "Empty payload" },
+                { status: text ? 413 : 400, headers: corsHeaders }
+            );
+        }
+
+        let rawBody;
+        try {
+            rawBody = JSON.parse(text);
+        } catch {
+            return NextResponse.json(
+                { error: "Malformed JSON" },
+                { status: 400, headers: corsHeaders }
+            );
+        }
+
+        const parseResult = trackSchema.safeParse(rawBody);
+        if (!parseResult.success) {
+            return NextResponse.json(
+                { error: "Invalid payload schema" },
+                { status: 400, headers: corsHeaders }
+            );
+        }
+
+        const { action, placement, sourcePage, path, sessionId, referrer, isDev } =
+            parseResult.data;
+
+        if (
+            isDev ||
+            sourcePage.startsWith("/admin") ||
+            isLocalhostValue(referrer)
+        ) {
+            return NextResponse.json(
+                { ok: true, filtered: "dev_or_admin" },
+                { status: 200, headers: corsHeaders }
+            );
+        }
+
+        // 5. Pre-DB In-Memory Rate Limit & Session Dedupe Guard
+        const guardReason = isRateLimitedOrDuplicate(clientIp, sessionId, action, placement, userAgent);
+        if (guardReason) {
+            return NextResponse.json(
+                { ok: true, filtered: guardReason },
+                { status: 200, headers: corsHeaders }
+            );
+        }
+
+        const today = getTodayDateString();
         const { deviceType } = parseUserAgent(userAgent);
         const deviceKey = ["mobile", "tablet", "desktop"].includes(deviceType)
             ? deviceType
@@ -241,17 +368,26 @@ export async function POST(request) {
 
         await connectDB();
 
+        // Sparse atomic $inc: only mutate non-zero counters
         const incFields = {
-            gaavconnectClicks:
-                action === "gaavconnect_click" || action === "pricing_click" ? 1 : 0,
-            pricingClicks: action === "pricing_click" ? 1 : 0,
-            pageViews: action === "view" ? 1 : 0,
-            signups: action === "signup" ? 1 : 0,
-            demos: action === "demo" ? 1 : 0,
-            billingActions: action === "billing_action" ? 1 : 0,
             [`devices.${deviceKey}`]: 1,
             [`pages.${cleanPath}`]: 1,
         };
+
+        if (action === "gaavconnect_click") {
+            incFields.gaavconnectClicks = 1;
+        } else if (action === "pricing_click") {
+            incFields.gaavconnectClicks = 1;
+            incFields.pricingClicks = 1;
+        } else if (action === "view") {
+            incFields.pageViews = 1;
+        } else if (action === "signup") {
+            incFields.signups = 1;
+        } else if (action === "demo") {
+            incFields.demos = 1;
+        } else if (action === "billing_action") {
+            incFields.billingActions = 1;
+        }
 
         if (cleanPlacement && cleanPlacement !== "unknown") {
             incFields[`placements.${cleanPlacement}`] = 1;
@@ -279,7 +415,7 @@ export async function POST(request) {
         );
 
         return NextResponse.json(
-            { success: true, recorded: action },
+            { ok: true, recorded: action },
             { status: 200, headers: corsHeaders }
         );
     } catch (err) {
@@ -292,89 +428,101 @@ export async function POST(request) {
 }
 
 export async function GET(request) {
-    const corsHeaders = getCorsHeaders(request);
-
     try {
-        await connectDB();
+        const auth = await requireAdmin();
+        if (auth.response) return auth.response;
 
-        const recent = await FitLedgerDailyMetric.find({})
-            .sort({ date: -1 })
-            .limit(14)
-            .lean()
-            .exec();
+        const { searchParams } = new URL(request.url);
+        const forceRefresh = searchParams.get("refresh") === "true";
 
-        const totals = await FitLedgerDailyMetric.aggregate([
-            {
-                $group: {
-                    _id: null,
-                    totalReferralClicks: { $sum: "$gaavconnectClicks" },
-                    totalPricingClicks: { $sum: "$pricingClicks" },
-                    totalViews: { $sum: "$pageViews" },
-                    totalSignups: { $sum: "$signups" },
-                    totalDemos: { $sum: "$demos" },
-                    totalBillingActions: { $sum: "$billingActions" },
-                },
-            },
-        ]);
-
-        const summary = totals[0] || {
-            totalReferralClicks: 0,
-            totalPricingClicks: 0,
-            totalViews: 0,
-            totalSignups: 0,
-            totalDemos: 0,
-            totalBillingActions: 0,
-        };
-
-        const allMetrics = await FitLedgerDailyMetric.find({}).lean().exec();
-
-        const breakdown = {
-            devices: { desktop: 0, mobile: 0, tablet: 0 },
-            placements: {},
-            sourcePages: {},
-            pages: {},
-            referrers: {},
-            locations: {},
-            countries: {},
-        };
-
-        const mergeMap = (target, source, skipUnknown = false) => {
-            if (!source) return;
-            for (const [key, val] of Object.entries(source)) {
-                if (skipUnknown && (key === "unknown" || key === "Unknown")) continue;
-                const count = typeof val === "number" ? val : 0;
-                target[key] = (target[key] || 0) + count;
-            }
-        };
-
-        for (const doc of allMetrics) {
-            if (doc.devices) {
-                breakdown.devices.desktop += doc.devices.desktop || 0;
-                breakdown.devices.mobile += doc.devices.mobile || 0;
-                breakdown.devices.tablet += doc.devices.tablet || 0;
-            }
-            mergeMap(breakdown.placements, doc.placements, true);
-            mergeMap(breakdown.sourcePages, doc.sourcePages, true);
-            mergeMap(breakdown.pages, doc.pages, false);
-            mergeMap(breakdown.referrers, doc.referrers, false);
-            mergeMap(breakdown.locations, doc.locations, true);
-            mergeMap(breakdown.countries, doc.countries, true);
+        if (forceRefresh) {
+            await delCache(CACHE_KEY).catch(() => {});
         }
 
-        return NextResponse.json(
-            {
-                success: true,
-                product: "FitLedger Gym Billing OS",
-                totals: summary,
-                breakdown,
-                recent: recent.reverse(),
-            },
-            { status: 200, headers: corsHeaders }
+        const { data } = await getOrSetCache(
+            CACHE_KEY,
+            CACHE_TTL_SECONDS,
+            async () => {
+                await connectDB();
+
+                // Single lean query (last 365 days) -> replaces 3 separate queries
+                const docs = await FitLedgerDailyMetric.find({})
+                    .sort({ date: -1 })
+                    .limit(365)
+                    .lean()
+                    .exec();
+
+                const totals = {
+                    totalReferralClicks: 0,
+                    totalPricingClicks: 0,
+                    totalViews: 0,
+                    totalSignups: 0,
+                    totalDemos: 0,
+                    totalBillingActions: 0,
+                };
+
+                const breakdown = {
+                    devices: { desktop: 0, mobile: 0, tablet: 0 },
+                    placements: {},
+                    sourcePages: {},
+                    pages: {},
+                    referrers: {},
+                    locations: {},
+                    countries: {},
+                };
+
+                const mergeMap = (target, source, skipUnknown = false) => {
+                    if (!source) return;
+                    for (const [key, val] of Object.entries(source)) {
+                        if (skipUnknown && (key === "unknown" || key === "Unknown")) continue;
+                        const count = typeof val === "number" ? val : 0;
+                        target[key] = (target[key] || 0) + count;
+                    }
+                };
+
+                for (const doc of docs) {
+                    totals.totalReferralClicks += doc.gaavconnectClicks || 0;
+                    totals.totalPricingClicks += doc.pricingClicks || 0;
+                    totals.totalViews += doc.pageViews || 0;
+                    totals.totalSignups += doc.signups || 0;
+                    totals.totalDemos += doc.demos || 0;
+                    totals.totalBillingActions += doc.billingActions || 0;
+
+                    if (doc.devices) {
+                        breakdown.devices.desktop += doc.devices.desktop || 0;
+                        breakdown.devices.mobile += doc.devices.mobile || 0;
+                        breakdown.devices.tablet += doc.devices.tablet || 0;
+                    }
+                    mergeMap(breakdown.placements, doc.placements, true);
+                    mergeMap(breakdown.sourcePages, doc.sourcePages, true);
+                    mergeMap(breakdown.pages, doc.pages, false);
+                    mergeMap(breakdown.referrers, doc.referrers, false);
+                    mergeMap(breakdown.locations, doc.locations, true);
+                    mergeMap(breakdown.countries, doc.countries, true);
+                }
+
+                const recent = docs.slice(0, 14).reverse();
+
+                return {
+                    success: true,
+                    product: "FitLedger Gym Billing OS",
+                    totals,
+                    breakdown,
+                    recent,
+                };
+            }
         );
+
+        return NextResponse.json(data, {
+            status: 200,
+            headers: {
+                "Cache-Control": "private, max-age=30, stale-while-revalidate=60",
+            },
+        });
     } catch (err) {
         return NextResponse.json(
             { error: err?.message || "Failed to retrieve FitLedger metrics" },
-            { status: 500, headers: corsHeaders }
+            { status: 500 }
         );
     }
 }

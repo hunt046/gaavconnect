@@ -63,8 +63,7 @@ export async function GET(request) {
                     platformMetricsData,
                     zapiyaAgg,
                     zapiyaRecent,
-                    fitledgerAgg,
-                    fitledgerRecent,
+                    fitledgerDocs,
                 ] = await Promise.all([
                     Business.countDocuments({}),
                     Business.countDocuments({ status: "published" }),
@@ -175,21 +174,10 @@ export async function GET(request) {
                         .limit(7)
                         .lean()
                         .catch(() => []),
-                    FitLedgerDailyMetric.aggregate([
-                        {
-                            $group: {
-                                _id: null,
-                                totalReferralClicks: { $sum: "$gaavconnectClicks" },
-                                totalPricingClicks: { $sum: "$pricingClicks" },
-                                totalViews: { $sum: "$pageViews" },
-                                totalSignups: { $sum: "$signups" },
-                                totalDemos: { $sum: "$demos" },
-                            },
-                        },
-                    ]).catch(() => []),
                     FitLedgerDailyMetric.find({})
                         .sort({ date: -1 })
-                        .limit(7)
+                        .limit(365)
+                        .select("date gaavconnectClicks pricingClicks pageViews signups demos")
                         .lean()
                         .catch(() => []),
                 ]);
@@ -206,13 +194,26 @@ export async function GET(request) {
                     totalEdits: 0,
                 };
 
-                const fitledgerSummary = fitledgerAgg[0] || {
-                    totalReferralClicks: 0,
-                    totalPricingClicks: 0,
-                    totalViews: 0,
-                    totalSignups: 0,
-                    totalDemos: 0,
-                };
+                const fitledgerSummary = (Array.isArray(fitledgerDocs) ? fitledgerDocs : []).reduce(
+                    (acc, doc) => {
+                        acc.totalReferralClicks += doc.gaavconnectClicks || 0;
+                        acc.totalPricingClicks += doc.pricingClicks || 0;
+                        acc.totalViews += doc.pageViews || 0;
+                        acc.totalSignups += doc.signups || 0;
+                        acc.totalDemos += doc.demos || 0;
+                        return acc;
+                    },
+                    {
+                        totalReferralClicks: 0,
+                        totalPricingClicks: 0,
+                        totalViews: 0,
+                        totalSignups: 0,
+                        totalDemos: 0,
+                    }
+                );
+                const fitledgerRecent = Array.isArray(fitledgerDocs)
+                    ? fitledgerDocs.slice(0, 7)
+                    : [];
 
                 // Continuous 7-day timeline generation
                 const today = new Date();

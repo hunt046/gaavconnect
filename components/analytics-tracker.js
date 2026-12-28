@@ -77,6 +77,57 @@ function hasAnalyticsConsent() {
     }
 }
 
+function isAutomatedOrPrerenderClient() {
+    if (typeof window === "undefined") return true;
+    try {
+        if (typeof document !== "undefined" && document.visibilityState === "prerender") {
+            return true;
+        }
+        if (typeof navigator !== "undefined") {
+            if (navigator.webdriver) return true;
+            const ua = navigator.userAgent || "";
+            if (
+                /Googlebot|Bingbot|Slurp|DuckDuckBot|Baiduspider|YandexBot|PageSpeed|Lighthouse|GTmetrix|Pingdom|HeadlessChrome|Playwright|Puppeteer|Selenium|Cypress|bot|crawler|spider/i.test(
+                    ua
+                )
+            ) {
+                return true;
+            }
+        }
+    } catch {}
+    return false;
+}
+
+function isLocalhostClient() {
+    if (typeof window === "undefined") return false;
+    try {
+        const host = (window.location.hostname || "").toLowerCase();
+        return (
+            host === "localhost" ||
+            host === "127.0.0.1" ||
+            host === "::1" ||
+            host === "[::1]" ||
+            host.endsWith(".local")
+        );
+    } catch {
+        return false;
+    }
+}
+
+function markFitLedgerSessionOnce(action, placement) {
+    if (typeof window === "undefined") return false;
+    try {
+        const key = `fitledger_gaavconnect_v1_${action}_${placement}`;
+        if (window.sessionStorage.getItem(key)) {
+            return false;
+        }
+        window.sessionStorage.setItem(key, "1");
+        return true;
+    } catch {
+        return true;
+    }
+}
+
 function postBeacon(url, payload) {
     try {
         const body = JSON.stringify(payload);
@@ -95,7 +146,7 @@ function postBeacon(url, payload) {
 }
 
 function sendEvent(payload) {
-    if (!hasAnalyticsConsent()) return;
+    if (!hasAnalyticsConsent() || isAutomatedOrPrerenderClient()) return;
 
     try {
         const utm = getAndStoreUtmParams();
@@ -109,7 +160,16 @@ function sendEvent(payload) {
 }
 
 function sendFitLedgerEvent(payload) {
-    if (!hasAnalyticsConsent()) return;
+    if (
+        !hasAnalyticsConsent() ||
+        isAutomatedOrPrerenderClient() ||
+        isLocalhostClient()
+    ) {
+        return;
+    }
+    if (!markFitLedgerSessionOnce(payload.action || "gaavconnect_click", payload.placement || "site_link")) {
+        return;
+    }
     postBeacon("/api/external-metrics/fitledger", payload);
 }
 
@@ -222,7 +282,7 @@ export default function AnalyticsTracker() {
                 return;
             }
 
-            // 4. FitLedger Ecosystem Referral Clicks
+            // 4. FitLedger Ecosystem Referral Clicks (single deduplicated beacon per session+placement)
             if (href.includes("fitledger.gaavconnect.in") || target.dataset.fitledgerPlacement) {
                 if (currentPath.startsWith("/admin")) return;
                 const placement = target.dataset.fitledgerPlacement || "site_link";
@@ -232,17 +292,6 @@ export default function AnalyticsTracker() {
                     tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
                 } catch {}
 
-                sendEvent({
-                    eventType: "cta_click",
-                    pagePath: currentPath,
-                    pageTitle: document.title,
-                    sessionId,
-                    entitySlug: "fitledger",
-                    metadata: {
-                        actionLabel: `FitLedger: ${placement}`,
-                        targetUrl: href,
-                    },
-                });
                 sendFitLedgerEvent({
                     action: isPricing ? "pricing_click" : "gaavconnect_click",
                     placement,
