@@ -12,6 +12,7 @@ import {
   ArrowRight,
   ShieldCheck,
   Sparkles,
+  Dumbbell,
 } from "lucide-react";
 
 const TOOL_GROUPS = [
@@ -143,6 +144,19 @@ const TOOL_GROUPS = [
         badgeBg: "#eef2ff",
         iconColor: "#4f46e5",
         iconBg: "#eef2ff",
+      },
+      {
+        id: "fitledger-gym",
+        title: "FitLedger Gym Billing OS",
+        subtitle: "Gym billing, PT 50/50 split & Excel ↗",
+        href: "https://fitledger.gaavconnect.in/",
+        external: true,
+        icon: Dumbbell,
+        badge: "SAAS",
+        badgeColor: "#2563eb",
+        badgeBg: "#eff6ff",
+        iconColor: "#2563eb",
+        iconBg: "#eff6ff",
       },
     ],
   },

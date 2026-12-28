@@ -254,6 +254,17 @@ export default function PublicFooter({ className = "" }) {
                   📄 Zapiya ATS Resume Builder ↗
                 </a>
               </li>
+              <li>
+                <a
+                  href="https://fitledger.gaavconnect.in/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="saas-footer-link"
+                  style={{ color: "#2563eb", fontWeight: 600 }}
+                >
+                  🏋️ FitLedger Gym Billing OS ↗
+                </a>
+              </li>
             </ul>
           </div>
 

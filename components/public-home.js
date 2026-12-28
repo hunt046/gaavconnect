@@ -1214,6 +1214,26 @@ export default function PublicHome({ initialData = null, platformMetrics = null 
             <p className="home-tool-tagline">Build Harvard &amp; tech standard resumes. Zero watermark &amp; instant vector PDF.</p>
             <span className="home-tool-link-action" style={{ color: "#4f46e5", fontWeight: 700 }}>Build Resume ↗</span>
           </a>
+
+          <a
+            href="https://fitledger.gaavconnect.in/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="home-tool-card group"
+            style={{ borderColor: "#bfdbfe" }}
+          >
+            <div className="home-tool-card-top">
+              <span className="home-tool-icon-wrap" style={{ background: "#eff6ff", color: "#2563eb" }}>
+                🏋️
+              </span>
+              <span className="home-tool-badge" style={{ background: "#eff6ff", color: "#2563eb" }}>
+                GYM OS
+              </span>
+            </div>
+            <strong className="home-tool-name group-hover:text-blue-600">FitLedger Gym Billing OS</strong>
+            <p className="home-tool-tagline">White-label gym billing, PT 50/50 split, 1-day pass &amp; Excel reporting.</p>
+            <span className="home-tool-link-action" style={{ color: "#2563eb", fontWeight: 700 }}>Open FitLedger ↗</span>
+          </a>
         </div>
       </section>
 

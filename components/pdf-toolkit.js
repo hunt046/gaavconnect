@@ -12,6 +12,7 @@ import { downloadFileOnAnyDevice } from "@/lib/device-download";
 import { trackToolUsage as trackToolUsageShared } from "@/lib/tools-tracker";
 import { SponsoredProductsShelf } from "@/components/sponsored-product-card";
 import MerchantListingPromo from "@/components/tools/merchant-listing-promo";
+import FitLedgerPromoBanner from "@/components/tools/fitledger-promo-banner";
 
 const TOOLS = [
   {
@@ -700,6 +701,9 @@ export default function PdfToolkit({
 
       {/* 8.5 Merchant Growth Promo for CSC Centers & Studios */}
       <MerchantListingPromo />
+
+      {/* 8.6 FitLedger Gym & Fitness Studio SaaS Spotlight */}
+      <FitLedgerPromoBanner />
 
       {/* 9. Sponsored Supplies & Accessories (Amazon Associate) */}
       <SponsoredProductsShelf

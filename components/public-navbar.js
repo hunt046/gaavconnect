@@ -533,6 +533,20 @@ export default function PublicNavbar({ activePath = "" }) {
                       <small>Harvard format · Instant 1-Click PDF</small>
                     </div>
                   </a>
+                  <a
+                    href="https://fitledger.gaavconnect.in/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setMenuOpen(false)}
+                    className="mobile-tools-subitem"
+                    style={{ borderLeft: "3px solid #2563eb" }}
+                  >
+                    <span className="mobile-tools-subitem-icon">🏋️</span>
+                    <div className="mobile-tools-subitem-text">
+                      <strong style={{ color: "#2563eb" }}>FitLedger Gym Billing OS ↗</strong>
+                      <small>Billing, PT 50/50 split &amp; 1-Day Pass</small>
+                    </div>
+                  </a>
                   <Link
                     href="/tools"
                     onClick={() => setMenuOpen(false)}

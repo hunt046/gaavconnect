@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ONLINE_TOOLS } from "@/lib/tools-data";
 import { SponsoredProductsShelf } from "@/components/sponsored-product-card";
 import MerchantListingPromo from "@/components/tools/merchant-listing-promo";
+import FitLedgerPromoBanner from "@/components/tools/fitledger-promo-banner";
 
 export default function ToolSeoContent({
   currentToolId,
@@ -189,6 +190,9 @@ export default function ToolSeoContent({
 
       {/* 5.5 Business Conversion Promo for CSC Centers, Studios & Local Shops */}
       <MerchantListingPromo />
+
+      {/* 5.6 FitLedger Gym & Fitness Studio SaaS Spotlight */}
+      <FitLedgerPromoBanner />
 
       {/* 6. Sponsored Supplies & Accessories (Amazon Associate) */}
       <SponsoredProductsShelf
