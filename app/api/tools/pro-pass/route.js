@@ -39,9 +39,14 @@ export async function POST(request) {
         );
       }
 
-      const creds = getRazorpayCredentials();
-      if (!creds.ok) {
-        return NextResponse.json({ error: creds.error }, { status: 401 });
+      let creds;
+      try {
+        creds = getRazorpayCredentials();
+      } catch (credErr) {
+        return NextResponse.json(
+          { error: credErr.message || "Razorpay credentials are not configured." },
+          { status: credErr.statusCode || 401 }
+        );
       }
 
       const razorpay = new Razorpay({
@@ -64,7 +69,7 @@ export async function POST(request) {
         order_id: order.id,
         amount: order.amount,
         currency: order.currency,
-        key_id: creds.keyId,
+        key_id: creds.publicKeyId || creds.keyId,
       });
     }
 
@@ -84,16 +89,21 @@ export async function POST(request) {
         );
       }
 
-      const creds = getRazorpayCredentials();
-      if (!creds.ok) {
-        return NextResponse.json({ error: creds.error }, { status: 401 });
+      let creds;
+      try {
+        creds = getRazorpayCredentials();
+      } catch (credErr) {
+        return NextResponse.json(
+          { error: credErr.message || "Razorpay credentials are not configured." },
+          { status: credErr.statusCode || 401 }
+        );
       }
 
       const validSig = verifyRazorpaySignature({
         orderId: razorpay_order_id,
         paymentId: razorpay_payment_id,
         signature: razorpay_signature,
-        keySecret: creds.keySecret,
+        secret: creds.keySecret,
       });
 
       if (!validSig) {

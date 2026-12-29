@@ -16,6 +16,11 @@ import {
 } from "lucide-react";
 import { downloadFileOnAnyDevice } from "@/lib/device-download";
 import { trackToolUsage } from "@/lib/tools-tracker";
+import {
+  useToolProGate,
+  ToolProStatusStrip,
+  ToolProPassModal,
+} from "@/components/tools/tool-pro-gate";
 
 const PRESETS = [
   {
@@ -70,6 +75,17 @@ const PRESETS = [
 ];
 
 export default function PhotoResizerTool() {
+  const {
+    isPro,
+    remaining,
+    limit,
+    showModal,
+    modalReason,
+    setShowModal,
+    openUpgradeModal,
+    checkAndConsumeQuota,
+    handleUnlocked,
+  } = useToolProGate();
   const [activeTab, setActiveTab] = useState("photo"); // "photo" | "sign"
   const [selectedPresetId, setSelectedPresetId] = useState("police-bharti");
 
@@ -250,6 +266,8 @@ export default function PhotoResizerTool() {
 
   const handleDownload = async () => {
     if (!processedBlob) return;
+    const allowed = await checkAndConsumeQuota();
+    if (!allowed) return;
     const examName = currentPreset.id.replace(/[^a-z0-9]/gi, "_");
     const filename = `${examName}_${activeTab}_${processedSizeKb}kb.jpg`;
 
@@ -544,7 +562,13 @@ export default function PhotoResizerTool() {
                 </div>
               </div>
 
-              {/* Download Button */}
+              {/* Quota Status & Download Button */}
+              <ToolProStatusStrip
+                isPro={isPro}
+                remaining={remaining}
+                limit={limit}
+                onUpgradeClick={openUpgradeModal}
+              />
               <button
                 type="button"
                 onClick={handleDownload}
@@ -574,6 +598,12 @@ export default function PhotoResizerTool() {
       </div>
 
       {/* Instructions & Portal Rules Box */}
+      <ToolProPassModal
+        open={showModal}
+        reason={modalReason}
+        onClose={() => setShowModal(false)}
+        onUnlocked={handleUnlocked}
+      />
       <div className="resizer-instructions-card">
         <h3 className="instructions-title">Official Portal Upload Guidelines &amp; FAQs</h3>
         <div className="instructions-grid">

@@ -13,6 +13,11 @@ import { trackToolUsage as trackToolUsageShared } from "@/lib/tools-tracker";
 import { SponsoredProductsShelf } from "@/components/sponsored-product-card";
 import MerchantListingPromo from "@/components/tools/merchant-listing-promo";
 import FitLedgerPromoBanner from "@/components/tools/fitledger-promo-banner";
+import {
+  useToolProGate,
+  ToolProStatusStrip,
+  ToolProPassModal,
+} from "@/components/tools/tool-pro-gate";
 
 const TOOLS = [
   {
@@ -78,6 +83,17 @@ export default function PdfToolkit({
   pageDesc = null,
   customFaqs = null,
 }) {
+  const {
+    isPro,
+    remaining,
+    limit,
+    showModal,
+    modalReason,
+    setShowModal,
+    openUpgradeModal,
+    checkAndConsumeQuota,
+    handleUnlocked,
+  } = useToolProGate();
   const [activeTab, setActiveTab] = useState(initialTab);
   const [files, setFiles] = useState([]);
   const [processing, setProcessing] = useState(false);
@@ -206,6 +222,8 @@ export default function PdfToolkit({
 
   async function handleDownload() {
     if (!resultBlob) return;
+    const allowed = await checkAndConsumeQuota();
+    if (!allowed) return;
     await downloadFileOnAnyDevice(resultBlob, resultFileName);
 
     // Track download event in database
@@ -485,6 +503,13 @@ export default function PdfToolkit({
               )}
             </div>
 
+            <ToolProStatusStrip
+              isPro={isPro}
+              remaining={remaining}
+              limit={limit}
+              onUpgradeClick={openUpgradeModal}
+            />
+
             <div className="result-actions-row">
               <button
                 type="button"
@@ -740,6 +765,12 @@ export default function PdfToolkit({
           <strong>अस्वीकरण / Non-Affiliation Disclaimer:</strong> GaavConnect (गाव कनेक्ट) is an independent local utility platform and business directory. This website and its online document formatting utilities are <strong>not affiliated, endorsed by, authorized, or associated</strong> with UIDAI, MahaDBT, MPSC, UPSC, MoRTH, or any Indian government department or authority. All trademarks, registered logos, and document names remain the exclusive property of their respective official issuers. All PDF operations run 100% locally in your client browser memory; no personal files, identity numbers, or documents are ever uploaded, transmitted, or stored on our servers.
         </p>
       </aside>
+      <ToolProPassModal
+        open={showModal}
+        reason={modalReason}
+        onClose={() => setShowModal(false)}
+        onUnlocked={handleUnlocked}
+      />
     </div>
   );
 }

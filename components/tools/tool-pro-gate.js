@@ -4,6 +4,49 @@ import { useState, useEffect, useCallback } from "react";
 import { Crown, CheckCircle2, X, Loader2, ShieldCheck } from "lucide-react";
 
 const PRO_STORAGE_KEY = "gc_tool_pro_token_v1";
+const PRO_SESSION_VERIFIED_KEY = "gc_tool_pro_verified_v1";
+const QUOTA_DAY_CACHE_KEY = "gc_tool_quota_day_v1";
+const FREE_LIMIT = 2;
+
+function getClientDateKey() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function hasValidLocalTokenFormat(token) {
+  if (!token || typeof token !== "string") return false;
+  const parts = token.split(".");
+  if (parts.length !== 3) return false;
+  const expMs = Number(parts[1]);
+  return Boolean(parts[0]) && Number.isFinite(expMs) && expMs > Date.now();
+}
+
+function readDailyCache() {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(QUOTA_DAY_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed?.dateKey === getClientDateKey()) {
+      return parsed;
+    }
+    window.localStorage.removeItem(QUOTA_DAY_CACHE_KEY);
+  } catch {}
+  return null;
+}
+
+function writeDailyCache(used, limitReached) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(
+      QUOTA_DAY_CACHE_KEY,
+      JSON.stringify({
+        dateKey: getClientDateKey(),
+        used,
+        limitReached: Boolean(limitReached),
+      })
+    );
+  } catch {}
+}
 
 function loadRazorpayScript() {
   return new Promise((resolve) => {
@@ -20,35 +63,66 @@ function loadRazorpayScript() {
 
 export function useToolProGate() {
   const [isPro, setIsPro] = useState(false);
-  const [remaining, setRemaining] = useState(2);
-  const [limit, setLimit] = useState(2);
+  const [remaining, setRemaining] = useState(FREE_LIMIT);
+  const [limit] = useState(FREE_LIMIT);
   const [showModal, setShowModal] = useState(false);
+  const [modalReason, setModalReason] = useState("limit_reached"); // "limit_reached" | "upgrade"
 
-  const refreshQuota = useCallback(async () => {
+  // Zero-network mount initialization: only checks localStorage token & daily cache
+  // Never calls Vercel /api/tools/quota on passive page loads
+  useEffect(() => {
+    if (typeof window === "undefined") return;
     try {
-      const savedToken =
-        typeof window !== "undefined" ? localStorage.getItem(PRO_STORAGE_KEY) || "" : "";
-      const res = await fetch("/api/tools/quota", {
-        headers: savedToken ? { "x-tool-pro-token": savedToken } : {},
-      });
-      if (!res.ok) return;
-      const data = await res.json();
-      setIsPro(Boolean(data.isPro));
-      setRemaining(typeof data.remaining === "number" ? data.remaining : 2);
-      setLimit(typeof data.limit === "number" ? data.limit : 2);
-    } catch {
-      // Non-blocking fallback
-    }
+      const savedToken = window.localStorage.getItem(PRO_STORAGE_KEY) || "";
+      if (hasValidLocalTokenFormat(savedToken)) {
+        setIsPro(true);
+        setRemaining(999);
+        return;
+      } else if (savedToken) {
+        window.localStorage.removeItem(PRO_STORAGE_KEY);
+        window.sessionStorage.removeItem(PRO_SESSION_VERIFIED_KEY);
+      }
+
+      const cachedDay = readDailyCache();
+      if (cachedDay) {
+        const rem = Math.max(0, FREE_LIMIT - Number(cachedDay.used || 0));
+        setRemaining(rem);
+      }
+    } catch {}
   }, []);
 
-  useEffect(() => {
-    refreshQuota();
-  }, [refreshQuota]);
+  const openUpgradeModal = useCallback(() => {
+    setModalReason("upgrade");
+    setShowModal(true);
+  }, []);
 
   const checkAndConsumeQuota = useCallback(async () => {
     try {
       const savedToken =
-        typeof window !== "undefined" ? localStorage.getItem(PRO_STORAGE_KEY) || "" : "";
+        typeof window !== "undefined" ? window.localStorage.getItem(PRO_STORAGE_KEY) || "" : "";
+
+      // If this Pro token was already verified server-side in this browser session, skip extra Vercel invocation
+      if (
+        typeof window !== "undefined" &&
+        hasValidLocalTokenFormat(savedToken) &&
+        window.sessionStorage.getItem(PRO_SESSION_VERIFIED_KEY) === savedToken
+      ) {
+        setIsPro(true);
+        setRemaining(999);
+        return true;
+      }
+
+      // If local cache already knows this browser hit the 2/2 daily limit today, open modal in 0ms without a Vercel call
+      if (!savedToken) {
+        const cachedDay = readDailyCache();
+        if (cachedDay?.limitReached) {
+          setRemaining(0);
+          setModalReason("limit_reached");
+          setShowModal(true);
+          return false;
+        }
+      }
+
       const res = await fetch("/api/tools/quota", {
         method: "POST",
         headers: {
@@ -57,9 +131,30 @@ export function useToolProGate() {
         },
       });
       const data = await res.json();
-      setIsPro(Boolean(data.isPro));
-      setRemaining(typeof data.remaining === "number" ? data.remaining : 0);
+
+      if (data.isPro) {
+        setIsPro(true);
+        setRemaining(999);
+        if (typeof window !== "undefined" && savedToken) {
+          window.sessionStorage.setItem(PRO_SESSION_VERIFIED_KEY, savedToken);
+        }
+        return true;
+      }
+
+      // Server rejected saved token (expired/invalid)
+      if (savedToken && typeof window !== "undefined") {
+        window.localStorage.removeItem(PRO_STORAGE_KEY);
+        window.sessionStorage.removeItem(PRO_SESSION_VERIFIED_KEY);
+      }
+
+      setIsPro(false);
+      const nextRemaining = typeof data.remaining === "number" ? data.remaining : 0;
+      const nextUsed = typeof data.used === "number" ? data.used : FREE_LIMIT - nextRemaining;
+      setRemaining(nextRemaining);
+      writeDailyCache(nextUsed, data.limitReached || data.allowed === false);
+
       if (data.limitReached || data.allowed === false) {
+        setModalReason("limit_reached");
         setShowModal(true);
         return false;
       }
@@ -71,7 +166,9 @@ export function useToolProGate() {
 
   const handleUnlocked = useCallback((token) => {
     if (token && typeof window !== "undefined") {
-      localStorage.setItem(PRO_STORAGE_KEY, token);
+      window.localStorage.setItem(PRO_STORAGE_KEY, token);
+      window.sessionStorage.setItem(PRO_SESSION_VERIFIED_KEY, token);
+      window.localStorage.removeItem(QUOTA_DAY_CACHE_KEY);
     }
     setIsPro(true);
     setRemaining(999);
@@ -83,14 +180,49 @@ export function useToolProGate() {
     remaining,
     limit,
     showModal,
+    modalReason,
     setShowModal,
+    openUpgradeModal,
     checkAndConsumeQuota,
-    refreshQuota,
     handleUnlocked,
   };
 }
 
-export function ToolProPassModal({ open, onClose, onUnlocked }) {
+export function ToolProStatusStrip({ isPro, remaining, limit = FREE_LIMIT, onUpgradeClick }) {
+  if (isPro) {
+    return (
+      <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">
+        <Crown className="h-3.5 w-3.5 text-emerald-600" />
+        <span>Tools Pro Active · Unlimited Downloads</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200/80 bg-amber-50/80 px-3.5 py-2 text-xs">
+      <div className="flex items-center gap-2 text-amber-950 font-semibold">
+        <Crown className="h-3.5 w-3.5 text-amber-600 shrink-0" />
+        <span>
+          Free Plan: <strong>{remaining} / {limit}</strong> downloads left today
+        </span>
+      </div>
+      <button
+        type="button"
+        onClick={onUpgradeClick}
+        className="rounded-lg bg-[#10261b] px-2.5 py-1 text-[11px] font-extrabold text-[#d8ed91] hover:bg-[#193b2a] transition cursor-pointer"
+      >
+        Unlock Unlimited · ₹49/mo
+      </button>
+    </div>
+  );
+}
+
+export function ToolProPassModal({
+  open,
+  onClose,
+  onUnlocked,
+  reason = "limit_reached",
+}) {
   const [mode, setMode] = useState("buy");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -208,7 +340,7 @@ export function ToolProPassModal({ open, onClose, onUnlocked }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
+    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
       <div className="relative w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl">
         <button
           type="button"
@@ -221,7 +353,11 @@ export function ToolProPassModal({ open, onClose, onUnlocked }) {
 
         <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-amber-900">
           <Crown className="h-3.5 w-3.5" />
-          <span>Daily Free Limit Reached (2 / 2)</span>
+          <span>
+            {reason === "upgrade"
+              ? "GaavConnect Tools Pro Pass"
+              : "Daily Free Limit Reached (2 / 2)"}
+          </span>
         </div>
 
         <h3 className="mt-3 text-xl font-black text-slate-950">
@@ -234,7 +370,7 @@ export function ToolProPassModal({ open, onClose, onUnlocked }) {
         <ul className="mt-3 space-y-1.5 text-xs text-slate-700">
           <li className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-            <span>Unlimited Passport Photo, ID Card &amp; PDF downloads</span>
+            <span>Unlimited ID Card, Passport Photo, PDF &amp; Resizer downloads</span>
           </li>
           <li className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />

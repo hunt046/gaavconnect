@@ -1,6 +1,19 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import ToolDailyQuota from "@/models/ToolDailyQuota";
+import {
+  FREE_DAILY_TOOL_LIMIT,
+  TOOL_PRO_COOKIE_NAME,
+  getTodayDateKey,
+  hashToolClientIp,
+  verifyToolProToken,
+} from "@/lib/tools/pro-pass";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
+const BOT_UA_REGEX =
+  /Googlebot|Bingbot|Slurp|DuckDuckBot|Baiduspider|YandexBot|PageSpeed|Lighthouse|GTmetrix|Pingdom|HeadlessChrome|Playwright|Puppeteer|Selenium|Cypress|bot|crawler|spider|curl|wget|node-fetch/i;
 
 function getClientIp(request) {
   return (
@@ -9,13 +22,19 @@ function getClientIp(request) {
     "unknown"
   );
 }
-import {
-  FREE_DAILY_TOOL_LIMIT,
-  TOOL_PRO_COOKIE_NAME,
-  getTodayDateKey,
-  hashToolClientIp,
-  verifyToolProToken,
-} from "@/lib/tools/pro-pass";
+
+function isAutomatedOrPrefetchRequest(request) {
+  const purpose =
+    request.headers.get("sec-purpose") ||
+    request.headers.get("purpose") ||
+    request.headers.get("x-purpose") ||
+    "";
+  if (/prefetch|preview|prerender/i.test(purpose)) return true;
+
+  const ua = request.headers.get("user-agent") || "";
+  if (!ua || BOT_UA_REGEX.test(ua)) return true;
+  return false;
+}
 
 function readProToken(request) {
   const cookieToken = request.cookies.get(TOOL_PRO_COOKIE_NAME)?.value;
@@ -33,6 +52,16 @@ export async function GET(request) {
       used: 0,
       remaining: 999,
       expiresAt: pro.expiresAt.toISOString(),
+    });
+  }
+
+  if (isAutomatedOrPrefetchRequest(request)) {
+    return NextResponse.json({
+      isPro: false,
+      allowed: true,
+      limit: FREE_DAILY_TOOL_LIMIT,
+      used: 0,
+      remaining: FREE_DAILY_TOOL_LIMIT,
     });
   }
 
@@ -73,6 +102,17 @@ export async function POST(request) {
       limit: FREE_DAILY_TOOL_LIMIT,
       used: 0,
       remaining: 999,
+    });
+  }
+
+  if (isAutomatedOrPrefetchRequest(request)) {
+    return NextResponse.json({
+      isPro: false,
+      allowed: false,
+      limitReached: false,
+      limit: FREE_DAILY_TOOL_LIMIT,
+      used: 0,
+      remaining: 0,
     });
   }
 

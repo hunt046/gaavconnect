@@ -24,6 +24,11 @@ import {
 import { PDFDocument } from "pdf-lib";
 import { downloadFileOnAnyDevice } from "@/lib/device-download";
 import { trackToolUsage } from "@/lib/tools-tracker";
+import {
+  useToolProGate,
+  ToolProStatusStrip,
+  ToolProPassModal,
+} from "@/components/tools/tool-pro-gate";
 
 // Available Layout Presets
 const CARD_LAYOUTS = [
@@ -84,6 +89,17 @@ const TARGET_IMAGE_SIZES = [
 ];
 
 export default function IdCardCombinerTool() {
+  const {
+    isPro,
+    remaining,
+    limit,
+    showModal,
+    modalReason,
+    setShowModal,
+    openUpgradeModal,
+    checkAndConsumeQuota,
+    handleUnlocked,
+  } = useToolProGate();
   // Input states
   const [frontFile, setFrontFile] = useState(null);
   const [frontImgUrl, setFrontImgUrl] = useState(null);
@@ -429,6 +445,8 @@ export default function IdCardCombinerTool() {
   // Download Print-Ready A4 PDF via pdf-lib
   const handleDownloadPdf = async () => {
     if (!canvasRef.current) return;
+    const allowed = await checkAndConsumeQuota();
+    if (!allowed) return;
     setIsProcessing(true);
 
     try {
@@ -494,6 +512,8 @@ export default function IdCardCombinerTool() {
   // Download Image with target size optimization
   const handleDownloadImage = async () => {
     if (!canvasRef.current) return;
+    const allowed = await checkAndConsumeQuota();
+    if (!allowed) return;
     setIsProcessing(true);
 
     try {
@@ -1002,7 +1022,13 @@ export default function IdCardCombinerTool() {
             </div>
           )}
 
-          {/* Download Action Buttons Grid */}
+          {/* Quota Status Strip & Download Action Buttons Grid */}
+          <ToolProStatusStrip
+            isPro={isPro}
+            remaining={remaining}
+            limit={limit}
+            onUpgradeClick={openUpgradeModal}
+          />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
             {/* Primary: Download A4 PDF */}
             <button
@@ -1049,6 +1075,12 @@ export default function IdCardCombinerTool() {
           </div>
 
           {/* Target Size Select Option for Government Portals */}
+          <ToolProPassModal
+            open={showModal}
+            reason={modalReason}
+            onClose={() => setShowModal(false)}
+            onUnlocked={handleUnlocked}
+          />
           <div className="flex flex-wrap items-center gap-2 pt-3 text-xs text-slate-600">
             <span className="font-semibold text-slate-700 flex items-center gap-1">
               <Info className="w-3.5 h-3.5 text-slate-400" /> Image Size Optimization:

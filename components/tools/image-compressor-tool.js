@@ -19,6 +19,11 @@ import {
   downloadMultipleFiles,
 } from "@/lib/device-download";
 import { trackToolUsage } from "@/lib/tools-tracker";
+import {
+  useToolProGate,
+  ToolProStatusStrip,
+  ToolProPassModal,
+} from "@/components/tools/tool-pro-gate";
 
 const TARGET_PRESETS = [
   { label: "20 KB", kb: 20 },
@@ -30,6 +35,17 @@ const TARGET_PRESETS = [
 ];
 
 export default function ImageCompressorTool() {
+  const {
+    isPro,
+    remaining,
+    limit,
+    showModal,
+    modalReason,
+    setShowModal,
+    openUpgradeModal,
+    checkAndConsumeQuota,
+    handleUnlocked,
+  } = useToolProGate();
   const [targetKb, setTargetKb] = useState(100);
   const [format, setFormat] = useState("image/jpeg"); // "image/jpeg" | "image/webp"
   const [filesList, setFilesList] = useState([]);
@@ -207,6 +223,8 @@ export default function ImageCompressorTool() {
 
   const downloadSingle = async (item) => {
     if (!item?.compressedBlob) return;
+    const allowed = await checkAndConsumeQuota();
+    if (!allowed) return;
     const ext = format === "image/webp" ? "webp" : "jpg";
     const baseName = item.originalFile.name.replace(/\.[^/.]+$/, "");
     const kb = (item.compressedSize / 1024).toFixed(0);
@@ -225,6 +243,8 @@ export default function ImageCompressorTool() {
 
   const downloadAll = async () => {
     if (filesList.length === 0) return;
+    const allowed = await checkAndConsumeQuota();
+    if (!allowed) return;
     const ext = format === "image/webp" ? "webp" : "jpg";
     const items = filesList.map((item) => {
       const baseName = item.originalFile.name.replace(/\.[^/.]+$/, "");
@@ -383,6 +403,12 @@ export default function ImageCompressorTool() {
       {/* Compressed Items Cards List */}
       {filesList.length > 0 && (
         <div className="compressor-results-section animate-fadeIn">
+          <ToolProStatusStrip
+            isPro={isPro}
+            remaining={remaining}
+            limit={limit}
+            onUpgradeClick={openUpgradeModal}
+          />
           <div className="results-toolbar">
             <div className="results-summary">
               <CheckCircle2 className="w-5 h-5 text-emerald-600" />
@@ -474,6 +500,12 @@ export default function ImageCompressorTool() {
       )}
 
       {/* Educational & AdSense FAQs */}
+      <ToolProPassModal
+        open={showModal}
+        reason={modalReason}
+        onClose={() => setShowModal(false)}
+        onUnlocked={handleUnlocked}
+      />
       <div className="resizer-instructions-card mt-8">
         <h3 className="instructions-title">Frequently Asked Questions</h3>
         <div className="instructions-grid">
