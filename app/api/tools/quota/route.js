@@ -121,25 +121,50 @@ export async function POST(request) {
     const ipHash = hashToolClientIp(getClientIp(request));
     const dateKey = getTodayDateKey();
 
-    const existing = await ToolDailyQuota.findOne({ ipHash, dateKey }).lean();
-    const currentUsed = Number(existing?.count || 0);
-
-    if (currentUsed >= FREE_DAILY_TOOL_LIMIT) {
-      return NextResponse.json({
-        isPro: false,
-        allowed: false,
-        limitReached: true,
-        limit: FREE_DAILY_TOOL_LIMIT,
-        used: currentUsed,
-        remaining: 0,
-      });
-    }
-
-    const updated = await ToolDailyQuota.findOneAndUpdate(
-      { ipHash, dateKey },
+    // Atomic compare-and-increment so concurrent double-clicks cannot bypass limit
+    let updated = await ToolDailyQuota.findOneAndUpdate(
+      { ipHash, dateKey, count: { $lt: FREE_DAILY_TOOL_LIMIT } },
       { $inc: { count: 1 } },
-      { upsert: true, new: true, setDefaultsOnInsert: true }
+      { new: true }
     ).lean();
+
+    if (!updated) {
+      const existing = await ToolDailyQuota.findOne({ ipHash, dateKey }).lean();
+      if (existing) {
+        return NextResponse.json({
+          isPro: false,
+          allowed: false,
+          limitReached: true,
+          limit: FREE_DAILY_TOOL_LIMIT,
+          used: Number(existing.count || FREE_DAILY_TOOL_LIMIT),
+          remaining: 0,
+        });
+      }
+
+      try {
+        updated = await ToolDailyQuota.create({ ipHash, dateKey, count: 1 });
+      } catch (dupErr) {
+        if (dupErr?.code === 11000) {
+          updated = await ToolDailyQuota.findOneAndUpdate(
+            { ipHash, dateKey, count: { $lt: FREE_DAILY_TOOL_LIMIT } },
+            { $inc: { count: 1 } },
+            { new: true }
+          ).lean();
+          if (!updated) {
+            return NextResponse.json({
+              isPro: false,
+              allowed: false,
+              limitReached: true,
+              limit: FREE_DAILY_TOOL_LIMIT,
+              used: FREE_DAILY_TOOL_LIMIT,
+              remaining: 0,
+            });
+          }
+        } else {
+          throw dupErr;
+        }
+      }
+    }
 
     const used = Number(updated?.count || 1);
     return NextResponse.json({

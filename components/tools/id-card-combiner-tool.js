@@ -384,6 +384,16 @@ export default function IdCardCombinerTool() {
           setOutputBlob(blob);
           setOutputBytes(blob.size);
           setIsProcessing(false);
+
+          if (frontImgUrl || backImgUrl) {
+            trackToolUsage({
+              toolId: "id-card-combiner",
+              action: "operation",
+              toolType: selectedLayoutId,
+              fileCount: (frontImgUrl ? 1 : 0) + (backImgUrl ? 1 : 0),
+              outputBytes: blob.size,
+            });
+          }
         },
         "image/jpeg",
         0.92
@@ -444,12 +454,12 @@ export default function IdCardCombinerTool() {
 
   // Download Print-Ready A4 PDF via pdf-lib
   const handleDownloadPdf = async () => {
-    if (!canvasRef.current) return;
-    const allowed = await checkAndConsumeQuota();
-    if (!allowed) return;
+    if (!canvasRef.current || isProcessing) return;
     setIsProcessing(true);
 
     try {
+      const allowed = await checkAndConsumeQuota();
+      if (!allowed) return;
       const pdfDoc = await PDFDocument.create();
       pdfDoc.setTitle("Aadhaar / ID Card - Front & Back (GaavConnect SafeDocs)");
       pdfDoc.setAuthor("GaavConnect");
@@ -511,12 +521,12 @@ export default function IdCardCombinerTool() {
 
   // Download Image with target size optimization
   const handleDownloadImage = async () => {
-    if (!canvasRef.current) return;
-    const allowed = await checkAndConsumeQuota();
-    if (!allowed) return;
+    if (!canvasRef.current || isProcessing) return;
     setIsProcessing(true);
 
     try {
+      const allowed = await checkAndConsumeQuota();
+      if (!allowed) return;
       const canvas = canvasRef.current;
       let finalBlob = outputBlob;
 

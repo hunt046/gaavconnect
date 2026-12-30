@@ -1,15 +1,24 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Crown, CheckCircle2, X, Loader2, ShieldCheck } from "lucide-react";
 
 const PRO_STORAGE_KEY = "gc_tool_pro_token_v1";
 const PRO_SESSION_VERIFIED_KEY = "gc_tool_pro_verified_v1";
 const QUOTA_DAY_CACHE_KEY = "gc_tool_quota_day_v1";
-const FREE_LIMIT = 2;
+const FREE_LIMIT = 1;
 
 function getClientDateKey() {
-  return new Date().toISOString().slice(0, 10);
+  try {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
 }
 
 function hasValidLocalTokenFormat(token) {
@@ -67,6 +76,7 @@ export function useToolProGate() {
   const [limit] = useState(FREE_LIMIT);
   const [showModal, setShowModal] = useState(false);
   const [modalReason, setModalReason] = useState("limit_reached"); // "limit_reached" | "upgrade"
+  const checkingRef = useRef(false);
 
   // Zero-network mount initialization: only checks localStorage token & daily cache
   // Never calls Vercel /api/tools/quota on passive page loads
@@ -97,6 +107,8 @@ export function useToolProGate() {
   }, []);
 
   const checkAndConsumeQuota = useCallback(async () => {
+    if (checkingRef.current) return false;
+    checkingRef.current = true;
     try {
       const savedToken =
         typeof window !== "undefined" ? window.localStorage.getItem(PRO_STORAGE_KEY) || "" : "";
@@ -112,7 +124,7 @@ export function useToolProGate() {
         return true;
       }
 
-      // If local cache already knows this browser hit the 2/2 daily limit today, open modal in 0ms without a Vercel call
+      // If local cache already knows this browser hit the daily limit today, open modal in 0ms without a Vercel call
       if (!savedToken) {
         const cachedDay = readDailyCache();
         if (cachedDay?.limitReached) {
@@ -161,6 +173,8 @@ export function useToolProGate() {
       return true;
     } catch {
       return true;
+    } finally {
+      checkingRef.current = false;
     }
   }, []);
 
@@ -203,7 +217,7 @@ export function ToolProStatusStrip({ isPro, remaining, limit = FREE_LIMIT, onUpg
       <div className="flex items-center gap-2 text-amber-950 font-semibold">
         <Crown className="h-3.5 w-3.5 text-amber-600 shrink-0" />
         <span>
-          Free Plan: <strong>{remaining} / {limit}</strong> downloads left today
+          Free Plan: <strong>{remaining} / {limit}</strong> free download{limit === 1 ? "" : "s"} left today
         </span>
       </div>
       <button
@@ -356,7 +370,7 @@ export function ToolProPassModal({
           <span>
             {reason === "upgrade"
               ? "GaavConnect Tools Pro Pass"
-              : "Daily Free Limit Reached (2 / 2)"}
+              : `Daily Free Limit Reached (${FREE_LIMIT} / ${FREE_LIMIT})`}
           </span>
         </div>
 
