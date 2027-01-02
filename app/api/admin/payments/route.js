@@ -1,5 +1,6 @@
 import { connectDB } from "@/lib/db";
 import PaymentLog from "@/models/PaymentLog";
+import ToolProPass from "@/models/ToolProPass";
 import { requireAdmin } from "@/lib/api/require-admin";
 import { apiError, apiSuccess } from "@/lib/api/response";
 import { createRazorpayClient } from "@/lib/payments/razorpay";
@@ -46,8 +47,19 @@ export async function GET(request) {
       ];
     }
 
+    const proFilter = q
+      ? {
+          $or: [
+            { email: new RegExp(escapeRegex(q), "i") },
+            { phone: new RegExp(escapeRegex(q), "i") },
+            { razorpayOrderId: new RegExp(escapeRegex(q), "i") },
+            { razorpayPaymentId: new RegExp(escapeRegex(q), "i") },
+          ],
+        }
+      : {};
+
     const skip = (page - 1) * limit;
-    const [logs, total, eventStats] = await Promise.all([
+    const [logs, total, eventStats, proPasses, proPassTotal, proPassRevenueAgg] = await Promise.all([
       PaymentLog.find(filter)
         .sort({ createdAt: -1, _id: -1 })
         .skip(skip)
@@ -60,6 +72,20 @@ export async function GET(request) {
           $group: {
             _id: "$event",
             count: { $sum: 1 },
+          },
+        },
+      ]),
+      ToolProPass.find(proFilter)
+        .sort({ createdAt: -1, _id: -1 })
+        .limit(50)
+        .lean()
+        .exec(),
+      ToolProPass.countDocuments({}),
+      ToolProPass.aggregate([
+        {
+          $group: {
+            _id: null,
+            revenueInr: { $sum: "$amountInr" },
           },
         },
       ]),
@@ -132,7 +158,11 @@ export async function GET(request) {
             errorReason: p.error_reason || "",
             errorDescription: p.error_description || "",
             description: p.description || "",
-            businessName: p.notes?.businessName || "",
+            businessName:
+              p.notes?.businessName ||
+              (p.notes?.purpose === "tools_pro_pass_30d" || p.amount === 4900
+                ? "Tools Pro Pass (₹49 / 30d)"
+                : ""),
             createdAt: p.created_at ? new Date(p.created_at * 1000).toISOString() : null,
           })),
           orders: rawOrders.map((o) => ({
@@ -143,7 +173,11 @@ export async function GET(request) {
             currency: o.currency || "INR",
             status: o.status || "",
             attempts: o.attempts || 0,
-            businessName: o.notes?.businessName || "",
+            businessName:
+              o.notes?.businessName ||
+              (o.notes?.purpose === "tools_pro_pass_30d" || String(o.receipt || "").startsWith("toolpro_")
+                ? "Tools Pro Pass (₹49 / 30d)"
+                : ""),
             createdAt: o.created_at ? new Date(o.created_at * 1000).toISOString() : null,
           })),
         };
@@ -152,9 +186,16 @@ export async function GET(request) {
       }
     }
 
+    const proPassRevenueInr = Number(proPassRevenueAgg?.[0]?.revenueInr || 0);
+
     return apiSuccess({
       logs,
-      summary,
+      proPasses,
+      summary: {
+        ...summary,
+        proPassCount: proPassTotal || 0,
+        proPassRevenueInr,
+      },
       pagination: {
         page,
         limit,

@@ -315,8 +315,40 @@ export function ToolProPassModal({
           }
         },
         modal: {
-          ondismiss: () => setLoading(false),
+          ondismiss: () => {
+            setLoading(false);
+            try {
+              const payload = JSON.stringify({
+                event: "checkout_dismissed",
+                businessName: "Tools Pro Pass (30 Days)",
+                phone,
+                email,
+                planCode: "tools_pro_pass_30d",
+                amountPaise: orderData.amount || 4900,
+                razorpayOrderId: orderData.order_id,
+              });
+              navigator.sendBeacon?.("/api/payment-events", new Blob([payload], { type: "application/json" }));
+            } catch {}
+          },
         },
+      });
+      rzp.on?.("payment.failed", (resp) => {
+        try {
+          const payload = JSON.stringify({
+            event: "payment_failed",
+            businessName: "Tools Pro Pass (30 Days)",
+            phone,
+            email,
+            planCode: "tools_pro_pass_30d",
+            amountPaise: orderData.amount || 4900,
+            razorpayOrderId: orderData.order_id,
+            razorpayPaymentId: resp?.error?.metadata?.payment_id || "",
+            errorCode: resp?.error?.code || "",
+            errorReason: resp?.error?.reason || "",
+            errorDescription: resp?.error?.description || "Payment failed in Razorpay modal.",
+          });
+          navigator.sendBeacon?.("/api/payment-events", new Blob([payload], { type: "application/json" }));
+        } catch {}
       });
       rzp.open();
     } catch {

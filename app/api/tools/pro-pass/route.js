@@ -13,6 +13,7 @@ import {
   TOOL_PRO_PRICE_PAISE,
   signToolProToken,
 } from "@/lib/tools/pro-pass";
+import { logPaymentEvent } from "@/lib/payments/logger";
 
 function setProCookie(response, token, expiresAt) {
   response.cookies.set(TOOL_PRO_COOKIE_NAME, token, {
@@ -65,6 +66,22 @@ export async function POST(request) {
         },
       });
 
+      await logPaymentEvent(
+        {
+          event: "order_created",
+          status: "info",
+          businessName: "Tools Pro Pass (30 Days)",
+          phone,
+          email,
+          planCode: "tools_pro_pass_30d",
+          planLabel: "Tools Pro Pass (₹49 / 30 Days)",
+          amountPaise: order.amount || TOOL_PRO_PRICE_PAISE,
+          currency: order.currency || "INR",
+          razorpayOrderId: order.id,
+        },
+        request
+      );
+
       return NextResponse.json({
         order_id: order.id,
         amount: order.amount,
@@ -106,7 +123,26 @@ export async function POST(request) {
         secret: creds.keySecret,
       });
 
+      const phone = String(rawPhone || "").replace(/\D/g, "").slice(-10);
+      const email = String(rawEmail || "").trim().toLowerCase();
+
       if (!validSig) {
+        await logPaymentEvent(
+          {
+            event: "signature_mismatch",
+            status: "error",
+            businessName: "Tools Pro Pass (30 Days)",
+            phone,
+            email,
+            planCode: "tools_pro_pass_30d",
+            planLabel: "Tools Pro Pass (₹49 / 30 Days)",
+            amountPaise: TOOL_PRO_PRICE_PAISE,
+            razorpayOrderId: razorpay_order_id,
+            razorpayPaymentId: razorpay_payment_id,
+            errorDescription: "Tools Pro Pass Razorpay signature mismatch.",
+          },
+          request
+        );
         return NextResponse.json(
           { error: "Invalid payment signature." },
           { status: 400 }
@@ -114,8 +150,6 @@ export async function POST(request) {
       }
 
       await connectDB();
-      const phone = String(rawPhone || "").replace(/\D/g, "").slice(-10);
-      const email = String(rawEmail || "").trim().toLowerCase();
       const expiresAt = new Date(Date.now() + TOOL_PRO_DAYS * 24 * 60 * 60 * 1000);
 
       const pass = await ToolProPass.findOneAndUpdate(
@@ -133,6 +167,23 @@ export async function POST(request) {
         },
         { upsert: true, new: true }
       ).lean();
+
+      await logPaymentEvent(
+        {
+          event: "payment_verified",
+          status: "success",
+          businessName: "Tools Pro Pass (30 Days)",
+          phone,
+          email,
+          planCode: "tools_pro_pass_30d",
+          planLabel: "Tools Pro Pass (₹49 / 30 Days)",
+          amountPaise: TOOL_PRO_PRICE_PAISE,
+          razorpayOrderId: razorpay_order_id,
+          razorpayPaymentId: razorpay_payment_id,
+          details: { toolProPassId: String(pass._id), expiresAt: pass.expiresAt },
+        },
+        request
+      );
 
       const token = signToolProToken(pass._id, pass.expiresAt);
       const response = NextResponse.json({
