@@ -481,6 +481,9 @@ export function ToolProPassModal({
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4 text-[#d8ed91]" />}
               <span>{loading ? "Opening Razorpay..." : "Pay ₹49 & Unlock Unlimited"}</span>
             </button>
+            <p className="text-center text-[11px] font-medium text-slate-500">
+              🔒 Instant UPI (PhonePe, GPay, Paytm) · Zero Auto-Debit · 30 Days Valid
+            </p>
           </form>
         ) : (
           <form onSubmit={handleRestore} className="mt-4 space-y-3">

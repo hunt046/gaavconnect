@@ -661,13 +661,19 @@ export default function PaymentsClient() {
                         <th className="px-5 py-3">Created</th>
                         <th className="px-4 py-3">Order ID</th>
                         <th className="px-4 py-3">Receipt / Business</th>
+                        <th className="px-4 py-3">Customer Contact</th>
                         <th className="px-4 py-3">Status</th>
                         <th className="px-4 py-3 text-right">Attempts</th>
                         <th className="px-5 py-3 text-right">Amount</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {gateway.orders.map((o) => (
+                      {gateway.orders.map((o) => {
+                        const cleanDigits = String(o.contactPhone || "").replace(/\D/g, "").slice(-10);
+                        const waText = encodeURIComponent(
+                          `Namaste! We noticed your ${o.businessName || "GaavConnect"} payment (${formatInrFromPaise(o.amountPaise)}) was not completed. Need any help with UPI/card checkout?`
+                        );
+                        return (
                         <tr key={o.id} className="hover:bg-slate-50/60">
                           <td className="px-5 py-3 whitespace-nowrap text-[11px] text-slate-500">
                             {formatDateTime(o.createdAt)}
@@ -678,6 +684,32 @@ export default function PaymentsClient() {
                           <td className="px-4 py-3">
                             <div className="font-semibold text-slate-800">{o.businessName || "Direct Order"}</div>
                             <div className="font-mono text-[10px] text-slate-400">{o.receipt}</div>
+                          </td>
+                          <td className="px-4 py-3">
+                            {o.contactPhone || o.contactEmail ? (
+                              <div className="space-y-0.5">
+                                {o.contactPhone && (
+                                  <div className="flex items-center gap-2 font-bold text-slate-900">
+                                    <span>+91 {o.contactPhone}</span>
+                                    {o.status !== "paid" && cleanDigits.length === 10 && (
+                                      <a
+                                        href={`https://wa.me/91${cleanDigits}?text=${waText}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-100"
+                                      >
+                                        WhatsApp ↗
+                                      </a>
+                                    )}
+                                  </div>
+                                )}
+                                {o.contactEmail && (
+                                  <div className="text-[11px] text-slate-500">{o.contactEmail}</div>
+                                )}
+                              </div>
+                            ) : (
+                              <span className="text-[11px] text-slate-400">—</span>
+                            )}
                           </td>
                           <td className="px-4 py-3">
                             <span
@@ -697,7 +729,8 @@ export default function PaymentsClient() {
                             {formatInrFromPaise(o.amountPaise)}
                           </td>
                         </tr>
-                      ))}
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>

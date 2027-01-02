@@ -173,6 +173,8 @@ export async function GET(request) {
             currency: o.currency || "INR",
             status: o.status || "",
             attempts: o.attempts || 0,
+            contactPhone: o.notes?.phone || o.notes?.ownerPhone || "",
+            contactEmail: o.notes?.email || o.notes?.ownerEmail || "",
             businessName:
               o.notes?.businessName ||
               (o.notes?.purpose === "tools_pro_pass_30d" || String(o.receipt || "").startsWith("toolpro_")
