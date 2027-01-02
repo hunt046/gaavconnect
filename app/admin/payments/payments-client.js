@@ -188,7 +188,7 @@ export default function PaymentsClient() {
             className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-4 shadow-xs text-left hover:bg-indigo-50 transition cursor-pointer"
           >
             <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-700">
-              👑 Tools Pro Passes (₹49)
+              👑 Tools Passes (₹15 &amp; ₹49)
             </span>
             <p className="mt-2 text-3xl font-extrabold text-indigo-950">{summary.proPassCount || 0}</p>
             <p className="mt-1 text-[11px] font-semibold text-indigo-700">
@@ -470,10 +470,10 @@ export default function PaymentsClient() {
             <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h3 className="text-sm font-bold text-slate-900">
-                  👑 ₹49 Tools Pro Pass Customers ({proPasses.length})
+                  👑 Tools Pass Customers · ₹15 Day &amp; ₹49 Monthly ({proPasses.length})
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Verified 30-day unlimited PDF, ID Card &amp; Passport Photo tool passes stored in MongoDB
+                  Verified 24-hour (₹15) and 30-day (₹49) unlimited PDF, ID Card &amp; Passport Photo tool passes
                 </p>
               </div>
               <input
@@ -525,8 +525,13 @@ export default function PaymentsClient() {
                             <div className="font-bold text-slate-900">{pass.razorpayPaymentId}</div>
                             <div className="text-slate-400">{pass.razorpayOrderId}</div>
                           </td>
-                          <td className="px-4 py-3.5 font-black text-emerald-700">
-                            ₹{pass.amountInr || 49}
+                          <td className="px-4 py-3.5">
+                            <div className="font-black text-emerald-700">
+                              ₹{pass.amountInr || 49}
+                            </div>
+                            <div className="text-[10px] font-semibold text-slate-500">
+                              {pass.planId === "day_15" || pass.amountInr === 15 ? "24h Today Pass" : "30d Monthly Pro"}
+                            </div>
                           </td>
                           <td className="px-4 py-3.5 whitespace-nowrap text-[11px] text-slate-600">
                             {formatDateTime(pass.expiresAt)}

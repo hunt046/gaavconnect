@@ -160,7 +160,9 @@ export async function GET(request) {
             description: p.description || "",
             businessName:
               p.notes?.businessName ||
-              (p.notes?.purpose === "tools_pro_pass_30d" || p.amount === 4900
+              (p.notes?.purpose === "tools_pro_pass_1d" || p.amount === 1500
+                ? "Today Pass (₹15 / 24h)"
+                : p.notes?.purpose === "tools_pro_pass_30d" || p.amount === 4900
                 ? "Tools Pro Pass (₹49 / 30d)"
                 : ""),
             createdAt: p.created_at ? new Date(p.created_at * 1000).toISOString() : null,
@@ -177,7 +179,9 @@ export async function GET(request) {
             contactEmail: o.notes?.email || o.notes?.ownerEmail || "",
             businessName:
               o.notes?.businessName ||
-              (o.notes?.purpose === "tools_pro_pass_30d" || String(o.receipt || "").startsWith("toolpro_")
+              (o.notes?.purpose === "tools_pro_pass_1d" || o.amount === 1500 || String(o.receipt || "").startsWith("toolpro_1d_")
+                ? "Today Pass (₹15 / 24h)"
+                : o.notes?.purpose === "tools_pro_pass_30d" || o.amount === 4900 || String(o.receipt || "").startsWith("toolpro_")
                 ? "Tools Pro Pass (₹49 / 30d)"
                 : ""),
             createdAt: o.created_at ? new Date(o.created_at * 1000).toISOString() : null,

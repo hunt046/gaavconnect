@@ -225,11 +225,38 @@ export function ToolProStatusStrip({ isPro, remaining, limit = FREE_LIMIT, onUpg
         onClick={onUpgradeClick}
         className="rounded-lg bg-[#10261b] px-2.5 py-1 text-[11px] font-extrabold text-[#d8ed91] hover:bg-[#193b2a] transition cursor-pointer"
       >
-        Unlock Unlimited · ₹49/mo
+        Unlock Unlimited · From ₹15
       </button>
     </div>
   );
 }
+
+const PASS_PLANS = {
+  day_15: {
+    id: "day_15",
+    priceInr: 15,
+    pricePaise: 1500,
+    purpose: "tools_pro_pass_1d",
+    title: "Today Pass",
+    durationLabel: "24 Hours Unlimited",
+    badge: "QUICK USE",
+    desc: "Need 2–3 files urgently today",
+    rzpDesc: "Unlimited Downloads for 24 Hours (₹15)",
+    ctaLabel: "Pay ₹15 & Unlock 24 Hours",
+  },
+  month_49: {
+    id: "month_49",
+    priceInr: 49,
+    pricePaise: 4900,
+    purpose: "tools_pro_pass_30d",
+    title: "Monthly Pro Pass",
+    durationLabel: "30 Days Unlimited",
+    badge: "BEST VALUE · SAVE 89%",
+    desc: "Just ₹1.6/day · Ideal for frequent use & CSCs",
+    rzpDesc: "Unlimited Downloads for 30 Days (₹49)",
+    ctaLabel: "Pay ₹49 & Unlock 30 Days Pro",
+  },
+};
 
 export function ToolProPassModal({
   open,
@@ -238,6 +265,7 @@ export function ToolProPassModal({
   reason = "limit_reached",
 }) {
   const [mode, setMode] = useState("buy");
+  const [selectedPlanId, setSelectedPlanId] = useState("month_49");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [identifier, setIdentifier] = useState("");
@@ -245,6 +273,8 @@ export function ToolProPassModal({
   const [error, setError] = useState("");
 
   if (!open) return null;
+
+  const activePlan = PASS_PLANS[selectedPlanId] || PASS_PLANS.month_49;
 
   const handlePay = async (e) => {
     e.preventDefault();
@@ -266,7 +296,12 @@ export function ToolProPassModal({
       const orderRes = await fetch("/api/tools/pro-pass", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "create-order", phone, email }),
+        body: JSON.stringify({
+          action: "create-order",
+          planId: activePlan.id,
+          phone,
+          email,
+        }),
       });
       const orderData = await orderRes.json();
       if (!orderRes.ok) {
@@ -280,7 +315,7 @@ export function ToolProPassModal({
         amount: orderData.amount,
         currency: orderData.currency || "INR",
         name: "GaavConnect Tools Pro",
-        description: "Unlimited Downloads for 30 Days (₹49)",
+        description: activePlan.rzpDesc,
         order_id: orderData.order_id,
         prefill: {
           contact: phone.replace(/\D/g, "").slice(-10),
@@ -294,6 +329,7 @@ export function ToolProPassModal({
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 action: "verify",
+                planId: activePlan.id,
                 razorpay_order_id: response.razorpay_order_id,
                 razorpay_payment_id: response.razorpay_payment_id,
                 razorpay_signature: response.razorpay_signature,
@@ -320,11 +356,11 @@ export function ToolProPassModal({
             try {
               const payload = JSON.stringify({
                 event: "checkout_dismissed",
-                businessName: "Tools Pro Pass (30 Days)",
+                businessName: activePlan.title,
                 phone,
                 email,
-                planCode: "tools_pro_pass_30d",
-                amountPaise: orderData.amount || 4900,
+                planCode: activePlan.purpose,
+                amountPaise: orderData.amount || activePlan.pricePaise,
                 razorpayOrderId: orderData.order_id,
               });
               navigator.sendBeacon?.("/api/payment-events", new Blob([payload], { type: "application/json" }));
@@ -336,11 +372,11 @@ export function ToolProPassModal({
         try {
           const payload = JSON.stringify({
             event: "payment_failed",
-            businessName: "Tools Pro Pass (30 Days)",
+            businessName: activePlan.title,
             phone,
             email,
-            planCode: "tools_pro_pass_30d",
-            amountPaise: orderData.amount || 4900,
+            planCode: activePlan.purpose,
+            amountPaise: orderData.amount || activePlan.pricePaise,
             razorpayOrderId: orderData.order_id,
             razorpayPaymentId: resp?.error?.metadata?.payment_id || "",
             errorCode: resp?.error?.code || "",
@@ -406,25 +442,68 @@ export function ToolProPassModal({
           </span>
         </div>
 
-        <h3 className="mt-3 text-xl font-black text-slate-950">
-          Unlock Unlimited Tools for ₹49 / 30 Days
+        <h3 className="mt-3 text-xl font-black text-slate-950 leading-tight">
+          Unlock Unlimited Downloads
         </h3>
         <p className="mt-1 text-xs text-slate-600">
-          Perfect for Cyber Cafes, CSC Centers &amp; Students. Zero auto-debit—pay once for 30 days.
+          Pick a quick ₹15 24-hour pass or save 89% with ₹49 for 30 full days. Zero auto-debit.
         </p>
 
-        <ul className="mt-3 space-y-1.5 text-xs text-slate-700">
+        {/* Decoy Pricing Plan Selector */}
+        {mode === "buy" && (
+          <div className="mt-3.5 grid grid-cols-2 gap-2.5">
+            {["day_15", "month_49"].map((pid) => {
+              const plan = PASS_PLANS[pid];
+              const isSelected = selectedPlanId === pid;
+              const isBest = pid === "month_49";
+              return (
+                <button
+                  key={pid}
+                  type="button"
+                  onClick={() => setSelectedPlanId(pid)}
+                  className={`relative rounded-2xl border-2 p-3 text-left transition cursor-pointer ${
+                    isSelected
+                      ? isBest
+                        ? "border-emerald-700 bg-emerald-50/70 shadow-sm"
+                        : "border-slate-900 bg-slate-50 shadow-sm"
+                      : "border-slate-200 bg-white hover:border-slate-300"
+                  }`}
+                >
+                  <span
+                    className={`inline-block rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${
+                      isBest
+                        ? "bg-emerald-700 text-[#d8ed91]"
+                        : "bg-slate-200 text-slate-700"
+                    }`}
+                  >
+                    {plan.badge}
+                  </span>
+                  <div className="mt-1.5 flex items-baseline gap-1">
+                    <span className="text-xl font-black text-slate-950">₹{plan.priceInr}</span>
+                    <span className="text-[11px] font-semibold text-slate-500">
+                      / {pid === "day_15" ? "24 hrs" : "30 days"}
+                    </span>
+                  </div>
+                  <div className="text-xs font-bold text-slate-900 mt-0.5">{plan.title}</div>
+                  <div className="text-[10px] leading-snug text-slate-500 mt-0.5">{plan.desc}</div>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        <ul className="mt-3 space-y-1 text-[11px] text-slate-700">
           <li className="flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
             <span>Unlimited ID Card, Passport Photo, PDF &amp; Resizer downloads</span>
           </li>
           <li className="flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
             <span>Works across all devices via Mobile / Email restore</span>
           </li>
         </ul>
 
-        <div className="mt-4 flex gap-2 rounded-xl bg-slate-100 p-1 text-xs font-bold">
+        <div className="mt-3.5 flex gap-2 rounded-xl bg-slate-100 p-1 text-xs font-bold">
           <button
             type="button"
             onClick={() => {
@@ -435,7 +514,7 @@ export function ToolProPassModal({
               mode === "buy" ? "bg-white text-slate-950 shadow-2xs" : "text-slate-600"
             }`}
           >
-            Buy ₹49 Pass
+            Buy ₹{activePlan.priceInr} Pass
           </button>
           <button
             type="button"
@@ -479,10 +558,10 @@ export function ToolProPassModal({
               className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#10261b] text-sm font-black text-white shadow-md hover:bg-[#193b2a] disabled:opacity-60 cursor-pointer"
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4 text-[#d8ed91]" />}
-              <span>{loading ? "Opening Razorpay..." : "Pay ₹49 & Unlock Unlimited"}</span>
+              <span>{loading ? "Opening Razorpay..." : activePlan.ctaLabel}</span>
             </button>
             <p className="text-center text-[11px] font-medium text-slate-500">
-              🔒 Instant UPI (PhonePe, GPay, Paytm) · Zero Auto-Debit · 30 Days Valid
+              🔒 Instant UPI (PhonePe, GPay, Paytm) · Zero Auto-Debit · {activePlan.durationLabel}
             </p>
           </form>
         ) : (

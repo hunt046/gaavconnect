@@ -4,7 +4,7 @@ import Business from "@/models/Business";
 import BusinessSubmission from "@/models/BusinessSubmission";
 import ToolProPass from "@/models/ToolProPass";
 import { verifyRazorpayWebhookSignature } from "@/lib/payments/razorpay";
-import { TOOL_PRO_DAYS, TOOL_PRO_PRICE_INR } from "@/lib/tools/pro-pass";
+import { getToolProPlan, getToolProPlanByAmount } from "@/lib/tools/pro-pass";
 import { applyPaidMembershipToBusiness } from "@/lib/payments/membership";
 import { invalidateBusinessCache } from "@/lib/cache/redis";
 import { logPaymentEvent } from "@/lib/payments/logger";
@@ -75,8 +75,14 @@ export async function POST(request) {
         await invalidateBusinessCache(business.slug);
       }
 
-      const isToolProPass = notes.purpose === "tools_pro_pass_30d" || String(orderEntity.receipt || "").startsWith("toolpro_");
-      if (isToolProPass && paymentId) {
+      const purposeStr = String(notes.purpose || "");
+      const receiptStr = String(orderEntity.receipt || "");
+      const isToolProPass = purposeStr.startsWith("tools_pro_pass_") || receiptStr.startsWith("toolpro_");
+      const toolProPlan = isToolProPass
+        ? getToolProPlanByAmount(paymentEntity.amount || orderEntity.amount || 0) || getToolProPlan(notes.planId)
+        : null;
+
+      if (isToolProPass && toolProPlan && paymentId) {
         const cleanPhone = String(notes.phone || paymentEntity.contact || "").replace(/\D/g, "").slice(-10);
         const cleanEmail = String(notes.email || paymentEntity.email || "").trim().toLowerCase();
         await ToolProPass.findOneAndUpdate(
@@ -85,11 +91,13 @@ export async function POST(request) {
             $setOnInsert: {
               phone: cleanPhone,
               email: cleanEmail,
+              planId: toolProPlan.id,
+              planLabel: toolProPlan.label,
               razorpayOrderId: orderId || `order_${paymentId}`,
               razorpayPaymentId: paymentId,
-              amountInr: TOOL_PRO_PRICE_INR,
+              amountInr: toolProPlan.priceInr,
               status: "active",
-              expiresAt: new Date(Date.now() + TOOL_PRO_DAYS * 24 * 60 * 60 * 1000),
+              expiresAt: new Date(Date.now() + toolProPlan.durationMs),
             },
           },
           { upsert: true }
@@ -102,12 +110,12 @@ export async function POST(request) {
           status: "success",
           submission: submission?._id || null,
           business: business?._id || null,
-          businessName: submission?.businessName || business?.name || (isToolProPass ? "Tools Pro Pass (30 Days)" : ""),
+          businessName: submission?.businessName || business?.name || (toolProPlan ? toolProPlan.name : ""),
           contactName: submission?.contactName || String(notes.ownerName || ""),
           phone: submission?.phone || String(notes.ownerPhone || notes.phone || paymentEntity.contact || ""),
           email: submission?.email || String(notes.ownerEmail || notes.email || paymentEntity.email || ""),
-          planCode: submission?.planCode || String(notes.planCode || (isToolProPass ? "tools_pro_pass_30d" : "")),
-          planLabel: submission?.planLabel || (isToolProPass ? "Tools Pro Pass (₹49 / 30 Days)" : ""),
+          planCode: submission?.planCode || String(notes.planCode || (toolProPlan ? toolProPlan.purpose : "")),
+          planLabel: submission?.planLabel || (toolProPlan ? toolProPlan.label : ""),
           amountPaise: paymentEntity.amount || submission?.amountPaise || 0,
           razorpayOrderId: orderId,
           razorpayPaymentId: paymentId,

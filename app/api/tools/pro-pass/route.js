@@ -8,9 +8,8 @@ import {
 } from "@/lib/payments/razorpay";
 import {
   TOOL_PRO_COOKIE_NAME,
-  TOOL_PRO_DAYS,
-  TOOL_PRO_PRICE_INR,
-  TOOL_PRO_PRICE_PAISE,
+  getToolProPlan,
+  getToolProPlanByAmount,
   signToolProToken,
 } from "@/lib/tools/pro-pass";
 import { logPaymentEvent } from "@/lib/payments/logger";
@@ -33,6 +32,8 @@ export async function POST(request) {
     if (action === "create-order") {
       const phone = String(body.phone || "").replace(/\D/g, "").slice(-10);
       const email = String(body.email || "").trim().toLowerCase();
+      const plan = getToolProPlan(body.planId);
+
       if (!phone && !email) {
         return NextResponse.json(
           { error: "Please enter your mobile number or email." },
@@ -56,11 +57,12 @@ export async function POST(request) {
       });
 
       const order = await razorpay.orders.create({
-        amount: TOOL_PRO_PRICE_PAISE,
+        amount: plan.pricePaise,
         currency: "INR",
-        receipt: `toolpro_${Date.now()}`,
+        receipt: `toolpro_${plan.id === "day_15" ? "1d" : "30d"}_${Date.now()}`,
         notes: {
-          purpose: "tools_pro_pass_30d",
+          purpose: plan.purpose,
+          planId: plan.id,
           phone,
           email,
         },
@@ -70,12 +72,12 @@ export async function POST(request) {
         {
           event: "order_created",
           status: "info",
-          businessName: "Tools Pro Pass (30 Days)",
+          businessName: plan.name,
           phone,
           email,
-          planCode: "tools_pro_pass_30d",
-          planLabel: "Tools Pro Pass (₹49 / 30 Days)",
-          amountPaise: order.amount || TOOL_PRO_PRICE_PAISE,
+          planCode: plan.purpose,
+          planLabel: plan.label,
+          amountPaise: order.amount || plan.pricePaise,
           currency: order.currency || "INR",
           razorpayOrderId: order.id,
         },
@@ -87,6 +89,7 @@ export async function POST(request) {
         amount: order.amount,
         currency: order.currency,
         key_id: creds.publicKeyId || creds.keyId,
+        planId: plan.id,
       });
     }
 
@@ -125,18 +128,19 @@ export async function POST(request) {
 
       const phone = String(rawPhone || "").replace(/\D/g, "").slice(-10);
       const email = String(rawEmail || "").trim().toLowerCase();
+      const requestedPlan = getToolProPlan(body.planId);
 
       if (!validSig) {
         await logPaymentEvent(
           {
             event: "signature_mismatch",
             status: "error",
-            businessName: "Tools Pro Pass (30 Days)",
+            businessName: requestedPlan.name,
             phone,
             email,
-            planCode: "tools_pro_pass_30d",
-            planLabel: "Tools Pro Pass (₹49 / 30 Days)",
-            amountPaise: TOOL_PRO_PRICE_PAISE,
+            planCode: requestedPlan.purpose,
+            planLabel: requestedPlan.label,
+            amountPaise: requestedPlan.pricePaise,
             razorpayOrderId: razorpay_order_id,
             razorpayPaymentId: razorpay_payment_id,
             errorDescription: "Tools Pro Pass Razorpay signature mismatch.",
@@ -149,8 +153,25 @@ export async function POST(request) {
         );
       }
 
+      // Authoritatively resolve purchased plan from Razorpay Order amount/notes (never trust client planId alone)
+      let verifiedPlan = requestedPlan;
+      try {
+        const razorpay = new Razorpay({
+          key_id: creds.keyId,
+          key_secret: creds.keySecret,
+        });
+        const rzpOrder = await razorpay.orders.fetch(razorpay_order_id);
+        if (rzpOrder?.amount) {
+          verifiedPlan = getToolProPlanByAmount(rzpOrder.amount);
+        } else if (rzpOrder?.notes?.planId) {
+          verifiedPlan = getToolProPlan(rzpOrder.notes.planId);
+        }
+      } catch {
+        // Fallback to requestedPlan if order fetch temporarily fails after signature passed
+      }
+
       await connectDB();
-      const expiresAt = new Date(Date.now() + TOOL_PRO_DAYS * 24 * 60 * 60 * 1000);
+      const expiresAt = new Date(Date.now() + verifiedPlan.durationMs);
 
       const pass = await ToolProPass.findOneAndUpdate(
         { razorpayPaymentId: razorpay_payment_id },
@@ -158,9 +179,11 @@ export async function POST(request) {
           $setOnInsert: {
             phone,
             email,
+            planId: verifiedPlan.id,
+            planLabel: verifiedPlan.label,
             razorpayOrderId: razorpay_order_id,
             razorpayPaymentId: razorpay_payment_id,
-            amountInr: TOOL_PRO_PRICE_INR,
+            amountInr: verifiedPlan.priceInr,
             status: "active",
             expiresAt,
           },
@@ -172,15 +195,19 @@ export async function POST(request) {
         {
           event: "payment_verified",
           status: "success",
-          businessName: "Tools Pro Pass (30 Days)",
+          businessName: verifiedPlan.name,
           phone,
           email,
-          planCode: "tools_pro_pass_30d",
-          planLabel: "Tools Pro Pass (₹49 / 30 Days)",
-          amountPaise: TOOL_PRO_PRICE_PAISE,
+          planCode: verifiedPlan.purpose,
+          planLabel: verifiedPlan.label,
+          amountPaise: verifiedPlan.pricePaise,
           razorpayOrderId: razorpay_order_id,
           razorpayPaymentId: razorpay_payment_id,
-          details: { toolProPassId: String(pass._id), expiresAt: pass.expiresAt },
+          details: {
+            toolProPassId: String(pass._id),
+            planId: verifiedPlan.id,
+            expiresAt: pass.expiresAt,
+          },
         },
         request
       );
@@ -189,6 +216,7 @@ export async function POST(request) {
       const response = NextResponse.json({
         ok: true,
         isPro: true,
+        planId: verifiedPlan.id,
         token,
         expiresAt: new Date(pass.expiresAt).toISOString(),
       });
@@ -217,7 +245,7 @@ export async function POST(request) {
 
       if (!pass) {
         return NextResponse.json(
-          { error: "No active ₹49 Pro Pass found for this contact." },
+          { error: "No active Today Pass (₹15) or Monthly Pro Pass (₹49) found for this contact." },
           { status: 404 }
         );
       }
@@ -226,6 +254,7 @@ export async function POST(request) {
       const response = NextResponse.json({
         ok: true,
         isPro: true,
+        planId: pass.planId || "month_49",
         token,
         expiresAt: new Date(pass.expiresAt).toISOString(),
       });
