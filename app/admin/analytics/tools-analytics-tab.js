@@ -38,6 +38,14 @@ const TOOLS_MENU = [
         color: "emerald",
     },
     {
+        id: "id-card-combiner",
+        label: "ID Card Combiner",
+        icon: "🆔",
+        badge: "Top Traffic",
+        color: "emerald",
+        href: "/tools/id-card-combiner",
+    },
+    {
         id: "photo-resizer",
         label: "Photo & Sign Resizer",
         icon: "🪪",
@@ -71,24 +79,30 @@ const TOOLS_MENU = [
     },
 ];
 
+const TIER_FILTERS = [
+    { id: "all", label: "All Users" },
+    { id: "paid", label: "👑 Paid (Pro Pass)" },
+    { id: "free", label: "👤 Free Users" },
+];
+
 export default function ToolsAnalyticsTab() {
     const [selectedTool, setSelectedTool] = useState("all");
     const [range, setRange] = useState("7d");
+    const [tierFilter, setTierFilter] = useState("all");
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [lastUpdated, setLastUpdated] = useState("");
 
-    const fetchData = useCallback(async (currentTool, currentRange) => {
+    const fetchData = useCallback(async (currentTool, currentRange, currentTier, forceRefresh = false) => {
         const t = currentTool || selectedTool;
         const r = currentRange || range;
+        const tf = currentTier || tierFilter;
         setLoading(true);
         setError("");
         try {
-            const res = await fetch(
-                `/api/admin/analytics/tools?range=${r}&toolId=${t}`,
-                { cache: "no-store" }
-            );
+            const url = `/api/admin/analytics/tools?range=${r}&toolId=${t}&tier=${tf}${forceRefresh ? "&refresh=true" : ""}`;
+            const res = await fetch(url, { cache: "no-store" });
             const json = await res.json();
             const payload = json.data || json;
             if (json.success && (payload.summary || payload.byToolList || json.data)) {
@@ -102,20 +116,22 @@ export default function ToolsAnalyticsTab() {
         } finally {
             setLoading(false);
         }
-    }, [selectedTool, range]);
+    }, [selectedTool, range, tierFilter]);
 
     useEffect(() => {
-        fetchData(selectedTool, range);
-    }, [fetchData, selectedTool, range]);
+        fetchData(selectedTool, range, tierFilter);
+    }, [fetchData, selectedTool, range, tierFilter]);
 
     const handleToolChange = (toolId) => {
         setSelectedTool(toolId);
-        fetchData(toolId, range);
     };
 
     const handleRangeChange = (newRange) => {
         setRange(newRange);
-        fetchData(selectedTool, newRange);
+    };
+
+    const handleTierChange = (newTier) => {
+        setTierFilter(newTier);
     };
 
     const summary = data?.summary || {
@@ -124,6 +140,12 @@ export default function ToolsAnalyticsTab() {
         totalDownloads: 0,
         totalBytesSaved: 0,
         conversionRate: "0%",
+    };
+
+    const tierSummary = data?.tierSummary || {
+        paid: { views: 0, operations: 0, downloads: 0 },
+        free: { views: 0, operations: 0, downloads: 0 },
+        activeProPasses: 0,
     };
 
     const currentMeta = data?.currentMeta || {};
@@ -168,8 +190,27 @@ export default function ToolsAnalyticsTab() {
                     })}
                 </div>
 
-                {/* Range Filters & Refresh */}
-                <div className="flex items-center gap-2 self-end sm:self-auto">
+                {/* Tier, Range Filters & Refresh */}
+                <div className="flex flex-wrap items-center gap-2 self-end sm:self-auto">
+                    <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 text-xs">
+                        {TIER_FILTERS.map((tf) => (
+                            <button
+                                key={tf.id}
+                                type="button"
+                                onClick={() => handleTierChange(tf.id)}
+                                className={`rounded-lg px-2.5 py-1 text-xs font-bold transition cursor-pointer ${
+                                    tierFilter === tf.id
+                                        ? tf.id === "paid"
+                                            ? "bg-amber-500 text-white shadow-sm"
+                                            : "bg-white text-slate-900 shadow-sm ring-1 ring-slate-200"
+                                        : "text-slate-600 hover:text-slate-900"
+                                }`}
+                            >
+                                {tf.label}
+                            </button>
+                        ))}
+                    </div>
+
                     <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 text-xs">
                         {[
                             { id: "24h", label: "24h" },
@@ -195,7 +236,7 @@ export default function ToolsAnalyticsTab() {
 
                     <button
                         type="button"
-                        onClick={() => fetchData(selectedTool, range)}
+                        onClick={() => fetchData(selectedTool, range, tierFilter, true)}
                         disabled={loading}
                         className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 disabled:opacity-50"
                         title="Refresh data"
@@ -686,6 +727,87 @@ export default function ToolsAnalyticsTab() {
                 </div>
             )}
 
+            {/* Paid vs Free Users Split Summary */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <button
+                    type="button"
+                    onClick={() => handleTierChange(tierFilter === "paid" ? "all" : "paid")}
+                    className={`rounded-2xl border p-5 text-left transition cursor-pointer ${
+                        tierFilter === "paid"
+                            ? "border-amber-400 bg-amber-50/70 ring-2 ring-amber-300/60 shadow-sm"
+                            : "border-amber-200/80 bg-gradient-to-br from-amber-50/50 to-white hover:border-amber-300 shadow-sm"
+                    }`}
+                >
+                    <div className="flex items-center justify-between">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-900">
+                            👑 PAID USERS (₹15 / ₹49 PASS)
+                        </span>
+                        <span className="text-[11px] font-bold text-amber-700">
+                            {tierSummary.activeProPasses || 0} Active Passes · {tierFilter === "paid" ? "Filtered ✓" : "Click to filter"}
+                        </span>
+                    </div>
+                    <div className="mt-4 grid grid-cols-3 gap-3">
+                        <div>
+                            <div className="text-[11px] font-medium text-slate-500">Views</div>
+                            <div className="text-lg font-black text-slate-900">
+                                {formatNumber(tierSummary.paid?.views || 0)}
+                            </div>
+                        </div>
+                        <div>
+                            <div className="text-[11px] font-medium text-slate-500">Processed</div>
+                            <div className="text-lg font-black text-slate-900">
+                                {formatNumber(tierSummary.paid?.operations || 0)}
+                            </div>
+                        </div>
+                        <div>
+                            <div className="text-[11px] font-medium text-amber-700">Downloads</div>
+                            <div className="text-lg font-black text-amber-700">
+                                {formatNumber(tierSummary.paid?.downloads || 0)}
+                            </div>
+                        </div>
+                    </div>
+                </button>
+
+                <button
+                    type="button"
+                    onClick={() => handleTierChange(tierFilter === "free" ? "all" : "free")}
+                    className={`rounded-2xl border p-5 text-left transition cursor-pointer ${
+                        tierFilter === "free"
+                            ? "border-slate-500 bg-slate-100/80 ring-2 ring-slate-300 shadow-sm"
+                            : "border-slate-200/90 bg-white hover:border-slate-300 shadow-sm"
+                    }`}
+                >
+                    <div className="flex items-center justify-between">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-extrabold text-slate-700">
+                            👤 FREE USERS (1 / DAY LIMIT)
+                        </span>
+                        <span className="text-[11px] font-bold text-slate-500">
+                            {tierFilter === "free" ? "Filtered ✓" : "Click to filter"}
+                        </span>
+                    </div>
+                    <div className="mt-4 grid grid-cols-3 gap-3">
+                        <div>
+                            <div className="text-[11px] font-medium text-slate-500">Views</div>
+                            <div className="text-lg font-black text-slate-900">
+                                {formatNumber(tierSummary.free?.views || 0)}
+                            </div>
+                        </div>
+                        <div>
+                            <div className="text-[11px] font-medium text-slate-500">Processed</div>
+                            <div className="text-lg font-black text-slate-900">
+                                {formatNumber(tierSummary.free?.operations || 0)}
+                            </div>
+                        </div>
+                        <div>
+                            <div className="text-[11px] font-medium text-slate-600">Downloads</div>
+                            <div className="text-lg font-black text-slate-900">
+                                {formatNumber(tierSummary.free?.downloads || 0)}
+                            </div>
+                        </div>
+                    </div>
+                </button>
+            </div>
+
             {/* Device Usage Distribution */}
             <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
                 <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
@@ -755,20 +877,40 @@ export default function ToolsAnalyticsTab() {
 
             {/* Live Recent Activity Stream */}
             <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <h3 className="text-sm font-bold text-slate-900">
-                            Real-Time Tool Activity (Latest 25 Events)
+                            Real-Time Tool Activity (Latest 50 Events)
                         </h3>
                         <p className="mt-0.5 text-xs text-slate-500">
-                            Recent anonymized processing actions (auto-expires in 90 days)
+                            Filter Paid vs Free user activity directly (auto-expires in 90 days)
                         </p>
                     </div>
-                    {lastUpdated && (
-                        <span className="text-[11px] text-slate-400">
-                            Updated {lastUpdated}
-                        </span>
-                    )}
+                    <div className="flex flex-wrap items-center gap-2">
+                        <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 text-[11px]">
+                            {TIER_FILTERS.map((tf) => (
+                                <button
+                                    key={`tbl-${tf.id}`}
+                                    type="button"
+                                    onClick={() => handleTierChange(tf.id)}
+                                    className={`rounded-lg px-2.5 py-1 font-bold transition cursor-pointer ${
+                                        tierFilter === tf.id
+                                            ? tf.id === "paid"
+                                                ? "bg-amber-500 text-white shadow-sm"
+                                                : "bg-white text-slate-900 shadow-sm ring-1 ring-slate-200"
+                                            : "text-slate-600 hover:text-slate-900"
+                                    }`}
+                                >
+                                    {tf.label}
+                                </button>
+                            ))}
+                        </div>
+                        {lastUpdated && (
+                            <span className="text-[11px] text-slate-400">
+                                Updated {lastUpdated}
+                            </span>
+                        )}
+                    </div>
                 </div>
 
                 {recentActivity.length === 0 ? (
@@ -781,6 +923,7 @@ export default function ToolsAnalyticsTab() {
                             <thead>
                                 <tr className="border-b border-slate-100 text-slate-400 font-semibold uppercase tracking-wider text-[10px]">
                                     <th className="pb-3 pl-2">Time</th>
+                                    <th className="pb-3">User Type</th>
                                     <th className="pb-3">Action</th>
                                     <th className="pb-3">Tool</th>
                                     <th className="pb-3">Feature / Preset</th>
@@ -794,6 +937,17 @@ export default function ToolsAnalyticsTab() {
                                     <tr key={evt.id} className="hover:bg-slate-50/60 transition">
                                         <td className="py-2.5 pl-2 text-slate-500 font-medium whitespace-nowrap">
                                             {formatDateTime(evt.timestamp)}
+                                        </td>
+                                        <td className="py-2.5 whitespace-nowrap">
+                                            {evt.userTier === "paid" ? (
+                                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-extrabold text-amber-900 ring-1 ring-amber-300/70">
+                                                    👑 Paid (Pro)
+                                                </span>
+                                            ) : (
+                                                <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-slate-600">
+                                                    Free
+                                                </span>
+                                            )}
                                         </td>
                                         <td className="py-2.5 whitespace-nowrap">
                                             <span
@@ -834,6 +988,18 @@ export default function ToolsAnalyticsTab() {
                                                 ? "📑 Merge PDF"
                                                 : evt.toolType === "img2pdf"
                                                 ? "📸 Photos to PDF"
+                                                : evt.toolType === "a4-stacked"
+                                                ? "🪪 A4 Stacked"
+                                                : evt.toolType === "a4-side"
+                                                ? "🪪 A4 Side-by-Side"
+                                                : evt.toolType === "wallet-cr80"
+                                                ? "💳 Wallet PVC"
+                                                : evt.toolType === "merged-tight"
+                                                ? "🖼️ Web Single Image"
+                                                : evt.toolType === "pdf"
+                                                ? "📄 A4 PDF"
+                                                : evt.toolType === "image"
+                                                ? "🖼️ Combined JPG"
                                                 : "—"}
                                         </td>
                                         <td className="py-2.5 text-slate-500 whitespace-nowrap">

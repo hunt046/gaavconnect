@@ -3,7 +3,8 @@ import { apiSuccess, apiError } from "@/lib/api/response";
 import { connectDB } from "@/lib/db";
 import ToolDailyMetric from "@/models/ToolDailyMetric";
 import ToolUsageEvent from "@/models/ToolUsageEvent";
-import { getOrSetCache, CACHE_TTL } from "@/lib/cache/redis";
+import ToolProPass from "@/models/ToolProPass";
+import { getOrSetCache, delCache, CACHE_TTL } from "@/lib/cache/redis";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -44,6 +45,24 @@ export const TOOLS_METADATA = {
         tagline: "Printable 4×6 (8 photos) & A4 (16 photos) sheet maker",
         href: "/tools/passport-photo",
         color: "#d97706",
+    },
+    "id-card-combiner": {
+        id: "id-card-combiner",
+        name: "Aadhaar & ID Card Front & Back Combiner",
+        shortTitle: "ID Card Combiner",
+        icon: "🆔",
+        tagline: "Combine Aadhaar / PAN front & back on A4 PDF or PVC CR80 card",
+        href: "/tools/id-card-combiner",
+        color: "#059669",
+    },
+    "speed-test": {
+        id: "speed-test",
+        name: "Wi-Fi & 5G Internet Speed Test",
+        shortTitle: "5G Speed Test",
+        icon: "📶",
+        tagline: "Measure download Mbps, ping latency, and jitter live",
+        href: "/tools/speed-test",
+        color: "#2563eb",
     },
     pdf: {
         id: "pdf",
@@ -92,8 +111,14 @@ export async function GET(request) {
         const { searchParams } = new URL(request.url);
         const range = searchParams.get("range") || "7d";
         const toolId = searchParams.get("toolId") || "all";
+        const rawTier = (searchParams.get("tier") || "all").toLowerCase();
+        const tier = ["all", "paid", "free"].includes(rawTier) ? rawTier : "all";
+        const forceRefresh = searchParams.get("refresh") === "true";
 
-        const cacheKey = `admin:analytics:tools:${toolId}:${range}`;
+        const cacheKey = `admin:analytics:tools:${toolId}:${range}:${tier}`;
+        if (forceRefresh) {
+            await delCache(cacheKey).catch(() => {});
+        }
 
         const { data } = await getOrSetCache(cacheKey, CACHE_TTL.SHORT, async () => {
             await connectDB();
@@ -109,16 +134,25 @@ export async function GET(request) {
                 query.date = { $gte: startDate };
             }
 
-            const dailyRecords = await ToolDailyMetric.find(query)
-                .sort({ date: 1 })
-                .lean()
-                .exec();
+            const [dailyRecords, activeProPasses] = await Promise.all([
+                ToolDailyMetric.find(query).sort({ date: 1 }).lean().exec(),
+                ToolProPass.countDocuments({
+                    status: "active",
+                    expiresAt: { $gt: new Date() },
+                }).catch(() => 0),
+            ]);
 
-            // Aggregated KPI Totals
+            // Aggregated KPI Totals (filtered by tier when tier != "all")
             let totalViews = 0;
             let totalOperations = 0;
             let totalDownloads = 0;
             let totalBytesSaved = 0;
+
+            const tierSummary = {
+                paid: { views: 0, operations: 0, downloads: 0 },
+                free: { views: 0, operations: 0, downloads: 0 },
+                activeProPasses: activeProPasses || 0,
+            };
 
             const devices = {
                 mobile: 0,
@@ -194,10 +228,29 @@ export async function GET(request) {
 
             for (const rec of dailyRecords) {
                 const recToolId = rec.toolId || "pdf";
-                const views = Number(rec.pageViews || 0);
-                const ops = Number(rec.totalOperations || 0);
-                const dl = Number(rec.totalDownloads || 0);
+                const rawViews = Number(rec.pageViews || 0);
+                const rawOps = Number(rec.totalOperations || 0);
+                const rawDl = Number(rec.totalDownloads || 0);
                 const saved = Number(rec.totalBytesSaved || 0);
+
+                const paidViews = Number(rec.tiers?.paid?.pageViews || 0);
+                const paidOps = Number(rec.tiers?.paid?.totalOperations || 0);
+                const paidDl = Number(rec.tiers?.paid?.totalDownloads || 0);
+
+                const freeViews = Math.max(0, rawViews - paidViews);
+                const freeOps = Math.max(0, rawOps - paidOps);
+                const freeDl = Math.max(0, rawDl - paidDl);
+
+                tierSummary.paid.views += paidViews;
+                tierSummary.paid.operations += paidOps;
+                tierSummary.paid.downloads += paidDl;
+                tierSummary.free.views += freeViews;
+                tierSummary.free.operations += freeOps;
+                tierSummary.free.downloads += freeDl;
+
+                const views = tier === "paid" ? paidViews : tier === "free" ? freeViews : rawViews;
+                const ops = tier === "paid" ? paidOps : tier === "free" ? freeOps : rawOps;
+                const dl = tier === "paid" ? paidDl : tier === "free" ? freeDl : rawDl;
 
                 totalViews += views;
                 totalOperations += ops;
@@ -284,15 +337,20 @@ export async function GET(request) {
                 a.date.localeCompare(b.date)
             );
 
-            // 2. Fetch Recent Live Events
+            // 2. Fetch Recent Live Events (with Paid vs Free filter)
             const eventQuery = {};
             if (toolId !== "all") {
                 eventQuery.toolId = toolId;
             }
+            if (tier === "paid") {
+                eventQuery.userTier = "paid";
+            } else if (tier === "free") {
+                eventQuery.userTier = { $ne: "paid" };
+            }
 
             const recentEvents = await ToolUsageEvent.find(eventQuery)
                 .sort({ timestamp: -1 })
-                .limit(25)
+                .limit(50)
                 .lean()
                 .exec();
 
@@ -309,6 +367,8 @@ export async function GET(request) {
                     outputBytes: evt.outputBytes,
                     savedBytes: evt.savedBytes,
                     deviceType: evt.deviceType,
+                    userTier: evt.userTier === "paid" ? "paid" : "free",
+                    proPassId: evt.proPassId || "",
                     timestamp: evt.timestamp,
                 };
             });
@@ -346,6 +406,7 @@ export async function GET(request) {
             return {
                 range,
                 toolId,
+                tier,
                 currentMeta,
                 summary: {
                     totalViews,
@@ -354,6 +415,7 @@ export async function GET(request) {
                     totalBytesSaved,
                     conversionRate: `${conversionRate}%`,
                 },
+                tierSummary,
                 byTool: byToolCompat,
                 byToolList,
                 operationsBreakdown,

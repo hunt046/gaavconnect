@@ -5,6 +5,7 @@ import ToolDailyMetric from "@/models/ToolDailyMetric";
 import ToolUsageEvent from "@/models/ToolUsageEvent";
 import { getClientIp, hashRateLimitKey } from "@/lib/auth/rate-limit-utils";
 import { parseUserAgent } from "@/lib/analytics/user-agent";
+import { TOOL_PRO_COOKIE_NAME, verifyToolProToken } from "@/lib/tools/pro-pass";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -28,6 +29,7 @@ const toolTrackSchema = z.object({
     outputBytes: z.number().min(0).default(0),
     savedBytes: z.number().min(0).default(0),
     sessionId: z.string().max(64).optional().default(""),
+    proToken: z.string().max(300).optional().default(""),
 });
 
 function getTodayDateString() {
@@ -71,6 +73,12 @@ export async function POST(request) {
         const today = getTodayDateString();
         const toolName = TOOL_NAMES[data.toolId] || "Online Tool";
 
+        const cookieProToken = request.cookies.get(TOOL_PRO_COOKIE_NAME)?.value || "";
+        const headerProToken = request.headers.get("x-tool-pro-token") || "";
+        const verifiedPro = verifyToolProToken(cookieProToken || headerProToken || data.proToken || "");
+        const userTier = verifiedPro ? "paid" : "free";
+        const proPassId = verifiedPro ? String(verifiedPro.passId || "").slice(0, 64) : "";
+
         await connectDB();
 
         // 1. Prepare atomic MongoDB $inc for daily aggregated counters
@@ -78,11 +86,13 @@ export async function POST(request) {
 
         if (data.action === "view") {
             incFields.pageViews = 1;
+            incFields[`tiers.${userTier}.pageViews`] = 1;
             if (deviceType && deviceType !== "unknown") {
                 incFields[`devices.${deviceType}`] = 1;
             }
         } else if (data.action === "operation") {
             incFields.totalOperations = 1;
+            incFields[`tiers.${userTier}.totalOperations`] = 1;
             if (deviceType && deviceType !== "unknown") {
                 incFields[`devices.${deviceType}`] = 1;
             }
@@ -98,6 +108,7 @@ export async function POST(request) {
             }
         } else if (data.action === "download") {
             incFields.totalDownloads = 1;
+            incFields[`tiers.${userTier}.totalDownloads`] = 1;
             if (data.toolType && data.toolType !== "all") {
                 incFields[`operations.${data.toolType}.downloads`] = 1;
             }
@@ -128,6 +139,8 @@ export async function POST(request) {
             deviceType: deviceType || "unknown",
             visitorHash,
             sessionId: data.sessionId,
+            userTier,
+            proPassId,
             timestamp: new Date(),
         });
 

@@ -59,6 +59,18 @@ const toolDailyMetricSchema = new Schema(
             tablet: { type: Number, default: 0, min: 0 },
             unknown: { type: Number, default: 0, min: 0 },
         },
+        tiers: {
+            paid: {
+                pageViews: { type: Number, default: 0, min: 0 },
+                totalOperations: { type: Number, default: 0, min: 0 },
+                totalDownloads: { type: Number, default: 0, min: 0 },
+            },
+            free: {
+                pageViews: { type: Number, default: 0, min: 0 },
+                totalOperations: { type: Number, default: 0, min: 0 },
+                totalDownloads: { type: Number, default: 0, min: 0 },
+            },
+        },
         updatedAt: {
             type: Date,
             default: Date.now,

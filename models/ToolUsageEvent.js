@@ -63,6 +63,17 @@ const toolUsageEventSchema = new Schema(
             maxlength: 64,
             default: "",
         },
+        userTier: {
+            type: String,
+            enum: ["free", "paid"],
+            default: "free",
+            index: true,
+        },
+        proPassId: {
+            type: String,
+            maxlength: 64,
+            default: "",
+        },
         timestamp: {
             type: Date,
             default: Date.now,
@@ -80,6 +91,7 @@ const toolUsageEventSchema = new Schema(
 // High-efficiency compound index for chronological queries
 toolUsageEventSchema.index({ toolId: 1, timestamp: -1 });
 toolUsageEventSchema.index({ toolId: 1, action: 1, timestamp: -1 });
+toolUsageEventSchema.index({ userTier: 1, timestamp: -1 });
 
 // Automatic 90-day TTL data retention (in seconds)
 toolUsageEventSchema.index(
